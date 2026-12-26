@@ -208,7 +208,7 @@ class Fase149Test {
         assertTrue(leer("diseno/PrimitivasPantallasUi.kt")
             .contains("compacto = true"))
         assertTrue(leer("analisis/Algoritmos31.kt")
-            .contains("complemento = complemento128"))
+            .contains("Complemento128.calcular"))
         val notif = leer("alertas/Notificaciones111.kt")
         assertTrue(notif.contains("maquinaTiempo149"))
         assertTrue(notif.contains("ultimoTexto149"))
