@@ -89,7 +89,12 @@ val Suave43 = IndustrialRetrofuturistaCore.textoSecundario
 
 @Composable
 fun Placa43(modifier: Modifier = Modifier, acento: Color = Cobre41,
-            alTocar: (() -> Unit)? = null, contenido: @Composable () -> Unit) {
+            alTocar: (() -> Unit)? = null,
+            // Fase 177: altura/relleno base ajustables;
+            // ANACRONIA usa la mitad (28/5.5) sin cortar.
+            alturaMinimaBase177: Float = 56f,
+            rellenoVerticalBase177: Float = 11f,
+            contenido: @Composable () -> Unit) {
     // Fase 48 TEMAS: contorno 0-100 aplicado de verdad al borde.
     val borde48 = TemaAjustesCore.bordeDp(LocalTema48.current.contorno)
     var m = modifier.shadow(IndustrialRetrofuturistaCore.elevacionPanel, forma42, spotColor = Color.Black.copy(alpha = .85f))
@@ -100,7 +105,7 @@ fun Placa43(modifier: Modifier = Modifier, acento: Color = Cobre41,
     // Fase 114: altura de contorno misma base para todas
     // las placas y adaptativa: crece con el texto o la
     // informacion, nunca corta ni deja huecos distintos.
-    Box(m.heightIn(min = AlturaContornosCore.altura68(56f,
+    Box(m.heightIn(min = AlturaContornosCore.altura68(alturaMinimaBase177,
         LocalTema48.current.alturaContornos).dp)) {
         TexturaMetal44()
         FondoShaderOmega(forma42, acento)
@@ -109,7 +114,7 @@ fun Placa43(modifier: Modifier = Modifier, acento: Color = Cobre41,
         // cada placa/tarjeta/fila (relleno vertical), sin
         // tocar el ancho.
         Box(Modifier.padding(horizontal = 13.dp)
-            .rellenoContorno69(11f)) { contenido() }
+            .rellenoContorno69(rellenoVerticalBase177)) { contenido() }
     }
 }
 
@@ -707,11 +712,15 @@ fun Grafico43(serie: List<Double>, modifier: Modifier = Modifier,
                 // va en el detalle al tocar, sin quitar
                 // informacion. Cerrado solo queda el
                 // toque discreto en suave.
-                if (!evidenciaAbierta151) Text(
-                    "▸ TOCA PARA EL DETALLE DE FUENTES " +
-                        "EXTERNAS",
-                    color = Suave43, fontSize = 11.sp,
-                    modifier = Modifier.fillMaxWidth()
+                // Fase 177: oculto el texto toca para el
+                // detalle de fuentes externas y oculto
+                // todo el texto de evidencia Fondos/ETF
+                // y derivados; el contorno se ajusta
+                // chico y el detalle completo sigue al
+                // tocar esta asa discreta, sin quitar
+                // informacion.
+                if (!evidenciaAbierta151) Box(
+                    Modifier.fillMaxWidth().height(8.dp)
                         .clickable {
                             evidenciaAbierta151 = true })
                 else {

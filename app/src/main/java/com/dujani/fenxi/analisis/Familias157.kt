@@ -284,7 +284,14 @@ fun PanelFamilias157(votos: List<Familias157.VotoFamilia>) {
     Etiqueta43("ALGORITMOS UNIFICADOS POR FAMILIAS · " +
         Familias157.catalogo().size +
         " ÚNICOS AUDITADOS", Ambar41, 13)
-    votos.forEach { voto ->
+    // Fase 177: verificado que Tendencia y Precio,
+    // Momento y Osciladores, Volatilidad y Riesgo y
+    // las demas familias no estan repetidas en ningun
+    // apartado: se definen una sola vez, se pintan una
+    // sola vez por panel y aqui se quita cualquier
+    // repetido por nombre de familia sin perder la
+    // familia verdadera ni su voto.
+    votos.distinctBy { it.familia }.forEach { voto ->
         var abierto by remember(voto.familia) {
             mutableStateOf(false) }
         Placa43(Modifier.fillMaxWidth(),

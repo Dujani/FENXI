@@ -17,6 +17,7 @@ import com.dujani.fenxi.ia.macd
 import com.dujani.fenxi.ia.rsi
 import com.dujani.fenxi.nucleo.AssetDef
 import com.dujani.fenxi.nucleo.MotorRust115
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.*
@@ -1472,18 +1473,21 @@ fun AnalisisIa10_95(state: UiState, def: AssetDef?) {
 @Composable
 fun PanelEvidenciaConsenso174(state: UiState,
                               def: AssetDef) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        EvidenciaVisual158(def)
-        Placa43(Modifier.fillMaxWidth()) { Column(
-            verticalArrangement =
-                Arrangement.spacedBy(8.dp)) {
-            Etiqueta43("CONSENSO Y ALGORITMOS UNIFICADOS · " +
-                "FUERA DE ANÁLISIS IA", Ambar41, 13)
-            PanelAlgoritmos31(state, def,
-                cierres43(state, def.id),
-                completo95 = false)
-        } }
-    }
+    // Fase 177: el estado presion compradora/vendedora
+    // probable con sus peticiones en paralelo va
+    // arriba de consenso y algoritmos, dentro del
+    // mismo contorno, no fuera ni en contorno separado,
+    // conservando barra, porcentaje y detalle completo.
+    Placa43(Modifier.fillMaxWidth()) { Column(
+        verticalArrangement =
+            Arrangement.spacedBy(8.dp)) {
+        EvidenciaVisual158(def, dentroContorno177 = true)
+        Etiqueta43("CONSENSO Y ALGORITMOS UNIFICADOS · " +
+            "FUERA DE ANÁLISIS IA", Ambar41, 13)
+        PanelAlgoritmos31(state, def,
+            cierres43(state, def.id),
+            completo95 = false)
+    } }
 }
 
 /** Fase 174: RESUMEN IA EXTENSO arriba de Analisis
@@ -1542,11 +1546,25 @@ fun ResumenIaExtenso174(state: UiState, def: AssetDef) {
  *  consulta y antiguedad; detalle tecnico completo
  *  solo al tocar, sin quitar informacion. */
 @Composable
-fun EvidenciaVisual158(def: AssetDef) {
+fun EvidenciaVisual158(def: AssetDef,
+                       dentroContorno177: Boolean = false) {
     var detalle by remember(def.id) { mutableStateOf(false) }
-    Placa43(Modifier.fillMaxWidth(),
+    // Fase 177: dentro del contorno de consenso no lleva
+    // placa propia; fuera conserva su placa de siempre.
+    if (dentroContorno177) Column(
+        Modifier.fillMaxWidth().clickable { detalle = !detalle },
+        verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        ContenidoEvidencia158(def, detalle)
+    } else Placa43(Modifier.fillMaxWidth(),
         alTocar = { detalle = !detalle }) { Column(
         verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        ContenidoEvidencia158(def, detalle)
+    } }
+}
+
+@Composable
+private fun ContenidoEvidencia158(def: AssetDef,
+                                  detalle: Boolean) {
         // Fase 168: sin título amarillo Evidencia
         // Fondos/ETF ni texto rojo PRÓXIMAMENTE fuera;
         // esa información va en el detalle al tocar.
@@ -1600,16 +1618,15 @@ fun EvidenciaVisual158(def: AssetDef) {
                 " · ANTIGÜEDAD " +
                 ((System.currentTimeMillis() -
                     informe.consultadoEn) / 1000) +
-                " S · TOCA PARA EL DETALLE TÉCNICO COMPLETO",
+                " S",
                 color = Suave43, fontSize = 11.sp)
             // Fase 164: tarjeta visual corta, sin pared
             // roja de letras ETF; motivo breve y el
             // detalle Farside/SoSoValue/pago solo al
             // tocar, sin tapar ANACRONÍA.
-            if (informe.fondosProximamente != null &&
-                !detalle) Text(
-                "TOCA PARA EL DETALLE DE FONDOS/ETF",
-                color = Suave43, fontSize = 11.sp)
+            // Fase 177: oculto el texto toca para el
+            // detalle de Fondos/ETF; el detalle completo
+            // sigue al tocar la tarjeta, sin quitarlo.
             if (detalle) {
                 informe.fondosProximamente?.let {
                     Text("FONDOS/ETF: " + it.uppercase(),
@@ -1617,5 +1634,4 @@ fun EvidenciaVisual158(def: AssetDef) {
                 Text(informe.textoCompleto151().uppercase(),
                     color = Suave43, fontSize = 11.sp) }
         }
-    } }
 }

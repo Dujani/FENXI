@@ -86,8 +86,8 @@ class Fase141Test {
         var raiz = File(System.getProperty("user.dir"))
         if (!File(raiz, "src/main").exists()) raiz = File(raiz, "app")
         val gradle = File(raiz, "build.gradle.kts").readText()
-        assertTrue(gradle.contains("versionCode = 177"))
-        assertTrue(gradle.contains("1.8.0-fase176"))
+        assertTrue(gradle.contains("versionCode = 178"))
+        assertTrue(gradle.contains("1.8.1-fase177"))
         val panel = File(raiz, "src/main/java/com/dujani/" +
             "fenxi/ajustes/Carinosa104.kt").readText()
         // Dos caminos separados con su escanner declarado.

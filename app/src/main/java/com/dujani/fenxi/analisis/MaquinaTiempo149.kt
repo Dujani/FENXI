@@ -802,15 +802,21 @@ fun PanelMaquinaTiempo149(state: UiState, def: AssetDef,
     // y botones directos; altura de botones adaptada a
     // la letra y fuente sin placas grandes ni cortada.
     Column(Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        verticalArrangement = Arrangement.spacedBy(3.dp)) {
+        // Fase 177: ANACRONIA justamente en medio, no a
+        // la izquierda ni a la derecha; temporalidad y
+        // activo aparte a la derecha sin moverla.
+        Box(Modifier.fillMaxWidth()) {
             Text("ANACRONÍA", color = Ambar41,
                 fontSize = 15.sp,
                 fontWeight = FontWeight.ExtraBold,
-                modifier = Modifier.weight(1f))
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth())
             Text(temporalidad + " · " + def.simbolo,
                 color = Suave43, fontSize = 12.sp,
-                fontWeight = FontWeight.Bold)
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.align(
+                    Alignment.CenterEnd))
         }
         val r = resultado
         if (plan == null || r == null) {
@@ -850,11 +856,34 @@ fun PanelMaquinaTiempo149(state: UiState, def: AssetDef,
         // el texto envuelve a otra linea. Tocar sigue
         // abriendo el detalle.
         @Composable fun fila159(nombre: String,
-                               valor: String, color: Color) {
-            Placa43(Modifier.fillMaxWidth()
-                .heightIn(min = 52.dp),
-                alTocar = { detalle159 = !detalle159 }) {
-                Row(Modifier.fillMaxWidth(),
+                               valor: String, color: Color,
+                               unaLinea177: Boolean = false) {
+            // Fase 177: altura y grosor de los contornos
+            // reducidos un cincuenta por ciento (base
+            // 56 a 28 y relleno 11 a 5.5), ajustados a
+            // la letra sin cortar texto ni montos; solo
+            // crece si el texto envuelve a otra linea.
+            Placa43(Modifier.fillMaxWidth(),
+                alTocar = { detalle159 = !detalle159 },
+                alturaMinimaBase177 = 28f,
+                rellenoVerticalBase177 = 5.5f) {
+                if (unaLinea177) {
+                    // Fase 177: historial en una sola
+                    // linea todo el texto, sesiones en la
+                    // misma linea, la letra se achica
+                    // antes que partirse en dos lineas.
+                    Text(nombre + " · " + valor,
+                        color = Crema42, fontSize = 13.sp,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1, softWrap = false,
+                        autoSize = androidx.compose
+                            .foundation.text.TextAutoSize
+                            .StepBased(minFontSize = 7.sp,
+                                maxFontSize = 13.sp),
+                        overflow = androidx.compose.ui
+                            .text.style.TextOverflow.Ellipsis,
+                        modifier = Modifier.fillMaxWidth())
+                } else Row(Modifier.fillMaxWidth(),
                     verticalAlignment =
                         Alignment.CenterVertically) {
                     Text(nombre, color = Crema42,
@@ -883,11 +912,11 @@ fun PanelMaquinaTiempo149(state: UiState, def: AssetDef,
         fila159("HISTORIAL: " + r.disparos +
             " VECES TOCÓ EL PRECIO PARA ENTRAR",
             r.sesionesReales.toString() + " SESIONES",
-            Crema42)
+            Crema42, unaLinea177 = true)
         fila159("HISTORIAL: " + r.noDispararon +
             " VECES NO TOCÓ EL PRECIO PARA ENTRAR",
             r.sesionesReales.toString() + " SESIONES",
-            Crema42)
+            Crema42, unaLinea177 = true)
         fila159("ANÁLISIS: GANADORA",
             MaquinaTiempo149.pct149(r.pctObjetivo),
             Verde43)

@@ -94,8 +94,8 @@ enum class ProveedorIA(
 
 /** Media móvil simple de los últimos [periodo] cierres. */
 fun mediaMovil(cierres: List<Double>, periodo: Int): Double? =
-    if (cierres.size < periodo || periodo <= 0) null
-    else cierres.takeLast(periodo).average()
+    // Fase 177: SMA calcula en Rust con respaldo Kotlin.
+    MotorRust115.sma177(cierres, periodo)
 
 /** Serie EMA completa (fase 115 punto 2: calcula Rust). */
 fun serieEma(cierres: List<Double>, periodo: Int): List<Double> =
@@ -111,16 +111,10 @@ fun rsi(cierres: List<Double>, periodo: Int = 14): Double? =
 data class Macd(val linea: Double, val senal: Double, val histograma: Double)
 
 /** MACD 12/26/9 sobre cierres diarios. */
-fun macd(cierres: List<Double>): Macd? {
-    val rapida = serieEma(cierres, 12)
-    val lenta = serieEma(cierres, 26)
-    if (rapida.isEmpty() || lenta.isEmpty()) return null
-    val desfase = rapida.size - lenta.size
-    val lineaSerie = lenta.indices.map { rapida[it + desfase] - lenta[it] }
-    val senal = serieEma(lineaSerie, 9).lastOrNull() ?: return null
-    val linea = lineaSerie.last()
-    return Macd(linea, senal, linea - senal)
-}
+fun macd(cierres: List<Double>): Macd? =
+    // Fase 177: MACD calcula en Rust con respaldo Kotlin.
+    MotorRust115.macd177(cierres)?.let {
+        Macd(it[0], it[1], it[2]) }
 
 /** Volatilidad: desviación de rendimientos diarios en % (ventana). */
 fun volatilidadPct(cierres: List<Double>, ventana: Int = 30): Double? {

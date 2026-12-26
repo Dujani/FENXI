@@ -160,6 +160,98 @@ pub fn sin_acentos(texto: &str) -> String {
     salida
 }
 
+
+// ---------- Fase 177: indicadores puros en Rust ----------
+// Apartados ya implementados movidos a Rust por ser
+// calculos puros seguros: SMA, MACD, ATR, Bandas de
+// Bollinger y VWAP, misma matematica que el Kotlin
+// anterior y respaldo Kotlin si la libreria no carga.
+
+/// SMA de los ultimos periodo cierres; None sin muestras.
+pub fn sma(cierres: &[f64], periodo: usize) -> Option<f64> {
+    if periodo == 0 || cierres.len() < periodo {
+        return None;
+    }
+    Some(media(&cierres[cierres.len() - periodo..]))
+}
+
+/// MACD 12/26/9: linea, senal e histograma.
+pub fn macd(cierres: &[f64]) -> Option<[f64; 3]> {
+    let rapida = serie_ema(cierres, 12);
+    let lenta = serie_ema(cierres, 26);
+    if rapida.is_empty() || lenta.is_empty() {
+        return None;
+    }
+    let desfase = rapida.len() - lenta.len();
+    let linea_serie: Vec<f64> = lenta
+        .iter()
+        .enumerate()
+        .map(|(i, l)| rapida[i + desfase] - l)
+        .collect();
+    let senal = *serie_ema(&linea_serie, 9).last()?;
+    let linea = *linea_serie.last()?;
+    Some([linea, senal, linea - senal])
+}
+
+/// ATR de Wilder sobre velas reales.
+pub fn atr(maximos: &[f64], minimos: &[f64], cierres: &[f64], periodo: usize) -> Option<f64> {
+    let n = cierres.len().min(maximos.len()).min(minimos.len());
+    if periodo == 0 || n < periodo + 1 {
+        return None;
+    }
+    let rango = |i: usize| {
+        let prev = cierres[i - 1];
+        (maximos[i] - minimos[i])
+            .max((maximos[i] - prev).abs())
+            .max((minimos[i] - prev).abs())
+    };
+    let mut atr: f64 = (1..=periodo).map(rango).sum::<f64>() / periodo as f64;
+    for i in periodo + 1..n {
+        atr = (atr * (periodo as f64 - 1.0) + rango(i)) / periodo as f64;
+    }
+    Some(atr)
+}
+
+/// Bollinger: superior, media, inferior y posicion %.
+pub fn bollinger(cierres: &[f64], periodo: usize, desviaciones: f64) -> Option<[f64; 4]> {
+    if periodo == 0 || cierres.len() < periodo {
+        return None;
+    }
+    let tramo = &cierres[cierres.len() - periodo..];
+    let m = media(tramo);
+    let sd = desviacion(tramo);
+    let superior = m + desviaciones * sd;
+    let inferior = m - desviaciones * sd;
+    let posicion = if superior > inferior {
+        (cierres[cierres.len() - 1] - inferior) / (superior - inferior) * 100.0
+    } else {
+        50.0
+    };
+    Some([superior, m, inferior, posicion])
+}
+
+/// VWAP con volumen real por vela; None sin volumen.
+pub fn vwap(maximos: &[f64], minimos: &[f64], cierres: &[f64], volumenes: &[f64]) -> Option<f64> {
+    let n = cierres
+        .len()
+        .min(maximos.len())
+        .min(minimos.len())
+        .min(volumenes.len());
+    let mut suma = 0.0;
+    let mut total = 0.0;
+    for i in 0..n {
+        if volumenes[i] > 0.0 {
+            suma += (maximos[i] + minimos[i] + cierres[i]) / 3.0 * volumenes[i];
+            total += volumenes[i];
+        }
+    }
+    if total <= 0.0 {
+        None
+    } else {
+        Some(suma / total)
+    }
+}
+
 // ---------- Puente JNI (MotorRust115) ----------
 
 fn leer(env: &JNIEnv<'_>, arr: &JDoubleArray<'_>) -> Vec<f64> {
@@ -273,6 +365,88 @@ pub extern "system" fn Java_com_dujani_fenxi_nucleo_MotorRust115_sinAcentosRust<
     }
 }
 
+
+#[no_mangle]
+pub extern "system" fn Java_com_dujani_fenxi_nucleo_MotorRust115_smaRust(
+    env: JNIEnv,
+    _clase: JClass,
+    cierres: JDoubleArray,
+    periodo: jint,
+) -> jdouble {
+    if periodo <= 0 {
+        return f64::NAN;
+    }
+    sma(&leer(&env, &cierres), periodo as usize).unwrap_or(f64::NAN)
+}
+
+#[no_mangle]
+pub extern "system" fn Java_com_dujani_fenxi_nucleo_MotorRust115_macdRust<'local>(
+    mut env: JNIEnv<'local>,
+    _clase: JClass<'local>,
+    cierres: JDoubleArray<'local>,
+) -> JObject<'local> {
+    match macd(&leer(&env, &cierres)) {
+        Some(v) => escribir(&mut env, &v),
+        None => escribir(&mut env, &[f64::NAN]),
+    }
+}
+
+#[no_mangle]
+pub extern "system" fn Java_com_dujani_fenxi_nucleo_MotorRust115_atrRust(
+    env: JNIEnv,
+    _clase: JClass,
+    maximos: JDoubleArray,
+    minimos: JDoubleArray,
+    cierres: JDoubleArray,
+    periodo: jint,
+) -> jdouble {
+    if periodo <= 0 {
+        return f64::NAN;
+    }
+    atr(
+        &leer(&env, &maximos),
+        &leer(&env, &minimos),
+        &leer(&env, &cierres),
+        periodo as usize,
+    )
+    .unwrap_or(f64::NAN)
+}
+
+#[no_mangle]
+pub extern "system" fn Java_com_dujani_fenxi_nucleo_MotorRust115_bollingerRust<'local>(
+    mut env: JNIEnv<'local>,
+    _clase: JClass<'local>,
+    cierres: JDoubleArray<'local>,
+    periodo: jint,
+    desviaciones: jdouble,
+) -> JObject<'local> {
+    if periodo <= 0 {
+        return escribir(&mut env, &[f64::NAN]);
+    }
+    match bollinger(&leer(&env, &cierres), periodo as usize, desviaciones) {
+        Some(v) => escribir(&mut env, &v),
+        None => escribir(&mut env, &[f64::NAN]),
+    }
+}
+
+#[no_mangle]
+pub extern "system" fn Java_com_dujani_fenxi_nucleo_MotorRust115_vwapRust(
+    env: JNIEnv,
+    _clase: JClass,
+    maximos: JDoubleArray,
+    minimos: JDoubleArray,
+    cierres: JDoubleArray,
+    volumenes: JDoubleArray,
+) -> jdouble {
+    vwap(
+        &leer(&env, &maximos),
+        &leer(&env, &minimos),
+        &leer(&env, &cierres),
+        &leer(&env, &volumenes),
+    )
+    .unwrap_or(f64::NAN)
+}
+
 #[cfg(test)]
 mod pruebas {
     use super::*;
@@ -330,5 +504,25 @@ mod pruebas {
         assert!(!contiene_palabra("bitcoin sube", &["futbol", "yoga"]));
         assert!(contiene_palabra("gol en el minuto 90", &["gol"]));
         assert!(!contiene_palabra("goleada historica", &["gol"]));
+    }
+
+    #[test]
+    fn indicadores_fase177() {
+        let c: Vec<f64> = (1..=60).map(|i| i as f64).collect();
+        assert_eq!(sma(&c, 50), Some(35.5));
+        assert!(sma(&c[..10], 50).is_none());
+        let m = macd(&c).unwrap();
+        assert!((m[2] - (m[0] - m[1])).abs() < 1e-9);
+        assert!(macd(&c[..10]).is_none());
+        let maximos: Vec<f64> = c.iter().map(|x| x + 1.0).collect();
+        let minimos: Vec<f64> = c.iter().map(|x| x - 1.0).collect();
+        assert!((atr(&maximos, &minimos, &c, 14).unwrap() - 2.0).abs() < 1e-9);
+        assert!(atr(&maximos[..5], &minimos[..5], &c[..5], 14).is_none());
+        let b = bollinger(&vec![10.0; 30], 20, 2.0).unwrap();
+        assert_eq!(b, [10.0, 10.0, 10.0, 50.0]);
+        let vol = vec![2.0; 60];
+        let v = vwap(&maximos, &minimos, &c, &vol).unwrap();
+        assert!((v - 30.5).abs() < 1e-9);
+        assert!(vwap(&maximos, &minimos, &c, &vec![0.0; 60]).is_none());
     }
 }

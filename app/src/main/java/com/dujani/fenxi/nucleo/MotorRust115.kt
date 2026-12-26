@@ -35,6 +35,18 @@ object MotorRust115 {
     private external fun contienePalabraRust(
         texto: String, palabrasUnidas: String): Boolean
     private external fun sinAcentosRust(texto: String): String
+    private external fun smaRust(
+        cierres: DoubleArray, periodo: Int): Double
+    private external fun macdRust(
+        cierres: DoubleArray): DoubleArray
+    private external fun atrRust(maximos: DoubleArray,
+        minimos: DoubleArray, cierres: DoubleArray,
+        periodo: Int): Double
+    private external fun bollingerRust(cierres: DoubleArray,
+        periodo: Int, desviaciones: Double): DoubleArray
+    private external fun vwapRust(maximos: DoubleArray,
+        minimos: DoubleArray, cierres: DoubleArray,
+        volumenes: DoubleArray): Double
 
     /** Punto 1: media y desviacion poblacional de una serie. */
     fun mediaDesviacion(valores: List<Double>): Pair<Double, Double> {
@@ -140,6 +152,107 @@ object MotorRust115 {
             texto, palabras.joinToString("\n"))
         // Fase 116: respaldo sin compilar patrones.
         return Patrones116.contieneAlguna(texto, palabras)
+    }
+
+    // Fase 177: apartados ya implementados movidos a
+    // Rust por ser calculos puros seguros (SMA, MACD,
+    // ATR, Bandas de Bollinger y VWAP), misma matematica
+    // y respaldo Kotlin si la libreria no carga; sin
+    // dato suficiente, null declarado, sin inventar.
+
+    /** SMA de los ultimos [periodo] cierres, en Rust. */
+    fun sma177(cierres: List<Double>, periodo: Int): Double? {
+        if (rustActivo) {
+            val r = smaRust(cierres.toDoubleArray(), periodo)
+            return if (r.isNaN()) null else r
+        }
+        if (cierres.size < periodo || periodo <= 0) return null
+        return cierres.takeLast(periodo).average()
+    }
+
+    /** MACD 12/26/9: linea, senal e histograma, en Rust. */
+    fun macd177(cierres: List<Double>): DoubleArray? {
+        if (rustActivo) {
+            val r = macdRust(cierres.toDoubleArray())
+            return if (r.size == 3 && !r[0].isNaN()) r else null
+        }
+        val rapida = serieEma(cierres, 12)
+        val lenta = serieEma(cierres, 26)
+        if (rapida.isEmpty() || lenta.isEmpty()) return null
+        val desfase = rapida.size - lenta.size
+        val lineaSerie = lenta.indices.map {
+            rapida[it + desfase] - lenta[it] }
+        val senal = serieEma(lineaSerie, 9).lastOrNull()
+            ?: return null
+        val linea = lineaSerie.last()
+        return doubleArrayOf(linea, senal, linea - senal)
+    }
+
+    /** ATR de Wilder sobre velas reales, en Rust. */
+    fun atr177(maximos: List<Double>, minimos: List<Double>,
+               cierres: List<Double>, periodo: Int): Double? {
+        if (rustActivo) {
+            val r = atrRust(maximos.toDoubleArray(),
+                minimos.toDoubleArray(),
+                cierres.toDoubleArray(), periodo)
+            return if (r.isNaN()) null else r
+        }
+        if (cierres.size < periodo + 1 || periodo <= 0)
+            return null
+        fun rango(i: Int): Double {
+            val prev = cierres[i - 1]
+            return maxOf(maximos[i] - minimos[i],
+                maxOf(kotlin.math.abs(maximos[i] - prev),
+                    kotlin.math.abs(minimos[i] - prev)))
+        }
+        var atr = (1..periodo).sumOf { rango(it) } / periodo
+        for (i in periodo + 1 until cierres.size)
+            atr = (atr * (periodo - 1) + rango(i)) / periodo
+        return atr
+    }
+
+    /** Bollinger: superior, media, inferior, posicion %. */
+    fun bollinger177(cierres: List<Double>, periodo: Int,
+                     desviaciones: Double): DoubleArray? {
+        if (rustActivo) {
+            val r = bollingerRust(cierres.toDoubleArray(),
+                periodo, desviaciones)
+            return if (r.size == 4 && !r[0].isNaN()) r else null
+        }
+        if (cierres.size < periodo || periodo <= 0) return null
+        val tramo = cierres.takeLast(periodo)
+        val media = tramo.average()
+        val sd = sqrt(tramo.sumOf {
+            (it - media) * (it - media) } / periodo)
+        val superior = media + desviaciones * sd
+        val inferior = media - desviaciones * sd
+        val posicion = if (superior > inferior)
+            (cierres.last() - inferior) /
+                (superior - inferior) * 100 else 50.0
+        return doubleArrayOf(superior, media, inferior,
+            posicion)
+    }
+
+    /** VWAP con volumen real por vela, en Rust. */
+    fun vwap177(maximos: List<Double>, minimos: List<Double>,
+                cierres: List<Double>,
+                volumenes: List<Double>): Double? {
+        if (rustActivo) {
+            val r = vwapRust(maximos.toDoubleArray(),
+                minimos.toDoubleArray(),
+                cierres.toDoubleArray(),
+                volumenes.toDoubleArray())
+            return if (r.isNaN()) null else r
+        }
+        var suma = 0.0; var total = 0.0
+        for (i in cierres.indices) {
+            if (volumenes.getOrElse(i) { 0.0 } > 0) {
+                suma += (maximos[i] + minimos[i] +
+                    cierres[i]) / 3 * volumenes[i]
+                total += volumenes[i]
+            }
+        }
+        return if (total <= 0) null else suma / total
     }
 
     /** Punto 3: minusculas sin acentos para noticias, en Rust. */

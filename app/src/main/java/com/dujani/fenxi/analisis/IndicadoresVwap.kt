@@ -62,14 +62,12 @@ fun nivelSensibilidad56(umbral: Double): String = when {
 /** Fase 82: VWAP real = suma(precio tipico x volumen) /
  *  suma(volumen), solo velas con volumen real de la fuente
  *  (Kraken/Yahoo). Null honesto si ninguna vela trae volumen. */
-fun vwap82(velas: List<Vela>): Double? {
-    val conVolumen = velas.filter { it.volumen > 0 }
-    val total = conVolumen.sumOf { it.volumen }
-    if (conVolumen.isEmpty() || total <= 0) return null
-    return conVolumen.sumOf {
-        (it.maximo + it.minimo + it.cierre) / 3 * it.volumen
-    } / total
-}
+fun vwap82(velas: List<Vela>): Double? =
+    // Fase 177: VWAP calcula en Rust por dentro con
+    // respaldo Kotlin de la misma matematica.
+    com.dujani.fenxi.nucleo.MotorRust115.vwap177(
+        velas.map { it.maximo }, velas.map { it.minimo },
+        velas.map { it.cierre }, velas.map { it.volumen })
 
 /** Fase 83: fuente candidata con volumen real para VWAP.
  *  descripcion y unidad se declaran en pantalla: la fuente
@@ -152,18 +150,11 @@ fun textoSinVolumen83(def: AssetDef): String = when {
 }
 
 /** ATR: rango verdadero medio de Wilder sobre velas reales. */
-fun atr56(velas: List<Vela>, periodo: Int = 14): Double? {
-    if (velas.size < periodo + 1) return null
-    fun rango(i: Int): Double {
-        val v = velas[i]; val cierrePrev = velas[i - 1].cierre
-        return max(v.maximo - v.minimo,
-            max(abs(v.maximo - cierrePrev), abs(v.minimo - cierrePrev)))
-    }
-    var atr = (1..periodo).sumOf { rango(it) } / periodo
-    for (i in periodo + 1 until velas.size)
-        atr = (atr * (periodo - 1) + rango(i)) / periodo
-    return atr
-}
+fun atr56(velas: List<Vela>, periodo: Int = 14): Double? =
+    // Fase 177: ATR de Wilder en Rust con respaldo Kotlin.
+    com.dujani.fenxi.nucleo.MotorRust115.atr177(
+        velas.map { it.maximo }, velas.map { it.minimo },
+        velas.map { it.cierre }, periodo)
 
 data class Bollinger56(val superior: Double, val media: Double,
                        val inferior: Double, val posicionPct: Double)
@@ -171,19 +162,11 @@ data class Bollinger56(val superior: Double, val media: Double,
 /** BB: Bandas de Bollinger 20, 2 desviaciones, sobre cierres reales.
  *  posicionPct: 0 = banda inferior, 100 = banda superior. */
 fun bollinger56(cierres: List<Double>, periodo: Int = 20,
-                desviaciones: Double = 2.0): Bollinger56? {
-    if (cierres.size < periodo) return null
-    val tramo = cierres.takeLast(periodo)
-    val media = tramo.average()
-    val varianza = tramo.sumOf { (it - media) * (it - media) } / periodo
-    val sd = sqrt(varianza)
-    val superior = media + desviaciones * sd
-    val inferior = media - desviaciones * sd
-    val ultimo = cierres.last()
-    val posicion = if (superior > inferior)
-        (ultimo - inferior) / (superior - inferior) * 100 else 50.0
-    return Bollinger56(superior, media, inferior, posicion)
-}
+                desviaciones: Double = 2.0): Bollinger56? =
+    // Fase 177: Bandas de Bollinger en Rust con respaldo.
+    com.dujani.fenxi.nucleo.MotorRust115.bollinger177(
+        cierres, periodo, desviaciones)?.let {
+        Bollinger56(it[0], it[1], it[2], it[3]) }
 
 @Composable
 private fun FilaIndicador56(nombre: String, valor: String,
@@ -205,25 +188,49 @@ private fun FilaIndicador56(nombre: String, valor: String,
 fun PanelIndicadores56(state: UiState, def: AssetDef, serie: List<Double>,
                        incluirAlgoritmos173: Boolean = true) {
     val q = state.quotes[def.id]
-    val precio = q?.precio ?: serie.lastOrNull()
-    val rsiV = rsi(serie)
-    val macdV = macd(serie)
-    val atrV = q?.velas?.let { atr56(it) }
-    val emaV = ema(serie, 21)
-    val periodoSma = if (serie.size >= 50) 50 else 20
-    val smaV = mediaMovil(serie, periodoSma)
-    val bbV = bollinger56(serie)
+    // Fase 177: causa del SIN DATO en COIN y otros
+    // activos no seguidos: los indicadores usaban solo
+    // la serie guardada de cierres, que puede venir
+    // vacia aunque la grafica ya descargo velas reales
+    // de la temporalidad. Ahora, si la serie no alcanza
+    // para SMA 50, se descargan de inmediato las velas
+    // reales de la temporalidad elegida (la misma de la
+    // grafica) y los siete indicadores calculan de esos
+    // cierres y velas; sin respuesta se declara SIN
+    // DATO con el motivo, sin inventar.
+    val temporalidad177 = TemporalidadPersistente143.actual
+    var velas177 by remember(def.id, temporalidad177) {
+        mutableStateOf<List<Vela>>(emptyList()) }
+    LaunchedEffect(def.id, temporalidad177, serie.size) {
+        if (serie.size < 50 && velas177.size < 50)
+            velas177 = runCatching {
+                Red.velasTemporalidad(def, temporalidad177)
+            }.getOrDefault(emptyList())
+    }
+    val serie177 = if (serie.size >= 50) serie
+        else velas177.map { it.cierre }
+            .takeIf { it.size > serie.size } ?: serie
+    val velasInd177 = q?.velas?.takeIf { it.size >= 15 }
+        ?: velas177
+    val precio = q?.precio ?: serie177.lastOrNull()
+    val rsiV = rsi(serie177)
+    val macdV = macd(serie177)
+    val atrV = atr56(velasInd177)
+    val emaV = ema(serie177, 21)
+    val periodoSma = if (serie177.size >= 50) 50 else 20
+    val smaV = mediaMovil(serie177, periodoSma)
+    val bbV = bollinger56(serie177)
     fun dinero(v: Double?) = v?.let {
         formatoPrecio(it, def.decimales.coerceAtMost(2))
     } ?: "SIN DATO"
     fun fraccionPrecio(v: Double?): Float =
         if (v == null || precio == null || precio == 0.0) 0f
         else (v / precio).toFloat().coerceIn(0f, 1f)
-    // Fase 173: los siete indicadores abajo de la
-    // grafica y FUERA de contorno (sin placa que los
-    // encierre), nombre completo y valor real de la
-    // serie/velas; los algoritmos ya no van dentro de
-    // este bloque en Detalle de Activo.
+    // Fase 177: todo, todo, todo lo que es RSI, MACD,
+    // ATR, EMA, SMA, BB y VWAP, nombre completo y valor
+    // real, dentro de su propio contorno de indicadores
+    // ajustado a la letra y la fuente, sin cortar.
+    Placa43(Modifier.fillMaxWidth()) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Etiqueta43("INDICADORES · NOMBRE COMPLETO Y VALOR REAL", Ambar41, 13)
         FilaIndicador56("RSI · ÍNDICE DE FUERZA RELATIVA",
@@ -261,7 +268,7 @@ fun PanelIndicadores56(state: UiState, def: AssetDef, serie: List<Double>,
         // Dujani elija y se declara la fuente usada. Si
         // ninguna responde con volumen, se declara sin
         // volumen propio, sin inventar.
-        val vwapPropio = q?.velas?.let { vwap82(it) }
+        val vwapPropio = vwap82(velasInd177)
         var vwapAuto by remember(def.id) {
             mutableStateOf<Pair<Double, FuenteVwap83>?>(null) }
         LaunchedEffect(def.id, vwapPropio == null) {
@@ -304,6 +311,7 @@ fun PanelIndicadores56(state: UiState, def: AssetDef, serie: List<Double>,
         // Activo van una sola vez en el consenso de
         // Analisis IA, no dentro de los indicadores.
         if (incluirAlgoritmos173)
-            PanelAlgoritmos31(state, def, serie)
+            PanelAlgoritmos31(state, def, serie177)
+    }
     }
 }
