@@ -55,7 +55,8 @@ class Fase173Test {
 
     @Test fun indicadoresYBotonesFueraDeContorno() {
         val ind = leer("analisis/IndicadoresVwap.kt")
-        assertTrue(ind.contains("FUERA de contorno"))
+        // Fase 177: indicadores dentro de su propio contorno.
+        assertTrue(ind.contains("dentro de su propio contorno"))
         assertTrue(ind.contains("incluirAlgoritmos173"))
         assertTrue(ind.contains(
             "RSI · ÍNDICE DE FUERZA RELATIVA"))

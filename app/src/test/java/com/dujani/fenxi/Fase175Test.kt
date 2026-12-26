@@ -12,7 +12,8 @@ class Fase175Test {
 
     @Test fun anacroniaBotonesUniformes() {
         val maq = leer("analisis/MaquinaTiempo149.kt")
-        assertTrue(maq.contains("heightIn(min = 52.dp)"))
+        // Fase 177: contornos a la mitad de altura.
+        assertTrue(maq.contains("alturaMinimaBase177 = 28f"))
         assertTrue(maq.contains("ARRIESGAS: GANAS"))
         assertTrue(maq.contains("ARRIESGAS: PIERDES"))
         assertTrue(maq.contains("VECES TOCÓ EL PRECIO"))
@@ -29,8 +30,9 @@ class Fase175Test {
 
     @Test fun evidenciaOcultaYAnacroniaFuera() {
         val graf = leer("diseno/PrimitivasPantallasUi.kt")
-        assertTrue(graf.contains(
-            "TOCA PARA EL DETALLE DE FUENTES"))
+        // Fase 177: ese texto va oculto, detalle al tocar.
+        assertFalse(graf.contains(
+            "\"▸ TOCA PARA EL DETALLE DE FUENTES \""))
         assertTrue(graf.contains(
             "ANACRONIA ya no va dentro del"))
         // La grafica ya no encierra la maquina.

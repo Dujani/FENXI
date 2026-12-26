@@ -10,7 +10,8 @@ class Fase164Test {
         val a = File("src/main/java/com/dujani/fenxi/" +
             "analisis/Algoritmos31.kt").readText()
         assertTrue(a.contains("tarjeta visual corta"))
-        assertTrue(a.contains("TOCA PARA EL DETALLE DE FONDOS"))
+        // Fase 177: ese texto va oculto, detalle al tocar.
+        assertFalse(a.contains("TOCA PARA EL DETALLE DE FONDOS"))
         val m = File("src/main/java/com/dujani/fenxi/" +
             "analisis/MaquinaTiempo149.kt").readText()
         assertTrue(m.contains("FALTA TRAER HISTÓRICO"))
