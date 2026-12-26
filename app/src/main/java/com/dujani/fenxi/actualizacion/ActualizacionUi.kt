@@ -271,7 +271,7 @@ fun AvisoActualizacion(seccion: String, irActualizacion: () -> Unit = {}) {
                 if (rel.notas.isNotBlank()) {
                     Spacer(Modifier.height(6.dp))
                     Etiqueta43("NOVEDADES", Ambar41, 11)
-                    Text(rel.notas.take(600).uppercase(), color = Crema42,
+                    Text(novedadesLimpias176(rel.notas).take(1200).uppercase(), color = Crema42,
                         fontSize = 12.sp,
                         modifier = Modifier.heightIn(max = VentanaActualizacionCore.novedadesAltoMaxDp.dp)
                             .verticalScroll(rememberScrollState()))

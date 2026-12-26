@@ -43,6 +43,59 @@ data class ReleaseRepo(
     val urlPagina: String
 )
 
+
+/**
+ * Fase 176: novedades siempre en texto español limpio.
+ * GitHub entrega las notas del Atom como HTML escapado;
+ * antes se quitaban primero las etiquetas reales y
+ * después se desescapaba, así que CODE, BR, P y H2
+ * aparecían escritos en el diálogo. Ahora se desescapa
+ * primero, se convierten saltos y párrafos, se quitan
+ * HTML y marcas Markdown y se retiran la rama interna
+ * y la frase antigua de trabajo solo local.
+ */
+fun novedadesLimpias176(bruto: String): String {
+    var t = bruto
+    repeat(3) {
+        t = t.replace("&lt;", "<").replace("&gt;", ">")
+            .replace("&quot;", "\"")
+            .replace("&#39;", "'").replace("&apos;", "'")
+            .replace("&nbsp;", " ")
+            .replace(Regex("&#(\\d+);")) { m ->
+                m.groupValues[1].toIntOrNull()
+                    ?.toChar()?.toString() ?: " "
+            }
+            .replace("&amp;", "&")
+    }
+    t = t.replace(Regex("(?i)<br\\s*/?>"), "\n")
+        .replace(Regex("(?i)</(p|h[1-6]|li|div)>"), "\n")
+        .replace(Regex("(?i)<li[^>]*>"), "\n• ")
+        .replace(Regex("<[^>]+>"), " ")
+    t = t.replace(Regex("!\\[([^]]*)]\\([^)]*\\)"), "$1")
+        .replace(Regex("\\[([^]]+)]\\([^)]*\\)"), "$1")
+        .replace(Regex("(?m)^\\s{0,3}#{1,6}\\s*"), "")
+        .replace("**", "").replace("__", "")
+        .replace("`", "")
+    t = t.replace(Regex(
+        "fase\\d+-[a-z0-9-]+\\s+desde la fase\\s*\\d+\\.?",
+        RegexOption.IGNORE_CASE), " ")
+        .replace(Regex(
+            "Solo local:.*?nada instalado\\.?",
+            setOf(RegexOption.IGNORE_CASE,
+                RegexOption.DOT_MATCHES_ALL)), " ")
+    val lineas = t.lines().map {
+        it.replace(Regex("\\s+"), " ").trim()
+    }.filter { linea ->
+        linea.isNotBlank() &&
+            !linea.contains("Solo local:", true) &&
+            !linea.contains("sin push, sin publicar", true) &&
+            !Regex("^fase\\d+-[a-z0-9-]+ desde la fase",
+                RegexOption.IGNORE_CASE)
+                .containsMatchIn(linea)
+    }
+    return lineas.joinToString("\n").trim()
+}
+
 sealed interface ResultadoActualizacion {
     data class Nueva(val release: ReleaseRepo) : ResultadoActualizacion
     data class AlDia(val etiquetaUltima: String?) : ResultadoActualizacion
@@ -87,7 +140,7 @@ fun parsearRelease(json: String): ReleaseRepo? {
         return ReleaseRepo(
             etiqueta = etiqueta,
             nombre = o.optString("name").ifBlank { etiqueta },
-            notas = o.optString("body"),
+            notas = novedadesLimpias176(o.optString("body")),
             urlApk = url,
             nombreApk = nombre,
             tamanoBytes = a.optLong("size", 0L),
@@ -116,11 +169,8 @@ fun decidirActualizacion(versionActual: String, release: ReleaseRepo?): Resultad
 
 data class EntradaAtom(val etiqueta: String, val titulo: String, val notas: String, val urlPagina: String)
 
-private fun desescaparXml(t: String): String = t
-    .replace(Regex("<[^>]+>"), " ")
-    .replace("&lt;", "<").replace("&gt;", ">").replace("&quot;", "\"")
-    .replace("&#39;", "'").replace("&apos;", "'").replace("&amp;", "&")
-    .replace(Regex("\\s+"), " ").trim()
+private fun desescaparXml(t: String): String =
+    novedadesLimpias176(t).replace(Regex("\s+"), " ").trim()
 
 /** Parsea releases.atom; la etiqueta sale del enlace /releases/tag/<tag>. */
 fun parsearAtomReleases(xml: String): List<EntradaAtom> =
@@ -132,7 +182,7 @@ fun parsearAtomReleases(xml: String): List<EntradaAtom> =
         EntradaAtom(
             etiqueta = java.net.URLDecoder.decode(enlace.groupValues[2], "UTF-8"),
             titulo = desescaparXml(titulo),
-            notas = desescaparXml(notas),
+            notas = novedadesLimpias176(notas),
             urlPagina = enlace.groupValues[1]
         )
     }.toList()
@@ -150,7 +200,9 @@ fun parsearUpdateJson(json: String, entrada: EntradaAtom? = null): ReleaseRepo? 
         o.optString("version").takeIf { it.isNotBlank() }
             ?.let { if (it.startsWith("v")) it else "v$it" } ?: ""
     }.ifBlank { entrada?.etiqueta ?: return null }
-    val notas = o.optString("notes").ifBlank { o.optString("body") }.ifBlank { entrada?.notas ?: "" }
+    val notas = novedadesLimpias176(
+        o.optString("notes").ifBlank { o.optString("body") }
+            .ifBlank { entrada?.notas ?: "" })
     val nombre = o.optString("name").ifBlank { entrada?.titulo ?: etiqueta }
     val pagina = o.optString("html_url").ifBlank { entrada?.urlPagina ?: "" }
     fun repo(nombreApk: String, url: String, tamano: Long, sha: String?) =

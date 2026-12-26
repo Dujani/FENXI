@@ -732,8 +732,6 @@ object FuentesExternas148 {
             if (puntuacion != null &&
                 abs(puntuacion) >= 1.0) {
                 val compra = puntuacion > 0
-                val fuentes = aportes.joinToString("+") {
-                    it.fuente }
                 senales += BotonesFlotantes130
                     .SenalExterna130(
                     if (compra) BotonesFlotantes130.Tipo
@@ -747,7 +745,7 @@ object FuentesExternas148 {
                         "%.2f".format(Locale.US, puntuacion) +
                         " umbral |1,00|: " +
                         detallesDeriv.joinToString(" + "),
-                    "$fuentes puntuacion " +
+                    "Puntuación " +
                         "%.2f".format(Locale.US, puntuacion) +
                         " probable · hace 0 s")
             }

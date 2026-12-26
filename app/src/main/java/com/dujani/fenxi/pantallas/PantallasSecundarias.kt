@@ -1091,7 +1091,7 @@ import kotlin.math.sin
         Placa43(Modifier.fillMaxWidth()) { Column {
             Etiqueta43("NOVEDADES DE LA VERSIÓN NUEVA")
             Text(if (rel != null && rel.notas.isNotBlank())
-                    rel.notas.take(600).uppercase()
+                    novedadesLimpias176(rel.notas).take(1200).uppercase()
                  else "CUANDO HAYA UNA RELEASE NUEVA, AQUI VAN SUS NOVEDADES REALES DEL REPOSITORIO.",
                 color = Crema42, fontSize = 14.sp)
         } }
