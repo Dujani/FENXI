@@ -853,16 +853,15 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
             Grafico43(q?.serie?.takeIf { it.size >= 2 } ?: serie,
                 velas = true, def = def, precioActual = q?.precio, estado = state)
         } }
-        // Fase 82: Analisis IA debajo del grafico pero fuera
-        // de su contorno, encima de Max/Min 24H.
-        val senal = senalIA39(def, q)
-        Placa43(Modifier.fillMaxWidth(), alTocar = { nav.ir("005") }) { Column {
-            Row { Icon(Icons.Filled.Psychology, null, tint = Ambar41)
-                Spacer(Modifier.width(8.dp)); Etiqueta43("ANÁLISIS IA") }
-            Text(senal?.let { resumenSenal43(it) } ?: "Sin cotización para analizar este activo.",
-                color = Crema42, fontSize = 15.sp)
-            AnalisisIa10_95(state, def)
-        } }
+        // Fase 173: abajo de la grafica, fuera de su
+        // contorno, los siete indicadores RSI, MACD,
+        // ATR, EMA 21, SMA 50, BB y VWAP con nombre
+        // completo y valor real; debajo de los
+        // indicadores, fuera de contorno, los botones
+        // MAX 24H, MIN 24H, VOLUMEN y VARIACION 1H,
+        // cada uno con su propio boton.
+        PanelIndicadores56(state, def, serie,
+            incluirAlgoritmos173 = false)
         Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
             Dato43("MÁX 24 H", q?.velas?.maxOfOrNull { it.maximo }
                 ?.let { formatoPrecio(it, 0) } ?: "SIN DATO", Modifier.weight(1f))
@@ -875,7 +874,14 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
             Dato43("VARIACIÓN 1 H", q?.variacion1h?.let { formatoVariacion(it) }
                 ?: "SIN DATO", Modifier.weight(1f))
         }
-        PanelIndicadores56(state, def, serie)
+        val senal = senalIA39(def, q)
+        Placa43(Modifier.fillMaxWidth(), alTocar = { nav.ir("005") }) { Column {
+            Row { Icon(Icons.Filled.Psychology, null, tint = Ambar41)
+                Spacer(Modifier.width(8.dp)); Etiqueta43("ANÁLISIS IA") }
+            Text(senal?.let { resumenSenal43(it) } ?: "Sin cotización para analizar este activo.",
+                color = Crema42, fontSize = 15.sp)
+            AnalisisIa10_95(state, def)
+        } }
         // Fase 158: el apartado Resultados oficiales
         // SEC XBRL completo se quito de Detalle de
         // Activo porque ya esta en Noticias como

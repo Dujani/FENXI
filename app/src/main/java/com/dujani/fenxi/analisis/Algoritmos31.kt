@@ -1110,8 +1110,10 @@ fun PanelAlgoritmos31(state: UiState, def: AssetDef,
     }
     if (calculado92 == null) {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Etiqueta43("IA UNIVERSAL · 50 ALGORITMOS · TODO EL MERCADO",
-                Ambar41, 13)
+            // Fase 173: ocultos IA UNIVERSAL 50, el conteo
+            // 49/50 y RESUMEN NOTICIA de esta cabecera; la
+            // informacion sigue dentro (consenso, familias
+            // y resumen noticia en Analisis IA).
             Text("CALCULANDO EN SEGUNDO PLANO CON DATOS REALES… " +
                 "LA PANTALLA SIGUE RESPONDIENDO",
                 color = Suave43, fontSize = 11.sp)
@@ -1123,24 +1125,13 @@ fun PanelAlgoritmos31(state: UiState, def: AssetDef,
     val ap = calculado92.second
     val conDato = resultados.count { it.puntuacion != null }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Etiqueta43("IA UNIVERSAL · 50 ALGORITMOS · TODO EL MERCADO",
-            Ambar41, 13)
-        Text("$conDato/50 CON DATO REAL · MODELOS LIGEROS " +
-            "ENTRENADOS EN EL TELÉFONO CON LA SERIE REAL",
-            color = Suave43, fontSize = 11.sp)
-        // Fase 101: resumen de la noticia del activo debajo
-        // de IA UNIVERSAL 50 ALGORITMOS.
-        val noticia101 = noticiasActivo.firstOrNull()
-        Text(if (noticia101 == null)
-                "RESUMEN NOTICIA DEL ACTIVO: SIN NOTICIA REAL " +
-                "DE " + def.simbolo + " TODAVÍA, NO SE INVENTA"
-            else "RESUMEN NOTICIA DEL ACTIVO: " +
-                noticia101.titulo.uppercase() + " · TONO " +
-                noticia101.tono.uppercase() + " · " +
-                noticia101.estado.etiqueta.uppercase() + " · " +
-                noticiasActivo.size + " NOTICIA(S) DEL ACTIVO",
-            color = Crema42, fontSize = 11.sp,
-            fontWeight = FontWeight.Bold)
+        // Fase 173: ocultos IA UNIVERSAL · 50 ALGORITMOS,
+        // el conteo con dato real y RESUMEN NOTICIA de
+        // esta cabecera, sin quitar la informacion: el
+        // conteo y cada voto van dentro del consenso y
+        // las familias, y el resumen de la noticia del
+        // activo va dentro de Analisis IA.
+        @Suppress("UNUSED_VARIABLE") val conteo173 = conDato
         // Fase 128: indicadores visibles de la grafica
         // votando y complementandose con los 31 algoritmos
         // de mercado, los algoritmos internos y de noticias
@@ -1156,6 +1147,34 @@ fun PanelAlgoritmos31(state: UiState, def: AssetDef,
             it.assetId == def.id &&
                 System.currentTimeMillis() - it.generadoEn <
                     2L * 3600_000 }
+        // Fase 173: IA DISPONIBLE responde con dato real
+        // o motivo exacto, sin PRÓXIMAMENTE generico. Sin
+        // analisis reciente guardado, la IA local de la
+        // app calcula ahora el sesgo de este activo con
+        // precio, variacion 24 h y tendencia de la serie
+        // real (senalIA39, como ya hacia miedo/codicia
+        // propio en fase 147); solo sin cotizacion real
+        // queda sin dato y se dice exactamente por que.
+        val senalLocal173 = senalIA39(def,
+            state.quotes[def.id])
+        val iaPuntuacion173 = ia128?.puntuacion?.toDouble()
+            ?: senalLocal173?.let {
+                (if (it.alcista) 1.0 else -1.0) * it.fuerza }
+        val iaDetalle173 = ia128?.let {
+                it.proveedor + " · " + it.modelo + " · " +
+                    it.sesgo }
+            ?: senalLocal173?.let {
+                "IA LOCAL DE LA APP · SESGO " +
+                    (if (it.alcista) "ALCISTA" else "BAJISTA") +
+                    " · CONFIANZA " + it.confianza +
+                    " % · FUERZA " + it.fuerza +
+                    " · CALCULADA AHORA DE PRECIO, " +
+                    "VARIACION 24 H Y TENDENCIA REAL DE " +
+                    def.simbolo }
+            ?: ("SIN COTIZACION REAL DE " + def.simbolo +
+                " TODAVIA: LA IA LOCAL NO PUEDE CALCULAR " +
+                "SESGO SIN PRECIO NI SERIE; ESPERA A QUE " +
+                "LA FUENTE RESPONDA O ABRE LA GRAFICA")
         val impactoMax128 = noticiasActivo.maxOfOrNull {
             NoticiasImpacto92.impacto10(it) }
         val complemento128 = Complemento128.calcular(
@@ -1167,10 +1186,8 @@ fun PanelAlgoritmos31(state: UiState, def: AssetDef,
             else noticiasActivo.size.toString() +
                 " NOTICIA(S) DEL ACTIVO · IMPACTO MÁX " +
                 "%.1f/10".format(impactoMax128 ?: 0.0),
-            iaPuntuacion = ia128?.puntuacion?.toDouble(),
-            iaDetalle = ia128?.let {
-                it.proveedor + " · " + it.modelo + " · " +
-                    it.sesgo } ?: "",
+            iaPuntuacion = iaPuntuacion173,
+            iaDetalle = iaDetalle173,
             aprendizaje = calculado92.third.map { it.second },
             miedoCodicia = state.miedoCodicia?.valor)
         // Fase 157: tarjeta unica de consenso final y
@@ -1215,18 +1232,24 @@ fun PanelAlgoritmos31(state: UiState, def: AssetDef,
                     .toFloat(),
                 complemento128.consenso?.let { it >= 0 })
             @Composable fun renglon(nombre: String,
-                                   valor: String) {
+                                   valor: String,
+                                   faltante173: Boolean = false) {
                 Row(verticalAlignment =
                     Alignment.CenterVertically) {
                     Text(nombre, color = Suave43,
                         fontSize = 12.sp,
                         modifier = Modifier.weight(1f))
+                    // Fase 173: sin dato se muestra el
+                    // motivo exacto en rojo, no un
+                    // PRÓXIMAMENTE generico.
                     Text(valor, color = when {
-                            valor.startsWith("PRÓXIMAMENTE") ->
+                            faltante173 ||
+                                valor.startsWith("PRÓXIMAMENTE") ->
                                 Rojo43
                             else -> Crema42 },
                         fontSize = 12.sp,
-                        fontWeight = FontWeight.ExtraBold)
+                        fontWeight = FontWeight.ExtraBold,
+                        modifier = Modifier.weight(1f))
                 }
             }
             if (desglose171) {
@@ -1268,7 +1291,8 @@ fun PanelAlgoritmos31(state: UiState, def: AssetDef,
                     "/" + grupo.total,
                     grupo.puntuacion?.let {
                         "%+.0f".format(it) }
-                        ?: "PRÓXIMAMENTE · SIN DATO REAL")
+                        ?: grupo.detalle.uppercase(),
+                    faltante173 = grupo.puntuacion == null)
             }
             if (complemento128.faltantes.isNotEmpty())
                 Text("FALTANTES: " +
@@ -1278,18 +1302,93 @@ fun PanelAlgoritmos31(state: UiState, def: AssetDef,
                     fontWeight = FontWeight.Bold)
             }
         } }
+        // Fase 173: APRENDIZAJE Y MEMORIA aprende y
+        // guarda la verdad o dice el motivo exacto, sin
+        // quedarse en 0/5 con PRÓXIMAMENTE generico:
+        // casos cerrados guardados (alertas con
+        // seguimiento e historial IA evaluados a 24 h
+        // con precio real), casos parecidos KNN ya
+        // calculados, ultimo resultado real de la
+        // maquina del tiempo guardado por simbolo y
+        // walk-forward de ventanas temporales reales.
+        // Sin casos cerrados ni sesiones se declara el
+        // conteo guardado y que falta para aprender.
+        val casos173 = casosDesdeAlertas(state.alertas,
+                state.seguimientos) { id ->
+                state.quotes[id]?.let { def.simbolo }
+                    ?: id.uppercase() } +
+            casosDesdeIA(state.iaHistorial, state.quotes,
+                System.currentTimeMillis())
+        val resumenCasos173 = resumirCasos(casos173)
+        val maquina173 = MaquinaTiempo149
+            .ultimoResultado173(def.simbolo)
+        val dirMaquina173 = if (maquina173?.alcista == false)
+            -1.0 else 1.0
+        val memoria173 = listOf(
+            Triple("Aprendizaje de pesos y calibración · " +
+                resumenCasos173.cerrados +
+                " caso(s) cerrado(s) guardado(s) · " +
+                state.ajustesAprendizaje.size +
+                " ajuste(s) guardado(s)",
+                resumenCasos173.precisionPct?.let {
+                    (it - 50) * 2 },
+                "SIN CASOS CERRADOS REALES TODAVIA: " +
+                    resumenCasos173.total +
+                    " CASO(S) GUARDADO(S), 0 CERRADOS; SE " +
+                    "APRENDE CUANDO UN CASO CUMPLA SU " +
+                    "SEGUIMIENTO O 24 H CON PRECIO REAL"),
+            Triple("Casos parecidos · " + ap.casosParecidos,
+                resultados.getOrNull(30)?.puntuacion,
+                (resultados.getOrNull(30)?.motivoSinDato
+                    ?: "FALTAN VELAS") +
+                    ": KNN NECESITA SERIE REAL LARGA DE " +
+                    def.simbolo),
+            Triple("Máquina del tiempo entrada/objetivo/stop" +
+                (maquina173?.let { " · " +
+                    it.sesionesReales +
+                    " sesiones reales · objetivo " +
+                    MaquinaTiempo149.pct149(it.pctObjetivo) +
+                    " · stop " +
+                    MaquinaTiempo149.pct149(it.pctStop) }
+                    ?: ""),
+                maquina173?.let { dirMaquina173 *
+                    (it.pctObjetivo - it.pctStop)
+                        .coerceIn(-100.0, 100.0) },
+                "SIN SESIONES REALES EVALUADAS TODAVIA " +
+                    "PARA " + def.simbolo +
+                    " EN ESTA TEMPORALIDAD; SE GUARDA AL " +
+                    "CALCULAR ANACRONIA CON VELAS REALES"),
+            Triple("Historial real de la regla" +
+                (maquina173?.rPromedio?.let { " · R medio " +
+                    "%+.2fR".format(it) } ?: ""),
+                maquina173?.rPromedio?.let {
+                    (dirMaquina173 * it * 50)
+                        .coerceIn(-100.0, 100.0) },
+                "SIN HISTORIAL REAL DE LA REGLA TODAVIA " +
+                    "PARA " + def.simbolo +
+                    ": NINGUNA SESION ANTERIOR TOCO LA " +
+                    "ENTRADA O AUN NO SE CALCULA"),
+            Triple("Aprendizaje por temporalidad · " +
+                "ventanas temporales reales (walk-forward, " +
+                "misma evidencia declarada)",
+                resultados.getOrNull(8)?.puntuacion,
+                (resultados.getOrNull(8)?.motivoSinDato
+                    ?: "FALTAN VELAS") +
+                    ": WALK-FORWARD NECESITA SERIE REAL " +
+                    "LARGA DE " + def.simbolo))
         PanelFamilias157(Familias157.votar(
             resultados = resultados,
             indicadores = votoInd128.componentes,
             avanzados = calculado92.third,
-            ia = ia128?.puntuacion?.toDouble(),
+            ia = iaPuntuacion173,
             noticias = impacto(false),
-            miedo = state.miedoCodicia?.valor))
-        // Fase 149: maquina del tiempo complementada con
-        // este mismo consenso, sin contar dos veces.
-        PanelMaquinaTiempo149(state, def,
-            complemento = complemento128,
-            velasCrudas = velas)
+            miedo = state.miedoCodicia?.valor,
+            iaMotivo173 = iaDetalle173,
+            memoria173 = memoria173))
+        // Fase 173: quitada ANACRONIA de abajo de
+        // APRENDIZAJE Y MEMORIA, sin quitar el
+        // aprendizaje: la maquina del tiempo ya no se
+        // repite tras las familias en este panel.
         Text("HIPÓTESIS UNIFICADA DE LOS ALGORITMOS CON " +
             "DATOS REALES, NO RECOMENDACIÓN DE COMPRA NI VENTA",
             color = Suave43, fontSize = 11.sp)

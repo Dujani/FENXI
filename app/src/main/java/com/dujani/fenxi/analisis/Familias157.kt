@@ -156,7 +156,14 @@ object Familias157 {
         indicadores: Map<String, Double?>,
         avanzados: List<Pair<String, Double?>>,
         ia: Double?, noticias: Double?,
-        miedo: Int?
+        miedo: Int?,
+        // Fase 173: motivo exacto de IA disponible y
+        // las cinco entradas reales de aprendizaje y
+        // memoria (verdad guardada o motivo exacto).
+        iaMotivo173: String =
+            "SIN ANÁLISIS IA RECIENTE DE ESTE ACTIVO",
+        memoria173: List<Triple<String, Double?,
+            String>> = emptyList()
     ): List<VotoFamilia> {
         fun detalleDe(indices: List<Int>) =
             indices.map { i ->
@@ -206,7 +213,7 @@ object Familias157 {
                 valor, "SIN SERIE SUFICIENTE") }
         porFamilia[familias[6]]!! += extra(
             "IA local/online/nube/automático", ia,
-            "SIN ANÁLISIS IA RECIENTE DE ESTE ACTIVO")
+            iaMotivo173.uppercase())
         porFamilia[familias[7]]!! += extra(
             "Noticias relevantes del activo (misma " +
                 "evidencia, no cuenta dos veces)",
@@ -219,22 +226,33 @@ object Familias157 {
             "Rastreador del Congreso House Clerk", null,
             "VOTA EN NOTICIAS COMO TARJETA OFICIAL; " +
                 "AQUÍ NO SE REPITE SU CONSENSO")
-        porFamilia[familias[8]]!! += extra(
-            "Aprendizaje de pesos y calibración", null,
-            "SE MIDE EN EVALUACIÓN CON CASOS REALES")
-        porFamilia[familias[8]]!! += extra(
-            "Casos parecidos", null,
-            "EN LA TARJETA DE CONSENSO DE ARRIBA")
-        porFamilia[familias[8]]!! += extra(
-            "Máquina del tiempo entrada/objetivo/stop",
-            null, "PANEL PROPIO DEBAJO CON SESIONES " +
-                "REALES; NO VOTA DOS VECES")
-        porFamilia[familias[8]]!! += extra(
-            "Historial real de la regla", null,
-            "EN EL PANEL DE LA MÁQUINA DEL TIEMPO")
-        porFamilia[familias[8]]!! += extra(
-            "Aprendizaje por temporalidad", null,
-            "EN MIEDO/CODICIA PROPIO POR TEMPORALIDAD")
+        // Fase 173: aprendizaje y memoria con dato
+        // real guardado o motivo exacto; ya no 0/5
+        // fijo. Sin memoria pasada (otros llamadores)
+        // se declara el motivo exacto de cada una.
+        if (memoria173.size == 5) {
+            porFamilia[familias[8]]!! += memoria173
+        } else {
+            porFamilia[familias[8]]!! += extra(
+                "Aprendizaje de pesos y calibración", null,
+                "SIN CASOS CERRADOS REALES EN ESTA " +
+                    "PANTALLA; SE MIDE EN EVALUACIÓN")
+            porFamilia[familias[8]]!! += extra(
+                "Casos parecidos", null,
+                "SIN SERIE REAL LARGA EN ESTA PANTALLA")
+            porFamilia[familias[8]]!! += extra(
+                "Máquina del tiempo entrada/objetivo/stop",
+                null, "SIN SESIONES REALES EVALUADAS " +
+                    "TODAVIA EN ESTA PANTALLA")
+            porFamilia[familias[8]]!! += extra(
+                "Historial real de la regla", null,
+                "SIN HISTORIAL REAL DE LA REGLA " +
+                    "TODAVIA EN ESTA PANTALLA")
+            porFamilia[familias[8]]!! += extra(
+                "Aprendizaje por temporalidad", null,
+                "SIN VENTANAS TEMPORALES REALES EN " +
+                    "ESTA PANTALLA")
+        }
         return familias.map { familia ->
             val detalle = porFamilia[familia]!!
             val conDato = detalle.mapNotNull { it.second }
@@ -248,7 +266,13 @@ object Familias157 {
                 principal?.let {
                     it.first.uppercase() + " " +
                         "%+.0f".format(it.second) }
-                    ?: "PRÓXIMAMENTE · SIN DATO REAL",
+                    // Fase 173: motivo exacto de los
+                    // que faltan, sin generico.
+                    ?: detalle.filter { it.second == null }
+                        .map { it.third.uppercase() }
+                        .distinct().take(2)
+                        .joinToString(" · ")
+                        .ifBlank { "SIN DATO REAL" },
                 detalle)
         }
     }
@@ -277,7 +301,9 @@ fun PanelFamilias157(votos: List<Familias157.VotoFamilia>) {
                         modifier = Modifier.weight(1f))
                     Text(voto.puntuacion?.let {
                             "%+.0f".format(it) }
-                        ?: "PRÓXIMAMENTE · SIN DATO REAL",
+                        // Fase 173: el motivo exacto va
+                        // en la linea de abajo en rojo.
+                        ?: "SIN DATO REAL",
                         color = when {
                             voto.puntuacion == null -> Rojo43
                             voto.puntuacion >= 0 -> Verde43

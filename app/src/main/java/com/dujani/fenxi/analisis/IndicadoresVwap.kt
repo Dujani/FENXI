@@ -202,7 +202,8 @@ private fun FilaIndicador56(nombre: String, valor: String,
 }
 
 @Composable
-fun PanelIndicadores56(state: UiState, def: AssetDef, serie: List<Double>) {
+fun PanelIndicadores56(state: UiState, def: AssetDef, serie: List<Double>,
+                       incluirAlgoritmos173: Boolean = true) {
     val q = state.quotes[def.id]
     val precio = q?.precio ?: serie.lastOrNull()
     val rsiV = rsi(serie)
@@ -218,8 +219,12 @@ fun PanelIndicadores56(state: UiState, def: AssetDef, serie: List<Double>) {
     fun fraccionPrecio(v: Double?): Float =
         if (v == null || precio == null || precio == 0.0) 0f
         else (v / precio).toFloat().coerceIn(0f, 1f)
-    Placa43(Modifier.fillMaxWidth()) { Column(
-        verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    // Fase 173: los siete indicadores abajo de la
+    // grafica y FUERA de contorno (sin placa que los
+    // encierre), nombre completo y valor real de la
+    // serie/velas; los algoritmos ya no van dentro de
+    // este bloque en Detalle de Activo.
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Etiqueta43("INDICADORES · NOMBRE COMPLETO Y VALOR REAL", Ambar41, 13)
         FilaIndicador56("RSI · ÍNDICE DE FUERZA RELATIVA",
             rsiV?.let { "%.1f".format(it) } ?: "SIN DATO",
@@ -295,7 +300,10 @@ fun PanelIndicadores56(state: UiState, def: AssetDef, serie: List<Double>) {
                 else -> Rojo43
             })
         // Fase 90: 31 algoritmos en 10 apartados, sin quitar
-        // nada de lo anterior.
-        PanelAlgoritmos31(state, def, serie)
-    } }
+        // nada de lo anterior. Fase 173: en Detalle de
+        // Activo van una sola vez en el consenso de
+        // Analisis IA, no dentro de los indicadores.
+        if (incluirAlgoritmos173)
+            PanelAlgoritmos31(state, def, serie)
+    }
 }

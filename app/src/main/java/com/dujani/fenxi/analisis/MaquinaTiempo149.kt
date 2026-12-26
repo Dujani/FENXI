@@ -533,6 +533,12 @@ object MaquinaTiempo149 {
         ultimo149[r.simbolo.uppercase()] = r
     }
 
+    /** Fase 173: ultimo resultado real guardado por
+     *  simbolo para aprendizaje y memoria; null
+     *  honesto si aun no se calculo con velas reales. */
+    fun ultimoResultado173(simbolo: String):
+        Resultado149? = ultimo149[simbolo.uppercase()]
+
     fun ultimoTexto149(simbolo: String): String =
         ultimo149[simbolo.uppercase()]?.linea149()
             ?: ("MÁQUINA DEL TIEMPO · PRÓXIMAMENTE · SIN " +
