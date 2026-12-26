@@ -855,18 +855,13 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
         // cada uno con su propio boton.
         PanelIndicadores56(state, def, serie,
             incluirAlgoritmos173 = false)
-        Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-            Dato43("MÁX 24 H", q?.velas?.maxOfOrNull { it.maximo }
-                ?.let { formatoPrecio(it, 0) } ?: "SIN DATO", Modifier.weight(1f))
-            Dato43("MÍN 24 H", q?.velas?.minOfOrNull { it.minimo }
-                ?.let { formatoPrecio(it, 0) } ?: "SIN DATO", Modifier.weight(1f))
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-            Dato43("VOLUMEN", q?.volumenRatio?.let { "x${"%.2f".format(it)}" } ?: "SIN DATO",
-                Modifier.weight(1f))
-            Dato43("VARIACIÓN 1 H", q?.variacion1h?.let { formatoVariacion(it) }
-                ?: "SIN DATO", Modifier.weight(1f))
-        }
+        // Fase 180: MAX 24H, MIN 24H, VOLUMEN y
+        // VARIACION 1H con alto y ancho 40 % menos
+        // y dato real de velas de 15 minutos de las
+        // ultimas 24 horas descargadas al momento,
+        // no solo de la cotizacion guardada que en
+        // activos no seguidos dejaba SIN DATO.
+        PanelBotones180(state, def)
         // Fase 174: RESUMEN IA EXTENSO arriba de
         // Analisis IA, mismo formato de la imagen con
         // NO VERIFICADA a la derecha y boton PUBLICO
@@ -897,6 +892,73 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
             color = Suave43, fontSize = 11.sp)
         Boton43("CREAR ALERTA DE PRECIO") { nav.crearAlerta(def) }
     } }
+}
+
+
+/**
+ * Fase 180: botones MAX 24H, MIN 24H, VOLUMEN y
+ * VARIACION 1H, alto y ancho 40 % menos (cada uno
+ * 30 % del ancho de la fila en vez de 50 %, altura
+ * base 33.6 y rellenos 6.6/7.8, letra ajustada sin
+ * cortarse, diseno industrial placas relieve y
+ * colores de siempre) y dato real calculado de las
+ * velas reales de 15 minutos de las ultimas 24
+ * horas; mientras descarga dice CARGANDO y si la
+ * fuente no responde o no da volumen declara el
+ * motivo exacto, nunca SIN DATO generico.
+ */
+@Composable fun PanelBotones180(state: UiState, def: AssetDef) {
+    val q = state.quotes[def.id]
+    var velas180 by remember(def.id) {
+        mutableStateOf<List<Vela>>(emptyList()) }
+    var cargando180 by remember(def.id) {
+        mutableStateOf(true) }
+    LaunchedEffect(def.id) {
+        cargando180 = true
+        velas180 = runCatching {
+            Red.velasTemporalidad(def, "15M", 240)
+        }.getOrDefault(emptyList())
+        cargando180 = false
+    }
+    val r180 = Botones180.calcular180(
+        velas180.ifEmpty { q?.velas ?: emptyList() })
+    fun precio180(v: Double?) = v?.let {
+        formatoPrecioActivo(def.unidad, it,
+            MayusculasCore.decimales63(it))
+    }
+    val sinFuente180 = if (cargando180) "CARGANDO…"
+        else "FUENTE NO RESPONDIÓ"
+    val maxTxt = precio180(r180?.maximo24h
+        ?: q?.velas?.maxOfOrNull { it.maximo })
+        ?: sinFuente180
+    val minTxt = precio180(r180?.minimo24h
+        ?: q?.velas?.minOfOrNull { it.minimo })
+        ?: sinFuente180
+    val volTxt = (r180?.volumenRatio ?: q?.volumenRatio)
+        ?.let { "x${"%.2f".format(it)}" }
+        ?: r180?.motivoVolumen ?: sinFuente180
+    val varTxt = (r180?.variacion1h ?: q?.variacion1h)
+        ?.let { formatoVariacion(it) } ?: sinFuente180
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Spacer(Modifier.weight(0.19f))
+            Dato43("MÁX 24 H", maxTxt, Modifier.weight(0.30f),
+                compacto180 = true)
+            Dato43("MÍN 24 H", minTxt, Modifier.weight(0.30f),
+                compacto180 = true)
+            Spacer(Modifier.weight(0.19f))
+        }
+        Row(Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Spacer(Modifier.weight(0.19f))
+            Dato43("VOLUMEN", volTxt, Modifier.weight(0.30f),
+                compacto180 = true)
+            Dato43("VARIACIÓN 1 H", varTxt,
+                Modifier.weight(0.30f), compacto180 = true)
+            Spacer(Modifier.weight(0.19f))
+        }
+    }
 }
 
 @Composable fun P005(state: UiState, vm: CryptoViewModel, nav: Nav43, def: AssetDef,

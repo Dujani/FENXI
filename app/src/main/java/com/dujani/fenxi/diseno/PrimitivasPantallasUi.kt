@@ -94,6 +94,9 @@ fun Placa43(modifier: Modifier = Modifier, acento: Color = Cobre41,
             // ANACRONIA usa la mitad (28/5.5) sin cortar.
             alturaMinimaBase177: Float = 56f,
             rellenoVerticalBase177: Float = 11f,
+            // Fase 180: relleno horizontal ajustable;
+            // botones compactos usan 7.8 (40 % menos).
+            rellenoHorizontal180: Float = 13f,
             contenido: @Composable () -> Unit) {
     // Fase 48 TEMAS: contorno 0-100 aplicado de verdad al borde.
     val borde48 = TemaAjustesCore.bordeDp(LocalTema48.current.contorno)
@@ -113,7 +116,7 @@ fun Placa43(modifier: Modifier = Modifier, acento: Color = Cobre41,
         // Fase 68: ALTURA DE CONTORNOS manda en la altura de
         // cada placa/tarjeta/fila (relleno vertical), sin
         // tocar el ancho.
-        Box(Modifier.padding(horizontal = 13.dp)
+        Box(Modifier.padding(horizontal = rellenoHorizontal180.dp)
             .rellenoContorno69(rellenoVerticalBase177)) { contenido() }
     }
 }
@@ -1310,7 +1313,11 @@ fun TarjetaMercado97(def: AssetDef, q: Quote?,
 @Composable
 fun Dato43(etiqueta: String, valor: String, color: Color = Crema42,
            modifier: Modifier = Modifier, icono: ImageVector? = null,
-           tamanoValorSp: Int = 13, tamanoEtiquetaSp: Int = 15) {
+           tamanoValorSp: Int = 13, tamanoEtiquetaSp: Int = 15,
+           // Fase 180: alto y ancho 40 % menos, letra
+           // ajustada al nuevo tamano sin cortarse,
+           // mismo diseno industrial placas y relieve.
+           compacto180: Boolean = false) {
     // Fase 97: ENTRADA, OBJETIVO y STOP sin contorno en toda
     // la app: solo letras con su cantidad, sin quitar nada.
     if (etiqueta in listOf("ENTRADA", "OBJETIVO", "STOP",
@@ -1329,16 +1336,26 @@ fun Dato43(etiqueta: String, valor: String, color: Color = Crema42,
         }
         return
     }
-    Placa43(modifier) {
+    val factor180 = if (compacto180)
+        com.dujani.fenxi.analisis.Botones180.factor180
+        else 1f
+    val etiquetaSp180 = (tamanoEtiquetaSp * factor180)
+        .toInt().coerceAtLeast(8)
+    val valorSp180 = (tamanoValorSp * factor180)
+        .toInt().coerceAtLeast(8)
+    Placa43(modifier,
+        alturaMinimaBase177 = 56f * factor180,
+        rellenoVerticalBase177 = 11f * factor180,
+        rellenoHorizontal180 = 13f * factor180) {
         Column(horizontalAlignment = Alignment.CenterHorizontally,
             modifier = Modifier.fillMaxWidth()) {
             if (icono != null) IconoDiseno49(icono, 34)
-            Etiqueta43(etiqueta, Suave43, tamanoEtiquetaSp)
-            Text(Idioma57.t(valor).uppercase(), color = color, fontSize = tamanoValorSp.sp, fontWeight = FontWeight.ExtraBold,
+            Etiqueta43(etiqueta, Suave43, etiquetaSp180)
+            Text(Idioma57.t(valor).uppercase(), color = color, fontSize = valorSp180.sp, fontWeight = FontWeight.ExtraBold,
                 maxLines = 1, softWrap = false,
                 autoSize = androidx.compose.foundation.text.TextAutoSize
-                    .StepBased(minFontSize = 7.sp,
-                        maxFontSize = tamanoValorSp.sp),
+                    .StepBased(minFontSize = 6.sp,
+                        maxFontSize = valorSp180.sp),
                 overflow = TextOverflow.Ellipsis)
         }
     }
@@ -1347,9 +1364,10 @@ fun Dato43(etiqueta: String, valor: String, color: Color = Crema42,
 @Composable
 fun Dato43(etiqueta: String, valor: String, modifier: Modifier,
            icono: androidx.compose.ui.graphics.vector.ImageVector? = null,
-           tamanoValorSp: Int = 13, tamanoEtiquetaSp: Int = 15) {
+           tamanoValorSp: Int = 13, tamanoEtiquetaSp: Int = 15,
+           compacto180: Boolean = false) {
     Dato43(etiqueta, valor, Crema42, modifier, icono, tamanoValorSp,
-        tamanoEtiquetaSp)
+        tamanoEtiquetaSp, compacto180)
 }
 
 /** Icono de diseno de la app (fase 49): moneda metalica
