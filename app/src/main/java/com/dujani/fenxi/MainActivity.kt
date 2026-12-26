@@ -278,6 +278,7 @@ class CryptoViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             if (!ModoCaptura.activo) cargarCache()
             if (!ModoCaptura.activo) actualizar()
+            if (!ModoCaptura.activo) precargar181()
             // Fase 54: el intervalo nuevo manda al momento, sin
             // esperar a que termine la espera anterior.
             var ultimaRevision54 = System.currentTimeMillis()
@@ -862,6 +863,44 @@ class CryptoViewModel(app: Application) : AndroidViewModel(app) {
             )
         }
         return _state.value.quotes[def.id]
+    }
+
+    /**
+     * Fase 181: precarga de fondo de los activos
+     * visibles y seguidos (velas de la temporalidad
+     * habitual e indicadores desde esas velas en Rust
+     * al abrir, sin esperar red) y del impacto de
+     * noticias ya descargadas. Va con prioridad de
+     * fondo y se cancela al abrir un detalle, porque
+     * la pantalla visible manda.
+     */
+    fun precargar181() {
+        if (ModoCaptura.activo) return
+        val seguidos = _state.value.ajustes.seguidosExtraDefs()
+        val visibles = (seguidos + ACTIVOS)
+            .distinctBy { it.id }.take(8)
+        val trabajo = viewModelScope.launch(Dispatchers.IO) {
+            visibles.forEach { def ->
+                CargaRapida181.conPrioridad181(
+                    CargaRapida181.Prioridad181.FONDO) {
+                    runCatching {
+                        Red.velasTemporalidad(def, "4H")
+                    }
+                    runCatching {
+                        Red.velasDetalle(def, "24H")
+                    }
+                }
+            }
+            val expedientes = _state.value.expedientes
+            if (expedientes.isNotEmpty()) {
+                withContext(Dispatchers.Default) {
+                    runCatching {
+                        NoticiasImpacto92.ordenadas(expedientes)
+                    }
+                }
+            }
+        }
+        CargaRapida181.registrarPrecarga181(trabajo)
     }
 
     suspend fun serieDetalle(def: AssetDef, rango: String): List<PuntoGrafico> =

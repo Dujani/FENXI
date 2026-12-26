@@ -105,7 +105,7 @@ class Fase139Test {
         assertFalse(segundo.contains(
             "Notificaciones111.aplicar(ctx,"))
         val gradle = leer("build.gradle.kts")
-        assertTrue(gradle.contains("versionCode = 181"))
-        assertTrue(gradle.contains("1.8.4-fase180"))
+        assertTrue(gradle.contains("versionCode = 182"))
+        assertTrue(gradle.contains("1.8.5-fase181"))
     }
 }

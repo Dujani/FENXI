@@ -1115,8 +1115,8 @@ object Red {
     private fun get(url: String): Pair<String, Long> {
         val inicio = System.currentTimeMillis()
         val con = URL(url).openConnection() as HttpURLConnection
-        con.connectTimeout = 6000
-        con.readTimeout = 8000
+        con.connectTimeout = 4000
+        con.readTimeout = 6000
         con.setRequestProperty("User-Agent", "FENXI/0.4 (Android; github.com/Dujani/FENXI)")
         con.setRequestProperty("Accept", "application/json, application/rss+xml, text/xml")
         con.setRequestProperty("Accept-Encoding", "gzip")
@@ -1422,7 +1422,7 @@ object Red {
                             // y por que, sin inventar.
                             val (xml, ms) = try { get(feed.url) }
                             catch (e1: Exception) {
-                                Thread.sleep(1500)
+                                Thread.sleep(600)
                                 get(feed.url) }
                             val items = when (feed.tipo96) {
                                 "HTML" -> parseOficialHtml96(xml,
@@ -1472,7 +1472,14 @@ object Red {
      *  (sondeo), fase 92 con fuentes de respaldo en orden. */
     suspend fun precioRapido(def: AssetDef): Quote? =
         withContext(Dispatchers.IO) {
-            cotizacionConRespaldo92(def, System.currentTimeMillis())
+            // Fase 181: una sola descarga compartida por
+            // activo; grafica, indicadores y detalle ya
+            // no piden el mismo precio varias veces.
+            CargaRapida181.compartido181(
+                "precio181:${def.id}", 2_000L) {
+                cotizacionConRespaldo92(
+                    def, System.currentTimeMillis())
+            }
         }
 
     /**
@@ -1480,7 +1487,15 @@ object Red {
      * Kraken OHLC por intervalo; Yahoo chart rango/intervalo. Se recorta
      * a la ventana pedida y se reduce a 240 puntos conservando extremos.
      */
-    suspend fun serieDetalle(def: AssetDef, rango: String): List<PuntoGrafico> =
+    suspend fun serieDetalle(def: AssetDef, rango: String): AssetDef, rango =
+        CargaRapida181.cachePrimero181(
+            "serie181:${def.id}:$rango",
+            refrescarTrasMs = 60_000L) {
+            serieDetalleDescarga181(def, rango)
+        }
+
+    private suspend fun serieDetalleDescarga181(
+        def: AssetDef, rango: String): AssetDef, rango =
         withContext(Dispatchers.IO) {
             val ventanaMs = when (rango) {
                 "1H" -> 3_600_000L
@@ -1533,7 +1548,15 @@ object Red {
 
 
     /** Velas OHLC reales del detalle por rango (0.4.2). */
-    suspend fun velasDetalle(def: AssetDef, rango: String): List<Vela> =
+    suspend fun velasDetalle(def: AssetDef, rango: String): AssetDef, rango =
+        CargaRapida181.cachePrimero181(
+            "velasDetalle181:${def.id}:$rango",
+            refrescarTrasMs = 60_000L) {
+            velasDetalleDescarga181(def, rango)
+        }
+
+    private suspend fun velasDetalleDescarga181(
+        def: AssetDef, rango: String): AssetDef, rango =
         withContext(Dispatchers.IO) {
             val ventanaMs = when (rango) {
                 "1H" -> 3_600_000L
@@ -1591,6 +1614,22 @@ object Red {
      * Sin resolucion en la fuente devuelve vacio, nunca inventa.
      */
     suspend fun velasTemporalidad(def: AssetDef, tiempo: String,
+        limite: Int = 240): List<Vela> {
+        // Fase 181: cache primero. Si estas velas ya se
+        // descargaron (precarga o apartado anterior) se
+        // devuelven al instante con su hora y se
+        // actualizan detras cada 10 s; sin guardado se
+        // descarga una sola vez compartida entre
+        // grafica, indicadores y ANACRONIA.
+        return CargaRapida181.cachePrimero181(
+            "velas181:${def.id}:$tiempo:$limite",
+            refrescarTrasMs = 10_000L) {
+            velasTemporalidadDescarga181(def, tiempo, limite)
+        }
+    }
+
+    private suspend fun velasTemporalidadDescarga181(
+        def: AssetDef, tiempo: String,
         limite: Int = 240): List<Vela> =
         withContext(Dispatchers.IO) {
             // Fase 119: grafica del detalle para todos los
@@ -1645,15 +1684,14 @@ object Red {
                 intentos += { deKraken(par) }
             if (def.fuente != "CoinGecko" && par != null)
                 intentos += { deCoinGecko() }
-            for (intento in intentos) {
-                val velas = runCatching { intento() }
-                    .getOrDefault(emptyList())
-                if (velas.size >= 2)
-                    return@withContext velas
-                        .sortedBy { it.tiempoEn }
-                        .takeLast(limite)
-            }
-            emptyList()
+            // Fase 181: fuentes en paralelo con limite
+            // de 4,5 s por fuente; manda la primera
+            // respuesta valida y las demas se cancelan,
+            // en vez de esperar una tras otra.
+            val velas = CargaRapida181.primeraValida181(
+                intentos, timeoutMs = 4_500L) { it.size >= 2 }
+            velas?.sortedBy { it.tiempoEn }
+                ?.takeLast(limite) ?: emptyList()
         }
 
     /**

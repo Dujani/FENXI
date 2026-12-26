@@ -411,6 +411,12 @@ fun Grafico43(serie: List<Double>, modifier: Modifier = Modifier,
     }
     LaunchedEffect(def?.id, tiempo) {
         if (def != null) {
+            // Fase 181: pantalla visible manda; se
+            // cancela la precarga de fondo y esta
+            // corrutina se cancela sola al cerrar el
+            // detalle, sin peticiones huerfanas.
+            com.dujani.fenxi.datos.CargaRapida181
+                .prioridadVisible181()
             // Fase 119: si la fuente no responde a la
             // primera, reintentar cada 15 s hasta que la
             // grafica del detalle tenga velas reales, en
