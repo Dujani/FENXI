@@ -142,14 +142,16 @@ object Habilidades183 {
                 !e.realAutorizado)
         val riesgoUsd = e.riesgo.capitalTotal *
             e.riesgo.riesgoOperacionPct / 100.0
-        return puertas.map {
-            (if (it.second) "PASA · " else "NO PASA · ") + it.first } +
-            "Tamano por riesgo: arriesgar ${fmt183(riesgoUsd)} " +
+        val tamano = "Tamano por riesgo: arriesgar " +
+            "${fmt183(riesgoUsd)} " +
             "(${fmt183(e.riesgo.riesgoOperacionPct)}% de " +
             "${fmt183(e.riesgo.capitalTotal)}); con stop a 2% " +
             "la posicion maxima es ${fmt183(riesgoUsd / 0.02)}, " +
             "con stop a 5% es ${fmt183(riesgoUsd / 0.05)}. " +
             "Sin ejecutar ordenes reales."
+        return puertas.map {
+            (if (it.second) "PASA · " else "NO PASA · ") +
+                it.first } + tamano
     }
 
     fun memoria183(e: EstadoTrading52): String {
