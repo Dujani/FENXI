@@ -18,9 +18,12 @@ class Fase180Test {
         assertEquals(6.6f,
             Botones180.rellenoVertical180, 0.01f)
         val pant = leer("pantallas/PantallasPrincipales.kt")
-        assertTrue(pant.contains("PanelBotones180(state, def)"))
-        assertTrue(pant.contains("Modifier.weight(0.30f)"))
-        assertTrue(pant.contains("compacto180 = true"))
+        // Fase 184: botones grandes quitados; queda la
+        // fila sin tipo botones bajo los puntos, con
+        // el mismo calculo real de esta fase.
+        assertFalse(pant.contains("PanelBotones180"))
+        assertTrue(pant.contains("FilaDatos184Ui(state, def)"))
+        assertTrue(pant.contains("Botones180.calcular180"))
         val prim = leer("diseno/PrimitivasPantallasUi.kt")
         assertTrue(prim.contains("compacto180: Boolean"))
         assertTrue(prim.contains("56f * factor180"))
@@ -64,7 +67,7 @@ class Fase180Test {
 
     @Test fun version180() {
         val gradle = File("build.gradle.kts").readText()
-        assertTrue(gradle.contains("versionCode = 184"))
-        assertTrue(gradle.contains("1.8.7-fase183"))
+        assertTrue(gradle.contains("versionCode = 185"))
+        assertTrue(gradle.contains("1.8.8-fase184"))
     }
 }

@@ -840,7 +840,11 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
         // contorno solamente el grafico.
         Placa43(Modifier.fillMaxWidth()) { Column {
             Grafico43(q?.serie?.takeIf { it.size >= 2 } ?: serie,
-                velas = true, def = def, precioActual = q?.precio, estado = state)
+                velas = true, def = def, precioActual = q?.precio, estado = state,
+                // Fase 184: MAX/MIN/VOLUMEN/VARIACION en
+                // una fila sin tipo botones debajo de
+                // los dos puntos naranjas de la grafica.
+                filaBajoPuntos184 = { FilaDatos184Ui(state, def) })
         } }
         // Fase 175: ANACRONIA justamente en medio,
         // debajo de la grafica y fuera de su contorno,
@@ -855,13 +859,13 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
         // cada uno con su propio boton.
         PanelIndicadores56(state, def, serie,
             incluirAlgoritmos173 = false)
-        // Fase 180: MAX 24H, MIN 24H, VOLUMEN y
-        // VARIACION 1H con alto y ancho 40 % menos
-        // y dato real de velas de 15 minutos de las
-        // ultimas 24 horas descargadas al momento,
-        // no solo de la cotizacion guardada que en
-        // activos no seguidos dejaba SIN DATO.
-        PanelBotones180(state, def)
+        // Fase 184: fuera los botones grandes MAX
+        // 24H, MIN 24H, VOLUMEN y VARIACION 1H de
+        // aqui abajo; esa misma informacion, con el
+        // mismo dato real de la fase 180, va ahora
+        // en una sola fila sin tipo botones debajo
+        // de los dos puntos naranjas de la grafica,
+        // sin quitar informacion.
         // Fase 174: RESUMEN IA EXTENSO arriba de
         // Analisis IA, mismo formato de la imagen con
         // NO VERIFICADA a la derecha y boton PUBLICO
@@ -896,18 +900,19 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
 
 
 /**
- * Fase 180: botones MAX 24H, MIN 24H, VOLUMEN y
- * VARIACION 1H, alto y ancho 40 % menos (cada uno
- * 30 % del ancho de la fila en vez de 50 %, altura
- * base 33.6 y rellenos 6.6/7.8, letra ajustada sin
- * cortarse, diseno industrial placas relieve y
- * colores de siempre) y dato real calculado de las
+ * Fase 184: MAX 24 H, MIN 24 H, VOLUMEN y
+ * VARIACION en una sola fila de izquierda a
+ * derecha, sin tipo botones, debajo de los dos
+ * puntos naranjas de abajo de la grafica. Mismo
+ * dato real de la fase 180, calculado de las
  * velas reales de 15 minutos de las ultimas 24
  * horas; mientras descarga dice CARGANDO y si la
  * fuente no responde o no da volumen declara el
- * motivo exacto, nunca SIN DATO generico.
+ * motivo exacto, nunca SIN DATO generico. Los
+ * botones grandes de antes se quitaron de abajo
+ * de los indicadores sin quitar informacion.
  */
-@Composable fun PanelBotones180(state: UiState, def: AssetDef) {
+@Composable fun FilaDatos184Ui(state: UiState, def: AssetDef) {
     val q = state.quotes[def.id]
     var velas180 by remember(def.id) {
         mutableStateOf<List<Vela>>(emptyList()) }
@@ -934,31 +939,52 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
     val minTxt = precio180(r180?.minimo24h
         ?: q?.velas?.minOfOrNull { it.minimo })
         ?: sinFuente180
-    val volTxt = (r180?.volumenRatio ?: q?.volumenRatio)
-        ?.let { "x${"%.2f".format(it)}" }
+    // Fase 184: volumen en porcentaje del mismo
+    // ratio real de la fase 180 (x0.31 = 31 %).
+    val volTxt = FilaDatos184.volumenPorcentaje184(
+        r180?.volumenRatio ?: q?.volumenRatio)
         ?: r180?.motivoVolumen ?: sinFuente180
-    val varTxt = (r180?.variacion1h ?: q?.variacion1h)
+    val varValor184 = r180?.variacion1h ?: q?.variacion1h
+    val varTxt = varValor184
         ?.let { formatoVariacion(it) } ?: sinFuente180
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Row(Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            Spacer(Modifier.weight(0.19f))
-            Dato43("MÁX 24 H", maxTxt, Modifier.weight(0.30f),
-                compacto180 = true)
-            Dato43("MÍN 24 H", minTxt, Modifier.weight(0.30f),
-                compacto180 = true)
-            Spacer(Modifier.weight(0.19f))
+    // Fase 184: una sola fila de izquierda a derecha,
+    // sin tipo botones ni contornos: solo letras con
+    // su monto, diseno industrial y colores de
+    // siempre (etiquetas cobre, montos crema y
+    // variacion verde/roja segun su signo real). La
+    // letra se achica sola para caber completa en
+    // una linea, sin cortarse ni ponerse vertical.
+    val texto184 = androidx.compose.ui.text
+        .buildAnnotatedString {
+            fun etiqueta184(t: String) {
+                pushStyle(androidx.compose.ui.text.SpanStyle(
+                    color = Cobre41,
+                    fontWeight = FontWeight.Bold))
+                append(t); pop()
+            }
+            fun monto184(t: String, color: Color = Crema42) {
+                pushStyle(androidx.compose.ui.text.SpanStyle(
+                    color = color,
+                    fontWeight = FontWeight.ExtraBold))
+                append(t); pop()
+            }
+            etiqueta184("MAX 24 H: "); monto184(maxTxt)
+            etiqueta184(" · MIN 24 H: "); monto184(minTxt)
+            etiqueta184(" · VOLUMEN: "); monto184(volTxt)
+            etiqueta184(" · VARIACIÓN: ")
+            monto184(varTxt, when {
+                varValor184 == null -> Crema42
+                varValor184 >= 0 -> Verde43
+                else -> Rojo43
+            })
         }
-        Row(Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            Spacer(Modifier.weight(0.19f))
-            Dato43("VOLUMEN", volTxt, Modifier.weight(0.30f),
-                compacto180 = true)
-            Dato43("VARIACIÓN 1 H", varTxt,
-                Modifier.weight(0.30f), compacto180 = true)
-            Spacer(Modifier.weight(0.19f))
-        }
-    }
+    Text(texto184, fontSize = 11.sp, maxLines = 1,
+        softWrap = false, overflow = TextOverflow.Ellipsis,
+        autoSize = androidx.compose.foundation.text
+            .TextAutoSize.StepBased(
+                minFontSize = 6.sp, maxFontSize = 11.sp),
+        modifier = Modifier.fillMaxWidth()
+            .padding(horizontal = 4.dp))
 }
 
 @Composable fun P005(state: UiState, vm: CryptoViewModel, nav: Nav43, def: AssetDef,

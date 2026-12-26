@@ -66,18 +66,18 @@ class Fase173Test {
         val iInd = pant.indexOf(
             "PanelIndicadores56(state, def, serie,\n" +
                 "            incluirAlgoritmos173 = false)")
-        // Fase 180: botones en PanelBotones180 debajo
-        // de los indicadores, fuera de contorno.
-        val iMax = pant.indexOf("PanelBotones180(state, def)",
-            iInd)
-        val iVar = pant.indexOf(
-            "Dato43(\"VARIACIÓN 1 H\"", iInd)
-        assertTrue(iInd >= 0 && iMax > iInd && iVar > iMax)
+        // Fase 184: ya no hay botones grandes debajo
+        // de los indicadores; la fila MAX/MIN/VOLUMEN/
+        // VARIACION va bajo los puntos de la grafica.
+        assertTrue(iInd >= 0)
+        assertFalse(pant.contains("PanelBotones180"))
+        assertTrue(pant.contains(
+            "filaBajoPuntos184 = { FilaDatos184Ui(state, def) }"))
     }
 
     @Test fun version173() {
         val gradle = File("build.gradle.kts").readText()
-        assertTrue(gradle.contains("1.8.7-fase183"))
-        assertTrue(gradle.contains("versionCode = 184"))
+        assertTrue(gradle.contains("1.8.8-fase184"))
+        assertTrue(gradle.contains("versionCode = 185"))
     }
 }

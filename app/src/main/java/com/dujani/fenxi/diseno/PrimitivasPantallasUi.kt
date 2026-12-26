@@ -335,7 +335,14 @@ fun Grafico43(serie: List<Double>, modifier: Modifier = Modifier,
               // Fase 136: estado real para sincronizar
               // noticias, ballenas, IA, algoritmos y
               // aprendizaje con cada vela.
-              estado: UiState? = null) {
+              estado: UiState? = null,
+              // Fase 184: fila de datos sin tipo botones
+              // debajo de los dos puntos naranjas de
+              // abajo de la grafica (solo Detalle de
+              // Activo la pasa; en las demas pantallas
+              // no aparece nada nuevo).
+              filaBajoPuntos184:
+                  (@Composable () -> Unit)? = null) {
     val contexto143 = LocalContext.current
     LaunchedEffect(Unit) {
         TemporalidadPersistente143.cargar(contexto143,
@@ -707,6 +714,16 @@ fun Grafico43(serie: List<Double>, modifier: Modifier = Modifier,
                         it.copy(indiceVela =
                             velasTF.lastIndex) },
                 libroAnterior146)
+            // Fase 184: debajo de los dos puntos
+            // naranjas de abajo a la izquierda y a la
+            // derecha de la grafica, la fila MAX/MIN/
+            // VOLUMEN/VARIACION sin tipo botones, de
+            // izquierda a derecha, dentro del mismo
+            // contorno industrial.
+            filaBajoPuntos184?.let { fila184 ->
+                Spacer(Modifier.height(3.dp))
+                fila184()
+            }
             // Fase 151: evidencia completa tocable bajo la
             // grafica (fuentes combinadas, hora, edad,
             // umbral, ausentes con motivo y diagnostico de

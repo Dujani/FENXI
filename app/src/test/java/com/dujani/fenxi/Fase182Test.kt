@@ -89,7 +89,7 @@ class Fase182Test {
                 "comprimir_velas", "clave_cache_hash"))
             assertTrue(fn, rust.contains("pub fn $fn"))
         val gradle = File("build.gradle.kts").readText()
-        assertTrue(gradle.contains("1.8.7-fase183"))
-        assertTrue(gradle.contains("versionCode = 184"))
+        assertTrue(gradle.contains("1.8.8-fase184"))
+        assertTrue(gradle.contains("versionCode = 185"))
     }
 }

@@ -85,3 +85,25 @@ object Botones180 {
             variacion, motivo, ventana.size)
     }
 }
+
+/**
+ * Fase 184: la misma informacion de los botones de la
+ * fase 180, ya sin tipo botones, en una sola fila de
+ * izquierda a derecha debajo de los dos puntos
+ * naranjas (tornillos) de abajo de la grafica:
+ * MAX 24 H: monto, MIN 24 H: monto, VOLUMEN: % y
+ * VARIACION: %. El volumen es el mismo ratio real de
+ * la fase 180 (ultima hora contra la media previa)
+ * expresado en porcentaje: x0.31 se lee 31 %.
+ */
+object FilaDatos184 {
+    fun volumenPorcentaje184(ratio: Double?): String? =
+        ratio?.let { "%.0f %%".format(it * 100.0) }
+
+    fun texto184(maximo: String, minimo: String,
+                 volumen: String, variacion: String): String =
+        "MAX 24 H: " + maximo +
+            " · MIN 24 H: " + minimo +
+            " · VOLUMEN: " + volumen +
+            " · VARIACIÓN: " + variacion
+}
