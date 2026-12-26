@@ -23,7 +23,6 @@ import com.dujani.fenxi.senales.*
 import com.dujani.fenxi.servidor.*
 import com.dujani.fenxi.trading.*
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.clickable
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -837,25 +836,41 @@ fun PanelMaquinaTiempo149(state: UiState, def: AssetDef,
             else -> "POR CADA CONTRATO" }
         val ganancia = abs(plan.objetivo - plan.entrada)
         val perdida = abs(plan.entrada - plan.stop)
-        // Fase 168: ANACRONÍA en medio, arriesgas,
-        // historial, análisis, operación y cerrar sin
-        // contornos ni botones, solo texto; tocar el
-        // renglón sigue abriendo el detalle.
+        // Fase 175: ANACRONIA con el diseno de la
+        // imagen izquierda: cada renglon es un boton
+        // con su contorno (arriesgas ganas/pierdes,
+        // historial toco/no toco, analisis
+        // ganadora/perdedora, operacion recomendada,
+        // cerrar operacion, confirmacion de entrada y
+        // NO ENTRAR/COMPRAR/VENDER), altura y ancho
+        // uniformes conforme a la letra de 13 sp, sin
+        // botones altos ni anchos de mas y sin cortar
+        // el texto: misma anchura completa y misma
+        // altura minima para todos, y solo crece si
+        // el texto envuelve a otra linea. Tocar sigue
+        // abriendo el detalle.
         @Composable fun fila159(nombre: String,
                                valor: String, color: Color) {
-            Row(Modifier.fillMaxWidth()
-                .clickable { detalle159 = !detalle159 }
-                .padding(vertical = 3.dp),
-                verticalAlignment =
-                    Alignment.CenterVertically) {
+            Placa43(Modifier.fillMaxWidth()
+                .heightIn(min = 52.dp),
+                alTocar = { detalle159 = !detalle159 }) {
+                Row(Modifier.fillMaxWidth(),
+                    verticalAlignment =
+                        Alignment.CenterVertically) {
                     Text(nombre, color = Crema42,
                         fontSize = 13.sp,
                         fontWeight = FontWeight.Bold,
+                        softWrap = true,
                         modifier = Modifier.weight(1f))
+                    Spacer(Modifier.width(8.dp))
                     Text(valor, color = color,
                         fontSize = 13.sp,
-                        fontWeight = FontWeight.ExtraBold)
+                        fontWeight = FontWeight.ExtraBold,
+                        softWrap = true,
+                        textAlign = TextAlign.End,
+                        modifier = Modifier.weight(1f))
                 }
+            }
         }
         fila159("ARRIESGAS: GANAS",
             formatoPrecio(ganancia,
@@ -909,7 +924,10 @@ fun PanelMaquinaTiempo149(state: UiState, def: AssetDef,
                 ultimaVela159.cierre >= plan.entrada) ||
              (!plan.alcista &&
                 ultimaVela159.cierre <= plan.entrada))
-        Text(if (confirmado159)
+        // Fase 175: confirmacion de entrada tambien
+        // como boton uniforme, sin cortar.
+        fila159("CONFIRMACIÓN DE ENTRADA:",
+            if (confirmado159)
                 "ENTRAR CONFIRMADO: LA VELA CERRÓ " +
                     "COMPLETA " +
                     (if (plan.alcista) "ENCIMA" else "DEBAJO") +
@@ -922,7 +940,7 @@ fun PanelMaquinaTiempo149(state: UiState, def: AssetDef,
                     formatoPrecio(ultimaVela159.cierre,
                         MayusculasCore.decimales63(
                             ultimaVela159.cierre))
-            else "CONFIRMACIÓN DE ENTRADA: FALTA " +
+            else "FALTA " +
                 (if (falta159 >= 0) "SUBIR " else "BAJAR ") +
                 "%.1f %%".format(abs(falta159)) +
                 (if (plan.alcista) " PARA COMPRAR/LARGO ALCISTA" else
@@ -930,8 +948,7 @@ fun PanelMaquinaTiempo149(state: UiState, def: AssetDef,
                 " · VELA COMPLETA EN " +
                 formatoPrecio(plan.entrada,
                     MayusculasCore.decimales63(plan.entrada)),
-            color = Crema42, fontSize = 12.sp,
-            fontWeight = FontWeight.Bold)
+            Crema42)
         // Fase 165: botón igual que arriesgas: NO ENTRAR
         // amarillo sin confirmar; COMPRAR solo verde
         // alcista confirmado; VENDER solo rojo bajista

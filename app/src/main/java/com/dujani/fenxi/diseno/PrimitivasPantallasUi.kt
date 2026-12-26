@@ -701,45 +701,58 @@ fun Grafico43(serie: List<Double>, modifier: Modifier = Modifier,
             // completo, sin amontonar la grafica.
             informe151?.let { informe ->
                 Spacer(Modifier.height(5.dp))
-                Text(
-                    (if (evidenciaAbierta151) "▾ " else "▸ ") +
-                    "EVIDENCIA FONDOS/ETF Y DERIVADOS · " +
-                    informe.peticiones + " PETICIONES · " +
-                    informe.msTotal + " MS",
-                    color = Ambar41, fontSize = 11.sp,
-                    fontWeight = FontWeight.ExtraBold,
+                // Fase 175: oculta la evidencia
+                // Fondos/ETF y derivados amarilla y el
+                // parrafo rojo PRÓXIMAMENTE; todo eso
+                // va en el detalle al tocar, sin quitar
+                // informacion. Cerrado solo queda el
+                // toque discreto en suave.
+                if (!evidenciaAbierta151) Text(
+                    "▸ TOCA PARA EL DETALLE DE FUENTES " +
+                        "EXTERNAS",
+                    color = Suave43, fontSize = 11.sp,
                     modifier = Modifier.fillMaxWidth()
                         .clickable {
-                            evidenciaAbierta151 =
-                                !evidenciaAbierta151 })
-                informe.fondosProximamente?.let { motivo ->
-                    Text("FONDOS/ETF PRÓXIMAMENTE · " +
-                        motivo.uppercase() + " · " +
-                        FuentesExternas148
-                            .OPCION_CLAVE_ETF151.uppercase(),
-                        color = Rojo43, fontSize = 11.sp,
-                        fontWeight = FontWeight.Bold,
+                            evidenciaAbierta151 = true })
+                else {
+                    Text(
+                        "▾ EVIDENCIA FONDOS/ETF Y " +
+                            "DERIVADOS · " +
+                            informe.peticiones +
+                            " PETICIONES · " +
+                            informe.msTotal + " MS",
+                        color = Ambar41, fontSize = 11.sp,
+                        fontWeight = FontWeight.ExtraBold,
                         modifier = Modifier.fillMaxWidth()
                             .clickable {
-                                evidenciaAbierta151 = true })
+                                evidenciaAbierta151 =
+                                    false })
+                    informe.fondosProximamente?.let {
+                            motivo ->
+                        Text("FONDOS/ETF PRÓXIMAMENTE · " +
+                            motivo.uppercase() + " · " +
+                            FuentesExternas148
+                                .OPCION_CLAVE_ETF151
+                                .uppercase(),
+                            color = Rojo43,
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.Bold,
+                            modifier =
+                                Modifier.fillMaxWidth())
+                    }
+                    Text(informe.textoCompleto151()
+                            .uppercase(),
+                        color = Crema42, fontSize = 11.sp,
+                        modifier = Modifier.fillMaxWidth())
                 }
-                if (evidenciaAbierta151) Text(
-                    informe.textoCompleto151().uppercase(),
-                    color = Crema42, fontSize = 11.sp,
-                    modifier = Modifier.fillMaxWidth())
             }
-            // Fase 149: maquina del tiempo tambien en la
-            // grafica, con las velas reales de ESTA
-            // temporalidad y el plan real del activo; al
-            // cambiar la temporalidad se recalcula y se
-            // declara la elegida.
-            if (def != null && estado != null) {
-                Spacer(Modifier.height(7.dp))
-                PanelMaquinaTiempo149(estado, def,
-                    velas = velasTF.map { it.aVela() },
-                    resolucionReal = tiempo,
-                    completo = false, compacto = true)
-            }
+            // Fase 175: ANACRONIA ya no va dentro del
+            // contorno de la grafica; va justamente en
+            // medio, debajo de la grafica y fuera de
+            // su contorno, en la pantalla del activo
+            // (Detalle de Activo y ficha de noticia),
+            // con las velas reales de la temporalidad
+            // elegida.
             // Fase 132: ocultos el texto de botones
             // flotantes compra/venta y el de
             // PRÓXIMAMENTE mapa de calor sin dato; el

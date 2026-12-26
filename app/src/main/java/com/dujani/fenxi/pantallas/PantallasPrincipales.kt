@@ -853,6 +853,10 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
             Grafico43(q?.serie?.takeIf { it.size >= 2 } ?: serie,
                 velas = true, def = def, precioActual = q?.precio, estado = state)
         } }
+        // Fase 175: ANACRONIA justamente en medio,
+        // debajo de la grafica y fuera de su contorno,
+        // no dentro de la grafica ni abajo del todo.
+        PanelMaquinaTiempo149(state, def)
         // Fase 173: abajo de la grafica, fuera de su
         // contorno, los siete indicadores RSI, MACD,
         // ATR, EMA 21, SMA 50, BB y VWAP con nombre
@@ -1593,6 +1597,9 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
             Placa43(Modifier.fillMaxWidth()) { Column {
                 Grafico43(q?.serie ?: cierres43(state, def.id), velas = true, def = def, precioActual = q?.precio, estado = state)
             } }
+            // Fase 175: ANACRONIA debajo de la grafica,
+            // fuera de su contorno, no dentro.
+            PanelMaquinaTiempo149(state, def)
         }
         if (afectados65.size > 1) {
             Etiqueta43("APARTADOS DE CADA MERCADO AFECTADO", Ambar41, 13)

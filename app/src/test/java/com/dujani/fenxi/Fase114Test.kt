@@ -85,8 +85,8 @@ class Fase114Test {
             "notificacion_tarjeta114.xml").exists())
         val gradle = File(raiz, "build.gradle.kts")
             .readText()
-        assertTrue(gradle.contains("versionCode = 175"))
-        assertTrue(gradle.contains("1.7.8-fase174"))
+        assertTrue(gradle.contains("versionCode = 176"))
+        assertTrue(gradle.contains("1.7.9-fase175"))
     }
 
     @Test fun noticiasSoloMercadoYtamanosSinExcepcion() {
