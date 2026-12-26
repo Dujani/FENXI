@@ -1392,7 +1392,8 @@ private const val HONESTO_EDGAR155 =
 @Composable
 fun PanelSecNoticias155(state: UiState,
     abrirFicha: ((AssetDef) -> Unit)? = null,
-    mezclado166: Boolean = false) {
+    mezclado166: Boolean = false,
+    banda172: ClosedFloatingPointRange<Double>? = null) {
     val ctx = LocalContext.current
     val seguidas = empresasSeguidas155(state)
     var resultado by remember(
@@ -1488,7 +1489,17 @@ fun PanelSecNoticias155(state: UiState,
     } }
     // Fase 156: una tarjeta clasificada por 8-K, mismo
     // formato que peso mexicano, China e impacto alto.
-    r?.filings?.forEach { filing ->
+    r?.filings?.map { filing ->
+        val def172 = seguidas.firstOrNull {
+            it.simbolo == filing.ticker }
+        filing to impactoVivo172(
+            filing.importancia.toDouble(),
+            fechaMs172(filing.fecha),
+            def172?.let { state.quotes[it.id]?.variacion24h },
+            def172?.let { state.quotes[it.id]?.volumenRatio })
+    }?.filter { banda172 == null || it.second in banda172 }
+        ?.sortedByDescending { it.second }
+        ?.forEach { (filing, impacto172) ->
         val def = seguidas.firstOrNull {
             it.simbolo == filing.ticker }
         val titular = r.titulares[filing.ticker]
@@ -1503,13 +1514,13 @@ fun PanelSecNoticias155(state: UiState,
                 filing.items.joinToString("; ") {
                     SecCongreso155.apartado155(it).nombre }
                     .ifBlank { "hecho importante 8-K" },
-            impacto = filing.importancia.toDouble(),
+            impacto = impacto172,
             publico = "SEC EDGAR",
             declara = filing.empresa,
             tono = "OFICIAL",
             fuentes = "1 FUENTE(S) · PRIMARIA OFICIAL",
             verificada = "VERIFICADA",
-            color = if (filing.importancia >= 8) Rojo43
+            color = if (impacto172 >= 8) Rojo43
                 else Ambar41,
             detalle = {
                 if (filing.items.isEmpty()) Texto155(
@@ -1589,7 +1600,7 @@ fun PanelSecNoticias155(state: UiState,
     // para no repetirlo; vota una sola vez en la
     // familia noticias/oficiales sin repetir consenso.
     seguidas.forEach { def ->
-        PanelSecFicha155(state, def, abrirFicha) }
+        PanelSecFicha155(state, def, abrirFicha, banda172) }
     }
 }
 
@@ -1652,7 +1663,8 @@ fun ResumenSecBreve158(state: UiState, def: AssetDef) {
  *  Fase 156: cada trimestre como tarjeta clasificada. */
 @Composable
 fun PanelSecFicha155(state: UiState, def: AssetDef,
-    abrirFicha: ((AssetDef) -> Unit)? = null) {
+    abrirFicha: ((AssetDef) -> Unit)? = null,
+    banda172: ClosedFloatingPointRange<Double>? = null) {
     val ctx = LocalContext.current
     var resultado by remember(def.id) {
         mutableStateOf<ResultadoFichaSec155?>(null) }
@@ -1667,7 +1679,9 @@ fun PanelSecFicha155(state: UiState, def: AssetDef,
     }
     val r = resultado
     Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
-    Placa43(Modifier.fillMaxWidth()) { Column(
+    // Fase 172: bloque Resultados oficiales SEC XBRL
+    // oculto (titulo y explicacion); tarjetas mezcladas.
+    if (false) Placa43(Modifier.fillMaxWidth()) { Column(
         verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Titulo155("RESULTADOS OFICIALES SEC · XBRL",
             when {
@@ -1727,7 +1741,13 @@ fun PanelSecFicha155(state: UiState, def: AssetDef,
         }
     } }
     val resumen = r?.resumen
-    resumen?.filas?.forEach { fila ->
+    resumen?.filas?.map { fila -> fila to impactoVivo172(
+        9.0, fechaMs172(fila.fin),
+        state.quotes[def.id]?.variacion24h,
+        state.quotes[def.id]?.volumenRatio) }
+        ?.filter { banda172 == null || it.second in banda172 }
+        ?.sortedByDescending { it.second }
+        ?.forEach { (fila, impacto172) ->
         fun dinero(v: Double?): String =
             v?.let { formatoUsdGrande(it) } ?: "SIN DATO"
         fun pct(v: Double?): String = v?.let {
@@ -1745,7 +1765,7 @@ fun PanelSecFicha155(state: UiState, def: AssetDef,
             titular = (r.empresa ?: def.nombre) +
                 " resultados trimestre hasta " + fila.fin +
                 " " + fila.periodoFiscal,
-            impacto = 9.0,
+            impacto = impacto172,
             publico = "SEC EDGAR",
             declara = r.empresa ?: def.nombre,
             tono = "OFICIAL",
@@ -1770,6 +1790,17 @@ fun PanelSecFicha155(state: UiState, def: AssetDef,
                     "ANO ANTERIOR " + variacion(fila.epsYoY))
                 Texto155(reaccionTexto155(state, def),
                     Suave43)
+                // Fase 172: ultimos doce meses sin bloque
+                // en Noticias; dato en detalle/ficha.
+                if (fila == resumen.filas.firstOrNull())
+                    Texto155("ULTIMOS DOCE MESES: INGRESOS " +
+                        dinero(resumen.ingresosLtm) +
+                        " · BENEFICIO NETO " +
+                        dinero(resumen.netoLtm) +
+                        " · BENEFICIO POR ACCION " +
+                        (resumen.epsLtm?.let {
+                            String.format(Locale.US, "%.2f", it) }
+                            ?: "SIN DATO") + ".", Suave43)
             },
             consenso = {
                 val complemento = complemento155(state, def)
@@ -1798,7 +1829,7 @@ fun PanelSecFicha155(state: UiState, def: AssetDef,
                         abrirEnlace155(ctx, enlace) } }
             })
     }
-    if (resumen != null && resumen.filas.isNotEmpty())
+    if (false && resumen != null && resumen.filas.isNotEmpty())
         Placa43(Modifier.fillMaxWidth()) { Column(
             verticalArrangement =
                 Arrangement.spacedBy(6.dp)) {
@@ -1824,7 +1855,8 @@ fun PanelSecFicha155(state: UiState, def: AssetDef,
 @Composable
 fun PanelCongreso155(state: UiState,
     abrirFicha: ((AssetDef) -> Unit)? = null,
-    mezclado166: Boolean = false) {
+    mezclado166: Boolean = false,
+    banda172: ClosedFloatingPointRange<Double>? = null) {
     val ctx = LocalContext.current
     val seguidas = empresasSeguidas155(state)
     var resultado by remember(
@@ -1883,7 +1915,19 @@ fun PanelCongreso155(state: UiState,
                 " LEIDOS); NO SE INVENTAN OPERACIONES.",
             Ambar41)
     } }
-    r?.filas?.forEach { fila ->
+    r?.filas?.map { fila ->
+        val def172 = seguidas.firstOrNull {
+            it.simbolo == fila.ticker }
+        fila to impactoVivo172(
+            impactoCongreso156(fila, def172 != null,
+                def172?.let {
+                    state.quotes[it.id]?.variacion24h }),
+            fechaMs172(fila.fechaPresentacion),
+            def172?.let { state.quotes[it.id]?.variacion24h },
+            def172?.let { state.quotes[it.id]?.volumenRatio })
+    }?.filter { banda172 == null || it.second in banda172 }
+        ?.sortedByDescending { it.second }
+        ?.forEach { (fila, impacto172) ->
         val def = seguidas.firstOrNull {
             it.simbolo == fila.ticker }
         val seguido = def != null
@@ -1899,9 +1943,7 @@ fun PanelCongreso155(state: UiState,
                 fila.compraVenta + " " +
                 fila.ticker.ifBlank { "sin ticker" } +
                 " " + fila.rangoImporte,
-            impacto = impactoCongreso156(fila, seguido,
-                def?.let {
-                    state.quotes[it.id]?.variacion24h }),
+            impacto = impacto172,
             publico = "HOUSE CLERK",
             declara = fila.quien,
             tono = if (fila.compraVenta

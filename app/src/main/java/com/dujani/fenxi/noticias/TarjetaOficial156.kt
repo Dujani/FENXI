@@ -216,6 +216,51 @@ fun TarjetaOficial156(
     }
 }
 
+/**
+ * Fase 172: impacto VIVO de tarjeta oficial. El impacto
+ * historico (p.ej. trimestre XBRL 9.0) baja con la
+ * antiguedad real de su fecha y solo confirma un poco
+ * con reaccion/volumen actuales; tras >12 h ya no sigue
+ * 9.0 y tras meses cae a impacto bajo. Recalculado al
+ * recomponer (clave 15 s en Noticias) y noticias 60 s.
+ */
+fun impactoVivo172(base: Double, fechaMs: Long?,
+        variacion24h: Double? = null,
+        volumenRatio: Double? = null,
+        ahoraMs: Long = System.currentTimeMillis()): Double {
+    val edadH = if (fechaMs == null || fechaMs <= 0) 24.0 * 365
+        else maxOf(0.0, (ahoraMs - fechaMs) / 3600000.0)
+    val resta = when {
+        edadH <= 2 -> 0.0
+        edadH <= 6 -> 0.6
+        edadH <= 12 -> 1.4
+        edadH <= 24 -> 2.2
+        edadH <= 72 -> 3.4
+        edadH <= 24 * 7 -> 4.4
+        edadH <= 24 * 30 -> 5.6
+        else -> 6.8
+    }
+    // Reaccion/volumen actuales solo confirman si es
+    // reciente; en lo viejo no resucitan el 9.0.
+    val confirma = if (edadH <= 72) {
+        minOf(abs(variacion24h ?: 0.0), 10.0) / 20.0 +
+        minOf(maxOf((volumenRatio ?: 1.0) - 1.0, 0.0), 2.0) / 4.0
+    } else 0.0
+    val vivo = base - resta + confirma
+    return (kotlin.math.round(vivo.coerceIn(0.5, 10.0) * 10) / 10.0)
+}
+
+fun fechaMs172(texto: String): Long? {
+    val t = texto.trim()
+    for (f in listOf("yyyy-MM-dd", "MM/dd/yyyy", "dd/MM/yyyy")) {
+        runCatching {
+            return java.text.SimpleDateFormat(f, Locale.US)
+                .apply { isLenient = false }.parse(t)?.time
+        }
+    }
+    return null
+}
+
 /** Importe maximo del rango declarado, o null sin dato. */
 fun importeMaximo156(rango: String): Double? =
     Regex("\\$([\\d,]+)").findAll(rango)

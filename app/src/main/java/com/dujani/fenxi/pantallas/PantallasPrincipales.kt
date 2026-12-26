@@ -1457,24 +1457,41 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
         }
         val (noticiasParte, masNoticias) = listaPorPartes92(
             lista.drop(1), "noticias|" + (filtro ?: "todo"), 12)
-        noticiasParte.forEach { e ->
-            key(e.id) {
-                TarjetaNoticiaImpacto92(e, state,
-                    destacada = false) {
-                    val def160 = NoticiasUniversalesCore
-                        .afectados(e).firstOrNull()?.def
-                    if (def160 != null)
-                        nav.abrirActivo(def160)
-                    else nav.verExpediente(e.id) } }
+        // Fase 172: una sola lista mezclada por bandas de
+        // impacto vivo estricto (10-7, 7-5, 5-3, 3-0):
+        // noticias y tarjetas oficiales SEC/Congreso en
+        // su banda, sin bloques separando; impacto viejo
+        // 9.0 baja y cae a su banda real.
+        val bandas172 = listOf(7.0..10.0, 5.0..7.0,
+            3.0..5.0, 0.0..3.0)
+        bandas172.forEachIndexed { idx172, banda172 ->
+            noticiasParte.filter { e ->
+                val imp172 = NoticiasImpacto92.impacto10(e,
+                    NoticiasUniversalesCore.afectados(e)
+                        .firstOrNull()?.def?.let {
+                            state.quotes[it.id]?.variacion24h })
+                if (idx172 == 0) imp172 >= banda172.start
+                else imp172 >= banda172.start &&
+                    imp172 < banda172.endInclusive
+            }.forEach { e ->
+                key(e.id) {
+                    TarjetaNoticiaImpacto92(e, state,
+                        destacada = false) {
+                        val def160 = NoticiasUniversalesCore
+                            .afectados(e).firstOrNull()?.def
+                        if (def160 != null)
+                            nav.abrirActivo(def160)
+                        else nav.verExpediente(e.id) } }
+            }
+            val bandaOficial172 = if (idx172 == 0)
+                banda172 else banda172.start..(banda172.endInclusive - 0.001)
+            PanelSecNoticias155(state, { nav.abrirActivo(it) },
+                mezclado166 = true, banda172 = bandaOficial172)
+            PanelCongreso155(state, { nav.abrirActivo(it) },
+                mezclado166 = true, banda172 = bandaOficial172)
         }
         if (noticiasParte.size < lista.drop(1).size)
             Boton43("VER MÁS NOTICIAS POR IMPACTO") { masNoticias() }
-        // Fase 160: tarjetas oficiales Congreso/EDGAR
-        // mezcladas con las demas noticias por impacto,
-        // no bloque fijo arriba; tap en su tarjeta
-        // tambien abre la ficha del activo.
-        PanelSecNoticias155(state, { nav.abrirActivo(it) }, mezclado166 = true)
-        PanelCongreso155(state, { nav.abrirActivo(it) }, mezclado166 = true)
             Submenu46("010", nav)
     }
 }
