@@ -6,6 +6,7 @@ import com.dujani.fenxi.ajustes.LocalTema48
 import com.dujani.fenxi.graficas.BotonesFlotantes130
 import com.dujani.fenxi.graficas.Indicadores121
 import com.dujani.fenxi.graficas.MapaCalor146
+import com.dujani.fenxi.graficas.OfertaDemanda185
 import com.dujani.fenxi.graficas.Sincronia129
 import com.dujani.fenxi.graficas.VelaOHLCV
 import androidx.compose.foundation.Canvas
@@ -568,6 +569,107 @@ fun GraficoIndicadores121(
                         yB + paint130.textSize * 2f + 8f,
                         paint130)
                 }
+            }
+        }
+
+        // Fase 185: en la primera vela activa del lado
+        // derecho, placa industrial con la demanda en
+        // verde ARRIBA y la oferta en rojo ABAJO, o sea
+        // invertido a la captura, con las cantidades de
+        // cuanto esta valiendo en ese momento cada una,
+        // del libro real que se refresca cada 5 segundos.
+        // Pegada al borde derecho junto a la vela activa,
+        // a la altura de su cierre, sin taparla: la placa
+        // va a la izquierda de la vela si no cabe a su
+        // derecha. Sin libro real declara el motivo exacto
+        // en vez de inventar montos.
+        run {
+            val placa185 = OfertaDemanda185.calcular(libro)
+            val paint185 = android.graphics.Paint().apply {
+                isAntiAlias = true
+                typeface = typeface140
+                textSize = (size.width * .020f)
+                    .coerceIn(15f, 24f)
+                color = android.graphics.Color.WHITE
+            }
+            val filaDemanda185 =
+                OfertaDemanda185.filaDemanda(placa185)
+            val filaOferta185 =
+                OfertaDemanda185.filaOferta(placa185)
+            val ancho185 = maxOf(
+                paint185.measureText(filaDemanda185),
+                paint185.measureText(filaOferta185)) + 26f
+            val altoFila185 = paint185.textSize + 12f
+            val alto185 = altoFila185 * 2f
+            val xVela185 = xDe(visibles.lastIndex)
+            val yCierre185 = yDe(visibles.last().cierre)
+            // A la derecha de la vela activa si cabe; si
+            // no, a su izquierda, siempre dentro del
+            // contorno y sin tapar la vela.
+            val x185 = if (xVela185 + paso * .5f + ancho185 <=
+                size.width - 4f)
+                xVela185 + paso * .5f
+            else (xVela185 - paso * .5f - ancho185)
+                .coerceAtLeast(4f)
+            val y185 = (yCierre185 - alto185 / 2f).coerceIn(
+                mainTop + 4f,
+                maxOf(mainTop + 4f, mainBottom - alto185 - 4f))
+            // Relieve industrial: sombra, placa verde
+            // demanda arriba y placa roja oferta abajo,
+            // contorno cobre y tornillos como el marco.
+            drawRoundRect(Color.Black.copy(alpha = .45f),
+                Offset(x185 + 3f, y185 + 4f),
+                Size(ancho185, alto185), CornerRadius(8f, 8f))
+            drawRoundRect(Color(0xFF0E7A3E).copy(alpha = .94f),
+                Offset(x185, y185),
+                Size(ancho185, altoFila185),
+                CornerRadius(8f, 8f))
+            drawRoundRect(Color(0xFFB01E28).copy(alpha = .94f),
+                Offset(x185, y185 + altoFila185),
+                Size(ancho185, altoFila185),
+                CornerRadius(8f, 8f))
+            // Tapa la curva interior entre las dos filas.
+            drawRect(Color(0xFF0E7A3E).copy(alpha = .94f),
+                Offset(x185, y185 + altoFila185 - 8f),
+                Size(ancho185, 8f))
+            drawRect(Color(0xFFB01E28).copy(alpha = .94f),
+                Offset(x185, y185 + altoFila185),
+                Size(ancho185, 8f))
+            drawRoundRect(Color(0xFFD98A4A),
+                Offset(x185, y185), Size(ancho185, alto185),
+                CornerRadius(8f, 8f), style = Stroke(2.4f))
+            drawLine(Color(0xFFD98A4A).copy(alpha = .8f),
+                Offset(x185 + 4f, y185 + altoFila185),
+                Offset(x185 + ancho185 - 4f,
+                    y185 + altoFila185), 1.6f)
+            // Linea al cierre de la vela activa.
+            drawLine(Color(0xFFD98A4A),
+                Offset(if (x185 > xVela185) x185
+                    else x185 + ancho185, yCierre185),
+                Offset(xVela185, yCierre185), 2.2f)
+            drawCircle(Color(0xFFD98A4A), 4.5f,
+                Offset(xVela185, yCierre185))
+            paint185.setShadowLayer(4f, 0f, 0f,
+                android.graphics.Color.argb(180, 0, 0, 0))
+            drawContext.canvas.nativeCanvas.drawText(
+                filaDemanda185, x185 + 13f,
+                y185 + altoFila185 / 2f +
+                    paint185.textSize * .35f, paint185)
+            drawContext.canvas.nativeCanvas.drawText(
+                filaOferta185, x185 + 13f,
+                y185 + altoFila185 + altoFila185 / 2f +
+                    paint185.textSize * .35f, paint185)
+            if (placa185.motivo.isNotBlank()) {
+                paint185.textSize = paint185.textSize * .72f
+                paint185.color =
+                    android.graphics.Color.rgb(255, 179, 92)
+                val motivo185 = placa185.motivo
+                drawContext.canvas.nativeCanvas.drawText(
+                    motivo185,
+                    x185 + ancho185 -
+                        paint185.measureText(motivo185) - 8f,
+                    y185 + alto185 + paint185.textSize + 4f,
+                    paint185)
             }
         }
 

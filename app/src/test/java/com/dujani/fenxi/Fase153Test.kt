@@ -388,8 +388,8 @@ class Fase153Test {
         assertTrue(catalogo.contains(
             "Directorios publicos de simbolos"))
         val gradle = leer("app/build.gradle.kts")
-        assertTrue(gradle.contains("versionCode = 185"))
-        assertTrue(gradle.contains("1.8.8-fase184"))
+        assertTrue(gradle.contains("versionCode = 186"))
+        assertTrue(gradle.contains("1.8.9-fase185"))
     }
 
     @Test fun cierreCalculoNulo153() {
