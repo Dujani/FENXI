@@ -116,7 +116,7 @@ class Fase183Test {
         assertTrue(acerca.contains(
             "SKE-Labs/agent-trading-skills"))
         assertTrue(acerca.contains("Apache 2.0"))
-        val panel = leer("trading/Habilidades183.kt")
+        val panel = leer("trading/Complementos187.kt")
         assertTrue(panel.contains("PRÓXIMAMENTE"))
         assertTrue(panel.contains("no votan"))
         val gradle = File("build.gradle.kts").readText()
