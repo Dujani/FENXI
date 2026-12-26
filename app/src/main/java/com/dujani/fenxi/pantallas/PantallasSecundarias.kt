@@ -1036,14 +1036,16 @@ import kotlin.math.sin
     val ctx = androidx.compose.ui.platform.LocalContext.current
     val alcance = rememberCoroutineScope()
     Actualizacion51.cargar(ctx)
-    val (instalada, _) = remember { versionInstalada51(ctx) }
+    val (instalada, codigoInstalado179) = remember {
+        versionInstalada51(ctx) }
     val rel = Actualizacion51.release
     fun comprobar() {
         if (Actualizacion51.comprobando) return
         Actualizacion51.comprobando = true
         alcance.launch {
             val r = withContext(kotlinx.coroutines.Dispatchers.IO) {
-                consultarActualizacion(instalada)
+                consultarActualizacion(instalada,
+                    codigoInstalado179)
             }
             Actualizacion51.comprobando = false
             Actualizacion51.mensaje = when (r) {
@@ -1118,6 +1120,27 @@ import kotlin.math.sin
         Actualizacion51.mensaje?.let {
             Text(it, color = Ambar41, fontWeight = FontWeight.Bold, fontSize = 13.sp)
         }
+        // Fase 179: diagnostico visible de la ultima
+        // revision (hora, instalada, encontrada y
+        // motivo) para saber por que no detecta.
+        val diag179 = remember {
+            ctx.getSharedPreferences(
+                "actualizacion161",
+                android.content.Context.MODE_PRIVATE)
+        }
+        val ultima179 = diag179.getLong("ultimaRevision", 0L)
+        if (ultima179 > 0L) Text(
+            ("ULTIMA REVISION " +
+                java.text.SimpleDateFormat(
+                    "dd/MM HH:mm:ss",
+                    java.util.Locale.US).format(
+                    java.util.Date(ultima179)) +
+                " · INSTALADA " +
+                diag179.getString("instalada", instalada) +
+                " CODIGO " + codigoInstalado179 +
+                " · " + diag179.getString(
+                    "resultado", "SIN DATO")).uppercase(),
+            color = Suave43, fontSize = 12.sp)
         // Fase 57: botones con el mismo tamano que AVISARME
         // y descarga en servicio de segundo plano: retroceder
         // o salir de la app ya no la cancela.

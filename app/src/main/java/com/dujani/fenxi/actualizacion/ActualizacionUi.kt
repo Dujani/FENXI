@@ -124,6 +124,7 @@ fun AvisoActualizacion(seccion: String, irActualizacion: () -> Unit = {}) {
     var tarjetaVisible by remember { mutableStateOf(false) }
     var ultimaConsulta by remember { mutableStateOf(0L) }
     var enPrimerPlano by remember { mutableStateOf(true) }
+    var dialogoDescartado179 by remember { mutableStateOf<String?>(null) }
     val cicloVida = LocalLifecycleOwner.current.lifecycle
 
     fun consultar(forzar: Boolean = false) {
@@ -132,8 +133,9 @@ fun AvisoActualizacion(seccion: String, irActualizacion: () -> Unit = {}) {
         if (!forzar && ahora - ultimaConsulta < 45_000L) return
         ultimaConsulta = ahora
         alcance.launch {
-            val (version, _) = versionInstalada51(ctx)
-            val r = withContext(Dispatchers.IO) { consultarActualizacion(version) }
+            val (version, codigo) = versionInstalada51(ctx)
+            val r = withContext(Dispatchers.IO) {
+                consultarActualizacion(version, codigo) }
             // Fase 161: diagnostico guardado de la
             // ultima revision (hora, instalada, encontrada
             // y motivo) para saber por que no detecta.
@@ -164,12 +166,19 @@ fun AvisoActualizacion(seccion: String, irActualizacion: () -> Unit = {}) {
                 if (Actualizacion51.progreso >= 100 &&
                     !Descarga57.destino(ctx, r.release.etiqueta).exists())
                     Actualizacion51.progreso = -1
-                // Avisarme desactivado: no avisa hasta que el
-                // usuario comprueba a mano en Actualizacion.
-                if (RadarSinContornoCore.debeAvisar51(Actualizacion51.avisarme, false)) {
-                    tarjetaVisible = true
-                    if (esOtra) dialogoVisible = true
-                }
+                // Fase 179: la tarjeta de aviso se ve
+                // siempre que hay version nueva, aunque
+                // Avisarme este desactivado, para que la
+                // actualizacion detectada nunca quede
+                // invisible. El dialogo sale al abrir y
+                // al volver a primer plano si Avisarme
+                // esta activo y no se descarto esta
+                // misma version en esta sesion.
+                tarjetaVisible = true
+                if (RadarSinContornoCore.debeAvisar51(
+                        Actualizacion51.avisarme, false) &&
+                    dialogoDescartado179 != r.release.etiqueta)
+                    dialogoVisible = true
             }
         }
     }
@@ -183,7 +192,7 @@ fun AvisoActualizacion(seccion: String, irActualizacion: () -> Unit = {}) {
         val obs = LifecycleEventObserver { _, evento ->
             enPrimerPlano = evento == Lifecycle.Event.ON_RESUME ||
                 (enPrimerPlano && evento != Lifecycle.Event.ON_PAUSE)
-            if (evento == Lifecycle.Event.ON_RESUME) consultar()
+            if (evento == Lifecycle.Event.ON_RESUME) consultar(forzar = true)
         }
         cicloVida.addObserver(obs)
         onDispose { cicloVida.removeObserver(obs) }
@@ -232,7 +241,8 @@ fun AvisoActualizacion(seccion: String, irActualizacion: () -> Unit = {}) {
     // de Material ni colores viejos cian/verde.
     if (dialogoVisible) {
         androidx.compose.ui.window.Dialog(
-            onDismissRequest = { dialogoVisible = false },
+            onDismissRequest = { dialogoVisible = false
+                dialogoDescartado179 = rel.etiqueta },
             properties = androidx.compose.ui.window.DialogProperties(
                 usePlatformDefaultWidth = false)) {
             // Fase 55: ventana 60 % menos alta que en la captura
@@ -297,6 +307,7 @@ fun AvisoActualizacion(seccion: String, irActualizacion: () -> Unit = {}) {
                 Spacer(Modifier.height(8.dp))
                 Chip43("AHORA NO", modifier = Modifier.fillMaxWidth()) {
                     dialogoVisible = false
+                    dialogoDescartado179 = rel.etiqueta
                 }
             } }
             }

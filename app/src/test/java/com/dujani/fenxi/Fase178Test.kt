@@ -44,7 +44,7 @@ class Fase178Test {
         assertEquals("12MESES",
             MiedoGrafico90.temporalidades.last())
         val gradle = File("build.gradle.kts").readText()
-        assertTrue(gradle.contains("versionCode = 179"))
-        assertTrue(gradle.contains("1.8.2-fase178"))
+        assertTrue(gradle.contains("versionCode = 180"))
+        assertTrue(gradle.contains("1.8.3-fase179"))
     }
 }

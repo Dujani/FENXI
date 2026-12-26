@@ -40,7 +40,8 @@ data class ReleaseRepo(
     val nombreApk: String,
     val tamanoBytes: Long,
     val digestSha256: String?,
-    val urlPagina: String
+    val urlPagina: String,
+    val versionCode: Long = 0L
 )
 
 
@@ -205,11 +206,12 @@ fun parsearUpdateJson(json: String, entrada: EntradaAtom? = null): ReleaseRepo? 
             .ifBlank { entrada?.notas ?: "" })
     val nombre = o.optString("name").ifBlank { entrada?.titulo ?: etiqueta }
     val pagina = o.optString("html_url").ifBlank { entrada?.urlPagina ?: "" }
+    val codigoRepo = o.optLong("versionCode", o.optLong("version_code", 0L))
     fun repo(nombreApk: String, url: String, tamano: Long, sha: String?) =
         if (nombreApk.endsWith(".apk", true) && urlApkValida(url)) ReleaseRepo(
             etiqueta, nombre, notas, url, nombreApk, tamano,
             sha?.removePrefix("sha256:")?.takeIf { it.matches(Regex("[0-9a-fA-F]{64}")) }?.lowercase(),
-            pagina
+            pagina, codigoRepo
         ) else null
     val activos = o.optJSONArray("assets")
     if (activos != null && activos.length() > 0 &&
@@ -292,37 +294,78 @@ private fun bajarConReintento(url: String, intentos: Int = 3): Pair<Int, String>
     throw ultimo ?: Exception("sin conexión")
 }
 
-/** Consulta Atom + update.json sin caché, con reintento; sin API. */
-fun consultarActualizacion(versionActual: String): ResultadoActualizacion {
+/**
+ * Fase 179: es nueva si la version publicada es mayor
+ * O si su versionCode interno es mayor que el instalado.
+ * Antes solo se comparaba el nombre de version y la
+ * deteccion dependia unicamente del Atom: si el Atom
+ * llegaba cacheado, tardaba o cambiaba de formato, la
+ * actualizacion subida no se detectaba aunque el
+ * update.json de Latest ya fuera mas nuevo.
+ */
+fun esVersionNueva179(
+    etiquetaRepo: String, codigoRepo: Long,
+    versionActual: String, codigoActual: Long
+): Boolean =
+    compararVersiones(etiquetaRepo, versionActual) > 0 ||
+        (codigoRepo > 0 && codigoActual > 0 &&
+            codigoRepo > codigoActual)
+
+/** Consulta update.json de Latest y Atom, sin cache. */
+fun consultarActualizacion(
+    versionActual: String, codigoActual: Long = 0L
+): ResultadoActualizacion {
+    var ultimoError: String? = null
+    // 1) Directo: update.json de la release Latest.
+    //    No depende del Atom ni de su cache.
+    runCatching {
+        val (c, texto) = bajarConReintento(
+            "https://github.com/Dujani/FENXI/releases/" +
+                "latest/download/update.json")
+        if (c in 200..299) {
+            val release = parsearUpdateJson(texto)
+            if (release != null && esVersionNueva179(
+                    release.etiqueta, release.versionCode,
+                    versionActual, codigoActual))
+                return ResultadoActualizacion.Nueva(release)
+        }
+    }.onFailure { ultimoError = it.message }
+    // 2) Atom de releases + update.json de esa etiqueta.
     return try {
-        val (codigo, atom) = bajarConReintento("https://github.com/Dujani/FENXI/releases.atom")
+        val (codigo, atom) = bajarConReintento(
+            "https://github.com/Dujani/FENXI/releases.atom")
         if (codigo == 404) return ResultadoActualizacion.SinRelease(
             "El repositorio Dujani/FENXI aún no publica releases. Sin release no hay actualización que ofrecer."
         )
         val entradas = parsearAtomReleases(atom)
-        val reciente = releaseMasReciente(entradas) ?: return ResultadoActualizacion.SinRelease(
+        val reciente = releaseMasReciente(entradas)
+            ?: return ResultadoActualizacion.SinRelease(
             "El repositorio no tiene una release publicada con APK. No se inventa ninguna actualización."
         )
-        if (compararVersiones(reciente.etiqueta, versionActual) <= 0)
-            return ResultadoActualizacion.AlDia(reciente.etiqueta)
-        // update.json de esa release exacta (aunque se salten números);
-        // respaldo: latest/download/update.json.
         val urls = listOf(
             "https://github.com/Dujani/FENXI/releases/download/${reciente.etiqueta}/update.json",
             "https://github.com/Dujani/FENXI/releases/latest/download/update.json"
         )
         for (u in urls) {
-            val (c, texto) = runCatching { bajarConReintento(u) }.getOrNull() ?: continue
+            val (c, texto) = runCatching {
+                bajarConReintento(u) }.getOrNull() ?: continue
             if (c !in 200..299) continue
-            val release = parsearUpdateJson(texto, reciente) ?: continue
-            if (compararVersiones(release.etiqueta, versionActual) > 0)
+            val release = parsearUpdateJson(texto, reciente)
+                ?: continue
+            if (esVersionNueva179(
+                    release.etiqueta, release.versionCode,
+                    versionActual, codigoActual))
                 return ResultadoActualizacion.Nueva(release)
         }
-        ResultadoActualizacion.Error(
+        if (compararVersiones(
+                reciente.etiqueta, versionActual) > 0)
+            ResultadoActualizacion.Error(
             "Hay una release más reciente (${reciente.etiqueta}) pero sin update.json con APK válido adjunto; no se ofrece descarga sin verificar."
-        )
+        ) else ResultadoActualizacion.AlDia(reciente.etiqueta)
     } catch (e: Exception) {
-        ResultadoActualizacion.Error("No se pudo consultar el repositorio: ${e.message ?: "sin conexión"}")
+        ResultadoActualizacion.Error(
+            "No se pudo consultar el repositorio: " +
+            (e.message ?: ultimoError ?: "sin conexión"))
     }
 }
 
