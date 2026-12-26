@@ -1830,7 +1830,7 @@ fun PanelSecFicha155(state: UiState, def: AssetDef,
             })
     }
     // Fase 172: bloque ultimos doce meses oculto; dato en detalle linea 1796.
-
+    }
 }
 
 /** Panel del rastreador del Congreso. Fase 156: cada
