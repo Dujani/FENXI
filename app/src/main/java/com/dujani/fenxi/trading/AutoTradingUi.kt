@@ -300,6 +300,12 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43) {
         mensaje?.let { Text(it.uppercase(), color = Ambar41,
             fontWeight = FontWeight.Bold, fontSize = 13.sp) }
 
+        // Fase 183: habilidades de operacion adaptadas de
+        // tradermonty (MIT) y SKE-Labs (Apache 2.0), con
+        // datos reales ya cargados, sin ordenes reales y
+        // sin votar en el consenso.
+        PanelHabilidades183(state, e)
+
         // Controles principales
         Etiqueta43("CONTROL PRINCIPAL", Ambar41, 13)
         Botones52(listOf(

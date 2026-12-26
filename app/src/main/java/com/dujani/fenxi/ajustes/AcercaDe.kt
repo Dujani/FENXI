@@ -91,6 +91,29 @@ object AcercaDe56 {
             "copyright 2026 Jake Schincariol. El codigo de " +
             "FENXI es propio; se cita la atribucion MIT " +
             "como pide su licencia.",
+        "CLAUDE-TRADING-SKILLS (MIT)" to
+            "Las ideas de regimen de mercado y exposicion, " +
+            "cartera y rebalanceo, buscadores swing, puerta " +
+            "de disciplina, memoria de operaciones, " +
+            "investigacion y backtest auditado de la fase " +
+            "183 se adaptan de " +
+            "tradermonty/claude-trading-skills " +
+            "(https://github.com/tradermonty/" +
+            "claude-trading-skills), licencia MIT, " +
+            "copyright 2026 TraderMonty. El codigo de " +
+            "FENXI es propio; se cita la atribucion MIT " +
+            "como pide su licencia.",
+        "AGENT-TRADING-SKILLS (APACHE 2.0)" to
+            "Las ideas de ICT dinero inteligente, patrones " +
+            "de grafica, day trading, fundamental y " +
+            "calendario y cripto especifico de la fase 183 " +
+            "se adaptan de SKE-Labs/agent-trading-skills " +
+            "(https://github.com/SKE-Labs/" +
+            "agent-trading-skills), licencia Apache 2.0. " +
+            "El codigo de FENXI es propio; se cita la " +
+            "licencia Apache 2.0 y su aviso como pide su " +
+            "licencia. Ninguno de los dos repositorios son " +
+            "senales ni ejecutan ordenes reales en FENXI.",
         "FĒNXĪ" to
             "© 2026 Dujani. Todos los derechos reservados. Sin " +
             "permiso escrito de Dujani no se puede copiar, " +
