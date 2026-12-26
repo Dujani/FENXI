@@ -205,8 +205,8 @@ class Fase149Test {
             "PanelMaquinaTiempo149(state, defSenal"))
         assertTrue(pantallas.contains(
             "PanelMaquinaTiempo149(state, def)"))
-        assertTrue(leer("diseno/PrimitivasPantallasUi.kt")
-            .contains("compacto = true"))
+        assertFalse(leer("diseno/PrimitivasPantallasUi.kt")
+            .contains("PanelMaquinaTiempo149(estado, def"))
         assertTrue(leer("analisis/Algoritmos31.kt")
             .contains("Complemento128.calcular"))
         val notif = leer("alertas/Notificaciones111.kt")

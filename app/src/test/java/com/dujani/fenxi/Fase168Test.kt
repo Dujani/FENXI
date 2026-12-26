@@ -13,7 +13,7 @@ class Fase168Test {
             "Etiqueta43(\"EVIDENCIA FONDOS/ETF"))
         val m = File("src/main/java/com/dujani/fenxi/" +
             "analisis/MaquinaTiempo149.kt").readText()
-        assertTrue(m.contains("solo texto"))
+        assertTrue(m.contains("botones"))
         assertTrue(m.contains("COMPRAR/LARGO ALCISTA"))
         assertTrue(m.contains("VENDER/CORTO BAJISTA"))
     }
