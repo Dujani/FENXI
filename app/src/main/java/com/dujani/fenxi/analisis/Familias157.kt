@@ -256,8 +256,12 @@ object Familias157 {
         return familias.map { familia ->
             val detalle = porFamilia[familia]!!
             val conDato = detalle.mapNotNull { it.second }
+            // Fase 182: promedio de familia en Rust
+            // (pesos iguales = misma media) con respaldo.
             val puntuacion = if (conDato.isEmpty()) null
-                else conDato.average()
+                else com.dujani.fenxi.nucleo.MotorRust115
+                    .promedioPonderado182(conDato,
+                        List(conDato.size) { 1.0 })
             val principal = detalle
                 .filter { it.second != null }
                 .maxByOrNull { abs(it.second ?: 0.0) }

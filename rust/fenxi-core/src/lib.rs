@@ -252,6 +252,182 @@ pub fn vwap(maximos: &[f64], minimos: &[f64], cierres: &[f64], volumenes: &[f64]
     }
 }
 
+
+// ---------- Fase 182: mas calculos puros en Rust ----------
+// Indicadores restantes, consenso/familias, ANACRONIA/
+// maquina del tiempo, aprendizaje KNN/calibracion,
+// impacto noticias, miedo/codicia propio, ballenas,
+// ordenamiento/filtrado mercado, compresion de velas
+// y hash de clave de cache de calculo. Misma matematica
+// que el Kotlin anterior y respaldo Kotlin si la
+// libreria no carga; sin dato, NaN/vacio declarado.
+
+/// Estocastico %K y %D (media de %K) sobre velas reales.
+pub fn estocastico(maximos:&[f64],minimos:&[f64],cierres:&[f64],periodo:usize,suavizado:usize)->Option<[f64;2]>{
+ let n=cierres.len().min(maximos.len()).min(minimos.len());
+ if periodo==0||suavizado==0||n<periodo+suavizado-1{return None;}
+ let mut ks=Vec::new();
+ for fin in periodo-1..n{
+  let ini=fin+1-periodo;
+  let alto=maximos[ini..=fin].iter().cloned().fold(f64::MIN,f64::max);
+  let bajo=minimos[ini..=fin].iter().cloned().fold(f64::MAX,f64::min);
+  ks.push(if alto>bajo{(cierres[fin]-bajo)/(alto-bajo)*100.0}else{50.0});
+ }
+ let k=*ks.last()?;
+ let d=media(&ks[ks.len()-suavizado..]);
+ Some([k,d])
+}
+
+/// OBV acumulado final con volumen real.
+pub fn obv(cierres:&[f64],volumenes:&[f64])->Option<f64>{
+ let n=cierres.len().min(volumenes.len());
+ if n<2{return None;}
+ let mut total=0.0;
+ for i in 1..n{
+  if cierres[i]>cierres[i-1]{total+=volumenes[i];}
+  else if cierres[i]<cierres[i-1]{total-=volumenes[i];}
+ }
+ Some(total)
+}
+
+/// MFI (flujo de dinero) de Wilder simplificado clasico.
+pub fn mfi(maximos:&[f64],minimos:&[f64],cierres:&[f64],volumenes:&[f64],periodo:usize)->Option<f64>{
+ let n=cierres.len().min(maximos.len()).min(minimos.len()).min(volumenes.len());
+ if periodo==0||n<periodo+1{return None;}
+ let tipico=|i:usize|(maximos[i]+minimos[i]+cierres[i])/3.0;
+ let mut positivo=0.0; let mut negativo=0.0;
+ for i in n-periodo..n{
+  let flujo=tipico(i)*volumenes[i];
+  if tipico(i)>tipico(i-1){positivo+=flujo;}
+  else if tipico(i)<tipico(i-1){negativo+=flujo;}
+ }
+ if negativo==0.0{return Some(if positivo==0.0{50.0}else{100.0});}
+ Some(100.0-100.0/(1.0+positivo/negativo))
+}
+
+/// CCI clasico sobre precio tipico.
+pub fn cci(maximos:&[f64],minimos:&[f64],cierres:&[f64],periodo:usize)->Option<f64>{
+ let n=cierres.len().min(maximos.len()).min(minimos.len());
+ if periodo==0||n<periodo{return None;}
+ let tipicos:Vec<f64>=(n-periodo..n).map(|i|(maximos[i]+minimos[i]+cierres[i])/3.0).collect();
+ let m=media(&tipicos);
+ let desv=tipicos.iter().map(|x|(x-m).abs()).sum::<f64>()/periodo as f64;
+ if desv==0.0{return Some(0.0);}
+ Some((tipicos[periodo-1]-m)/(0.015*desv))
+}
+
+/// Williams %R clasico.
+pub fn williams_r(maximos:&[f64],minimos:&[f64],cierres:&[f64],periodo:usize)->Option<f64>{
+ let n=cierres.len().min(maximos.len()).min(minimos.len());
+ if periodo==0||n<periodo{return None;}
+ let alto=maximos[n-periodo..n].iter().cloned().fold(f64::MIN,f64::max);
+ let bajo=minimos[n-periodo..n].iter().cloned().fold(f64::MAX,f64::min);
+ if alto<=bajo{return Some(-50.0);}
+ Some((alto-cierres[n-1])/(alto-bajo)*-100.0)
+}
+
+/// Promedio ponderado (consenso, familias, miedo propio).
+pub fn promedio_ponderado(valores:&[f64],pesos:&[f64])->Option<f64>{
+ let n=valores.len().min(pesos.len());
+ if n==0{return None;}
+ let mut suma=0.0; let mut total=0.0;
+ for i in 0..n{if pesos[i]>0.0&&valores[i].is_finite(){suma+=valores[i]*pesos[i];total+=pesos[i];}}
+ if total<=0.0{None}else{Some(suma/total)}
+}
+
+/// ANACRONIA: esperanza y R de la operacion.
+pub fn esperanza_r(probabilidad:f64,ganancia:f64,perdida:f64)->Option<[f64;2]>{
+ if !(0.0..=1.0).contains(&probabilidad)||perdida<=0.0{return None;}
+ Some([probabilidad*ganancia-(1.0-probabilidad)*perdida,ganancia/perdida])
+}
+
+/// KNN: voto ponderado 1/(1+distancia) de los k vecinos.
+pub fn knn_voto(distancias:&[f64],etiquetas:&[f64],k:usize)->Option<f64>{
+ let n=distancias.len().min(etiquetas.len());
+ if n==0||k==0{return None;}
+ let mut pares:Vec<(f64,f64)>=(0..n).map(|i|(distancias[i],etiquetas[i])).collect();
+ pares.sort_by(|a,b|a.0.partial_cmp(&b.0).unwrap_or(std::cmp::Ordering::Equal));
+ let mut suma=0.0; let mut total=0.0;
+ for (d,e) in pares.iter().take(k.min(n)){
+  let peso=1.0/(1.0+d.abs()); suma+=e*peso; total+=peso;
+ }
+ if total<=0.0{None}else{Some(suma/total)}
+}
+
+/// Calibracion ECE ponderada por n en tramos iguales.
+pub fn calibracion_ece(predichas:&[f64],reales:&[f64],tramos:usize)->Option<f64>{
+ let n=predichas.len().min(reales.len());
+ if n==0||tramos==0{return None;}
+ let mut ece=0.0;
+ for t in 0..tramos{
+  let ini=t as f64/tramos as f64; let fin=(t+1) as f64/tramos as f64;
+  let mut sp=0.0; let mut sr=0.0; let mut c=0usize;
+  for i in 0..n{
+   let p=predichas[i].clamp(0.0,1.0);
+   if p>=ini&&(p<fin||(t==tramos-1&&p<=fin)){sp+=p;sr+=reales[i].clamp(0.0,1.0);c+=1;}
+  }
+  if c>0{ece+=(c as f64/n as f64)*((sp/c as f64)-(sr/c as f64)).abs();}
+ }
+ Some(ece)
+}
+
+/// Impacto vivo noticias: misma resta por antiguedad y
+/// misma confirmacion reciente que impactoVivo172.
+pub fn impacto_vivo(base:f64,edad_horas:f64,variacion24h:f64,volumen_ratio:f64)->f64{
+ let edad=if edad_horas.is_nan()||edad_horas<0.0{24.0*365.0}else{edad_horas};
+ let resta=if edad<=2.0{0.0}else if edad<=6.0{0.6}else if edad<=12.0{1.4}
+  else if edad<=24.0{2.2}else if edad<=72.0{3.4}else if edad<=168.0{4.4}
+  else if edad<=720.0{5.6}else{6.8};
+ let confirma=if edad<=72.0{
+  variacion24h.abs().min(10.0)/20.0+(volumen_ratio-1.0).max(0.0).min(2.0)/4.0
+ }else{0.0};
+ ((base-resta+confirma).clamp(0.5,10.0)*10.0).round()/10.0
+}
+
+/// Ballenas: puntuacion logaritmica frente a umbral.
+pub fn ballena_puntuacion(monto:f64,umbral:f64)->Option<f64>{
+ if monto<=0.0||umbral<=0.0{return None;}
+ Some((monto/umbral).log10().clamp(-3.0,3.0))
+}
+
+/// Ordenamiento mercado: indices de mayor a menor valor,
+/// NaN al final, estable en empates por indice.
+pub fn ordenar_indices_desc(valores:&[f64])->Vec<f64>{
+ let mut idx:Vec<usize>=(0..valores.len()).collect();
+ idx.sort_by(|&a,&b|{
+  let va=if valores[a].is_nan(){f64::NEG_INFINITY}else{valores[a]};
+  let vb=if valores[b].is_nan(){f64::NEG_INFINITY}else{valores[b]};
+  vb.partial_cmp(&va).unwrap_or(std::cmp::Ordering::Equal).then(a.cmp(&b))
+ });
+ idx.iter().map(|&i|i as f64).collect()
+}
+
+/// Compresion de velas OHLCV por factor entero: salida
+/// aplanada [apertura,maximo,minimo,cierre,volumen] x n.
+pub fn comprimir_velas(aperturas:&[f64],maximos:&[f64],minimos:&[f64],cierres:&[f64],volumenes:&[f64],factor:usize)->Vec<f64>{
+ let n=cierres.len().min(aperturas.len()).min(maximos.len()).min(minimos.len()).min(volumenes.len());
+ if factor==0||n==0{return Vec::new();}
+ let mut salida=Vec::new();
+ let mut ini=0;
+ while ini<n{
+  let fin=(ini+factor).min(n);
+  salida.push(aperturas[ini]);
+  salida.push(maximos[ini..fin].iter().cloned().fold(f64::MIN,f64::max));
+  salida.push(minimos[ini..fin].iter().cloned().fold(f64::MAX,f64::min));
+  salida.push(cierres[fin-1]);
+  salida.push(volumenes[ini..fin].iter().sum());
+  ini=fin;
+ }
+ salida
+}
+
+/// Hash FNV-1a de clave de cache de calculo.
+pub fn clave_cache_hash(texto:&str)->f64{
+ let mut h:u64=0xcbf29ce484222325;
+ for b in texto.as_bytes(){h^=*b as u64;h=h.wrapping_mul(0x100000001b3);}
+ (h%9_007_199_254_740_991) as f64
+}
+
 // ---------- Puente JNI (MotorRust115) ----------
 
 fn leer(env: &JNIEnv<'_>, arr: &JDoubleArray<'_>) -> Vec<f64> {
@@ -447,6 +623,54 @@ pub extern "system" fn Java_com_dujani_fenxi_nucleo_MotorRust115_vwapRust(
     .unwrap_or(f64::NAN)
 }
 
+
+#[no_mangle]
+pub extern "system" fn Java_com_dujani_fenxi_nucleo_MotorRust115_estocasticoRust<'local>(mut env:JNIEnv<'local>,_c:JClass<'local>,a:JDoubleArray<'local>,b:JDoubleArray<'local>,c:JDoubleArray<'local>,p:jint,s:jint)->JObject<'local>{
+ if p<=0||s<=0{return escribir(&mut env,&[f64::NAN]);}
+ match estocastico(&leer(&env,&a),&leer(&env,&b),&leer(&env,&c),p as usize,s as usize){
+  Some(v)=>escribir(&mut env,&v),None=>escribir(&mut env,&[f64::NAN])}}
+#[no_mangle]
+pub extern "system" fn Java_com_dujani_fenxi_nucleo_MotorRust115_obvRust(env:JNIEnv,_c:JClass,c:JDoubleArray,v:JDoubleArray)->jdouble{
+ obv(&leer(&env,&c),&leer(&env,&v)).unwrap_or(f64::NAN)}
+#[no_mangle]
+pub extern "system" fn Java_com_dujani_fenxi_nucleo_MotorRust115_mfiRust(env:JNIEnv,_c:JClass,a:JDoubleArray,b:JDoubleArray,c:JDoubleArray,v:JDoubleArray,p:jint)->jdouble{
+ if p<=0{return f64::NAN;} mfi(&leer(&env,&a),&leer(&env,&b),&leer(&env,&c),&leer(&env,&v),p as usize).unwrap_or(f64::NAN)}
+#[no_mangle]
+pub extern "system" fn Java_com_dujani_fenxi_nucleo_MotorRust115_cciRust(env:JNIEnv,_c:JClass,a:JDoubleArray,b:JDoubleArray,c:JDoubleArray,p:jint)->jdouble{
+ if p<=0{return f64::NAN;} cci(&leer(&env,&a),&leer(&env,&b),&leer(&env,&c),p as usize).unwrap_or(f64::NAN)}
+#[no_mangle]
+pub extern "system" fn Java_com_dujani_fenxi_nucleo_MotorRust115_williamsRust(env:JNIEnv,_c:JClass,a:JDoubleArray,b:JDoubleArray,c:JDoubleArray,p:jint)->jdouble{
+ if p<=0{return f64::NAN;} williams_r(&leer(&env,&a),&leer(&env,&b),&leer(&env,&c),p as usize).unwrap_or(f64::NAN)}
+#[no_mangle]
+pub extern "system" fn Java_com_dujani_fenxi_nucleo_MotorRust115_promedioPonderadoRust(env:JNIEnv,_c:JClass,v:JDoubleArray,p:JDoubleArray)->jdouble{
+ promedio_ponderado(&leer(&env,&v),&leer(&env,&p)).unwrap_or(f64::NAN)}
+#[no_mangle]
+pub extern "system" fn Java_com_dujani_fenxi_nucleo_MotorRust115_esperanzaRRust<'local>(mut env:JNIEnv<'local>,_c:JClass<'local>,p:jdouble,g:jdouble,pe:jdouble)->JObject<'local>{
+ match esperanza_r(p,g,pe){Some(v)=>escribir(&mut env,&v),None=>escribir(&mut env,&[f64::NAN])}}
+#[no_mangle]
+pub extern "system" fn Java_com_dujani_fenxi_nucleo_MotorRust115_knnVotoRust(env:JNIEnv,_c:JClass,d:JDoubleArray,e:JDoubleArray,k:jint)->jdouble{
+ if k<=0{return f64::NAN;} knn_voto(&leer(&env,&d),&leer(&env,&e),k as usize).unwrap_or(f64::NAN)}
+#[no_mangle]
+pub extern "system" fn Java_com_dujani_fenxi_nucleo_MotorRust115_calibracionEceRust(env:JNIEnv,_c:JClass,p:JDoubleArray,r:JDoubleArray,t:jint)->jdouble{
+ if t<=0{return f64::NAN;} calibracion_ece(&leer(&env,&p),&leer(&env,&r),t as usize).unwrap_or(f64::NAN)}
+#[no_mangle]
+pub extern "system" fn Java_com_dujani_fenxi_nucleo_MotorRust115_impactoVivoRust(_env:JNIEnv,_c:JClass,base:jdouble,edad:jdouble,var:jdouble,vol:jdouble)->jdouble{
+ impacto_vivo(base,edad,var,vol)}
+#[no_mangle]
+pub extern "system" fn Java_com_dujani_fenxi_nucleo_MotorRust115_ballenaPuntuacionRust(_env:JNIEnv,_c:JClass,m:jdouble,u:jdouble)->jdouble{
+ ballena_puntuacion(m,u).unwrap_or(f64::NAN)}
+#[no_mangle]
+pub extern "system" fn Java_com_dujani_fenxi_nucleo_MotorRust115_ordenarIndicesRust<'local>(mut env:JNIEnv<'local>,_c:JClass<'local>,v:JDoubleArray<'local>)->JObject<'local>{
+ let valores=leer(&env,&v); escribir(&mut env,&ordenar_indices_desc(&valores))}
+#[no_mangle]
+pub extern "system" fn Java_com_dujani_fenxi_nucleo_MotorRust115_comprimirVelasRust<'local>(mut env:JNIEnv<'local>,_c:JClass<'local>,a:JDoubleArray<'local>,b:JDoubleArray<'local>,c:JDoubleArray<'local>,d:JDoubleArray<'local>,e:JDoubleArray<'local>,f:jint)->JObject<'local>{
+ if f<=0{return escribir(&mut env,&[]);}
+ let salida=comprimir_velas(&leer(&env,&a),&leer(&env,&b),&leer(&env,&c),&leer(&env,&d),&leer(&env,&e),f as usize);
+ escribir(&mut env,&salida)}
+#[no_mangle]
+pub extern "system" fn Java_com_dujani_fenxi_nucleo_MotorRust115_claveCacheHashRust(mut env:JNIEnv,_c:JClass,texto:JString)->jdouble{
+ let t:String=env.get_string(&texto).map(Into::into).unwrap_or_default(); clave_cache_hash(&t)}
+
 #[cfg(test)]
 mod pruebas {
     use super::*;
@@ -524,5 +748,47 @@ mod pruebas {
         let v = vwap(&maximos, &minimos, &c, &vol).unwrap();
         assert!((v - 30.5).abs() < 1e-9);
         assert!(vwap(&maximos, &minimos, &c, &vec![0.0; 60]).is_none());
+    }
+
+    #[test]
+    fn fase182_indicadores_restantes() {
+        let c: Vec<f64> = (1..=30).map(|i| i as f64).collect();
+        let maximos: Vec<f64> = c.iter().map(|x| x + 1.0).collect();
+        let minimos: Vec<f64> = c.iter().map(|x| x - 1.0).collect();
+        let vol = vec![10.0; 30];
+        let e = estocastico(&maximos, &minimos, &c, 14, 3).unwrap();
+        assert!(e[0] > 90.0 && e[1] > 90.0);
+        assert_eq!(obv(&c, &vol), Some(290.0));
+        assert_eq!(mfi(&maximos, &minimos, &c, &vol, 14), Some(100.0));
+        assert!(cci(&maximos, &minimos, &c, 20).unwrap() > 100.0);
+        assert!(williams_r(&maximos, &minimos, &c, 14).unwrap() > -10.0);
+        assert!(estocastico(&maximos[..5], &minimos[..5], &c[..5], 14, 3).is_none());
+    }
+
+    #[test]
+    fn fase182_consenso_anacronia_aprendizaje() {
+        assert_eq!(promedio_ponderado(&[10.0, 20.0], &[1.0, 3.0]), Some(17.5));
+        assert!(promedio_ponderado(&[], &[]).is_none());
+        assert_eq!(esperanza_r(0.5, 2.0, 1.0), Some([0.5, 2.0]));
+        assert!(esperanza_r(1.5, 2.0, 1.0).is_none());
+        let voto = knn_voto(&[0.1, 0.2, 5.0], &[1.0, 1.0, -1.0], 2).unwrap();
+        assert_eq!(voto, 1.0);
+        let ece = calibracion_ece(&[0.9, 0.1], &[1.0, 0.0], 10).unwrap();
+        assert!((ece - 0.1).abs() < 1e-9);
+    }
+
+    #[test]
+    fn fase182_impacto_ballenas_orden_velas_cache() {
+        assert_eq!(impacto_vivo(9.0, 1.0, 0.0, 1.0), 9.0);
+        assert!(impacto_vivo(9.0, 13.0, 0.0, 1.0) < 9.0);
+        assert_eq!(impacto_vivo(9.0, 24.0 * 365.0, 10.0, 3.0), 2.2);
+        assert_eq!(ballena_puntuacion(1_000_000.0, 100_000.0), Some(1.0));
+        assert_eq!(ordenar_indices_desc(&[1.0, 9.0, f64::NAN, 9.0]),
+            vec![1.0, 3.0, 0.0, 2.0]);
+        let v = comprimir_velas(&[1.0,2.0,3.0,4.0],&[2.0,3.0,4.0,5.0],
+            &[0.5,1.5,2.5,3.5],&[1.5,2.5,3.5,4.5],&[10.0,20.0,30.0,40.0],2);
+        assert_eq!(v, vec![1.0,3.0,0.5,2.5,30.0,3.0,5.0,2.5,4.5,70.0]);
+        assert_eq!(clave_cache_hash("BTC-4H"), clave_cache_hash("BTC-4H"));
+        assert_ne!(clave_cache_hash("BTC-4H"), clave_cache_hash("ETH-4H"));
     }
 }

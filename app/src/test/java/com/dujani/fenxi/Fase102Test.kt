@@ -73,8 +73,8 @@ class Fase102Test {
         if (!File(raiz, "src/main").exists()) raiz = File(raiz, "app")
         fun leer(r: String) = File(raiz, r).readText()
         val gradle = leer("build.gradle.kts")
-        assertTrue(gradle.contains("versionCode = 182"))
-        assertTrue(gradle.contains("1.8.5-fase181"))
+        assertTrue(gradle.contains("versionCode = 183"))
+        assertTrue(gradle.contains("1.8.6-fase182"))
         val pantallas = leer("src/main/java/com/dujani/" +
             "fenxi/pantallas/PantallasPrincipales.kt")
         assertTrue(pantallas.contains("PanelRedes102()"))

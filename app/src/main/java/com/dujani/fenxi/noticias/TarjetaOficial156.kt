@@ -228,26 +228,14 @@ fun impactoVivo172(base: Double, fechaMs: Long?,
         variacion24h: Double? = null,
         volumenRatio: Double? = null,
         ahoraMs: Long = System.currentTimeMillis()): Double {
-    val edadH = if (fechaMs == null || fechaMs <= 0) 24.0 * 365
+    // Fase 182: misma formula en Rust con respaldo
+    // Kotlin en MotorRust115.impactoVivo182.
+    val edadH = if (fechaMs == null || fechaMs <= 0)
+        Double.NaN
         else maxOf(0.0, (ahoraMs - fechaMs) / 3600000.0)
-    val resta = when {
-        edadH <= 2 -> 0.0
-        edadH <= 6 -> 0.6
-        edadH <= 12 -> 1.4
-        edadH <= 24 -> 2.2
-        edadH <= 72 -> 3.4
-        edadH <= 24 * 7 -> 4.4
-        edadH <= 24 * 30 -> 5.6
-        else -> 6.8
-    }
-    // Reaccion/volumen actuales solo confirman si es
-    // reciente; en lo viejo no resucitan el 9.0.
-    val confirma = if (edadH <= 72) {
-        minOf(abs(variacion24h ?: 0.0), 10.0) / 20.0 +
-        minOf(maxOf((volumenRatio ?: 1.0) - 1.0, 0.0), 2.0) / 4.0
-    } else 0.0
-    val vivo = base - resta + confirma
-    return (kotlin.math.round(vivo.coerceIn(0.5, 10.0) * 10) / 10.0)
+    return com.dujani.fenxi.nucleo.MotorRust115
+        .impactoVivo182(base, edadH, variacion24h ?: 0.0,
+            volumenRatio ?: 1.0)
 }
 
 fun fechaMs172(texto: String): Long? {

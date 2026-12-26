@@ -48,6 +48,40 @@ object MotorRust115 {
         minimos: DoubleArray, cierres: DoubleArray,
         volumenes: DoubleArray): Double
 
+    private external fun estocasticoRust(a: DoubleArray,
+        b: DoubleArray, c: DoubleArray, p: Int,
+        s: Int): DoubleArray
+    private external fun obvRust(c: DoubleArray,
+        v: DoubleArray): Double
+    private external fun mfiRust(a: DoubleArray,
+        b: DoubleArray, c: DoubleArray, v: DoubleArray,
+        p: Int): Double
+    private external fun cciRust(a: DoubleArray,
+        b: DoubleArray, c: DoubleArray, p: Int): Double
+    private external fun williamsRust(a: DoubleArray,
+        b: DoubleArray, c: DoubleArray, p: Int): Double
+    private external fun promedioPonderadoRust(
+        v: DoubleArray, p: DoubleArray): Double
+    private external fun esperanzaRRust(p: Double,
+        g: Double, pe: Double): DoubleArray
+    private external fun knnVotoRust(d: DoubleArray,
+        e: DoubleArray, k: Int): Double
+    private external fun calibracionEceRust(
+        p: DoubleArray, r: DoubleArray, t: Int): Double
+    private external fun impactoVivoRust(base: Double,
+        edad: Double, variacion: Double,
+        volumen: Double): Double
+    private external fun ballenaPuntuacionRust(
+        monto: Double, umbral: Double): Double
+    private external fun ordenarIndicesRust(
+        v: DoubleArray): DoubleArray
+    private external fun comprimirVelasRust(
+        a: DoubleArray, b: DoubleArray, c: DoubleArray,
+        d: DoubleArray, e: DoubleArray,
+        f: Int): DoubleArray
+    private external fun claveCacheHashRust(
+        texto: String): Double
+
     /** Punto 1: media y desviacion poblacional de una serie. */
     fun mediaDesviacion(valores: List<Double>): Pair<Double, Double> {
         if (rustActivo) {
@@ -263,5 +297,290 @@ object MotorRust115 {
             java.text.Normalizer.Form.NFD)
             .replace(Patrones116.marcasMn, "")
     }
-}
 
+    // Fase 182: mas calculos puros en Rust (indicadores
+    // restantes, consenso/familias, ANACRONIA/maquina
+    // del tiempo, aprendizaje KNN/calibracion, impacto
+    // noticias, miedo/codicia propio, ballenas,
+    // ordenamiento/filtrado mercado, compresion de
+    // velas y hash de clave de cache), misma matematica
+    // y respaldo Kotlin si la libreria no carga.
+
+    fun estocastico182(maximos: List<Double>,
+            minimos: List<Double>, cierres: List<Double>,
+            periodo: Int = 14,
+            suavizado: Int = 3): DoubleArray? {
+        if (rustActivo) {
+            val r = estocasticoRust(maximos.toDoubleArray(),
+                minimos.toDoubleArray(),
+                cierres.toDoubleArray(), periodo, suavizado)
+            return if (r.size == 2 && !r[0].isNaN()) r
+                else null
+        }
+        val n = minOf(cierres.size, maximos.size,
+            minimos.size)
+        if (periodo <= 0 || suavizado <= 0 ||
+            n < periodo + suavizado - 1) return null
+        val ks = (periodo - 1 until n).map { fin ->
+            val ini = fin + 1 - periodo
+            val alto = maximos.subList(ini, fin + 1).max()
+            val bajo = minimos.subList(ini, fin + 1).min()
+            if (alto > bajo) (cierres[fin] - bajo) /
+                (alto - bajo) * 100 else 50.0 }
+        return doubleArrayOf(ks.last(),
+            ks.takeLast(suavizado).average())
+    }
+
+    fun obv182(cierres: List<Double>,
+            volumenes: List<Double>): Double? {
+        if (rustActivo) {
+            val r = obvRust(cierres.toDoubleArray(),
+                volumenes.toDoubleArray())
+            return if (r.isNaN()) null else r
+        }
+        val n = minOf(cierres.size, volumenes.size)
+        if (n < 2) return null
+        var total = 0.0
+        for (i in 1 until n) {
+            if (cierres[i] > cierres[i - 1])
+                total += volumenes[i]
+            else if (cierres[i] < cierres[i - 1])
+                total -= volumenes[i]
+        }
+        return total
+    }
+
+    fun mfi182(maximos: List<Double>,
+            minimos: List<Double>, cierres: List<Double>,
+            volumenes: List<Double>,
+            periodo: Int = 14): Double? {
+        if (rustActivo) {
+            val r = mfiRust(maximos.toDoubleArray(),
+                minimos.toDoubleArray(),
+                cierres.toDoubleArray(),
+                volumenes.toDoubleArray(), periodo)
+            return if (r.isNaN()) null else r
+        }
+        val n = minOf(cierres.size, maximos.size,
+            minimos.size, volumenes.size)
+        if (periodo <= 0 || n < periodo + 1) return null
+        fun tipico(i: Int) =
+            (maximos[i] + minimos[i] + cierres[i]) / 3
+        var positivo = 0.0; var negativo = 0.0
+        for (i in n - periodo until n) {
+            val flujo = tipico(i) * volumenes[i]
+            if (tipico(i) > tipico(i - 1)) positivo += flujo
+            else if (tipico(i) < tipico(i - 1))
+                negativo += flujo
+        }
+        if (negativo == 0.0)
+            return if (positivo == 0.0) 50.0 else 100.0
+        return 100 - 100 / (1 + positivo / negativo)
+    }
+
+    fun cci182(maximos: List<Double>,
+            minimos: List<Double>, cierres: List<Double>,
+            periodo: Int = 20): Double? {
+        if (rustActivo) {
+            val r = cciRust(maximos.toDoubleArray(),
+                minimos.toDoubleArray(),
+                cierres.toDoubleArray(), periodo)
+            return if (r.isNaN()) null else r
+        }
+        val n = minOf(cierres.size, maximos.size,
+            minimos.size)
+        if (periodo <= 0 || n < periodo) return null
+        val tipicos = (n - periodo until n).map {
+            (maximos[it] + minimos[it] + cierres[it]) / 3 }
+        val media = tipicos.average()
+        val desv = tipicos.sumOf {
+            kotlin.math.abs(it - media) } / periodo
+        if (desv == 0.0) return 0.0
+        return (tipicos.last() - media) / (0.015 * desv)
+    }
+
+    fun williams182(maximos: List<Double>,
+            minimos: List<Double>, cierres: List<Double>,
+            periodo: Int = 14): Double? {
+        if (rustActivo) {
+            val r = williamsRust(maximos.toDoubleArray(),
+                minimos.toDoubleArray(),
+                cierres.toDoubleArray(), periodo)
+            return if (r.isNaN()) null else r
+        }
+        val n = minOf(cierres.size, maximos.size,
+            minimos.size)
+        if (periodo <= 0 || n < periodo) return null
+        val alto = maximos.subList(n - periodo, n).max()
+        val bajo = minimos.subList(n - periodo, n).min()
+        if (alto <= bajo) return -50.0
+        return (alto - cierres[n - 1]) / (alto - bajo) * -100
+    }
+
+    /** Consenso/familias/miedo propio: promedio ponderado. */
+    fun promedioPonderado182(valores: List<Double>,
+            pesos: List<Double>): Double? {
+        if (rustActivo) {
+            val r = promedioPonderadoRust(
+                valores.toDoubleArray(), pesos.toDoubleArray())
+            return if (r.isNaN()) null else r
+        }
+        var suma = 0.0; var total = 0.0
+        for (i in 0 until minOf(valores.size, pesos.size)) {
+            if (pesos[i] > 0 && valores[i].isFinite()) {
+                suma += valores[i] * pesos[i]
+                total += pesos[i]
+            }
+        }
+        return if (total <= 0) null else suma / total
+    }
+
+    /** ANACRONIA: esperanza y R de la operacion. */
+    fun esperanzaR182(probabilidad: Double,
+            ganancia: Double, perdida: Double): DoubleArray? {
+        if (rustActivo) {
+            val r = esperanzaRRust(probabilidad, ganancia,
+                perdida)
+            return if (r.size == 2 && !r[0].isNaN()) r
+                else null
+        }
+        if (probabilidad !in 0.0..1.0 || perdida <= 0)
+            return null
+        return doubleArrayOf(probabilidad * ganancia -
+            (1 - probabilidad) * perdida, ganancia / perdida)
+    }
+
+    /** Aprendizaje: voto KNN ponderado 1/(1+distancia). */
+    fun knnVoto182(distancias: List<Double>,
+            etiquetas: List<Double>, k: Int): Double? {
+        if (rustActivo) {
+            val r = knnVotoRust(distancias.toDoubleArray(),
+                etiquetas.toDoubleArray(), k)
+            return if (r.isNaN()) null else r
+        }
+        val n = minOf(distancias.size, etiquetas.size)
+        if (n == 0 || k <= 0) return null
+        val pares = (0 until n).map {
+            distancias[it] to etiquetas[it] }
+            .sortedBy { it.first }.take(minOf(k, n))
+        var suma = 0.0; var total = 0.0
+        for ((d, e) in pares) {
+            val peso = 1 / (1 + kotlin.math.abs(d))
+            suma += e * peso; total += peso
+        }
+        return if (total <= 0) null else suma / total
+    }
+
+    /** Aprendizaje: error de calibracion ECE. */
+    fun calibracionEce182(predichas: List<Double>,
+            reales: List<Double>, tramos: Int = 10): Double? {
+        if (rustActivo) {
+            val r = calibracionEceRust(
+                predichas.toDoubleArray(),
+                reales.toDoubleArray(), tramos)
+            return if (r.isNaN()) null else r
+        }
+        val n = minOf(predichas.size, reales.size)
+        if (n == 0 || tramos <= 0) return null
+        var ece = 0.0
+        for (t in 0 until tramos) {
+            val ini = t.toDouble() / tramos
+            val fin = (t + 1).toDouble() / tramos
+            val casos = (0 until n).filter {
+                val p = predichas[it].coerceIn(0.0, 1.0)
+                p >= ini && (p < fin ||
+                    (t == tramos - 1 && p <= fin)) }
+            if (casos.isNotEmpty()) ece +=
+                casos.size.toDouble() / n *
+                kotlin.math.abs(casos.map {
+                    predichas[it].coerceIn(0.0, 1.0) }
+                    .average() - casos.map {
+                    reales[it].coerceIn(0.0, 1.0) }
+                    .average())
+        }
+        return ece
+    }
+
+    /** Impacto vivo noticias, misma formula fase 172. */
+    fun impactoVivo182(base: Double, edadHoras: Double,
+            variacion24h: Double,
+            volumenRatio: Double): Double {
+        if (rustActivo) return impactoVivoRust(base,
+            edadHoras, variacion24h, volumenRatio)
+        val edad = if (edadHoras.isNaN() || edadHoras < 0)
+            24.0 * 365 else edadHoras
+        val resta = when {
+            edad <= 2 -> 0.0; edad <= 6 -> 0.6
+            edad <= 12 -> 1.4; edad <= 24 -> 2.2
+            edad <= 72 -> 3.4; edad <= 168 -> 4.4
+            edad <= 720 -> 5.6; else -> 6.8 }
+        val confirma = if (edad <= 72)
+            minOf(kotlin.math.abs(variacion24h), 10.0) / 20 +
+            minOf(maxOf(volumenRatio - 1, 0.0), 2.0) / 4
+            else 0.0
+        return kotlin.math.round(
+            (base - resta + confirma).coerceIn(0.5, 10.0) *
+                10) / 10.0
+    }
+
+    /** Ballenas: puntuacion logaritmica frente a umbral. */
+    fun ballenaPuntuacion182(monto: Double,
+            umbral: Double): Double? {
+        if (rustActivo) {
+            val r = ballenaPuntuacionRust(monto, umbral)
+            return if (r.isNaN()) null else r
+        }
+        if (monto <= 0 || umbral <= 0) return null
+        return kotlin.math.log10(monto / umbral)
+            .coerceIn(-3.0, 3.0)
+    }
+
+    /** Ordenamiento mercado: indices mayor a menor. */
+    fun ordenarIndices182(valores: List<Double>): List<Int> {
+        if (rustActivo) return ordenarIndicesRust(
+            valores.toDoubleArray()).map { it.toInt() }
+        return valores.indices.sortedWith(
+            compareByDescending<Int> {
+                if (valores[it].isNaN())
+                    Double.NEGATIVE_INFINITY
+                else valores[it] }.thenBy { it })
+    }
+
+    /** Compresion velas OHLCV aplanada por factor. */
+    fun comprimirVelas182(aperturas: List<Double>,
+            maximos: List<Double>, minimos: List<Double>,
+            cierres: List<Double>, volumenes: List<Double>,
+            factor: Int): DoubleArray {
+        if (rustActivo) return comprimirVelasRust(
+            aperturas.toDoubleArray(), maximos.toDoubleArray(),
+            minimos.toDoubleArray(), cierres.toDoubleArray(),
+            volumenes.toDoubleArray(), factor)
+        val n = listOf(cierres.size, aperturas.size,
+            maximos.size, minimos.size,
+            volumenes.size).min()
+        if (factor <= 0 || n == 0) return DoubleArray(0)
+        val salida = ArrayList<Double>()
+        var ini = 0
+        while (ini < n) {
+            val fin = minOf(ini + factor, n)
+            salida += aperturas[ini]
+            salida += maximos.subList(ini, fin).max()
+            salida += minimos.subList(ini, fin).min()
+            salida += cierres[fin - 1]
+            salida += volumenes.subList(ini, fin).sum()
+            ini = fin
+        }
+        return salida.toDoubleArray()
+    }
+
+    /** Hash FNV-1a de clave de cache de calculo. */
+    fun claveCacheHash182(texto: String): Double {
+        if (rustActivo) return claveCacheHashRust(texto)
+        var h = 0xcbf29ce484222325uL
+        for (b in texto.encodeToByteArray()) {
+            h = h xor b.toUByte().toULong()
+            h *= 0x100000001b3uL
+        }
+        return (h % 9007199254740991uL).toDouble()
+    }
+}
