@@ -1597,12 +1597,14 @@ private fun ContenidoEvidencia158(def: AssetDef,
                     .toFloat(),
                 presion?.let { it >= 0 })
             informe.evidencias.forEach { ev ->
-                Row(verticalAlignment =
-                    Alignment.CenterVertically) {
+                // Fase 186: horizontal ancho completo,
+                // sin letras verticales si el valor es
+                // largo (misma causa que Familias157).
+                Column(Modifier.fillMaxWidth()) {
                     Text(ev.fuente.uppercase() + " · " +
                         ev.resultado.etiqueta,
                         color = Crema42, fontSize = 12.sp,
-                        modifier = Modifier.weight(1f))
+                        modifier = Modifier.fillMaxWidth())
                     Text(ev.valor.ifBlank { "SIN VALOR" },
                         color = if (ev.valor.isBlank())
                             Rojo43 else Verde43,

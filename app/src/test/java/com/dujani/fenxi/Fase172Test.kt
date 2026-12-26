@@ -33,13 +33,13 @@ class Fase172Test {
         assertFalse(sec.contains("impacto = 9.0"))
         val pant = File("src/main/java/com/dujani/fenxi/" +
             "pantallas/PantallasPrincipales.kt").readText()
-        assertTrue(pant.contains("bandas172"))
+        assertTrue(pant.contains("mezcladas186"))
         assertTrue(pant.contains("una sola lista mezclada"))
     }
 
     @Test fun version172() {
         val gradle = File("build.gradle.kts").readText()
-        assertTrue(gradle.contains("1.8.9-fase185"))
-        assertTrue(gradle.contains("versionCode = 186"))
+        assertTrue(gradle.contains("1.9.0-fase186"))
+        assertTrue(gradle.contains("versionCode = 187"))
     }
 }

@@ -333,11 +333,16 @@ fun PanelFamilias157(votos: List<Familias157.VotoFamilia>) {
                     color = Suave43, fontSize = 11.sp)
                 if (abierto) voto.detalle.forEach {
                         (nombre, valor, motivo) ->
-                    Row(verticalAlignment =
-                        Alignment.CenterVertically) {
+                    // Fase 186: nombre y valor/motivo en
+                    // horizontal ancho completo, uno debajo
+                    // del otro; antes el motivo largo en la
+                    // misma fila aplastaba el nombre a una
+                    // letra por linea (MÁQUINA DEL TIEMPO,
+                    // SEC EDGAR 8-K verticales en captura).
+                    Column(Modifier.fillMaxWidth()) {
                         Text(nombre, color = Crema42,
                             fontSize = 12.sp,
-                            modifier = Modifier.weight(1f))
+                            modifier = Modifier.fillMaxWidth())
                         Text(valor?.let {
                                 "%+.0f · %.0f %%".format(it,
                                     (it + 100) / 2) }
@@ -347,7 +352,8 @@ fun PanelFamilias157(votos: List<Familias157.VotoFamilia>) {
                                 valor >= 0 -> Verde43
                                 else -> Rojo43 },
                             fontSize = 12.sp,
-                            fontWeight = FontWeight.Bold)
+                            fontWeight = FontWeight.Bold,
+                            modifier = Modifier.fillMaxWidth())
                     }
                 }
             }

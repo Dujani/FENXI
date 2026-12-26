@@ -1545,51 +1545,55 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
         } } }
         val principal = lista.firstOrNull()
         if (principal == null) SinDato43("SIN TITULARES DE ESTE MERCADO TODAVÍA: LAS NOTICIAS SON DE TODO EL MERCADO Y APARECEN AL LLEGAR DE LAS FUENTES REALES.")
-        else {
-            // Fase 92: primera noticia destacada por impacto,
-            // mas grande, mismo diseno de la imagen.
-            TarjetaNoticiaImpacto92(principal, state,
-                destacada = true) {
-                val def160 = NoticiasUniversalesCore
-                    .afectados(principal).firstOrNull()?.def
-                if (def160 != null) nav.abrirActivo(def160)
-                else nav.verExpediente(principal.id) }
-        }
         val (noticiasParte, masNoticias) = listaPorPartes92(
             lista.drop(1), "noticias|" + (filtro ?: "todo"), 12)
-        // Fase 172: una sola lista mezclada por bandas de
-        // impacto vivo estricto (10-7, 7-5, 5-3, 3-0):
-        // noticias y tarjetas oficiales SEC/Congreso en
-        // su banda, sin bloques separando; impacto viejo
-        // 9.0 baja y cae a su banda real.
-        val bandas172 = listOf(7.0..10.0, 5.0..7.0,
-            3.0..5.0, 0.0..3.0)
-        bandas172.forEachIndexed { idx172, banda172 ->
-            noticiasParte.filter { e ->
-                val imp172 = NoticiasImpacto92.impacto10(e,
+        // Fase 186: una sola lista mezclada de todo
+        // Noticias (titulares, SEC 8-K, resultados XBRL
+        // y Congreso) ordenada de mayor a menor impacto
+        // vivo, sin bandas ni bloques por tipo: antes
+        // los 8-K iban antes que los XBRL y salia 0.5
+        // arriba y 2.2 abajo. Ahora 2.2 arriba y 0.5
+        // abajo siempre; a igual impacto, mas reciente.
+        var oficiales186 by remember {
+            mutableStateOf<Map<String,
+                List<TarjetaOficial186>>>(emptyMap()) }
+        val registrar186: (String,
+            List<TarjetaOficial186>) -> Unit =
+            { clave186, lista186 ->
+                val firma186 = lista186.map {
+                    it.clave to it.impacto }
+                val firmaActual186 = oficiales186[clave186]
+                    ?.map { it.clave to it.impacto }
+                if (firma186 != firmaActual186)
+                    oficiales186 = oficiales186 +
+                        (clave186 to lista186) }
+        PanelSecNoticias155(state, { nav.abrirActivo(it) },
+            mezclado166 = true, registrar186 = registrar186)
+        PanelCongreso155(state, { nav.abrirActivo(it) },
+            mezclado166 = true, registrar186 = registrar186)
+        val itemsNoticias186 = (listOfNotNull(principal) +
+            noticiasParte).map { e ->
+            TarjetaOficial186(
+                clave = "noticia186-" + e.id,
+                impacto = NoticiasImpacto92.impacto10(e,
                     NoticiasUniversalesCore.afectados(e)
                         .firstOrNull()?.def?.let {
-                            state.quotes[it.id]?.variacion24h })
-                if (idx172 == 0) imp172 >= banda172.start
-                else imp172 >= banda172.start &&
-                    imp172 < banda172.endInclusive
-            }.forEach { e ->
-                key(e.id) {
-                    TarjetaNoticiaImpacto92(e, state,
-                        destacada = false) {
-                        val def160 = NoticiasUniversalesCore
-                            .afectados(e).firstOrNull()?.def
-                        if (def160 != null)
-                            nav.abrirActivo(def160)
-                        else nav.verExpediente(e.id) } }
-            }
-            val bandaOficial172 = if (idx172 == 0)
-                banda172 else banda172.start..(banda172.endInclusive - 0.001)
-            PanelSecNoticias155(state, { nav.abrirActivo(it) },
-                mezclado166 = true, banda172 = bandaOficial172)
-            PanelCongreso155(state, { nav.abrirActivo(it) },
-                mezclado166 = true, banda172 = bandaOficial172)
-        }
+                            state.quotes[it.id]?.variacion24h }),
+                fechaMs = e.ultimaPublicacionEn) {
+                TarjetaNoticiaImpacto92(e, state,
+                    destacada = e == principal) {
+                    val def160 = NoticiasUniversalesCore
+                        .afectados(e).firstOrNull()?.def
+                    if (def160 != null)
+                        nav.abrirActivo(def160)
+                    else nav.verExpediente(e.id) } } }
+        val mezcladas186 =
+            NoticiasImpacto92.ordenarPorImpacto186(
+                itemsNoticias186 +
+                    oficiales186.values.flatten(),
+                { it.impacto }, { it.fechaMs })
+        mezcladas186.forEach { tarjeta186 ->
+            key(tarjeta186.clave) { tarjeta186.contenido() } }
         if (noticiasParte.size < lista.drop(1).size)
             Boton43("VER MÁS NOTICIAS POR IMPACTO") { masNoticias() }
             Submenu46("010", nav)

@@ -274,6 +274,18 @@ object NoticiasImpacto92 {
                     it.first.ultimaPublicacionEn })
             .map { it.first }
     }
+
+    /** Fase 186: una sola lista mezclada de Noticias
+     *  (titulares, SEC 8-K, XBRL y Congreso) ordenada
+     *  de mayor a menor impacto vivo; a igual impacto,
+     *  mas reciente primero. Sin bandas ni bloques:
+     *  2.2 va arriba y 0.5 abajo, nunca al reves. */
+    fun <T> ordenarPorImpacto186(items: List<T>,
+            impacto: (T) -> Double,
+            fecha: (T) -> Long): List<T> =
+        items.sortedWith(
+            compareByDescending<T> { impacto(it) }
+                .thenByDescending { fecha(it) })
 }
 
 private fun colorSemaforo92(e: Expediente): Color =

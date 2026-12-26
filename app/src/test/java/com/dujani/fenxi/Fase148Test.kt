@@ -61,7 +61,7 @@ class Fase148Test {
         assertTrue(ui.contains("FuentesExternas148.informe151"))
         assertTrue(ui.contains("externas148.map"))
         val gradle = File("build.gradle.kts").readText()
-        assertTrue(gradle.contains("versionCode = 186"))
-        assertTrue(gradle.contains("1.8.9-fase185"))
+        assertTrue(gradle.contains("versionCode = 187"))
+        assertTrue(gradle.contains("1.9.0-fase186"))
     }
 }

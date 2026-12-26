@@ -1387,13 +1387,24 @@ private const val HONESTO_EDGAR155 =
     "SEC RESPETADOS: MUCHO MENOS DE 10 PETICIONES " +
     "POR SEGUNDO, CON CACHE Y SIN ABUSO."
 
+/** Fase 186: tarjeta oficial con su impacto vivo y
+ *  fecha para mezclarse en la unica lista de Noticias
+ *  ordenada de mayor a menor impacto (sin bloques
+ *  8-K/XBRL/Congreso separados: 2.2 arriba, 0.5 abajo). */
+data class TarjetaOficial186(
+    val clave: String, val impacto: Double,
+    val fechaMs: Long,
+    val contenido: @Composable () -> Unit)
+
 /** Panel SEC 8-K en Noticias. Fase 156: cada 8-K como
  *  tarjeta clasificada igual a las demas noticias. */
 @Composable
 fun PanelSecNoticias155(state: UiState,
     abrirFicha: ((AssetDef) -> Unit)? = null,
     mezclado166: Boolean = false,
-    banda172: ClosedFloatingPointRange<Double>? = null) {
+    banda172: ClosedFloatingPointRange<Double>? = null,
+    registrar186: ((String,
+        List<TarjetaOficial186>) -> Unit)? = null) {
     val ctx = LocalContext.current
     val seguidas = empresasSeguidas155(state)
     var resultado by remember(
@@ -1489,7 +1500,7 @@ fun PanelSecNoticias155(state: UiState,
     } }
     // Fase 156: una tarjeta clasificada por 8-K, mismo
     // formato que peso mexicano, China e impacto alto.
-    r?.filings?.map { filing ->
+    val tarjetas8k186 = r?.filings?.map { filing ->
         val def172 = seguidas.firstOrNull {
             it.simbolo == filing.ticker }
         filing to impactoVivo172(
@@ -1499,7 +1510,13 @@ fun PanelSecNoticias155(state: UiState,
             def172?.let { state.quotes[it.id]?.volumenRatio })
     }?.filter { banda172 == null || it.second in banda172 }
         ?.sortedByDescending { it.second }
-        ?.forEach { (filing, impacto172) ->
+        ?.map { (filing, impacto172) ->
+        TarjetaOficial186(
+            clave = "8k186-" + filing.ticker + "-" +
+                filing.fecha + "-" +
+                filing.items.joinToString(","),
+            impacto = impacto172,
+            fechaMs = fechaMs172(filing.fecha) ?: 0L) {
         val def = seguidas.firstOrNull {
             it.simbolo == filing.ticker }
         val titular = r.titulares[filing.ticker]
@@ -1590,8 +1607,12 @@ fun PanelSecNoticias155(state: UiState,
                             abrirEnlace155(ctx,
                                 titular.enlace) }
                 }
-            })
-    }
+            }) }
+        } ?: emptyList()
+    if (registrar186 == null)
+        tarjetas8k186.forEach { it.contenido() }
+    else SideEffect { registrar186("sec8k186",
+        tarjetas8k186) }
     // Fase 158: resultados oficiales SEC XBRL
     // completos solo en Noticias, una tarjeta
     // clasificada por trimestre de cada empresa
@@ -1600,7 +1621,8 @@ fun PanelSecNoticias155(state: UiState,
     // para no repetirlo; vota una sola vez en la
     // familia noticias/oficiales sin repetir consenso.
     seguidas.forEach { def ->
-        PanelSecFicha155(state, def, abrirFicha, banda172) }
+        PanelSecFicha155(state, def, abrirFicha, banda172,
+            registrar186) }
     }
 }
 
@@ -1664,7 +1686,9 @@ fun ResumenSecBreve158(state: UiState, def: AssetDef) {
 @Composable
 fun PanelSecFicha155(state: UiState, def: AssetDef,
     abrirFicha: ((AssetDef) -> Unit)? = null,
-    banda172: ClosedFloatingPointRange<Double>? = null) {
+    banda172: ClosedFloatingPointRange<Double>? = null,
+    registrar186: ((String,
+        List<TarjetaOficial186>) -> Unit)? = null) {
     val ctx = LocalContext.current
     var resultado by remember(def.id) {
         mutableStateOf<ResultadoFichaSec155?>(null) }
@@ -1741,13 +1765,17 @@ fun PanelSecFicha155(state: UiState, def: AssetDef,
         }
     } }
     val resumen = r?.resumen
-    resumen?.filas?.map { fila -> fila to impactoVivo172(
+    val tarjetasXbrl186 = resumen?.filas?.map { fila -> fila to impactoVivo172(
         9.0, fechaMs172(fila.fin),
         state.quotes[def.id]?.variacion24h,
         state.quotes[def.id]?.volumenRatio) }
         ?.filter { banda172 == null || it.second in banda172 }
         ?.sortedByDescending { it.second }
-        ?.forEach { (fila, impacto172) ->
+        ?.map { (fila, impacto172) ->
+        TarjetaOficial186(
+            clave = "xbrl186-" + def.simbolo + "-" + fila.fin,
+            impacto = impacto172,
+            fechaMs = fechaMs172(fila.fin) ?: 0L) {
         fun dinero(v: Double?): String =
             v?.let { formatoUsdGrande(it) } ?: "SIN DATO"
         fun pct(v: Double?): String = v?.let {
@@ -1827,8 +1855,12 @@ fun PanelSecFicha155(state: UiState, def: AssetDef,
                     Chip43("ABRIR COMUNICADO OFICIAL SEC",
                         modifier = Modifier.fillMaxWidth()) {
                         abrirEnlace155(ctx, enlace) } }
-            })
-    }
+            }) }
+        } ?: emptyList()
+    if (registrar186 == null)
+        tarjetasXbrl186.forEach { it.contenido() }
+    else SideEffect { registrar186(
+        "xbrl186-" + def.simbolo, tarjetasXbrl186) }
     // Fase 172: bloque ultimos doce meses oculto; dato en detalle linea 1796.
     }
 }
@@ -1840,7 +1872,9 @@ fun PanelSecFicha155(state: UiState, def: AssetDef,
 fun PanelCongreso155(state: UiState,
     abrirFicha: ((AssetDef) -> Unit)? = null,
     mezclado166: Boolean = false,
-    banda172: ClosedFloatingPointRange<Double>? = null) {
+    banda172: ClosedFloatingPointRange<Double>? = null,
+    registrar186: ((String,
+        List<TarjetaOficial186>) -> Unit)? = null) {
     val ctx = LocalContext.current
     val seguidas = empresasSeguidas155(state)
     var resultado by remember(
@@ -1899,7 +1933,7 @@ fun PanelCongreso155(state: UiState,
                 " LEIDOS); NO SE INVENTAN OPERACIONES.",
             Ambar41)
     } }
-    r?.filas?.map { fila ->
+    val tarjetasCongreso186 = r?.filas?.map { fila ->
         val def172 = seguidas.firstOrNull {
             it.simbolo == fila.ticker }
         fila to impactoVivo172(
@@ -1911,7 +1945,13 @@ fun PanelCongreso155(state: UiState,
             def172?.let { state.quotes[it.id]?.volumenRatio })
     }?.filter { banda172 == null || it.second in banda172 }
         ?.sortedByDescending { it.second }
-        ?.forEach { (fila, impacto172) ->
+        ?.map { (fila, impacto172) ->
+        TarjetaOficial186(
+            clave = "congreso186-" + fila.docId + "-" +
+                fila.ticker + "-" + fila.fechaPresentacion,
+            impacto = impacto172,
+            fechaMs = fechaMs172(fila.fechaPresentacion)
+                ?: 0L) {
         val def = seguidas.firstOrNull {
             it.simbolo == fila.ticker }
         val seguido = def != null
@@ -1994,7 +2034,11 @@ fun PanelCongreso155(state: UiState,
                 Chip43("ABRIR INFORME OFICIAL HOUSE CLERK",
                     modifier = Modifier.fillMaxWidth()) {
                     abrirEnlace155(ctx, fila.enlacePdf) }
-            })
-    }
+            }) }
+        } ?: emptyList()
+    if (registrar186 == null)
+        tarjetasCongreso186.forEach { it.contenido() }
+    else SideEffect { registrar186("congreso186",
+        tarjetasCongreso186) }
     }
 }
