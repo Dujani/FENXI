@@ -1487,7 +1487,7 @@ object Red {
      * Kraken OHLC por intervalo; Yahoo chart rango/intervalo. Se recorta
      * a la ventana pedida y se reduce a 240 puntos conservando extremos.
      */
-    suspend fun serieDetalle(def: AssetDef, rango: String): AssetDef, rango =
+    suspend fun serieDetalle(def: AssetDef, rango: String): List<PuntoGrafico> =
         CargaRapida181.cachePrimero181(
             "serie181:${def.id}:$rango",
             refrescarTrasMs = 60_000L) {
@@ -1495,7 +1495,7 @@ object Red {
         }
 
     private suspend fun serieDetalleDescarga181(
-        def: AssetDef, rango: String): AssetDef, rango =
+        def: AssetDef, rango: String): List<PuntoGrafico> =
         withContext(Dispatchers.IO) {
             val ventanaMs = when (rango) {
                 "1H" -> 3_600_000L
@@ -1548,7 +1548,7 @@ object Red {
 
 
     /** Velas OHLC reales del detalle por rango (0.4.2). */
-    suspend fun velasDetalle(def: AssetDef, rango: String): AssetDef, rango =
+    suspend fun velasDetalle(def: AssetDef, rango: String): List<Vela> =
         CargaRapida181.cachePrimero181(
             "velasDetalle181:${def.id}:$rango",
             refrescarTrasMs = 60_000L) {
@@ -1556,7 +1556,7 @@ object Red {
         }
 
     private suspend fun velasDetalleDescarga181(
-        def: AssetDef, rango: String): AssetDef, rango =
+        def: AssetDef, rango: String): List<Vela> =
         withContext(Dispatchers.IO) {
             val ventanaMs = when (rango) {
                 "1H" -> 3_600_000L
