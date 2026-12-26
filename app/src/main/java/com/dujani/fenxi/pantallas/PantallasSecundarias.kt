@@ -457,6 +457,8 @@ import kotlin.math.sin
                     umbralZAnomalia = RadarAjustesCore.sensibilidad54(it.toDouble()))) }
         } }
         PanelAprendizajeProgresivo56(casos)
+        // Fase 187: memoria complementa aprendizaje.
+        Memoria187()
         Etiqueta43("PRECISIÓN POR CONFIANZA", Ambar41, 13)
         tramos.forEach { t ->
             Placa43(Modifier.fillMaxWidth()) { Column {
@@ -521,6 +523,8 @@ import kotlin.math.sin
                 ?.let { "${it.toInt()}%" } ?: "sin casos", Verde43, Modifier.weight(1f))
         }
         PanelAprendizajeProgresivo56(casos)
+        // Fase 187: memoria complementa aprendizaje.
+        Memoria187()
         Etiqueta43("LO QUE HA APRENDIDO", Ambar41, 13)
         if (propuestas.isEmpty())
             SinDato43("SIN PROPUESTAS: HACEN FALTA AL MENOS 10 CASOS CERRADOS POR TRAMO Y ERROR ≥10 PUNTOS.")

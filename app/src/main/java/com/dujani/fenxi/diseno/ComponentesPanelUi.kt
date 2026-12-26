@@ -1038,6 +1038,8 @@ private fun PanelOportunidades24(state: UiState, ordenados: List<Pair<AssetDef, 
     val mejor = ordenados.firstOrNull()
     val a = state.iaAnalisis
     Panel24(Verde) {
+        // Fase 187: swing complementa Oportunidad.
+        Swing187(state)
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text("HIPÓTESIS", color = Cian, fontSize = 12.sp, fontWeight = FontWeight.ExtraBold,
                 letterSpacing = 1.sp, modifier = Modifier.weight(1f))

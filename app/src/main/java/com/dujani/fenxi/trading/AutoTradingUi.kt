@@ -304,7 +304,9 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43) {
         // tradermonty (MIT) y SKE-Labs (Apache 2.0), con
         // datos reales ya cargados, sin ordenes reales y
         // sin votar en el consenso.
-        PanelHabilidades183(state, e)
+        // Fase 187: solo disciplina queda en Auto
+        // Trading; lo demas complementa su seccion.
+        Disciplina187(state, e)
 
         // Controles principales
         Etiqueta43("CONTROL PRINCIPAL", Ambar41, 13)

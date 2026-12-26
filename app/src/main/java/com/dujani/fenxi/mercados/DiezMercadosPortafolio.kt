@@ -473,6 +473,8 @@ object Portafolio54 {
     val costeTotal = posiciones.sumOf { it.cantidad * it.precioMedio }
     val pnlTotal = filas.sumOf { Portafolio54.pnl(it.first, it.third) ?: 0.0 }
     Cuerpo43 {
+        // Fase 187: cartera complementa Portafolio.
+        Cartera187(state)
         Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
             Dato43("VALOR", formatoPrecio(valorTotal, 2), Modifier.weight(1f))
             Dato43("COSTE", formatoPrecio(costeTotal, 2), Modifier.weight(1f))

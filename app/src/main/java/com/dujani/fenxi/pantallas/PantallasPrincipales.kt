@@ -470,6 +470,9 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
             SenalDestacadaCore.indiceRotacion78(paso78, top78.size))
         val defSenal = destacada?.first ?: ACTIVOS[0]
         val senal = destacada?.second
+        // Fase 187: regimen complementa Mercado/
+        // miedo/consenso que ya existen.
+        Regimen187(state)
         // Senal destacada: mismo diseno, informacion y
         // acomodo que la tarjeta de Oportunidad (P027).
         Placa43(Modifier.fillMaxWidth(), alTocar = { nav.abrirActivo(defSenal) }) { Column {
@@ -850,6 +853,15 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
         // debajo de la grafica y fuera de su contorno,
         // no dentro de la grafica ni abajo del todo.
         PanelMaquinaTiempo149(state, def)
+        // Fase 187: backtest todo el mercado sin
+        // excepcion junto a ANACRONIA/Maquina del
+        // Tiempo; ICT todo el mercado junto a mini
+        // botones/mapa de calor; patrones en la
+        // grafica; day trading junto a temporalidades.
+        Backtest187(state)
+        Ict187(state, def)
+        Patrones187(state, def)
+        DayTrading187(state)
         // Fase 173: abajo de la grafica, fuera de su
         // contorno, los siete indicadores RSI, MACD,
         // ATR, EMA 21, SMA 50, BB y VWAP con nombre
@@ -1438,6 +1450,8 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
                 NoticiasUniversalesCore.perteneceAMercado(e, filtro!!) },
             state.quotes.mapValues { it.value.variacion24h }) }
     Cuerpo43 {
+        // Fase 187: fundamental complementa Noticias.
+        Fundamental187(state)
         // Fase 92: cabecera de la imagen de impacto.
         Row(Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.Center,
@@ -1864,6 +1878,8 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
     }
     val resumen = resumenFlujo117(movimientos)
     Cuerpo43 {
+        // Fase 187: cripto complementa Ballenas.
+        Cripto187(state)
         Placa43(Modifier.fillMaxWidth()) { Column {
             Etiqueta43("MOVIMIENTOS GRANDES VERIFICADOS · UMBRAL DEL MERCADO · PÚBLICO SIN CLAVE")
             Grafico43(state.quotes["btc"]?.serie ?: emptyList(), color = Cobre41, def = def43(state, "btc"), precioActual = state.quotes["btc"]?.precio, estado = state)
