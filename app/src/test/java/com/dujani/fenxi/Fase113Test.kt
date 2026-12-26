@@ -10,8 +10,8 @@ class Fase113Test {
         var raiz = File(System.getProperty("user.dir"))
         if (!File(raiz, "src/main").exists()) raiz = File(raiz, "app")
         val gradle = File(raiz, "build.gradle.kts").readText()
-        assertTrue(gradle.contains("versionCode = 174"))
-        assertTrue(gradle.contains("1.7.7-fase173"))
+        assertTrue(gradle.contains("versionCode = 175"))
+        assertTrue(gradle.contains("1.7.8-fase174"))
         val base = File(raiz, "src/main/java/com/dujani/fenxi")
         // Codigo muerto retirado en la fase 113: no vuelve.
         val muertos = listOf(

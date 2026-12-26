@@ -66,8 +66,8 @@ class Fase109Test {
         var raiz = File(System.getProperty("user.dir"))
         if (!File(raiz, "src/main").exists()) raiz = File(raiz, "app")
         val gradle = File(raiz, "build.gradle.kts").readText()
-        assertTrue(gradle.contains("versionCode = 174"))
-        assertTrue(gradle.contains("1.7.7-fase173"))
+        assertTrue(gradle.contains("versionCode = 175"))
+        assertTrue(gradle.contains("1.7.8-fase174"))
         val panel = File(raiz, "src/main/java/com/dujani/" +
             "fenxi/ajustes/Carinosa104.kt").readText()
         assertTrue(panel.contains("FALTA TU MEMO"))

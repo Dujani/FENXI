@@ -1229,9 +1229,10 @@ import kotlin.math.sin
                 Spacer(Modifier.width(8.dp)); Etiqueta43("ANÁLISIS IA") }
             Text(state.iaAnalisis?.resumen
                 ?: "Consolidación medida del rango real de 20 días; sin compresión no se anuncia ruptura.",
-                color = Crema42, fontSize = 14.sp)
+                color = Crema42, fontSize = 12.sp)
             AnalisisIa10_95(state, def)
         } }
+        PanelEvidenciaConsenso174(state, def)
         Boton43("CREAR ALERTA DE RUPTURA") { nav.crearAlerta(def) }
     }
 }

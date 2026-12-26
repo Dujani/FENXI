@@ -275,21 +275,25 @@ fun SelectorMercado71(state: UiState, vm: CryptoViewModel,
 @Composable
 fun InfoAnalisis71(ia: AnalisisIA, state: UiState? = null,
                    def: AssetDef? = null) {
+    // Fase 174: todo Analisis IA a 12 sp como el
+    // resumen noticia; contorno propio aparte.
     Placa43(Modifier.fillMaxWidth()) { Column {
         Etiqueta43("ANÁLISIS IA · " + ia.simbolo)
         Text(ia.sesgo + " · PUNTUACIÓN " + ia.puntuacion +
             " · CONFIANZA " + ia.confianza + "%",
             color = if (ia.puntuacion >= 0) Verde43 else Rojo43,
-            fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
-        Text(ia.resumen, color = Crema42, fontSize = 14.sp)
+            fontSize = 12.sp, fontWeight = FontWeight.ExtraBold)
+        Text(ia.resumen, color = Crema42, fontSize = 12.sp)
         ia.riesgos.forEach { r ->
             Text("RIESGO: $r", color = Suave43, fontSize = 12.sp) }
         Text("INVALIDACIÓN: " + ia.invalidacion,
             color = Suave43, fontSize = 12.sp)
         Text("MODO " + ia.modoUsado + " · " + ia.proveedor +
-            " · " + ia.modelo, color = Suave43, fontSize = 11.sp)
+            " · " + ia.modelo, color = Suave43, fontSize = 12.sp)
         ia.textoRemoto?.takeIf { it.isNotBlank() }?.let {
-            Text(it, color = Crema42, fontSize = 13.sp) }
+            Text(it, color = Crema42, fontSize = 12.sp) }
         if (state != null) AnalisisIa10_95(state, def)
     } }
+    if (state != null && def != null)
+        PanelEvidenciaConsenso174(state, def)
 }

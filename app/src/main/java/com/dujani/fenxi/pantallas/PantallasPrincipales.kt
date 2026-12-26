@@ -874,14 +874,24 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
             Dato43("VARIACIÓN 1 H", q?.variacion1h?.let { formatoVariacion(it) }
                 ?: "SIN DATO", Modifier.weight(1f))
         }
+        // Fase 174: RESUMEN IA EXTENSO arriba de
+        // Analisis IA, mismo formato de la imagen con
+        // NO VERIFICADA a la derecha y boton PUBLICO
+        // con quien lo publico; Analisis IA en su
+        // propio contorno aparte, todo a 12 sp como el
+        // resumen noticia, sin agarrar estado neutro
+        // OKX/Hyperliquid ni consenso de algoritmos,
+        // que van fuera en su propio contorno.
+        ResumenIaExtenso174(state, def)
         val senal = senalIA39(def, q)
         Placa43(Modifier.fillMaxWidth(), alTocar = { nav.ir("005") }) { Column {
             Row { Icon(Icons.Filled.Psychology, null, tint = Ambar41)
                 Spacer(Modifier.width(8.dp)); Etiqueta43("ANÁLISIS IA") }
             Text(senal?.let { resumenSenal43(it) } ?: "Sin cotización para analizar este activo.",
-                color = Crema42, fontSize = 15.sp)
+                color = Crema42, fontSize = 12.sp)
             AnalisisIa10_95(state, def)
         } }
+        PanelEvidenciaConsenso174(state, def)
         // Fase 158: el apartado Resultados oficiales
         // SEC XBRL completo se quito de Detalle de
         // Activo porque ya esta en Noticias como
@@ -962,14 +972,16 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
                     Barra43(((resumen.precisionPct ?: 0.0) / 100).toFloat(), Verde43)
                 } }
             }
+            ResumenIaExtenso174(state, def)
             Placa43(Modifier.fillMaxWidth()) { Column {
                 Row { Icon(Icons.Filled.Psychology, null, tint = Ambar41)
-                    Spacer(Modifier.width(8.dp)); Etiqueta43("ANÁLISIS") }
-                Text(resumenSenal43(senal), color = Crema42, fontSize = 15.sp)
+                    Spacer(Modifier.width(8.dp)); Etiqueta43("ANÁLISIS IA") }
+                Text(resumenSenal43(senal), color = Crema42, fontSize = 12.sp)
                 Text("HIPÓTESIS CON INVALIDACIÓN EN EL STOP; NO ES RECOMENDACIÓN DE COMPRA O VENTA.",
                     color = Suave43, fontSize = 12.sp)
                 AnalisisIa10_95(state, def)
             } }
+            PanelEvidenciaConsenso174(state, def)
         }
         Boton43("CREAR ALERTA") { nav.crearAlerta(def) }
             Submenu46("005", nav)
@@ -1243,9 +1255,10 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
             Row { Icon(Icons.Filled.Psychology, null, tint = Ambar41)
                 Spacer(Modifier.width(8.dp)); Etiqueta43("ANÁLISIS IA") }
             Text("DESGLOSE DE PUNTUACIÓN: " + a.desglose.substringAfter("|", a.desglose),
-                color = Crema42, fontSize = 14.sp)
+                color = Crema42, fontSize = 12.sp)
             AnalisisIa10_95(state, def)
         } }
+        PanelEvidenciaConsenso174(state, def)
         Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
             Box(Modifier.weight(1f)) { Boton43(if (regla?.activa == true) "Pausar alerta" else "Activar alerta") {
                 if (regla != null) vm.guardarRegla(regla.copy(activa = !regla.activa)) } }
@@ -1652,11 +1665,15 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
             Chip43(e?.let { NoticiasUniversalesCore.quienPublico(it) }
                 ?: "PUBLICÓ: SIN FUENTE", elegido = true)
         } }
+        // Fase 174: el resumen extenso de arriba no se
+        // mueve; Analisis IA contorno propio aparte y
+        // evidencia/consenso fuera de su contorno.
         Placa43(Modifier.fillMaxWidth()) { Column {
             Row { Icon(Icons.Filled.Psychology, null, tint = Ambar41)
                 Spacer(Modifier.width(8.dp)); Etiqueta43("ANÁLISIS IA") }
             AnalisisIa10_95(state, def)
         } }
+        if (def != null) PanelEvidenciaConsenso174(state, def)
         Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
             Dato43("CAPITALIZACIÓN", "sin fuente", Modifier.weight(1f))
             Dato43("VOLUMEN", q?.volumenRatio?.let { "x${"%.2f".format(it)}" } ?: "SIN DATO",
@@ -2295,9 +2312,10 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
             Etiqueta43("ANÁLISIS IA")
             Text(ia?.resumen ?: senal?.let { resumenSenal43(it) }
                 ?: "Sin análisis generado: la IA local calcula con datos reales, sin clave.",
-                color = Crema42, fontSize = 15.sp)
+                color = Crema42, fontSize = 12.sp)
             AnalisisIa10_95(state, ACTIVOS[0])
         } }
+        PanelEvidenciaConsenso174(state, ACTIVOS[0])
         val casos = casosDesdeAlertas(state.alertas, state.seguimientos) { id -> def43(state, id).simbolo }
         val resumen = resumirCasos(casos)
         // Fase 68: PRECISIÓN, SEÑALES y ACIERTOS son titulos

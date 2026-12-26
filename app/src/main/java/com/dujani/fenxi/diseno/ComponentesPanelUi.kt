@@ -823,6 +823,10 @@ private fun PanelIa24(state: UiState, irA: (Seccion) -> Unit) {
         Spacer(Modifier.height(10.dp))
         AnalisisIa10_95(state,
             a?.let { def43(state, it.assetId) } ?: ACTIVOS[0])
+        // Fase 174: evidencia/consenso en contorno
+        // propio aparte, fuera de Analisis IA.
+        PanelEvidenciaConsenso174(state,
+            a?.let { def43(state, it.assetId) } ?: ACTIVOS[0])
         Spacer(Modifier.height(10.dp))
         if (a == null) {
             Text("ESCENARIOS ALCISTA, BAJISTA Y NEUTRAL CON EVIDENCIAS, " +

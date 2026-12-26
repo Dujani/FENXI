@@ -9,6 +9,7 @@ import com.dujani.fenxi.graficas.Indicadores121
 import com.dujani.fenxi.graficas.Vela
 import com.dujani.fenxi.graficas.VelaOHLCV
 import com.dujani.fenxi.noticias.NoticiasImpacto92
+import com.dujani.fenxi.noticias.NoticiasUniversalesCore
 import com.dujani.fenxi.noticias.ResumenSecBreve158
 import com.dujani.fenxi.ia.senalIA39
 import com.dujani.fenxi.ia.ema
@@ -1451,17 +1452,86 @@ fun AnalisisIa10_95(state: UiState, def: AssetDef?) {
                 noticia.estado.etiqueta.uppercase(),
             color = Crema42, fontSize = 12.sp,
             fontWeight = FontWeight.Bold)
+        // Fase 174: todo Analisis IA al mismo tamano
+        // de fuente que el resumen noticia del activo
+        // (12 sp): sesgo, confianza, fuerza, resumen
+        // noticia y resumen SEC/8-K (Texto155 ya 12).
         ResumenSecBreve158(state, def)
-        EvidenciaVisual158(def)
     }
-    // Barras fuera de Analisis IA: apartado separado.
-    Spacer(Modifier.height(8.dp))
+    // Fase 174: Analisis IA es boton/contorno propio
+    // aparte y ya no agarra el estado neutro de
+    // OKX/Hyperliquid ni el consenso de algoritmos:
+    // eso va en PanelEvidenciaConsenso174, en su
+    // propio contorno, fuera de Analisis IA.
+}
+
+/** Fase 174: evidencia de derivados (estado neutro,
+ *  OKX, Hyperliquid) y consenso de algoritmos en
+ *  contorno propio aparte, sin que el boton de
+ *  Analisis IA los agarre dentro de su contorno. */
+@Composable
+fun PanelEvidenciaConsenso174(state: UiState,
+                              def: AssetDef) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        EvidenciaVisual158(def)
+        Placa43(Modifier.fillMaxWidth()) { Column(
+            verticalArrangement =
+                Arrangement.spacedBy(8.dp)) {
+            Etiqueta43("CONSENSO Y ALGORITMOS UNIFICADOS · " +
+                "FUERA DE ANÁLISIS IA", Ambar41, 13)
+            PanelAlgoritmos31(state, def,
+                cierres43(state, def.id),
+                completo95 = false)
+        } }
+    }
+}
+
+/** Fase 174: RESUMEN IA EXTENSO arriba de Analisis
+ *  IA, mismo formato de la imagen: titulo a la
+ *  izquierda, estado de verificacion a la derecha
+ *  (ejemplo NO VERIFICADA en verde), parrafos del
+ *  expediente real del activo y boton PUBLICO con
+ *  quien lo publico donde corresponde (ejemplo
+ *  PUBLICO: EL PAIS ECONOMIA, de la fuente real del
+ *  expediente), sin mover el resumen extenso a otro
+ *  sitio ni inventar noticia. */
+@Composable
+fun ResumenIaExtenso174(state: UiState, def: AssetDef) {
+    val noticia = state.expedientes.firstOrNull { e ->
+        def.id in e.activos ||
+            e.titulo.contains(def.simbolo, true) ||
+            e.titulo.contains(def.nombre, true) }
     Placa43(Modifier.fillMaxWidth()) { Column(
-        verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Etiqueta43("CONSENSO Y ALGORITMOS UNIFICADOS · " +
-            "FUERA DE ANÁLISIS IA", Ambar41, 13)
-        PanelAlgoritmos31(state, def,
-            cierres43(state, def.id), completo95 = false)
+        verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Etiqueta43("RESUMEN IA EXTENSO")
+            Spacer(Modifier.weight(1f))
+            Text(noticia?.estado?.etiqueta?.uppercase()
+                    ?: "SIN NOTICIA",
+                color = Verde43, fontSize = 12.sp,
+                fontWeight = FontWeight.Bold)
+        }
+        if (noticia == null) Text(
+            "SIN NOTICIA REAL DE " + def.simbolo +
+                " TODAVIA: NO SE INVENTA UN RESUMEN " +
+                "EXTENSO; CUANDO LLEGUE UN EXPEDIENTE " +
+                "REAL DEL ACTIVO SE MOSTRARA AQUI ARRIBA " +
+                "DE ANALISIS IA.",
+            color = Crema42, fontSize = 12.sp)
+        else {
+            NoticiasUniversalesCore
+                .resumenExtenso(noticia)
+                .split("\n\n").forEach { parrafo ->
+                    Text(parrafo.trim().uppercase(),
+                        color = Crema42, fontSize = 12.sp,
+                        lineHeight = 16.sp)
+                }
+            Spacer(Modifier.height(6.dp))
+            // Boton quien publico, dentro del resumen
+            // extenso y con la fuente real.
+            Chip43(NoticiasUniversalesCore
+                .quienPublico(noticia), elegido = true)
+        }
     } }
 }
 
