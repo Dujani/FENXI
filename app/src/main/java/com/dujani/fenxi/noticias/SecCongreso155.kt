@@ -1829,24 +1829,8 @@ fun PanelSecFicha155(state: UiState, def: AssetDef,
                         abrirEnlace155(ctx, enlace) } }
             })
     }
-    if (false && resumen != null && resumen.filas.isNotEmpty())
-        Placa43(Modifier.fillMaxWidth()) { Column(
-            verticalArrangement =
-                Arrangement.spacedBy(6.dp)) {
-            Texto155("ULTIMOS DOCE MESES (SUMA DE LOS " +
-                "CUATRO ULTIMOS TRIMESTRES REALES): " +
-                "INGRESOS " +
-                (resumen.ingresosLtm?.let {
-                    formatoUsdGrande(it) } ?: "SIN DATO") +
-                " · BENEFICIO NETO " +
-                (resumen.netoLtm?.let {
-                    formatoUsdGrande(it) } ?: "SIN DATO") +
-                " · BENEFICIO POR ACCION " +
-                (resumen.epsLtm?.let {
-                    String.format(Locale.US, "%.2f", it) }
-                    ?: "SIN DATO") + ".")
-        } }
-    }
+    // Fase 172: bloque ultimos doce meses oculto; dato en detalle linea 1796.
+
 }
 
 /** Panel del rastreador del Congreso. Fase 156: cada
