@@ -209,40 +209,29 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
                     else "ÍNDICE DE SENTIMIENTO · TOCA",
                     color = Suave43, fontSize = 11.sp)
             }
-            Row(horizontalArrangement =
-                Arrangement.spacedBy(4.dp)) {
-                Chip43("ALTERNATIVE.ME",
-                    elegido = !miedoPropio120,
-                    modifier = Modifier.weight(1f),
-                    tamanoSp = 10) { miedoPropio120 = false }
-                Chip43("CÁLCULO PROPIO FĒNXĪ",
-                    elegido = miedoPropio120,
-                    modifier = Modifier.weight(1f),
-                    tamanoSp = 10) { miedoPropio120 = true }
-            }
-            // Fase 147: temporalidad arriba, justo abajo
-            // de ALTERNATIVE.ME / CALCULO PROPIO, botones
-            // pequenos ajustados al tamano de su texto
-            // (15S, 30S...) con la letra legible, no
-            // botones grandes con numeros chiquitos.
+            // Fase 178: botones ALTERNATIVE.ME y CALCULO
+            // PROPIO ocultos arriba; el dato alternative.me
+            // y el calculo propio siguen por dentro y se
+            // alternan deslizando, sin perder informacion.
+            // Temporalidades 15S..1MES en una sola fila,
+            // de derecha a izquierda, tamano ajustado a la
+            // letra sin cortarse, seleccion conservada.
             if (miedoPropio120) {
-                GraficosVelas.temporalidades.chunked(6)
-                    .forEach { fila ->
-                        Row(horizontalArrangement =
-                            Arrangement.spacedBy(4.dp,
-                                Alignment.CenterHorizontally),
-                            modifier = Modifier.fillMaxWidth()) {
-                            fila.forEach { t ->
-                                Chip43(t,
-                                    elegido =
-                                        temporalidad145 == t,
-                                    tamanoSp = 12,
-                                    altoDp147 = 28f) {
-                                    TemporalidadPersistente143
-                                        .elegir(contexto120, t) }
-                            }
+                Row(horizontalArrangement =
+                    Arrangement.spacedBy(2.dp),
+                    modifier = Modifier.fillMaxWidth()) {
+                    GraficosVelas.temporalidades.reversed()
+                        .forEach { t ->
+                            Chip43(t,
+                                elegido =
+                                    temporalidad145 == t,
+                                modifier = Modifier.weight(1f),
+                                tamanoSp = 10,
+                                altoDp147 = 28f) {
+                                TemporalidadPersistente143
+                                    .elegir(contexto120, t) }
                         }
-                    }
+                }
             }
             // Fase 96: botones de temporalidad de la imagen
             // en dos filas de cinco, mismo diseno industrial.
