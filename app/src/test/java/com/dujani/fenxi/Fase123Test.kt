@@ -62,7 +62,7 @@ class Fase123Test {
             "src/main/java/com/dujani/fenxi/datos/" +
                 "BaseDatosLocal.kt")
         assertTrue(red.contains("Fase 123: una fuente que falla"))
-        assertTrue(red.contains("Thread.sleep(1500)"))
+        assertTrue(red.contains("Thread.sleep(600)"))
     }
 
     @Test fun version123() {
