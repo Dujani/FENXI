@@ -170,7 +170,7 @@ fun decidirActualizacion(versionActual: String, release: ReleaseRepo?): Resultad
 data class EntradaAtom(val etiqueta: String, val titulo: String, val notas: String, val urlPagina: String)
 
 private fun desescaparXml(t: String): String =
-    novedadesLimpias176(t).replace(Regex("\s+"), " ").trim()
+    novedadesLimpias176(t).replace(Regex("\\s+"), " ").trim()
 
 /** Parsea releases.atom; la etiqueta sale del enlace /releases/tag/<tag>. */
 fun parsearAtomReleases(xml: String): List<EntradaAtom> =
