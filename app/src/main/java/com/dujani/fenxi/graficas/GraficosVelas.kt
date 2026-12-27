@@ -87,6 +87,17 @@ object GraficosVelas {
     fun actualizarEnCurso(velas: List<Vela>, precio: Double,
                           ahoraMs: Long, t: String): List<Vela> {
         if (precio <= 0) return velas
+        // Fase 197: nunca inyectar el precio vivo
+        // en una serie de otro instrumento; eso
+        // estiraba la escala de 20 a 49,290 y
+        // aplastaba las velas del video. Sin
+        // misma escala se conserva la serie tal
+        // cual hasta que llegue la descarga
+        // correcta del activo abierto.
+        val cierre197 = Fase197.cierreReciente197(velas)
+        if (cierre197 != null &&
+            !Fase197.mismaEscala197(precio, cierre197))
+            return velas
         val inicio = inicioVela(ahoraMs, t)
         val ultima = velas.lastOrNull()
         return if (ultima != null && ultima.tiempoEn >= inicio) {

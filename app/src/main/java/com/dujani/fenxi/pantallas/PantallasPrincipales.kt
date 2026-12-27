@@ -938,7 +938,11 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
     LaunchedEffect(def.id) {
         cargando180 = true
         velas180 = runCatching {
-            Red.velasTemporalidad(def, "15M", 240)
+            // Fase 197: MAX/MIN 24 H de la misma
+            // serie del activo abierto, validada
+            // contra su precio real.
+            Red.velasTemporalidad(def, "15M", 240,
+                precioReferencia = q?.precio)
         }.getOrDefault(emptyList())
         cargando180 = false
     }

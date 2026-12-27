@@ -728,7 +728,10 @@ fun PanelMaquinaTiempo149(state: UiState, def: AssetDef,
     var historico149 by remember(def.id, temporalidad) {
         mutableStateOf<List<Vela>>(emptyList()) }
     LaunchedEffect(def.id, temporalidad) {
-        val claveHist = def.id + "|" + temporalidad
+        // Fase 197: clave nueva, sin reutilizar
+        // historico guardado de otro instrumento.
+        val claveHist = "197|" + def.id + "|" +
+            temporalidad
         val guardado = CacheHistorico149.mapa[claveHist]
         if (guardado != null &&
             System.currentTimeMillis() - guardado.first <

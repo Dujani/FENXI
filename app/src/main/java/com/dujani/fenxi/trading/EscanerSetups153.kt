@@ -978,8 +978,7 @@ private suspend fun velas5YPre153(def: AssetDef,
     if (def.categoria == Categoria.ACCIONES ||
         def.categoria == Categoria.INDICES) {
         for (simboloY in TemporalidadVelasCore
-            .simbolosYahoo119(def.simbolo,
-                def.claveFuente)) {
+            .simbolosYahoo119(def)) {
             val r = runCatching {
                 val cod = URLEncoder.encode(simboloY,
                     "UTF-8")

@@ -53,22 +53,18 @@ object TemporalidadVelasCore {
             else -> null
         }
 
-    /** Simbolos Yahoo a probar para el mismo activo:
-     *  clave de la fuente, simbolo tal cual (CSCO) y
-     *  cripto con -USD (ETH-USD, XRP-USD). */
-    fun simbolosYahoo119(simbolo: String,
-                         claveFuente: String): List<String> {
-        val s = simbolo.uppercase().trim()
-        val lista = mutableListOf<String>()
-        fun agregar(x: String) {
-            val v = x.trim()
-            if (v.isNotBlank() && v !in lista) lista += v
-        }
-        agregar(claveFuente)
-        agregar(s)
-        if (parKraken119(s) != null) agregar("$s-USD")
-        return lista
-    }
+    /** Fase 197: simbolos Yahoo seguros del
+     *  activo (ver Fase197). Antes se probaba
+     *  tambien el simbolo pelado y en Yahoo
+     *  «BTC» es un fondo cotizado de unos
+     *  $21.92, no Bitcoin: esa respuesta ganaba
+     *  la carrera de fuentes y la grafica
+     *  calculaba con velas de 20 a 23 dolares
+     *  frente al precio real de $49,290. Ahora
+     *  cripto solo SIMBOLO-USD y tradicional
+     *  solo su clave oficial del catalogo. */
+    fun simbolosYahoo119(def: AssetDef): List<String> =
+        Fase197.simbolosYahoo197(def)
 
     /** Intervalo Kraken OHLC en minutos; null = desde operaciones. */
     fun intervaloKraken77(t: String): Int? = when (t.uppercase()) {

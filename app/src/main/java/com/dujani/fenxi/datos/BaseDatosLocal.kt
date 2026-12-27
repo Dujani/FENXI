@@ -1614,23 +1614,31 @@ object Red {
      * Sin resolucion en la fuente devuelve vacio, nunca inventa.
      */
     suspend fun velasTemporalidad(def: AssetDef, tiempo: String,
-        limite: Int = 240): List<Vela> {
+        limite: Int = 240,
+        precioReferencia: Double? = null): List<Vela> {
         // Fase 181: cache primero. Si estas velas ya se
         // descargaron (precarga o apartado anterior) se
         // devuelven al instante con su hora y se
         // actualizan detras cada 10 s; sin guardado se
         // descarga una sola vez compartida entre
         // grafica, indicadores y ANACRONIA.
+        // Fase 197: clave nueva para no servir
+        // velas guardadas de otro instrumento
+        // (fondo BTC de Yahoo) de antes del
+        // arreglo; la identidad se valida por
+        // activo + temporalidad + escala.
         return CargaRapida181.cachePrimero181(
-            "velas181:${def.id}:$tiempo:$limite",
+            "velas197:${def.id}:$tiempo:$limite",
             refrescarTrasMs = 10_000L) {
-            velasTemporalidadDescarga181(def, tiempo, limite)
+            velasTemporalidadDescarga181(
+                def, tiempo, limite, precioReferencia)
         }
     }
 
     private suspend fun velasTemporalidadDescarga181(
         def: AssetDef, tiempo: String,
-        limite: Int = 240): List<Vela> =
+        limite: Int = 240,
+        precioReferencia: Double? = null): List<Vela> =
         withContext(Dispatchers.IO) {
             // Fase 119: grafica del detalle para todos los
             // activos (ETH, XRP, CSCO...): cadena de fuentes
@@ -1678,7 +1686,7 @@ object Red {
             if (def.fuente == "CoinGecko")
                 intentos += { deCoinGecko() }
             for (simboloY in TemporalidadVelasCore
-                .simbolosYahoo119(def.simbolo, def.claveFuente))
+                .simbolosYahoo119(def))
                 intentos += { deYahoo(simboloY) }
             if (def.fuente != "Kraken" && par != null)
                 intentos += { deKraken(par) }
@@ -1688,8 +1696,19 @@ object Red {
             // de 4,5 s por fuente; manda la primera
             // respuesta valida y las demas se cancelan,
             // en vez de esperar una tras otra.
+            // Fase 197: valida no es solo traer
+            // velas; la serie debe ser del activo
+            // abierto, en su escala real. Una
+            // serie de otro instrumento (fondo
+            // BTC $22 frente a Bitcoin $49,290)
+            // se rechaza y manda la siguiente
+            // fuente, nunca aplasta la grafica.
             val velas = CargaRapida181.primeraValida181(
-                intentos, timeoutMs = 4_500L) { it.size >= 2 }
+                intentos, timeoutMs = 4_500L) {
+                com.dujani.fenxi.graficas.Fase197
+                    .escalaCompatible197(
+                        it, precioReferencia)
+            }
             velas?.sortedBy { it.tiempoEn }
                 ?.takeLast(limite) ?: emptyList()
         }
@@ -1712,8 +1731,7 @@ object Red {
             val ri = TemporalidadVelasCore.yahoo77(tiempo)
             if (ri != null) {
                 for (simboloY in TemporalidadVelasCore
-                    .simbolosYahoo119(def.simbolo,
-                        def.claveFuente)) {
+                    .simbolosYahoo119(def)) {
                     val velas = runCatching {
                         val simbolo = URLEncoder.encode(
                             simboloY, "UTF-8")

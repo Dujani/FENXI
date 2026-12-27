@@ -46,6 +46,22 @@ object Sincronia129 {
         if (nuevas.isEmpty()) return actuales
         if (actuales.isEmpty()) return nuevas
             .sortedBy { it.tiempoEn }.takeLast(240)
+        // Fase 197: si lo visto y la descarga
+        // estan en escalas incompatibles, lo
+        // visto era de otro instrumento (fondo
+        // BTC de Yahoo) y manda la descarga
+        // correcta entera, sin conservar su vela
+        // activa ni mezclar ambas series.
+        val cierreVisto197 =
+            Fase197.cierreReciente197(actuales)
+        val cierreNuevo197 =
+            Fase197.cierreReciente197(nuevas)
+        if (cierreVisto197 != null &&
+            cierreNuevo197 != null &&
+            !Fase197.mismaEscala197(
+                cierreVisto197, cierreNuevo197))
+            return nuevas.sortedBy { it.tiempoEn }
+                .takeLast(240)
         val porHora = nuevas.associateBy { it.tiempoEn }
             .toMutableMap()
         val ultimaVista = actuales.maxByOrNull { it.tiempoEn }

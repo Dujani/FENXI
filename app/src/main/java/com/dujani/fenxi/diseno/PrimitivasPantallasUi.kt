@@ -360,7 +360,13 @@ fun Grafico43(serie: List<Double>, modifier: Modifier = Modifier,
     // de la anterior y los indicadores no se movian.
     var velasReales by remember(def?.id, tiempo) {
         mutableStateOf<List<Vela>>(emptyList()) }
-    var cargandoTF by remember { mutableStateOf(false) }
+    // Fase 197: estado de carga con clave
+    // activo + temporalidad, como las velas;
+    // al cambiar de temporalidad no queda el
+    // estado anterior encimado ni se mezclan
+    // velas o textos de la temporalidad previa.
+    var cargandoTF by remember(def?.id, tiempo) {
+        mutableStateOf(false) }
     // Fase 192: entregar las velas reales que esta
     // grafica ya cargo a ICT y Patrones del activo
     // abierto; antes vivian solo aqui dentro y esos
@@ -456,7 +462,14 @@ fun Grafico43(serie: List<Double>, modifier: Modifier = Modifier,
             // ultima vela con el precio.
             while (true) {
                 if (velasReales.isEmpty()) cargandoTF = true
-                val nuevas = Red.velasTemporalidad(def, tiempo)
+                // Fase 197: precio real del activo
+                // abierto como referencia de escala
+                // para rechazar series de otro
+                // instrumento en la carrera de
+                // fuentes (fondo BTC de Yahoo).
+                val nuevas = Red.velasTemporalidad(
+                    def, tiempo,
+                    precioReferencia = precioActual)
                 if (nuevas.isNotEmpty())
                     velasReales = Sincronia129.fusionarVelas(
                         velasReales, nuevas)

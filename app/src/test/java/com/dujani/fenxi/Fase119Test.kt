@@ -3,6 +3,8 @@ package com.dujani.fenxi
 
 import com.dujani.fenxi.diseno.serieEnVivo119
 import com.dujani.fenxi.graficas.TemporalidadVelasCore
+import com.dujani.fenxi.nucleo.AssetDef
+import com.dujani.fenxi.nucleo.Categoria
 import com.dujani.fenxi.seguridad.Proteccion106
 import org.junit.Assert.*
 import org.junit.Test
@@ -104,12 +106,26 @@ class Fase119Test {
         assertEquals("XRPUSD",
             TemporalidadVelasCore.parKraken119("XRP"))
         assertNull(TemporalidadVelasCore.parKraken119("CSCO"))
-        assertEquals(listOf("ETH-USD", "ETH"),
-            TemporalidadVelasCore.simbolosYahoo119("ETH", "ETH-USD"))
-        assertEquals(listOf("XRP-USD", "XRP"),
-            TemporalidadVelasCore.simbolosYahoo119("XRP", "XRP-USD"))
+        // Fase 197: ya no se prueba el simbolo
+        // pelado en Yahoo (BTC pelado es un fondo
+        // de $21.92, no Bitcoin); cripto solo
+        // SIMBOLO-USD y tradicional solo su clave
+        // oficial del catalogo.
+        assertEquals(listOf("ETH-USD"),
+            TemporalidadVelasCore.simbolosYahoo119(
+                AssetDef("eth", "ETH", "Ethereum",
+                    Categoria.CRIPTO, "Kraken",
+                    "XETHZUSD")))
+        assertEquals(listOf("XRP-USD"),
+            TemporalidadVelasCore.simbolosYahoo119(
+                AssetDef("xrp", "XRP", "XRP",
+                    Categoria.CRIPTO, "Kraken",
+                    "XXRPZUSD")))
         assertEquals(listOf("CSCO"),
-            TemporalidadVelasCore.simbolosYahoo119("CSCO", "CSCO"))
+            TemporalidadVelasCore.simbolosYahoo119(
+                AssetDef("csco", "CSCO", "Cisco",
+                    Categoria.ACCIONES,
+                    "Yahoo Finance", "CSCO")))
         var raiz = File(System.getProperty("user.dir"))
         if (!File(raiz, "src/main").exists()) raiz = File(raiz, "app")
         val datos = File(raiz, "src/main/java/com/dujani/" +
