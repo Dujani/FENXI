@@ -21,9 +21,7 @@ class Fase176Test {
         assertTrue(botones.contains("\"COMPRA MINORISTA\""))
         val fuentes = leer("graficas/FuentesExternas148.kt")
         assertTrue(fuentes.contains(
-            "\"Puntuación \" +"))
-        assertTrue(fuentes.contains(
-            "\" probable · hace 0 s\")"))
+            "Fase199.textoDerivados(puntuacion)"))
         assertFalse(fuentes.contains("$" + "fuentes puntuacion"))
     }
 

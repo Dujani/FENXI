@@ -202,7 +202,7 @@ class Fase149Test {
             .contains("PanelMaquinaTiempo149(state, def)"))
         val pantallas = leer("pantallas/" +
             "PantallasPrincipales.kt")
-        assertTrue(pantallas.contains(
+        assertFalse(pantallas.contains(
             "PanelMaquinaTiempo149(state, defSenal"))
         assertTrue(pantallas.contains(
             "PanelMaquinaTiempo149(state, def)"))

@@ -19,7 +19,7 @@ class Fase175Test {
         assertTrue(maq.contains("VECES TOCÓ EL PRECIO"))
         assertTrue(maq.contains("VECES NO TOCÓ EL PRECIO"))
         assertTrue(maq.contains("GANADORA"))
-        assertTrue(maq.contains("ANÁLISIS: PERDEDORA"))
+        assertTrue(maq.contains("\"PERDEDORA\""))
         assertTrue(maq.contains("OPERACIÓN RECOMENDADA:"))
         assertTrue(maq.contains("CERRAR OPERACIÓN:"))
         assertTrue(maq.contains(

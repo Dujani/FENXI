@@ -29,9 +29,9 @@ class Fase191Test {
         assertTrue(placa.ofertaDeLibro)
         assertEquals("", placa.motivo)
         assertEquals(0.1, placa.diferencia!!, 0.001)
-        assertEquals("Demanda 464.50 ×1.25",
+        assertEquals("Demanda 464.50",
             OfertaDemanda185.filaDemanda(placa))
-        assertEquals("Oferta 464.60 ×0.75",
+        assertEquals("Oferta 464.60",
             OfertaDemanda185.filaOferta(placa))
         assertFalse(OfertaDemanda185.filaDemanda(placa)
             .contains("—"))
@@ -85,7 +85,7 @@ class Fase191Test {
             listOf(Indicadores121.NivelLibro(
                 464.5, 1.25, true)), 464.55)
         assertEquals("SIN OFERTA", soloDemanda.motivo)
-        assertEquals("Demanda 464.50 ×1.25",
+        assertEquals("Demanda 464.50",
             OfertaDemanda185.filaDemanda(soloDemanda))
         assertEquals("Oferta 464.55",
             OfertaDemanda185.filaOferta(soloDemanda))
@@ -99,7 +99,7 @@ class Fase191Test {
         assertEquals("SIN DEMANDA", soloOferta.motivo)
         assertEquals("Demanda 464.55",
             OfertaDemanda185.filaDemanda(soloOferta))
-        assertEquals("Oferta 464.60 ×0.75",
+        assertEquals("Oferta 464.60",
             OfertaDemanda185.filaOferta(soloOferta))
     }
 

@@ -43,7 +43,7 @@ class Fase132Test {
         val indicadores = leer(
             "src/main/java/com/dujani/fenxi/diseno/" +
                 "GraficoIndicadores121.kt")
-        assertTrue(indicadores.contains("libro.isEmpty()"))
+        assertTrue(indicadores.contains("libro199.isEmpty()"))
         assertTrue(indicadores.contains(
             "android.graphics.Color.rgb(230, 59, 59)"))
     }
