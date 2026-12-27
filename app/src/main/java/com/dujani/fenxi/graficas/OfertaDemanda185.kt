@@ -11,8 +11,28 @@ package com.dujani.fenxi.graficas
  * grafica cada 5 segundos: la demanda es el mejor precio de
  * compra (bid mas alto) y la oferta es el mejor precio de
  * venta (ask mas bajo), cada uno con su cantidad real en ese
- * nivel. Sin libro real no se inventa ningun monto: se
- * declara el motivo exacto.
+ * nivel.
+ *
+ * Fase 191: en la captura de Dujani la placa verde de
+ * Demanda arriba y la placa roja de Oferta abajo mostraban
+ * un guion en ambas filas y SIN LIBRO, porque el activo no
+ * tenia libro real (el mapa de calor solo trae libro Kraken
+ * Depth si hay par en Kraken; si no, libro vacio) y el monto
+ * nulo se pintaba como guion. Ahora en lugar del guion en
+ * ambos aparece la cantidad que vale en ese momento el
+ * activo, la criptomoneda o el mercado: con libro real, la
+ * demanda es el mejor bid real y la oferta el mejor ask
+ * real, con la cantidad de su nivel; sin libro o con un
+ * lado faltante no se inventa ningun bid ni ask, se usa el
+ * precio real vigente de la vela activa (su cierre actual,
+ * que se mueve en cada refresco) como cantidad que vale en
+ * ese momento el activo en la fila que falta, sin guion y
+ * manteniendo visible el motivo exacto SIN LIBRO,
+ * SIN DEMANDA o SIN OFERTA. Si la vela sube, ambos montos
+ * suben y la demanda verde vale mas; si la vela baja, ambos
+ * bajan y la oferta roja vale menos. Si ni precio vigente
+ * real existe, la fila lleva el texto del motivo exacto,
+ * nunca un guion pelado ni un monto inventado.
  */
 object OfertaDemanda185 {
 
@@ -21,38 +41,60 @@ object OfertaDemanda185 {
         val demandaCantidad: Double?,
         val ofertaPrecio: Double?,
         val ofertaCantidad: Double?,
-        val motivo: String = "") {
+        val motivo: String = "",
+        /** True si el monto de demanda es el bid real del
+         *  libro; false si es el precio vigente real de la
+         *  vela activa por faltar ese lado del libro. */
+        val demandaDeLibro: Boolean = false,
+        /** True si el monto de oferta es el ask real del
+         *  libro; false si es el precio vigente real de la
+         *  vela activa por faltar ese lado del libro. */
+        val ofertaDeLibro: Boolean = false) {
         val hayDato: Boolean
             get() = demandaPrecio != null || ofertaPrecio != null
-        /** Diferencia oferta - demanda, solo con ambos reales. */
+        /** Diferencia oferta - demanda, solo con ambos
+         *  lados reales del libro; con precio vigente de
+         *  respaldo no se declara diferencia de libro. */
         val diferencia: Double?
-            get() = if (demandaPrecio != null &&
+            get() = if (demandaDeLibro && ofertaDeLibro &&
+                demandaPrecio != null &&
                 ofertaPrecio != null)
                 ofertaPrecio - demandaPrecio else null
     }
 
     fun calcular(
-        libro: List<Indicadores121.NivelLibro>): Placa185 {
+        libro: List<Indicadores121.NivelLibro>,
+        precioVigente: Double? = null): Placa185 {
         val demanda = libro.filter { it.compra && it.precio > 0 }
             .maxByOrNull { it.precio }
         val oferta = libro.filter { !it.compra && it.precio > 0 }
             .minByOrNull { it.precio }
+        // Precio real vigente de la vela activa, solo si es
+        // un numero real positivo; nunca se inventa.
+        val vigente = precioVigente?.takeIf {
+            it > 0 && it.isFinite() }
         return Placa185(
-            demandaPrecio = demanda?.precio,
+            demandaPrecio = demanda?.precio ?: vigente,
             demandaCantidad = demanda?.cantidad,
-            ofertaPrecio = oferta?.precio,
+            ofertaPrecio = oferta?.precio ?: vigente,
             ofertaCantidad = oferta?.cantidad,
             motivo = when {
                 demanda != null && oferta != null -> ""
-                libro.isEmpty() -> "SIN LIBRO"
+                demanda == null && oferta == null ->
+                    "SIN LIBRO"
                 demanda == null -> "SIN DEMANDA"
                 else -> "SIN OFERTA"
-            })
+            },
+            demandaDeLibro = demanda != null,
+            ofertaDeLibro = oferta != null)
     }
 
-    /** Monto con decimales segun su tamano, sin cortar. */
+    /** Monto con decimales segun su tamano, sin cortar.
+     *  Sin monto real devuelve vacio: la fila pone el
+     *  motivo exacto, nunca un guion pelado (fase 191). */
     fun monto(precio: Double?): String {
-        if (precio == null || precio <= 0) return "—"
+        if (precio == null || precio <= 0 ||
+            !precio.isFinite()) return ""
         val decimales = when {
             precio >= 1000 -> 1
             precio >= 10 -> 2
@@ -63,9 +105,30 @@ object OfertaDemanda185 {
         return "%.${decimales}f".format(precio)
     }
 
+    /** Cantidad real del nivel del libro, sin cortar. */
+    fun cantidad(cantidad: Double?): String {
+        if (cantidad == null || cantidad <= 0 ||
+            !cantidad.isFinite()) return ""
+        val texto = if (cantidad >= 10000)
+            "%.0f".format(cantidad)
+        else "%.4f".format(cantidad)
+            .trimEnd('0').trimEnd('.')
+        return " ×$texto"
+    }
+
     fun filaDemanda(placa: Placa185): String =
-        "Demanda " + monto(placa.demandaPrecio)
+        if (placa.demandaPrecio != null)
+            "Demanda " + monto(placa.demandaPrecio) +
+                if (placa.demandaDeLibro)
+                    cantidad(placa.demandaCantidad)
+                else ""
+        else "Demanda " + placa.motivo.ifBlank { "SIN LIBRO" }
 
     fun filaOferta(placa: Placa185): String =
-        "Oferta " + monto(placa.ofertaPrecio)
+        if (placa.ofertaPrecio != null)
+            "Oferta " + monto(placa.ofertaPrecio) +
+                if (placa.ofertaDeLibro)
+                    cantidad(placa.ofertaCantidad)
+                else ""
+        else "Oferta " + placa.motivo.ifBlank { "SIN LIBRO" }
 }

@@ -28,25 +28,36 @@ class Fase185Test {
         assertEquals(0.75, placa.ofertaCantidad!!, 0.001)
         assertEquals(0.1, placa.diferencia!!, 0.001)
         assertEquals("", placa.motivo)
-        assertEquals("Demanda 464.50",
+        // Fase 191: con la cantidad real del nivel.
+        assertEquals("Demanda 464.50 ×1.25",
             OfertaDemanda185.filaDemanda(placa))
-        assertEquals("Oferta 464.60",
+        assertEquals("Oferta 464.60 ×0.75",
             OfertaDemanda185.filaOferta(placa))
     }
 
     @Test fun sinLibroMotivoExactoSinInventar() {
+        // Fase 191: sin libro y sin precio vigente real,
+        // motivo exacto en las filas, nunca guion pelado
+        // ni monto inventado; con cierre real vigente va
+        // la cantidad que vale en ese momento el activo.
         val placa = OfertaDemanda185.calcular(emptyList())
         assertFalse(placa.hayDato)
         assertEquals("SIN LIBRO", placa.motivo)
-        assertEquals("Demanda —",
+        assertEquals("Demanda SIN LIBRO",
             OfertaDemanda185.filaDemanda(placa))
-        assertEquals("Oferta —",
+        assertEquals("Oferta SIN LIBRO",
             OfertaDemanda185.filaOferta(placa))
+        val conPrecio = OfertaDemanda185.calcular(
+            emptyList(), 464.55)
+        assertEquals("Demanda 464.55",
+            OfertaDemanda185.filaDemanda(conPrecio))
+        assertEquals("Oferta 464.55",
+            OfertaDemanda185.filaOferta(conPrecio))
     }
 
     @Test fun placaIndustrialVelaActivaDerecha() {
         val graf = leer("diseno/GraficoIndicadores121.kt")
-        assertTrue(graf.contains("OfertaDemanda185.calcular(libro)"))
+        assertTrue(graf.contains("OfertaDemanda185.calcular(libro,"))
         // Demanda verde arriba, oferta roja abajo.
         val iVerde = graf.indexOf("0xFF0E7A3E")
         val iPlaca = graf.indexOf("placa185")
@@ -60,7 +71,7 @@ class Fase185Test {
 
     @Test fun version185() {
         val gradle = File("build.gradle.kts").readText()
-        assertTrue(gradle.contains("versionCode = 191"))
-        assertTrue(gradle.contains("1.9.4-fase190"))
+        assertTrue(gradle.contains("versionCode = 192"))
+        assertTrue(gradle.contains("1.9.5-fase191"))
     }
 }

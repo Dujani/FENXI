@@ -53,8 +53,8 @@ class Fase190Test {
         assertTrue(tarjeta.contains("\"OBJETIVO\""))
         assertTrue(tarjeta.contains("\"STOP\""))
         val gradle = File("build.gradle.kts").readText()
-        assertTrue(gradle.contains("versionCode = 191"))
+        assertTrue(gradle.contains("versionCode = 192"))
         assertTrue(gradle.contains(
-            "versionName = \"1.9.4-fase190\""))
+            "versionName = \"1.9.5-fase191\""))
     }
 }

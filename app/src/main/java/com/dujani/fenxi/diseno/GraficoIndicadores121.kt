@@ -581,10 +581,17 @@ fun GraficoIndicadores121(
         // Pegada al borde derecho junto a la vela activa,
         // a la altura de su cierre, sin taparla: la placa
         // va a la izquierda de la vela si no cabe a su
-        // derecha. Sin libro real declara el motivo exacto
-        // en vez de inventar montos.
+        // derecha. Fase 191: sin libro real ya no sale el
+        // guion en ambas filas; en su lugar va la cantidad
+        // que vale en ese momento el activo, el precio real
+        // vigente de la vela activa (su cierre actual, que
+        // se mueve en cada refresco: si la vela sube la
+        // demanda verde vale mas y si baja la oferta roja
+        // vale menos), sin inventar bid ni ask y con el
+        // motivo exacto SIN LIBRO visible debajo.
         run {
-            val placa185 = OfertaDemanda185.calcular(libro)
+            val placa185 = OfertaDemanda185.calcular(libro,
+                visibles.lastOrNull()?.cierre)
             val paint185 = android.graphics.Paint().apply {
                 isAntiAlias = true
                 typeface = typeface140
