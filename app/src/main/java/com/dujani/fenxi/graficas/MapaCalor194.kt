@@ -156,4 +156,3 @@ object MapaCalor194 {
             "COINBASE ES DE OTRO INSTRUMENTO Y SE " +
             "RECHAZO POR ESCALA"
 }
-}
