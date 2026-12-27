@@ -1233,14 +1233,18 @@ fun PanelMaquinaTiempo149(state: UiState, def: AssetDef,
         // plan activo y la temporalidad abierta; y la
         // direccion largo o corto en claro.
         fila159("CONFIRMACIÓN DE ENTRADA:",
-            Anacronia203.textoConfirmacion203(
-                decision203,
+            if (decision203.direccion ==
+                Anacronia203.Direccion203.NO_ENTRAR)
+                Anacronia203.textoConfirmacion203(
+                    decision203, "",
+                    "FALTA " + (if (falta159 >= 0)
+                        "SUBIR " else "BAJAR ") +
+                        "%.1f %%".format(abs(falta159)))
+            else Anacronia202.textoConfirmacion202(
+                alcista203,
                 formatoPrecio(plan.entrada,
                     MayusculasCore.decimales63(
-                        plan.entrada)),
-                "FALTA " + (if (falta159 >= 0)
-                    "SUBIR " else "BAJAR ") +
-                    "%.1f %%".format(abs(falta159))),
+                        plan.entrada))),
             when (decision203.direccion) {
                 Anacronia203.Direccion203.LARGO ->
                     Verde43

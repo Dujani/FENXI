@@ -62,9 +62,9 @@ class Fase203Test {
 
     @Test fun unaNoticiaNoCambiaSola() {
         val r = Anacronia203.decidir203(listOf(
-            g("INDICADORES", 50.0, 1.4),
-            g("ALGORITMOS", 50.0, 1.3),
-            g("SESIONES", 40.0, 1.2),
+            g("INDICADORES", 70.0, 1.4),
+            g("ALGORITMOS", 70.0, 1.3),
+            g("SESIONES", 60.0, 1.2),
             g("NOTICIAS RELEVANTES", -100.0, 1.2),
             g("IA", 30.0)), tendencia = 50.0)
         assertEquals(Anacronia203.Direccion203.LARGO,
