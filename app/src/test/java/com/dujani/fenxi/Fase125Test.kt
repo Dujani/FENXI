@@ -14,9 +14,12 @@ class Fase125Test {
         val grafico = leer(
             "src/main/java/com/dujani/fenxi/diseno/" +
                 "GraficoIndicadores121.kt")
-        // Color tenue difuminado, no tan intenso.
+        // Fase 194: el tenue .02f + .13f no se veia en
+        // la captura de Dujani; ahora alfa visible
+        // .12f + .40f detras de las velas.
         assertTrue(grafico.contains("alpha = .07f"))
-        assertTrue(grafico.contains(".02f + .13f * intensidad"))
+        assertTrue(grafico.contains(
+            "MapaCalor194.alfaPico(intensidad)"))
         assertTrue(grafico.contains("altoFila * 5.0f"))
         // Ya no el pico intenso de la fase 122.
         assertTrue(!grafico.contains(".05f + .30f"))
