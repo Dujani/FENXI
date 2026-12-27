@@ -14,13 +14,13 @@ class Fase168Test {
         val m = File("src/main/java/com/dujani/fenxi/" +
             "analisis/MaquinaTiempo149.kt").readText()
         assertTrue(m.contains("botones"))
-        assertTrue(m.contains("COMPRAR/LARGO ALCISTA"))
-        assertTrue(m.contains("VENDER/CORTO BAJISTA"))
+        assertTrue(m.contains("\"COMPRAR/LARGO \""))
+        assertTrue(m.contains("\"VENDER/CORTO \""))
     }
 
     @Test fun version168() {
         val gradle = File("build.gradle.kts").readText()
-        assertTrue(gradle.contains("1.9.2-fase188"))
-        assertTrue(gradle.contains("versionCode = 189"))
+        assertTrue(gradle.contains("1.9.3-fase189"))
+        assertTrue(gradle.contains("versionCode = 190"))
     }
 }

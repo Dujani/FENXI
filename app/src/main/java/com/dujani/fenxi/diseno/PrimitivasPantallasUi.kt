@@ -388,8 +388,6 @@ fun Grafico43(serie: List<Double>, modifier: Modifier = Modifier,
     // se descarga nada, cuidando datos y bateria.
     var informe151 by remember(def?.id) {
         mutableStateOf<FuentesExternas148.Informe151?>(null) }
-    var evidenciaAbierta151 by remember(def?.id) {
-        mutableStateOf(false) }
     val hayVelas151 = serie.size >= 2 ||
         velasReales.isNotEmpty()
     LaunchedEffect(def?.id, hayVelas151) {
@@ -724,63 +722,16 @@ fun Grafico43(serie: List<Double>, modifier: Modifier = Modifier,
                 Spacer(Modifier.height(3.dp))
                 fila184()
             }
-            // Fase 151: evidencia completa tocable bajo la
-            // grafica (fuentes combinadas, hora, edad,
-            // umbral, ausentes con motivo y diagnostico de
-            // peticiones/tiempos) y FONDOS/ETF
-            // PRÓXIMAMENTE en rojo si no hay flujo real
-            // completo, sin amontonar la grafica.
-            informe151?.let { informe ->
-                Spacer(Modifier.height(5.dp))
-                // Fase 175: oculta la evidencia
-                // Fondos/ETF y derivados amarilla y el
-                // parrafo rojo PRÓXIMAMENTE; todo eso
-                // va en el detalle al tocar, sin quitar
-                // informacion. Cerrado solo queda el
-                // toque discreto en suave.
-                // Fase 177: oculto el texto toca para el
-                // detalle de fuentes externas y oculto
-                // todo el texto de evidencia Fondos/ETF
-                // y derivados; el contorno se ajusta
-                // chico y el detalle completo sigue al
-                // tocar esta asa discreta, sin quitar
-                // informacion.
-                if (!evidenciaAbierta151) Box(
-                    Modifier.fillMaxWidth().height(8.dp)
-                        .clickable {
-                            evidenciaAbierta151 = true })
-                else {
-                    Text(
-                        "▾ EVIDENCIA FONDOS/ETF Y " +
-                            "DERIVADOS · " +
-                            informe.peticiones +
-                            " PETICIONES · " +
-                            informe.msTotal + " MS",
-                        color = Ambar41, fontSize = 11.sp,
-                        fontWeight = FontWeight.ExtraBold,
-                        modifier = Modifier.fillMaxWidth()
-                            .clickable {
-                                evidenciaAbierta151 =
-                                    false })
-                    informe.fondosProximamente?.let {
-                            motivo ->
-                        Text("FONDOS/ETF PRÓXIMAMENTE · " +
-                            motivo.uppercase() + " · " +
-                            FuentesExternas148
-                                .OPCION_CLAVE_ETF151
-                                .uppercase(),
-                            color = Rojo43,
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.Bold,
-                            modifier =
-                                Modifier.fillMaxWidth())
-                    }
-                    Text(informe.textoCompleto151()
-                            .uppercase(),
-                        color = Crema42, fontSize = 11.sp,
-                        modifier = Modifier.fillMaxWidth())
-                }
-            }
+            // Fase 189: bajo la fila MAX/MIN/VOLUMEN/
+            // VARIACION no va ningun texto de evidencia:
+            // fuera el titulo amarillo de evidencia
+            // Fondos/ETF y derivados y fuera todo el
+            // texto blanco de evidencia de fuentes
+            // externas (OKX, OKX OI, Hyperliquid,
+            // consultado, antiguedad, peticiones y red
+            // del telefono). La fila de datos se
+            // conserva tal cual y las senales externas
+            // siguen por dentro en las mini ventanas.
             // Fase 175: ANACRONIA ya no va dentro del
             // contorno de la grafica; va justamente en
             // medio, debajo de la grafica y fuera de

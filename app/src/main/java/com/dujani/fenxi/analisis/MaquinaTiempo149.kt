@@ -868,21 +868,35 @@ fun PanelMaquinaTiempo149(state: UiState, def: AssetDef,
                 alturaMinimaBase177 = 28f,
                 rellenoVerticalBase177 = 5.5f) {
                 if (unaLinea177) {
-                    // Fase 177: historial en una sola
-                    // linea todo el texto, sesiones en la
-                    // misma linea, la letra se achica
-                    // antes que partirse en dos lineas.
-                    Text(nombre + " · " + valor,
-                        color = Crema42, fontSize = 13.sp,
-                        fontWeight = FontWeight.Bold,
-                        maxLines = 1, softWrap = false,
-                        autoSize = androidx.compose
-                            .foundation.text.TextAutoSize
-                            .StepBased(minFontSize = 7.sp,
-                                maxFontSize = 13.sp),
-                        overflow = androidx.compose.ui
-                            .text.style.TextOverflow.Ellipsis,
-                        modifier = Modifier.fillMaxWidth())
+                    // Fase 189: historial con las sesiones
+                    // muy a la izquierda con su propio
+                    // color y el otro texto a la derecha,
+                    // en una sola linea sin cortarse.
+                    Row(Modifier.fillMaxWidth(),
+                        verticalAlignment =
+                            Alignment.CenterVertically) {
+                        Text(valor, color = Cobre41,
+                            fontSize = 13.sp,
+                            fontWeight =
+                                FontWeight.ExtraBold,
+                            maxLines = 1, softWrap = false)
+                        Spacer(Modifier.width(8.dp))
+                        Text(nombre, color = Crema42,
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 1, softWrap = false,
+                            autoSize = androidx.compose
+                                .foundation.text
+                                .TextAutoSize.StepBased(
+                                    minFontSize = 7.sp,
+                                    maxFontSize = 13.sp),
+                            overflow = androidx.compose.ui
+                                .text.style.TextOverflow
+                                .Ellipsis,
+                            textAlign = TextAlign.End,
+                            modifier =
+                                Modifier.weight(1f))
+                    }
                 } else Row(Modifier.fillMaxWidth(),
                     verticalAlignment =
                         Alignment.CenterVertically) {
@@ -937,12 +951,15 @@ fun PanelMaquinaTiempo149(state: UiState, def: AssetDef,
             Ambar41)
         val cerrar159 = System.currentTimeMillis() +
             minutos159 * 4 * 60_000L
+        // Fase 189: fecha y hora con AM o PM y sin
+        // las palabras TU HORA.
         val fecha159 = java.text.SimpleDateFormat(
-            "EEEE dd 'DE' MMMM HH:mm",
+            "EEEE dd 'DE' MMMM hh:mm a",
             Locale("es", "MX")).format(
             java.util.Date(cerrar159)).uppercase()
-        fila159("CERRAR OPERACIÓN:",
-            fecha159 + " TU HORA", Ambar41)
+            .replace("A. M.", "AM")
+            .replace("P. M.", "PM")
+        fila159("CERRAR OPERACIÓN:", fecha159, Ambar41)
         val ultimaVela159 = velasUsadas.lastOrNull()
         val precio159 = q?.precio ?: 0.0
         val falta159 = if (precio159 > 0)
@@ -953,35 +970,9 @@ fun PanelMaquinaTiempo149(state: UiState, def: AssetDef,
                 ultimaVela159.cierre >= plan.entrada) ||
              (!plan.alcista &&
                 ultimaVela159.cierre <= plan.entrada))
-        // Fase 175: confirmacion de entrada tambien
-        // como boton uniforme, sin cortar.
-        fila159("CONFIRMACIÓN DE ENTRADA:",
-            if (confirmado159)
-                "ENTRAR CONFIRMADO: LA VELA CERRÓ " +
-                    "COMPLETA " +
-                    (if (plan.alcista) "ENCIMA" else "DEBAJO") +
-                    " DE ENTRAR · " +
-                    java.text.SimpleDateFormat(
-                        "dd/MM HH:mm", Locale("es", "MX"))
-                        .format(java.util.Date(
-                            ultimaVela159!!.tiempoEn)) +
-                    " · CIERRE " +
-                    formatoPrecio(ultimaVela159.cierre,
-                        MayusculasCore.decimales63(
-                            ultimaVela159.cierre))
-            else "FALTA " +
-                (if (falta159 >= 0) "SUBIR " else "BAJAR ") +
-                "%.1f %%".format(abs(falta159)) +
-                (if (plan.alcista) " PARA COMPRAR/LARGO ALCISTA" else
-                    " PARA VENDER/CORTO BAJISTA") +
-                " · VELA COMPLETA EN " +
-                formatoPrecio(plan.entrada,
-                    MayusculasCore.decimales63(plan.entrada)),
-            Crema42)
-        // Fase 165: botón igual que arriesgas: NO ENTRAR
-        // amarillo sin confirmar; COMPRAR solo verde
-        // alcista confirmado; VENDER solo rojo bajista
-        // confirmado, con vela real completa.
+        // Fase 189: el boton NO ENTRAR (o COMPRAR /
+        // VENDER confirmado) va arriba del boton
+        // CONFIRMACION DE ENTRADA.
         fila159(when {
                 !confirmado159 -> "NO ENTRAR"
                 plan.alcista -> "COMPRAR"
@@ -994,6 +985,18 @@ fun PanelMaquinaTiempo149(state: UiState, def: AssetDef,
                 !confirmado159 -> Ambar41
                 plan.alcista -> Verde43
                 else -> Rojo43 })
+        // Fase 189: confirmacion de entrada limpia,
+        // sin falta bajar/subir porcentaje para y sin
+        // bajista/alcista vela completa en; solo
+        // VENDER/CORTO con su monto o COMPRAR/LARGO
+        // con su monto segun la entrada.
+        fila159("CONFIRMACIÓN DE ENTRADA:",
+            (if (plan.alcista) "COMPRAR/LARGO "
+             else "VENDER/CORTO ") +
+                formatoPrecio(plan.entrada,
+                    MayusculasCore.decimales63(
+                        plan.entrada)) + " USD",
+            if (plan.alcista) Verde43 else Rojo43)
         if (planGuardado152 != null) Text(
             PlanSalida152.difiereDeSenal152(
                 planGuardado152, senal),
