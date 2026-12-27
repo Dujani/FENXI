@@ -37,8 +37,12 @@ class Fase184Test {
         assertTrue(pant.contains("VARIACIÓN: "))
         // Mismo dato real y motivo exacto fase 180.
         assertTrue(pant.contains("Botones180.calcular180"))
+        // Fase 197: misma descarga 15M con el
+        // precio real como referencia de escala.
         assertTrue(pant.contains(
-            "Red.velasTemporalidad(def, \"15M\", 240)"))
+            "Red.velasTemporalidad(def, \"15M\", 240,"))
+        assertTrue(pant.contains(
+            "precioReferencia = q?.precio"))
         assertTrue(pant.contains("FUENTE NO RESPONDIÓ"))
         assertTrue(pant.contains("CARGANDO…"))
         // Una sola linea, letra se achica sin cortar.

@@ -61,8 +61,12 @@ class Fase180Test {
         val pant = leer("pantallas/PantallasPrincipales.kt")
         assertTrue(pant.contains("FUENTE NO RESPONDIÓ"))
         assertTrue(pant.contains("CARGANDO…"))
+        // Fase 197: misma descarga 15M con el
+        // precio real como referencia de escala.
         assertTrue(pant.contains(
-            "Red.velasTemporalidad(def, \"15M\", 240)"))
+            "Red.velasTemporalidad(def, \"15M\", 240,"))
+        assertTrue(pant.contains(
+            "precioReferencia = q?.precio"))
     }
 
     @Test fun version180() {
