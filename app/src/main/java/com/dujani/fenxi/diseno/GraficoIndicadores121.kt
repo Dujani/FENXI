@@ -6,6 +6,7 @@ import com.dujani.fenxi.ajustes.LocalTema48
 import com.dujani.fenxi.graficas.BotonesFlotantes130
 import com.dujani.fenxi.graficas.Indicadores121
 import com.dujani.fenxi.graficas.MapaCalor146
+import com.dujani.fenxi.graficas.MapaCalor194
 import com.dujani.fenxi.graficas.OfertaDemanda185
 import com.dujani.fenxi.graficas.Sincronia129
 import com.dujani.fenxi.graficas.VelaOHLCV
@@ -70,7 +71,13 @@ fun GraficoIndicadores121(
     // Fase 146: foto anterior del mismo libro real para
     // el cambio de niveles y la absorcion probable.
     libroAnterior146: List<Indicadores121.NivelLibro> =
-        emptyList()) {
+        emptyList(),
+    // Fase 194: motivo exacto del Mapa de Calor cuando
+    // no hay libro real (fuente que no respondio o
+    // activo sin libro publico sin clave), para
+    // declararlo en la grafica en lugar de dejar el
+    // fondo vacio como si hubiera mapa.
+    motivoMapaCalor194: String = "") {
     val subpaneles = listOf("VOLUMEN", "RSI", "MACD")
         .count { it in activos }
     val alto = when (subpaneles) {
@@ -282,7 +289,7 @@ fun GraficoIndicadores121(
                 // degradado vertical de cinco filas con
                 // pico segun la liquidez de ese precio.
                 val altoDifuso = altoFila * 5.0f
-                val alfaPico = .02f + .13f * intensidad
+                val alfaPico = MapaCalor194.alfaPico(intensidad)
                 drawRect(
                     Brush.radialGradient(
                         listOf(base.copy(
@@ -306,6 +313,13 @@ fun GraficoIndicadores121(
                         endY = yCentro + altoDifuso / 2f),
                     Offset(0f, yCentro - altoDifuso / 2f),
                     Size(size.width, altoDifuso))
+                // Nucleo de la fila en su precio exacto,
+                // para que cada zona de liquidez real se
+                // distinga sobre el fondo (fase 194).
+                drawRect(base.copy(
+                    alpha = .10f + .30f * intensidad),
+                    Offset(0f, yCentro - altoFila / 2f),
+                    Size(size.width, altoFila))
                 // Muro de liquidez: nucleo brillante en su
                 // precio exacto, para distinguirlo del
                 // resplandor comun.
@@ -328,6 +342,94 @@ fun GraficoIndicadores121(
                     drawPath(rombo, Color(0xFFF5C542)
                         .copy(alpha = .9f))
                 }
+            }
+        }
+
+        // Fase 194: Mapa de Calor activo sin zonas que
+        // pintar (sin libro real de Kraken, OKX ni
+        // Coinbase, o libro fuera del tramo visible):
+        // placa industrial con el motivo exacto en la
+        // grafica, en lugar del fondo vacio que en la
+        // captura de Dujani parecia que no habia mapa.
+        // Nunca se inventa liquidez ni manchas falsas.
+        if ("MAPA DE CALOR" in activos) {
+            val sinZonas194 = libro.isEmpty() ||
+                MapaCalor146.analizar(libro, min, max, 36,
+                    libroAnterior146,
+                    visibles.lastOrNull()?.cierre)
+                    .filas.isEmpty()
+            if (sinZonas194) {
+                val texto194 = motivoMapaCalor194
+                    .ifBlank {
+                        MapaCalor194.motivoSinZonas(
+                            "", libro.isNotEmpty())
+                            .replace(" DE ", " ")
+                            .replace("  ", " ") }
+                val anchoPlaca = size.width * .86f
+                val xPlaca = (size.width - anchoPlaca) / 2f
+                val yPlaca = mainTop + mainH * .40f
+                val altoPlaca = mainH * .20f
+                drawRoundRect(Color(0xE61A0E08),
+                    Offset(xPlaca, yPlaca),
+                    Size(anchoPlaca, altoPlaca),
+                    CornerRadius(14f, 14f))
+                drawRoundRect(Color(0xFFB87333),
+                    Offset(xPlaca, yPlaca),
+                    Size(anchoPlaca, altoPlaca),
+                    CornerRadius(14f, 14f),
+                    style = Stroke(2.4f))
+                listOf(Offset(xPlaca + 12f, yPlaca + 12f),
+                    Offset(xPlaca + anchoPlaca - 12f,
+                        yPlaca + 12f),
+                    Offset(xPlaca + 12f,
+                        yPlaca + altoPlaca - 12f),
+                    Offset(xPlaca + anchoPlaca - 12f,
+                        yPlaca + altoPlaca - 12f))
+                    .forEach { c ->
+                        drawCircle(Color(0xFF8A4A12), 5f, c)
+                        drawCircle(Color(0xFFFFB35C), 2.8f, c)
+                    }
+                paint.color =
+                    android.graphics.Color.rgb(255, 107, 107)
+                paint.textAlign =
+                    android.graphics.Paint.Align.CENTER
+                // Texto horizontal completo en dos
+                // lineas como maximo, achicando la letra
+                // hasta que quepa sin cortarse.
+                var tam194 = paint.textSize
+                val palabras194 = texto194.split(" ")
+                fun partir194(): List<String> {
+                    val lineas = mutableListOf<String>()
+                    var actual = ""
+                    palabras194.forEach { palabra ->
+                        val prueba = if (actual.isEmpty())
+                            palabra else "$actual $palabra"
+                        paint.textSize = tam194
+                        if (paint.measureText(prueba) <=
+                            anchoPlaca - 44f ||
+                            actual.isEmpty()) actual = prueba
+                        else { lineas += actual
+                            actual = palabra }
+                    }
+                    if (actual.isNotEmpty()) lineas += actual
+                    return lineas
+                }
+                var lineas194 = partir194()
+                while (lineas194.size > 3 && tam194 > 13f) {
+                    tam194 -= 1.5f; lineas194 = partir194() }
+                paint.textSize = tam194
+                val altoLinea194 = tam194 * 1.25f
+                var yTexto194 = yPlaca + altoPlaca / 2f -
+                    altoLinea194 * (lineas194.size - 1) / 2f +
+                    tam194 * .34f
+                lineas194.forEach { linea ->
+                    drawContext.canvas.nativeCanvas
+                        .drawText(linea, size.width / 2f,
+                            yTexto194, paint)
+                    yTexto194 += altoLinea194
+                }
+                paint.textAlign =
+                    android.graphics.Paint.Align.LEFT
             }
         }
 

@@ -385,6 +385,14 @@ fun Grafico43(serie: List<Double>, modifier: Modifier = Modifier,
     var libroAnterior146 by remember(def?.id) {
         mutableStateOf<List<Indicadores121.NivelLibro>>(
             emptyList()) }
+    // Fase 194: motivo exacto del Mapa de Calor sin
+    // libro real, declarado en la grafica en lugar de
+    // fondo vacio; cargando hasta la primera respuesta.
+    var motivoMapaCalor194 by remember(def?.id) {
+        mutableStateOf(
+            com.dujani.fenxi.graficas.MapaCalor194
+                .motivoSinZonas(def?.simbolo ?: "",
+                    hayLibro = false, cargando = true)) }
     // Fase 148: fuentes externas ETF/derivados gratuitas
     // verificadas (Farside, Deribit, OKX, Hyperliquid) en
     // segundo plano, cache 5 min; sin dato no se inventa.
@@ -414,7 +422,9 @@ fun Grafico43(serie: List<Double>, modifier: Modifier = Modifier,
     }
     LaunchedEffect(def?.id) {
         if (def != null) while (true) {
-            val nuevo = Red.mapaCalor121(def)
+            val resultado194 = Red.mapaCalor194(def)
+            val nuevo = resultado194.libro
+            motivoMapaCalor194 = resultado194.motivo
             if (nuevo.isNotEmpty() && nuevo != libro121) {
                 libroAnterior146 = libro121
                 libro121 = nuevo
@@ -721,7 +731,7 @@ fun Grafico43(serie: List<Double>, modifier: Modifier = Modifier,
                     externas148.map {
                         it.copy(indiceVela =
                             velasTF.lastIndex) },
-                libroAnterior146)
+                libroAnterior146, motivoMapaCalor194)
             // Fase 184: debajo de los dos puntos
             // naranjas de abajo a la izquierda y a la
             // derecha de la grafica, la fila MAX/MIN/

@@ -1740,16 +1740,68 @@ object Red {
      *  el grafico declara SIN DATO, nunca calor inventado. */
     suspend fun mapaCalor121(def: AssetDef):
             List<Indicadores121.NivelLibro> =
+        mapaCalor194(def).libro
+
+    /** Fase 194: libro real del Mapa de Calor buscando
+     *  en orden Kraken Depth (par conocido y par
+     *  dinamico SIMBOLOUSD, ya no solo 16 simbolos),
+     *  OKX publico sin clave (SIMBOLO-USDT) y Coinbase
+     *  Exchange publico sin clave (SIMBOLO-USD),
+     *  verificados en vivo el 2026-12-26. Devuelve el
+     *  libro con su fuente real o el motivo exacto de
+     *  por que no hay libro, para declararlo en la
+     *  grafica en lugar de dejar el fondo vacio. Nunca
+     *  se inventa liquidez. */
+    suspend fun mapaCalor194(def: AssetDef):
+            MapaCalor194.Resultado =
         withContext(Dispatchers.IO) {
-            val par = paresKraken[def.id]
-                ?: TemporalidadVelasCore.parKraken119(def.simbolo)
-                ?: return@withContext emptyList()
-            runCatching {
-                val (json, _) = get(
-                    "https://api.kraken.com/0/public/Depth" +
-                        "?pair=$par&count=100")
-                Indicadores121.parseLibroKraken(json)
-            }.getOrDefault(emptyList())
+            val intentos = mutableListOf<
+                Pair<String, suspend () ->
+                    List<Indicadores121.NivelLibro>>>()
+            val pares = listOfNotNull(
+                paresKraken[def.id],
+                TemporalidadVelasCore.parKraken119(def.simbolo),
+                MapaCalor194.parKrakenDinamico(def.simbolo))
+                .distinct()
+            pares.forEach { par ->
+                intentos += "Kraken Depth $par" to {
+                    val (json, _) = get(
+                        "https://api.kraken.com/0/public/" +
+                            "Depth?pair=$par&count=100")
+                    Indicadores121.parseLibroKraken(json)
+                }
+            }
+            MapaCalor194.instrumentoOkx(def.simbolo)
+                ?.let { inst ->
+                    intentos += "OKX $inst" to {
+                        val (json, _) = get(
+                            "https://www.okx.com/api/v5/" +
+                                "market/books?instId=$inst" +
+                                "&sz=100")
+                        MapaCalor194.parseLibroOkx(json)
+                    }
+                }
+            MapaCalor194.productoCoinbase(def.simbolo)
+                ?.let { prod ->
+                    intentos += "Coinbase $prod" to {
+                        val (json, _) = get(
+                            "https://api.exchange.coinbase." +
+                                "com/products/$prod/book" +
+                                "?level=2")
+                        MapaCalor194.parseLibroCoinbase(json)
+                            .take(200)
+                    }
+                }
+            for ((fuente, intento) in intentos) {
+                val libro = runCatching { intento() }
+                    .getOrDefault(emptyList())
+                if (libro.isNotEmpty())
+                    return@withContext MapaCalor194
+                        .Resultado(libro, fuente, "")
+            }
+            MapaCalor194.Resultado(emptyList(), "",
+                MapaCalor194.motivoSinZonas(
+                    def.simbolo, hayLibro = false))
         }
 
     /** Fase 83: VWAP automatico para cualquier mercado: se
