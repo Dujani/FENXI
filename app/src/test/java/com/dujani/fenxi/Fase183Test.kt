@@ -118,7 +118,7 @@ class Fase183Test {
         assertTrue(acerca.contains("Apache 2.0"))
         val panel = leer("trading/Complementos187.kt")
         assertTrue(panel.contains("PRÓXIMAMENTE"))
-        assertTrue(panel.contains("no votan"))
+        assertTrue(panel.contains("sin votar"))
         val gradle = File("build.gradle.kts").readText()
         assertTrue(gradle.contains("versionCode = 188"))
         assertTrue(gradle.contains("1.9.1-fase187"))
