@@ -85,7 +85,7 @@ class Fase156Test {
         assertTrue(paneles.split("TarjetaOficial156(")
             .size >= 4)
         val gradle = File("build.gradle.kts").readText()
-        assertTrue(gradle.contains("1.9.9-fase195"))
+        assertTrue(gradle.contains("1.10.0-fase196"))
         assertTrue(gradle.contains("versionCode = 196"))
     }
 }

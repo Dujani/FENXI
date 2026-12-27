@@ -55,6 +55,6 @@ class Fase195Test {
         assertTrue(gradle.contains(
             "versionCode = 196"))
         assertTrue(gradle.contains(
-            "1.9.9-fase195"))
+            "1.10.0-fase196"))
     }
 }

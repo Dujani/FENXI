@@ -41,7 +41,7 @@ class Fase105Test {
         fun leer(r: String) = File(raiz, r).readText()
         val gradle = leer("build.gradle.kts")
         assertTrue(gradle.contains("versionCode = 196"))
-        assertTrue(gradle.contains("1.9.9-fase195"))
+        assertTrue(gradle.contains("1.10.0-fase196"))
         val secundarias = leer("src/main/java/com/dujani/" +
             "fenxi/pantallas/PantallasSecundarias.kt")
         val p038 = secundarias.substringAfter("fun P038")

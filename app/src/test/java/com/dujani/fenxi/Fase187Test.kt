@@ -55,7 +55,7 @@ class Fase187Test {
     @Test fun cadaComplementoEnSuSeccionSinPanelJunto() {
         val principales = leer(
             "pantallas/PantallasPrincipales.kt")
-        assertTrue(principales.contains("Regimen187(state)"))
+        assertFalse(principales.contains("Regimen187(state)")) // fase 196: oculto de la vista
         assertFalse(principales.contains("Backtest187(state)")) // fase 192: oculto por orden de Dujani
         assertFalse(principales.contains("Ict187(state, def)")) // fase 195: oculto de la vista
         assertFalse(principales.contains(
@@ -78,6 +78,6 @@ class Fase187Test {
         val gradle = File("build.gradle.kts").readText()
         assertTrue(gradle.contains("versionCode = 196"))
         assertTrue(gradle.contains(
-            "versionName = \"1.9.9-fase195\""))
+            "versionName = \"1.10.0-fase196\""))
     }
 }

@@ -2367,7 +2367,11 @@ fun App(
         if (pantalla43 in listOf("015", "016", "017", "018", "026", "027", "028", "042")) {
             vm.asegurarSeries()
         }
-        if (pantalla43 == "022" || pantalla43 == "047") vm.cargarCalendario()
+        // Fase 196: Noticias (010) muestra FUNDAMENTAL
+        // Y CALENDARIO; cargar el calendario oficial
+        // sin clave al abrirla, no solo en Calendario.
+        if (pantalla43 == "010" || pantalla43 == "022" ||
+            pantalla43 == "047") vm.cargarCalendario()
         if (pantalla43 == "021") vm.cargarFlujos("XXBTZUSD", "BTC/USD")
     }
     val nav43 = Nav43(

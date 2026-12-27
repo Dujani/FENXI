@@ -470,9 +470,13 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
             SenalDestacadaCore.indiceRotacion78(paso78, top78.size))
         val defSenal = destacada?.first ?: ACTIVOS[0]
         val senal = destacada?.second
-        // Fase 187: regimen complementa Mercado/
-        // miedo/consenso que ya existen.
-        Regimen187(state)
+        // Fase 196: REGIMEN DE MERCADO Y EXPOSICION
+        // oculto de la vista por orden de Dujani
+        // (no es indispensable a la vista). La
+        // logica queda dentro: el techo de
+        // exposicion sigue bloqueando o permitiendo
+        // Oportunidad y disciplina (Swing187 y
+        // Disciplina187 lo siguen calculando).
         // Senal destacada: mismo diseno, informacion y
         // acomodo que la tarjeta de Oportunidad (P027).
         Placa43(Modifier.fillMaxWidth(), alTocar = { nav.abrirActivo(defSenal) }) { Column {

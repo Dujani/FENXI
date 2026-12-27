@@ -282,11 +282,18 @@ fun Fundamental187(state: UiState) {
             Fuentes188.ganancias188(ctx,
                 Portafolio54.leer(ctx)
                     .map { it.simbolo }) } }
+    // Fase 196: calendario oficial sin clave con
+    // fecha y hora o motivo exacto, sentimiento
+    // conservado y ganancias en un solo texto
+    // (el de la fase 188), sin el duplicado
+    // PROXIMAMENTE + CARGANDO de la captura.
     PlacaComplemento187(
         "FUNDAMENTAL Y CALENDARIO",
-        Habilidades183.fundamental183(state.eventosMacro,
-            state.news, System.currentTimeMillis()) +
-        gan188.texto,
+        Fase196.textoFundamental196(
+            state.eventosMacro, state.news,
+            System.currentTimeMillis(),
+            state.cargandoCalendario,
+            state.estados) + gan188.texto,
         gan188.proximamente)
 }
 
