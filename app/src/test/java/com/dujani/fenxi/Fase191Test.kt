@@ -22,7 +22,7 @@ class Fase191Test {
             Indicadores121.NivelLibro(464.5, 1.25, true),
             Indicadores121.NivelLibro(464.6, 0.75, false),
             Indicadores121.NivelLibro(464.9, 3.0, false))
-        val placa = OfertaDemanda185.calcular(libro, 464.55)
+        val placa = OfertaDemanda185.calcular(libro199, 464.55)
         assertEquals(464.5, placa.demandaPrecio!!, 0.001)
         assertEquals(464.6, placa.ofertaPrecio!!, 0.001)
         assertTrue(placa.demandaDeLibro)
@@ -133,7 +133,7 @@ class Fase191Test {
     @Test fun graficaPasaCierreVelaActivaYPlacaIndustrial() {
         val graf = leer("diseno/GraficoIndicadores121.kt")
         assertTrue(graf.contains(
-            "OfertaDemanda185.calcular(libro,"))
+            "OfertaDemanda185.calcular(libro199,"))
         assertTrue(graf.contains(
             "visibles.lastOrNull()?.cierre"))
         // Demanda verde arriba, oferta roja abajo, diseno
@@ -154,8 +154,8 @@ class Fase191Test {
 
     @Test fun version191() {
         val gradle = File("build.gradle.kts").readText()
-        assertTrue(gradle.contains("versionCode = 199"))
+        assertTrue(gradle.contains("versionCode = 200"))
         assertTrue(gradle.contains(
-            "versionName = \"1.10.2-fase198\""))
+            "versionName = \"1.10.3-fase199\""))
     }
 }

@@ -113,7 +113,7 @@ class Fase194Test {
         val primitivas = leer(
             "diseno/PrimitivasPantallasUi.kt")
         assertTrue(primitivas.contains(
-            "Red.mapaCalor194(def)"))
+            "Red.mapaCalor194(def,"))
         assertTrue(primitivas.contains(
             "motivoMapaCalor194)"))
     }
@@ -127,7 +127,7 @@ class Fase194Test {
             assertTrue(grafico.contains(it)) }
         val gradle = File("build.gradle.kts").readText()
         assertTrue(gradle.contains(
-            "versionName = \"1.10.2-fase198\""))
-        assertTrue(gradle.contains("versionCode = 199"))
+            "versionName = \"1.10.3-fase199\""))
+        assertTrue(gradle.contains("versionCode = 200"))
     }
 }

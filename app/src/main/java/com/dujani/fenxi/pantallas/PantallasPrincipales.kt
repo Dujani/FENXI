@@ -568,12 +568,11 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
                                     senal.entrada * 100),
                         Rojo43, Modifier.weight(1f))
                 }
-                Spacer(Modifier.height(7.dp))
-                // Fase 149: maquina del tiempo en la tarjeta
-                // de Senales, con el mismo plan de arriba y
-                // la temporalidad elegida.
-                PanelMaquinaTiempo149(state, defSenal,
-                    completo = false)
+                // Fase 199: ANACRONIA oculta de la vista
+                // solo en Senal Destacada IA de Inicio,
+                // por orden de Dujani; su logica queda
+                // dentro y en Detalle de Activo sigue
+                // como estaba.
                 // Fase 159: sin panel Plan de salida y
                 // temporizador separado en Inicio; eso
                 // vive dentro de ANACRONIA arriba.
@@ -991,7 +990,7 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
             }
             etiqueta184("MAX 24 H: "); monto184(maxTxt)
             etiqueta184(" · MIN 24 H: "); monto184(minTxt)
-            etiqueta184(" · VOLUMEN: "); monto184(volTxt)
+            etiqueta184(" · VOL: "); monto184(volTxt)
             etiqueta184(" · VARIACIÓN: ")
             monto184(varTxt, when {
                 varValor184 == null -> Crema42

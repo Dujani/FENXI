@@ -7,7 +7,10 @@ import com.dujani.fenxi.graficas.BotonesFlotantes130
 import com.dujani.fenxi.graficas.Indicadores121
 import com.dujani.fenxi.graficas.MapaCalor146
 import com.dujani.fenxi.graficas.MapaCalor194
+import com.dujani.fenxi.graficas.Fase199
 import com.dujani.fenxi.graficas.OfertaDemanda185
+import com.dujani.fenxi.nucleo.formatoPrecio
+import com.dujani.fenxi.ajustes.MayusculasCore
 import com.dujani.fenxi.graficas.Sincronia129
 import com.dujani.fenxi.graficas.VelaOHLCV
 import androidx.compose.foundation.Canvas
@@ -78,6 +81,12 @@ fun GraficoIndicadores121(
     // declararlo en la grafica en lugar de dejar el
     // fondo vacio como si hubiera mapa.
     motivoMapaCalor194: String = "") {
+    // Fase 199: libro solo si es del activo abierto
+    // (escala compatible con su precio real); el de
+    // otro instrumento no pinta mapa ni demanda.
+    val libro199 = if (Fase199.libroCompatible(libro,
+            velas.lastOrNull()?.cierre)) libro
+        else emptyList()
     val subpaneles = listOf("VOLUMEN", "RSI", "MACD")
         .count { it in activos }
     val alto = when (subpaneles) {
@@ -91,8 +100,8 @@ fun GraficoIndicadores121(
     // temporalidad elegida (15M, 30M, 1H y todas, porque
     // se calculan de las velas de esa temporalidad). Ya no
     // se recorta a los ultimos 6 botones.
-    val botones130 = remember(velas, libro, externas136) {
-        BotonesFlotantes130.detectar(velas, libro, externas136)
+    val botones130 = remember(velas, libro199, externas136) {
+        BotonesFlotantes130.detectar(velas, libro199, externas136)
             .filter { it.indiceVela >= velas.size - 36 }
     }
     // Fase 139: ciclo por reloj, no reiniciado por cada
@@ -196,6 +205,15 @@ fun GraficoIndicadores121(
         val margenPrecio = (max - min).takeIf { it > 0 }
             ?.times(.08) ?: 1.0
         min -= margenPrecio; max += margenPrecio
+        // Fase 199: tramo visible ampliado solo lo
+        // justo para incluir los niveles del libro
+        // cercanos al precio actual.
+        if ("MAPA DE CALOR" in activos) {
+            val tramo199 = Fase199.tramoConLibro(
+                min, max, libro199,
+                visibles.lastOrNull()?.cierre)
+            min = tramo199.first; max = tramo199.second
+        }
         val rango = if (max - min == 0.0) 1.0 else max - min
         fun yDe(v: Double): Float = mainBottom -
             ((v - min) / rango).toFloat() * (mainH * .86f) -
@@ -245,7 +263,7 @@ fun GraficoIndicadores121(
             // disponible (sin libro real), unicamente su
             // nombre va en rojo; disponible va normal.
             paint.color = if (nombre == "MAPA DE CALOR" &&
-                libro.isEmpty())
+                libro199.isEmpty())
                 android.graphics.Color.rgb(230, 59, 59)
             else android.graphics.Color.rgb(225, 232, 238)
             // Fase 129: junto al nombre, su valor real de
@@ -267,11 +285,11 @@ fun GraficoIndicadores121(
         // claramente encima. Donde no hay liquidez del
         // libro no se pinta: el vacio no es neutro. Sin
         // libro real no hay mapa y el nombre va en rojo.
-        if ("MAPA DE CALOR" in activos && libro.isNotEmpty()) {
+        if ("MAPA DE CALOR" in activos && libro199.isNotEmpty()) {
             val filas = 36
             val altoFila = mainH / filas
             val analisis146 = MapaCalor146.analizar(
-                libro, min, max, filas, libroAnterior146,
+                libro199, min, max, filas, libroAnterior146,
                 visibles.lastOrNull()?.cierre)
             analisis146.filas.forEach { fila ->
                 val base = when (fila.tipo) {
@@ -353,8 +371,8 @@ fun GraficoIndicadores121(
         // captura de Dujani parecia que no habia mapa.
         // Nunca se inventa liquidez ni manchas falsas.
         if ("MAPA DE CALOR" in activos) {
-            val sinZonas194 = libro.isEmpty() ||
-                MapaCalor146.analizar(libro, min, max, 36,
+            val sinZonas194 = libro199.isEmpty() ||
+                MapaCalor146.analizar(libro199, min, max, 36,
                     libroAnterior146,
                     visibles.lastOrNull()?.cierre)
                     .filas.isEmpty()
@@ -362,7 +380,7 @@ fun GraficoIndicadores121(
                 val texto194 = motivoMapaCalor194
                     .ifBlank {
                         MapaCalor194.motivoSinZonas(
-                            "", libro.isNotEmpty())
+                            "", libro199.isNotEmpty())
                             .replace(" DE ", " ")
                             .replace("  ", " ") }
                 val anchoPlaca = size.width * .86f
@@ -692,7 +710,7 @@ fun GraficoIndicadores121(
         // vale menos), sin inventar bid ni ask y con el
         // motivo exacto SIN LIBRO visible debajo.
         run {
-            val placa185 = OfertaDemanda185.calcular(libro,
+            val placa185 = OfertaDemanda185.calcular(libro199,
                 visibles.lastOrNull()?.cierre)
             val paint185 = android.graphics.Paint().apply {
                 isAntiAlias = true
@@ -701,10 +719,18 @@ fun GraficoIndicadores121(
                     .coerceIn(15f, 24f)
                 color = android.graphics.Color.WHITE
             }
+            // Fase 199: solo la cifra con la moneda
+            // elegida en Ajustes, convertida real y
+            // sin la cantidad multiplicada.
+            val formato199: (Double) -> String = { v ->
+                formatoPrecio(v,
+                    MayusculasCore.decimales63(v)) }
             val filaDemanda185 =
-                OfertaDemanda185.filaDemanda(placa185)
+                OfertaDemanda185.filaDemanda(placa185,
+                    formato199)
             val filaOferta185 =
-                OfertaDemanda185.filaOferta(placa185)
+                OfertaDemanda185.filaOferta(placa185,
+                    formato199)
             val ancho185 = maxOf(
                 paint185.measureText(filaDemanda185),
                 paint185.measureText(filaOferta185)) + 26f
@@ -791,7 +817,7 @@ fun GraficoIndicadores121(
             // Fase 146: porcentaje ponderado por
             // cercania al precio, no el total lejano.
             "MAPA DE CALOR" -> MapaCalor146.analizar(
-                libro, min, max, 36, libroAnterior146,
+                libro199, min, max, 36, libroAnterior146,
                 precioAhora129).compraPctPonderado?.let {
                     "COMPRA %.0f%%".format(it) } ?: ""
             "BOLLINGER" -> bollinger.lastOrNull { it != null }

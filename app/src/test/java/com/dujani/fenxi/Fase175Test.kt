@@ -18,7 +18,7 @@ class Fase175Test {
         assertTrue(maq.contains("ARRIESGAS: PIERDES"))
         assertTrue(maq.contains("VECES TOCÓ EL PRECIO"))
         assertTrue(maq.contains("VECES NO TOCÓ EL PRECIO"))
-        assertTrue(maq.contains("ANÁLISIS: GANADORA"))
+        assertTrue(maq.contains("GANADORA"))
         assertTrue(maq.contains("ANÁLISIS: PERDEDORA"))
         assertTrue(maq.contains("OPERACIÓN RECOMENDADA:"))
         assertTrue(maq.contains("CERRAR OPERACIÓN:"))
@@ -55,7 +55,7 @@ class Fase175Test {
 
     @Test fun version175() {
         val gradle = File("build.gradle.kts").readText()
-        assertTrue(gradle.contains("1.10.2-fase198"))
-        assertTrue(gradle.contains("versionCode = 199"))
+        assertTrue(gradle.contains("1.10.3-fase199"))
+        assertTrue(gradle.contains("versionCode = 200"))
     }
 }

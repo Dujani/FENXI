@@ -1770,7 +1770,8 @@ object Red {
      *  por que no hay libro, para declararlo en la
      *  grafica en lugar de dejar el fondo vacio. Nunca
      *  se inventa liquidez. */
-    suspend fun mapaCalor194(def: AssetDef):
+    suspend fun mapaCalor194(def: AssetDef,
+        precioReferencia: Double? = null):
             MapaCalor194.Resultado =
         withContext(Dispatchers.IO) {
             val intentos = mutableListOf<
@@ -1810,15 +1811,27 @@ object Red {
                             .take(200)
                     }
                 }
+            var incompatible199 = false
             for ((fuente, intento) in intentos) {
                 val libro = runCatching { intento() }
                     .getOrDefault(emptyList())
-                if (libro.isNotEmpty())
+                if (libro.isEmpty()) continue
+                // Fase 199: identidad del libro contra
+                // el precio real del activo abierto; un
+                // libro de otro instrumento con el mismo
+                // simbolo se rechaza y manda la siguiente
+                // fuente, nunca se pinta fuera de tramo.
+                if (com.dujani.fenxi.graficas.Fase199
+                        .libroCompatible(libro,
+                            precioReferencia))
                     return@withContext MapaCalor194
                         .Resultado(libro, fuente, "")
+                incompatible199 = true
             }
             MapaCalor194.Resultado(emptyList(), "",
-                MapaCalor194.motivoSinZonas(
+                if (incompatible199) MapaCalor194
+                    .motivoLibroIncompatible(def.simbolo)
+                else MapaCalor194.motivoSinZonas(
                     def.simbolo, hayLibro = false))
         }
 

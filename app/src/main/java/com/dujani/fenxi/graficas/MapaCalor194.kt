@@ -145,4 +145,15 @@ object MapaCalor194 {
                     "PUBLICO SIN CLAVE EN KRAKEN, OKX NI " +
                     "COINBASE"
         }
+
+    /** Fase 199: el libro que respondio era de otro
+     *  instrumento con el mismo simbolo (META token
+     *  ~2.3 frente a META accion ~700) y se rechazo
+     *  por escala incompatible con el precio real. */
+    fun motivoLibroIncompatible(simbolo: String): String =
+        "MAPA DE CALOR SIN LIBRO COMPATIBLE: EL LIBRO " +
+            "DE ${simbolo.uppercase()} EN KRAKEN, OKX Y " +
+            "COINBASE ES DE OTRO INSTRUMENTO Y SE " +
+            "RECHAZO POR ESCALA"
+}
 }

@@ -91,7 +91,7 @@ object Botones180 {
  * fase 180, ya sin tipo botones, en una sola fila de
  * izquierda a derecha debajo de los dos puntos
  * naranjas (tornillos) de abajo de la grafica:
- * MAX 24 H: monto, MIN 24 H: monto, VOLUMEN: % y
+ * MAX 24 H: monto, MIN 24 H: monto, VOL: % y
  * VARIACION: %. El volumen es el mismo ratio real de
  * la fase 180 (ultima hora contra la media previa)
  * expresado en porcentaje: x0.31 se lee 31 %.
@@ -104,6 +104,6 @@ object FilaDatos184 {
                  volumen: String, variacion: String): String =
         "MAX 24 H: " + maximo +
             " · MIN 24 H: " + minimo +
-            " · VOLUMEN: " + volumen +
+            " · VOL: " + volumen +
             " · VARIACIÓN: " + variacion
 }

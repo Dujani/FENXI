@@ -428,7 +428,9 @@ fun Grafico43(serie: List<Double>, modifier: Modifier = Modifier,
     }
     LaunchedEffect(def?.id) {
         if (def != null) while (true) {
-            val resultado194 = Red.mapaCalor194(def)
+            val resultado194 = Red.mapaCalor194(def,
+                precioActual ?: velasReales
+                    .lastOrNull()?.cierre)
             val nuevo = resultado194.libro
             motivoMapaCalor194 = resultado194.motivo
             if (nuevo.isNotEmpty() && nuevo != libro121) {

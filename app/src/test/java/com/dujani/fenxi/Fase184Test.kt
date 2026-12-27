@@ -13,10 +13,10 @@ class Fase184Test {
 
     @Test fun filaIzquierdaADerechaSinBotones() {
         // Formato exacto pedido: MAX 24 H: monto,
-        // MIN 24 H: monto, VOLUMEN: %, VARIACIÓN: %.
+        // MIN 24 H: monto, VOL: %, VARIACIÓN: %.
         assertEquals(
             "MAX 24 H: \$ 61.81 USD · MIN 24 H: " +
-                "\$ 59.51 USD · VOLUMEN: 31 % · " +
+                "\$ 59.51 USD · VOL: 31 % · " +
                 "VARIACIÓN: -0.43 %",
             FilaDatos184.texto184("\$ 61.81 USD",
                 "\$ 59.51 USD", "31 %", "-0.43 %"))
@@ -33,7 +33,7 @@ class Fase184Test {
             "filaBajoPuntos184 = { FilaDatos184Ui(state, def) }"))
         assertTrue(pant.contains("MAX 24 H: "))
         assertTrue(pant.contains("MIN 24 H: "))
-        assertTrue(pant.contains("VOLUMEN: "))
+        assertTrue(pant.contains("VOL: "))
         assertTrue(pant.contains("VARIACIÓN: "))
         // Mismo dato real y motivo exacto fase 180.
         assertTrue(pant.contains("Botones180.calcular180"))
@@ -56,7 +56,7 @@ class Fase184Test {
 
     @Test fun version184() {
         val gradle = File("build.gradle.kts").readText()
-        assertTrue(gradle.contains("versionCode = 199"))
-        assertTrue(gradle.contains("1.10.2-fase198"))
+        assertTrue(gradle.contains("versionCode = 200"))
+        assertTrue(gradle.contains("1.10.3-fase199"))
     }
 }

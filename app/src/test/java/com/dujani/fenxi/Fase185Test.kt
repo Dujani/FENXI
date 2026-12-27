@@ -29,9 +29,9 @@ class Fase185Test {
         assertEquals(0.1, placa.diferencia!!, 0.001)
         assertEquals("", placa.motivo)
         // Fase 191: con la cantidad real del nivel.
-        assertEquals("Demanda 464.50 ×1.25",
+        assertEquals("Demanda 464.50",
             OfertaDemanda185.filaDemanda(placa))
-        assertEquals("Oferta 464.60 ×0.75",
+        assertEquals("Oferta 464.60",
             OfertaDemanda185.filaOferta(placa))
     }
 
@@ -57,7 +57,7 @@ class Fase185Test {
 
     @Test fun placaIndustrialVelaActivaDerecha() {
         val graf = leer("diseno/GraficoIndicadores121.kt")
-        assertTrue(graf.contains("OfertaDemanda185.calcular(libro,"))
+        assertTrue(graf.contains("OfertaDemanda185.calcular(libro199,"))
         // Demanda verde arriba, oferta roja abajo.
         val iVerde = graf.indexOf("0xFF0E7A3E")
         val iPlaca = graf.indexOf("placa185")
@@ -71,7 +71,7 @@ class Fase185Test {
 
     @Test fun version185() {
         val gradle = File("build.gradle.kts").readText()
-        assertTrue(gradle.contains("versionCode = 199"))
-        assertTrue(gradle.contains("1.10.2-fase198"))
+        assertTrue(gradle.contains("versionCode = 200"))
+        assertTrue(gradle.contains("1.10.3-fase199"))
     }
 }

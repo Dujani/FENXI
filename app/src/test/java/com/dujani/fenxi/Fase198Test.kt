@@ -47,11 +47,11 @@ class Fase198Test {
         // Las dos placas historial usan esa fila con el
         // numero real de sesiones calculado.
         assertTrue(ui.contains(
-            "\"HISTORIAL: \" + r.disparos"))
+            "\"\" + r.disparos"))
         assertTrue(ui.contains(
             "\" VECES TOCÓ EL PRECIO PARA ENTRAR\""))
         assertTrue(ui.contains(
-            "\"HISTORIAL: \" + r.noDispararon"))
+            "\"\" + r.noDispararon"))
         assertTrue(ui.contains(
             "\" VECES NO TOCÓ EL PRECIO PARA ENTRAR\""))
         assertEquals(2, Regex(
@@ -68,7 +68,7 @@ class Fase198Test {
 
     @Test fun versionFase198() {
         val gradle = fuente("build.gradle.kts")
-        assertTrue(gradle.contains("1.10.2-fase198"))
-        assertTrue(gradle.contains("versionCode = 199"))
+        assertTrue(gradle.contains("1.10.3-fase199"))
+        assertTrue(gradle.contains("versionCode = 200"))
     }
 }

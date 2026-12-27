@@ -116,19 +116,21 @@ object OfertaDemanda185 {
         return " ×$texto"
     }
 
-    fun filaDemanda(placa: Placa185): String =
+    // Fase 199: solo la cifra del precio con la
+    // moneda elegida en Ajustes (formato que pasa la
+    // grafica, convertido real); fuera la cantidad
+    // multiplicada del nivel.
+    fun filaDemanda(placa: Placa185,
+        formato: (Double) -> String = { monto(it) }):
+            String =
         if (placa.demandaPrecio != null)
-            "Demanda " + monto(placa.demandaPrecio) +
-                if (placa.demandaDeLibro)
-                    cantidad(placa.demandaCantidad)
-                else ""
+            "Demanda " + formato(placa.demandaPrecio)
         else "Demanda " + placa.motivo.ifBlank { "SIN LIBRO" }
 
-    fun filaOferta(placa: Placa185): String =
+    fun filaOferta(placa: Placa185,
+        formato: (Double) -> String = { monto(it) }):
+            String =
         if (placa.ofertaPrecio != null)
-            "Oferta " + monto(placa.ofertaPrecio) +
-                if (placa.ofertaDeLibro)
-                    cantidad(placa.ofertaCantidad)
-                else ""
+            "Oferta " + formato(placa.ofertaPrecio)
         else "Oferta " + placa.motivo.ifBlank { "SIN LIBRO" }
 }

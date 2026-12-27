@@ -606,7 +606,9 @@ object MaquinaTiempo149 {
             }
         }
         if (complemento == null) faltantes +=
-            "COMPLEMENTO CONJUNTO: SIN CALCULO TODAVIA"
+            "COMPLEMENTO CONJUNTO: FALTA EL CONSENSO " +
+                "DE INDICADORES, ALGORITMOS, NOTICIAS " +
+                "E IA DE ESTE ACTIVO TODAVIA"
         if ((complemento?.duplicadosQuitados ?: 0) > 0)
             evidencias += complemento!!.duplicadosQuitados
                 .toString() + " ALGORITMO(S) EQUIVALENTE(S) " +
@@ -927,19 +929,27 @@ fun PanelMaquinaTiempo149(state: UiState, def: AssetDef,
             formatoPrecio(perdida,
                 MayusculasCore.decimales63(perdida)) +
                 " " + unidad, Rojo43)
-        fila159("HISTORIAL: " + r.disparos +
+        fila159("" + r.disparos +
             " VECES TOCÓ EL PRECIO PARA ENTRAR",
             r.sesionesReales.toString() + " SESIONES",
             Crema42, unaLinea177 = true)
-        fila159("HISTORIAL: " + r.noDispararon +
+        fila159("" + r.noDispararon +
             " VECES NO TOCÓ EL PRECIO PARA ENTRAR",
             r.sesionesReales.toString() + " SESIONES",
             Crema42, unaLinea177 = true)
-        fila159("ANÁLISIS: GANADORA",
-            MaquinaTiempo149.pct149(r.pctObjetivo),
+        // Fase 199: sin la palabra ANALISIS y con el
+        // denominador de sesiones activadas declarado;
+        // ganadora es cobro ganancia y perdedora corto
+        // perdida, no suman 100 por las abiertas.
+        fila159("GANADORA",
+            com.dujani.fenxi.graficas.Fase199
+                .pctConDenominador(r.pctObjetivo,
+                    r.disparos),
             Verde43)
-        fila159("ANÁLISIS: PERDEDORA",
-            MaquinaTiempo149.pct149(r.pctStop), Rojo43)
+        fila159("PERDEDORA",
+            com.dujani.fenxi.graficas.Fase199
+                .pctConDenominador(r.pctStop,
+                    r.disparos), Rojo43)
         val minutos159 = when (temporalidad.uppercase()) {
             "1M" -> 1L; "5M" -> 5L; "15M" -> 15L
             "30M" -> 30L; "1H" -> 60L; "4H" -> 240L
@@ -1045,8 +1055,87 @@ fun PanelMaquinaTiempo149(state: UiState, def: AssetDef,
                 it.assetId == def.id &&
                     System.currentTimeMillis() -
                         it.generadoEn < 2L * 3600_000 }
+            // Fase 199: el complemento conjunto se
+            // calcula aqui con consenso, IA y sesiones
+            // reales si no viene dado; antes nadie lo
+            // pasaba y siempre decia sin calculo.
+            val complemento199 = complemento ?:
+                calculoSegundoPlano92(
+                    "comp199|" + def.id + "|" +
+                        temporalidad + "|" +
+                        velasUsadas.size + "|" +
+                        (velasUsadas.lastOrNull()
+                            ?.tiempoEn ?: 0L),
+                    null as Complemento128.Resultado?) {
+                    val serie199 = velasUsadas
+                        .map { it.cierre }
+                        .filter { it > 0 }
+                    val noticias199 = state.expedientes
+                        .filter { e -> def.id in e.activos ||
+                            e.titulo.contains(
+                                def.simbolo, true) }
+                    val impacto199 = if (
+                        noticias199.isEmpty()) null
+                        else noticias199.map { e ->
+                            when (e.tono) {
+                                "Positivo" -> 100.0
+                                "Negativo" -> -100.0
+                                else -> 0.0 } }.average()
+                    val senal199 = senalIA39(def, q)
+                    Complemento128.calcular(
+                        indicadores =
+                            com.dujani.fenxi.graficas
+                                .Indicadores121.voto(
+                                    velasUsadas.map {
+                                        com.dujani.fenxi
+                                            .graficas
+                                            .VelaOHLCV(
+                                                it.tiempoEn,
+                                                it.apertura,
+                                                it.maximo,
+                                                it.minimo,
+                                                it.cierre,
+                                                if (it.volumen > 0)
+                                                    it.volumen
+                                                else null) })
+                                .componentes,
+                        algoritmos = Algoritmos31
+                            .calcular(serie199,
+                                velasUsadas,
+                                state.miedoCodicia
+                                    ?.valor,
+                                impactoNoticias =
+                                    impacto199),
+                        noticiasImpacto = impacto199,
+                        noticiasDetalle = if (
+                            noticias199.isEmpty())
+                            "SIN NOTICIAS RELEVANTES DE " +
+                                def.simbolo
+                            else noticias199.size
+                                .toString() +
+                                " NOTICIA(S) DEL ACTIVO",
+                        iaPuntuacion = ia
+                            ?.puntuacion?.toDouble()
+                            ?: senal199?.let {
+                                (if (it.alcista) 1.0
+                                 else -1.0) * it.fuerza },
+                        iaDetalle = ia?.let {
+                            it.proveedor + " · " +
+                                it.modelo + " · " +
+                                it.sesgo }
+                            ?: senal199?.let {
+                                "IA LOCAL DE LA APP · " +
+                                    "SESGO " +
+                                    if (it.alcista)
+                                        "ALCISTA"
+                                    else "BAJISTA" }
+                            ?: ("SIN COTIZACION REAL DE " +
+                                def.simbolo + " TODAVIA"),
+                        miedoCodicia = state
+                            .miedoCodicia?.valor)
+                }
             val comp = MaquinaTiempo149.complementar149(
-                plan, complemento, state.ajustes.modoIA,
+                plan, complemento199, state.ajustes.modoIA,
                 ia?.let { it.proveedor + " · " + it.modelo +
                     " · " + it.sesgo } ?: "")
             Text(comp.texto, color = Crema42,
