@@ -57,10 +57,10 @@ class Fase187Test {
             "pantallas/PantallasPrincipales.kt")
         assertTrue(principales.contains("Regimen187(state)"))
         assertFalse(principales.contains("Backtest187(state)")) // fase 192: oculto por orden de Dujani
-        assertTrue(principales.contains("Ict187(state, def)"))
-        assertTrue(principales.contains(
-            "Patrones187(state, def)"))
-        assertTrue(principales.contains("DayTrading187(state)"))
+        assertFalse(principales.contains("Ict187(state, def)")) // fase 195: oculto de la vista
+        assertFalse(principales.contains(
+            "Patrones187(state, def)")) // fase 195
+        assertFalse(principales.contains("DayTrading187(state)")) // fase 195
         assertTrue(principales.contains(
             "Fundamental187(state)"))
         assertTrue(principales.contains("Cripto187(state)"))
@@ -76,8 +76,8 @@ class Fase187Test {
         assertFalse(leer("trading/Habilidades183.kt")
             .contains("PanelHabilidades183"))
         val gradle = File("build.gradle.kts").readText()
-        assertTrue(gradle.contains("versionCode = 195"))
+        assertTrue(gradle.contains("versionCode = 196"))
         assertTrue(gradle.contains(
-            "versionName = \"1.9.8-fase194\""))
+            "versionName = \"1.9.9-fase195\""))
     }
 }

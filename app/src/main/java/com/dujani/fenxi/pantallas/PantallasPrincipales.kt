@@ -853,16 +853,16 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
         // debajo de la grafica y fuera de su contorno,
         // no dentro de la grafica ni abajo del todo.
         PanelMaquinaTiempo149(state, def)
-        // Fase 192: INVESTIGACION Y BACKTEST
-        // AUDITADO oculto completo por orden de
-        // Dujani (solamente es informacion); ICT
-        // todo el mercado junto a mini botones/mapa
-        // de calor con las velas reales de la
-        // grafica; patrones en la grafica; day
-        // trading junto a temporalidades.
-        Ict187(state, def)
-        Patrones187(state, def)
-        DayTrading187(state)
+        // Fase 195: por orden de Dujani, ocultos de
+        // la vista de Detalle de Activo
+        // INVESTIGACION Y BACKTEST AUDITADO (ya
+        // oculto en la fase 192), ICT DINERO
+        // INTELIGENTE, PATRONES DE GRAFICA y DAY
+        // TRADING TEMPORALIDADES, porque no son
+        // necesarios a la vista. Su logica queda
+        // dentro sin mostrarse; ANACRONIA, Maquina
+        // del Tiempo, consenso y senales no se
+        // tocan, sin inventar botones ni secciones.
         // Fase 173: abajo de la grafica, fuera de su
         // contorno, los siete indicadores RSI, MACD,
         // ATR, EMA 21, SMA 50, BB y VWAP con nombre

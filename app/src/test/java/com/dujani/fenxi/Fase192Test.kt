@@ -41,12 +41,12 @@ class Fase192Test {
             "Backtest187(state)"))
         assertTrue(principales.contains(
             "PanelMaquinaTiempo149(state, def)"))
-        assertTrue(principales.contains(
-            "Ict187(state, def)"))
-        assertTrue(principales.contains(
-            "Patrones187(state, def)"))
-        assertTrue(principales.contains(
-            "DayTrading187(state)"))
+        assertFalse(principales.contains(
+            "Ict187(state, def)")) // fase 195
+        assertFalse(principales.contains(
+            "Patrones187(state, def)")) // fase 195
+        assertFalse(principales.contains(
+            "DayTrading187(state)")) // fase 195
         val complementos = leer(
             "trading/Complementos187.kt")
         assertFalse(complementos.contains(
@@ -148,8 +148,8 @@ class Fase192Test {
         assertTrue(leer("diseno/PrimitivasPantallasUi.kt")
             .contains("VelasGrafica192.guardar"))
         val gradle = File("build.gradle.kts").readText()
-        assertTrue(gradle.contains("versionCode = 195"))
+        assertTrue(gradle.contains("versionCode = 196"))
         assertTrue(gradle.contains(
-            "versionName = \"1.9.8-fase194\""))
+            "versionName = \"1.9.9-fase195\""))
     }
 }
