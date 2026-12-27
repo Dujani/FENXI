@@ -74,8 +74,8 @@ class Fase188Test {
         assertTrue(fuentes.contains("campo cifrado"))
         assertTrue(fuentes.contains("PRÓXIMAMENTE"))
         val gradle = File("build.gradle.kts").readText()
-        assertTrue(gradle.contains("versionCode = 198"))
+        assertTrue(gradle.contains("versionCode = 199"))
         assertTrue(gradle.contains(
-            "versionName = \"1.10.1-fase197\""))
+            "versionName = \"1.10.2-fase198\""))
     }
 }

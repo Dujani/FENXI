@@ -871,19 +871,14 @@ fun PanelMaquinaTiempo149(state: UiState, def: AssetDef,
                 alturaMinimaBase177 = 28f,
                 rellenoVerticalBase177 = 5.5f) {
                 if (unaLinea177) {
-                    // Fase 189: historial con las sesiones
-                    // muy a la izquierda con su propio
-                    // color y el otro texto a la derecha,
-                    // en una sola linea sin cortarse.
+                    // Fase 198: historial a la izquierda
+                    // en blanco y las sesiones a la
+                    // derecha en azul, en una sola linea
+                    // sin cortarse, por orden de Dujani
+                    // del 2026-12-27 con su captura.
                     Row(Modifier.fillMaxWidth(),
                         verticalAlignment =
                             Alignment.CenterVertically) {
-                        Text(valor, color = Cobre41,
-                            fontSize = 13.sp,
-                            fontWeight =
-                                FontWeight.ExtraBold,
-                            maxLines = 1, softWrap = false)
-                        Spacer(Modifier.width(8.dp))
                         Text(nombre, color = Crema42,
                             fontSize = 13.sp,
                             fontWeight = FontWeight.Bold,
@@ -896,9 +891,15 @@ fun PanelMaquinaTiempo149(state: UiState, def: AssetDef,
                             overflow = androidx.compose.ui
                                 .text.style.TextOverflow
                                 .Ellipsis,
-                            textAlign = TextAlign.End,
                             modifier =
                                 Modifier.weight(1f))
+                        Spacer(Modifier.width(8.dp))
+                        Text(valor, color = Cobre41,
+                            fontSize = 13.sp,
+                            fontWeight =
+                                FontWeight.ExtraBold,
+                            maxLines = 1, softWrap = false,
+                            textAlign = TextAlign.End)
                     }
                 } else Row(Modifier.fillMaxWidth(),
                     verticalAlignment =

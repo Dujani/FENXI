@@ -148,8 +148,8 @@ class Fase192Test {
         assertTrue(leer("diseno/PrimitivasPantallasUi.kt")
             .contains("VelasGrafica192.guardar"))
         val gradle = File("build.gradle.kts").readText()
-        assertTrue(gradle.contains("versionCode = 198"))
+        assertTrue(gradle.contains("versionCode = 199"))
         assertTrue(gradle.contains(
-            "versionName = \"1.10.1-fase197\""))
+            "versionName = \"1.10.2-fase198\""))
     }
 }
