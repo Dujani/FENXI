@@ -10,8 +10,8 @@ class Fase159Test {
         val mt = File("src/main/java/com/dujani/fenxi/" +
             "analisis/MaquinaTiempo149.kt").readText()
         assertTrue(mt.contains("ANACRONÍA"))
-        assertTrue(mt.contains("ARRIESGAS: GANAS"))
-        assertTrue(mt.contains("ARRIESGAS: PIERDES"))
+        assertTrue(mt.contains("\"GANAS\""))
+        assertTrue(mt.contains("\"PIERDES\""))
         assertTrue(mt.contains("VECES TOCÓ EL PRECIO"))
         assertTrue(mt.contains("GANADORA"))
         assertTrue(mt.contains("OPERACIÓN RECOMENDADA:"))

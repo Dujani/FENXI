@@ -14,8 +14,8 @@ class Fase175Test {
         val maq = leer("analisis/MaquinaTiempo149.kt")
         // Fase 177: contornos a la mitad de altura.
         assertTrue(maq.contains("alturaMinimaBase177 = 28f"))
-        assertTrue(maq.contains("ARRIESGAS: GANAS"))
-        assertTrue(maq.contains("ARRIESGAS: PIERDES"))
+        assertTrue(maq.contains("\"GANAS\""))
+        assertTrue(maq.contains("\"PIERDES\""))
         assertTrue(maq.contains("VECES TOCÓ EL PRECIO"))
         assertTrue(maq.contains("VECES NO TOCÓ EL PRECIO"))
         assertTrue(maq.contains("GANADORA"))

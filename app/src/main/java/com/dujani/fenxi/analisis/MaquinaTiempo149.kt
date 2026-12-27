@@ -135,7 +135,11 @@ object MaquinaTiempo149 {
         /** Resultado en R (riesgo entrada-stop = 1R);
          *  null si la entrada nunca se toco. */
         val r: Double?,
-        val velas: Int
+        val velas: Int,
+        /** Fase 202: velas desde que la entrada se
+         *  toco hasta el desenlace, para la duracion
+         *  recomendada real; 0 si nunca disparo. */
+        val velasHastaDesenlace: Int = 0
     )
 
     data class Resultado149(
@@ -243,7 +247,8 @@ object MaquinaTiempo149 {
         val dir = if (plan.alcista) 1.0 else -1.0
         val rObjetivo = dir * (objetivo - entrada) / riesgo
         var dentro = false
-        for (v in velas) {
+        var indiceEntrada202 = -1
+        for ((indice202, v) in velas.withIndex()) {
             val tocaObjetivo = if (plan.alcista)
                 v.maximo >= objetivo else v.minimo <= objetivo
             val tocaStop = if (plan.alcista)
@@ -254,27 +259,33 @@ object MaquinaTiempo149 {
                     else v.minimo <= entrada
                 if (!tocaEntrada) continue
                 dentro = true
+                indiceEntrada202 = indice202
                 // Entrada y stop en la misma vela: orden
                 // real desconocido, cuenta el stop.
                 if (tocaStop) return Sesion149("",
-                    Desenlace149.STOP, -1.0, velas.size)
+                    Desenlace149.STOP, -1.0, velas.size,
+                    indice202 - indiceEntrada202 + 1)
                 // Para llegar al objetivo el precio pasa
                 // por la entrada: mismo toque legitimo.
                 if (tocaObjetivo) return Sesion149("",
                     Desenlace149.OBJETIVO, rObjetivo,
-                    velas.size)
+                    velas.size,
+                    indice202 - indiceEntrada202 + 1)
                 continue
             }
             if (tocaStop) return Sesion149("",
-                Desenlace149.STOP, -1.0, velas.size)
+                Desenlace149.STOP, -1.0, velas.size,
+                indice202 - indiceEntrada202 + 1)
             if (tocaObjetivo) return Sesion149("",
-                Desenlace149.OBJETIVO, rObjetivo, velas.size)
+                Desenlace149.OBJETIVO, rObjetivo, velas.size,
+                indice202 - indiceEntrada202 + 1)
         }
         if (!dentro) return Sesion149("",
             Desenlace149.NO_DISPARO, null, velas.size)
         val cierre = velas.last().cierre
         return Sesion149("", Desenlace149.ABIERTA,
-            dir * (cierre - entrada) / riesgo, velas.size)
+            dir * (cierre - entrada) / riesgo, velas.size,
+            velas.size - indiceEntrada202)
     }
 
     private fun diaCdmx149(ms: Long): String {
@@ -841,12 +852,50 @@ fun PanelMaquinaTiempo149(state: UiState, def: AssetDef,
             return@Column
         }
         // (cierre columna fase 165 al final)
-        val unidad = when (def.categoria.name) {
-            "ACCIONES" -> "POR CADA ACCIÓN"
-            "CRIPTOMONEDAS" -> "POR CADA MONEDA"
-            else -> "POR CADA CONTRATO" }
         val ganancia = abs(plan.objetivo - plan.entrada)
         val perdida = abs(plan.entrada - plan.stop)
+        // Fase 202: en criptomonedas no hay contrato;
+        // el monto va con el apalancamiento elegido en
+        // Ajustes y el tamano real ya implementado
+        // (TamanoTicket150: capital, riesgo, tope,
+        // orden maxima, efectivo tras colchon y margen
+        // por apalancamiento), en la moneda elegida, y
+        // recalcula al cambiar el ajuste. Acciones por
+        // cada accion y el resto por cada contrato.
+        val estadoTrading202 = remember(def.id) {
+            AlmacenTrading.cargar(ctx152) }
+        val montos202 = if (
+            def.categoria == Categoria.CRIPTO) {
+            val datos202 = TamanoTicket150.Datos150(
+                simbolo = def.simbolo,
+                lado = if (plan.alcista) Lado52.LONG
+                    else Lado52.SHORT,
+                precioReal = q?.precio,
+                entrada = plan.entrada, stop = plan.stop,
+                objetivo = plan.objetivo,
+                fraccionable = TamanoTicket150
+                    .fraccionable150(def),
+                categoriaTexto = def.categoria.etiqueta
+                    .uppercase(),
+                fuentePlan = "ANACRONIA FASE 202")
+            val ticket202 = TamanoTicket150.calcular150(
+                datos202,
+                TamanoTicket150.limitesDesde150(
+                    estadoTrading202))
+            Anacronia202.montosCripto202(
+                ticket202.cantidad, ticket202.montoUsd,
+                Motor52.apalEfectivo(estadoTrading202),
+                plan.entrada, plan.objetivo, plan.stop)
+        } else null
+        val unidad = when (def.categoria) {
+            Categoria.ACCIONES -> "POR CADA ACCIÓN"
+            Categoria.CRIPTO -> montos202?.let {
+                Anacronia202.textoApal202(
+                    it.apalancamiento) }
+                ?: "SIN TAMAÑO CON TUS AJUSTES"
+            else -> "POR CADA CONTRATO" }
+        val ganas202 = montos202?.ganas ?: ganancia
+        val pierdes202 = montos202?.pierdes ?: perdida
         // Fase 175: ANACRONIA con el diseno de la
         // imagen izquierda: cada renglon es un boton
         // con su contorno (arriesgas ganas/pierdes,
@@ -921,13 +970,15 @@ fun PanelMaquinaTiempo149(state: UiState, def: AssetDef,
                 }
             }
         }
-        fila159("ARRIESGAS: GANAS",
-            formatoPrecio(ganancia,
-                MayusculasCore.decimales63(ganancia)) +
+        // Fase 202: solo GANAS y PIERDES, sin la
+        // palabra ARRIESGAS, por orden de Dujani.
+        fila159("GANAS",
+            formatoPrecio(ganas202,
+                MayusculasCore.decimales63(ganas202)) +
                 " " + unidad, Verde43)
-        fila159("ARRIESGAS: PIERDES",
-            formatoPrecio(perdida,
-                MayusculasCore.decimales63(perdida)) +
+        fila159("PIERDES",
+            formatoPrecio(pierdes202,
+                MayusculasCore.decimales63(pierdes202)) +
                 " " + unidad, Rojo43)
         fila159("" + r.disparos +
             " VECES TOCÓ EL PRECIO PARA ENTRAR",
@@ -950,21 +1001,22 @@ fun PanelMaquinaTiempo149(state: UiState, def: AssetDef,
             com.dujani.fenxi.graficas.LibroCompatibleGrafica
                 .pctConDenominador(r.pctStop,
                     r.disparos), Rojo43)
-        val minutos159 = when (temporalidad.uppercase()) {
-            "1M" -> 1L; "5M" -> 5L; "15M" -> 15L
-            "30M" -> 30L; "1H" -> 60L; "4H" -> 240L
-            "1D" -> 1440L; "1S", "1W" -> 10080L
-            else -> 60L }
-        val operacion159 = when {
-            minutos159 < 60 -> "MINUTOS"
-            minutos159 < 1440 -> "HORAS"
-            minutos159 < 10080 -> "DÍAS"
-            minutos159 < 43200 -> "SEMANAS"
-            else -> "MESES" }
-        fila159("OPERACIÓN RECOMENDADA:", operacion159,
+        // Fase 202: operacion recomendada con cantidad
+        // y unidad completas segun la duracion real
+        // mediana de las sesiones simuladas que llegaron
+        // a objetivo o stop; sin esa duracion, motivo
+        // exacto en vez de solo HORAS.
+        val duracion202 = Anacronia202
+            .duracionRecomendadaMs202(r.historial,
+                GraficosVelas.duracionMs(resolucion))
+        fila159("OPERACIÓN RECOMENDADA:",
+            duracion202?.let {
+                Anacronia202.textoDuracion202(it) }
+                ?: "PRÓXIMAMENTE · SIN SESIÓN QUE " +
+                    "LLEGARA A OBJETIVO O STOP",
             Ambar41)
         val cerrar159 = System.currentTimeMillis() +
-            minutos159 * 4 * 60_000L
+            (duracion202 ?: 0L)
         // Fase 189: fecha y hora con AM o PM y sin
         // las palabras TU HORA.
         val fecha159 = java.text.SimpleDateFormat(
@@ -973,7 +1025,9 @@ fun PanelMaquinaTiempo149(state: UiState, def: AssetDef,
             java.util.Date(cerrar159)).uppercase()
             .replace("A. M.", "AM")
             .replace("P. M.", "PM")
-        fila159("CERRAR OPERACIÓN:", fecha159, Ambar41)
+        fila159("CERRAR OPERACIÓN:",
+            if (duracion202 != null) fecha159
+            else "SIN DURACIÓN REAL TODAVÍA", Ambar41)
         val ultimaVela159 = velasUsadas.lastOrNull()
         val precio159 = q?.precio ?: 0.0
         val falta159 = if (precio159 > 0)
@@ -1004,15 +1058,20 @@ fun PanelMaquinaTiempo149(state: UiState, def: AssetDef,
         // bajista/alcista vela completa en; solo
         // VENDER/CORTO con su monto o COMPRAR/LARGO
         // con su monto segun la entrada.
+        // Fase 202: una sola cantidad fija a la que la
+        // vela debe llegar para la operacion, en la
+        // moneda elegida una sola vez, estable para el
+        // plan activo y la temporalidad abierta; y la
+        // direccion largo o corto en claro.
         fila159("CONFIRMACIÓN DE ENTRADA:",
-            (if (plan.alcista) "COMPRAR/LARGO "
-             else "VENDER/CORTO ") +
-                // Fase 193: formatoPrecio ya trae simbolo,
-                // monto y moneda elegida una sola vez;
-                // no se agrega USD otra vez.
+            Anacronia202.textoConfirmacion202(
+                plan.alcista,
                 formatoPrecio(plan.entrada,
                     MayusculasCore.decimales63(
-                        plan.entrada)),
+                        plan.entrada))),
+            if (plan.alcista) Verde43 else Rojo43)
+        fila159("DIRECCIÓN:",
+            Anacronia202.textoDireccion202(plan.alcista),
             if (plan.alcista) Verde43 else Rojo43)
         if (planGuardado152 != null) Text(
             PlanSalida152.difiereDeSenal152(
@@ -1020,6 +1079,25 @@ fun PanelMaquinaTiempo149(state: UiState, def: AssetDef,
             color = Ambar41, fontSize = 12.sp,
             fontWeight = FontWeight.Bold)
         if (detalle159) {
+            if (montos202 != null) Text(
+                "TAMAÑO CON TUS AJUSTES: MARGEN " +
+                    formatoPrecio(montos202.margen, 2) +
+                    " · POSICIÓN " +
+                    formatoPrecio(montos202.monto, 2) +
+                    " " + Anacronia202.textoApal202(
+                        montos202.apalancamiento) +
+                    " · CANTIDAD " +
+                    TamanoTicket150.cantidadTexto150(
+                        montos202.cantidad, true) +
+                    " " + def.simbolo +
+                    " · AL CAMBIAR EL APALANCAMIENTO EN " +
+                    "AJUSTES, GANAS Y PIERDES RECALCULAN",
+                color = Crema42, fontSize = 12.sp)
+            if (duracion202 != null) Text(
+                "DURACIÓN RECOMENDADA: MEDIANA REAL DE " +
+                    "LAS SESIONES QUE LLEGARON A " +
+                    "OBJETIVO O STOP EN " + temporalidad,
+                color = Crema42, fontSize = 12.sp)
             Text("DE LAS ACTIVADAS: COBRÓ GANANCIA " +
                 r.tocaronObjetivo + " · CORTÓ PÉRDIDA " +
                 r.tocaronStop + " · QUEDÓ ABIERTA " +
