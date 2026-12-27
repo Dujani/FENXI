@@ -27,7 +27,7 @@ class Fase192Test {
 
     private fun velas(n: Int) = (0 until n).map { i ->
         val base = 100.0 + i
-        Vela(i * 1000L, base, base + 2, base - 1,
+        Vela(i * 1000L, if (i % 5 == 0) base + 2 else base, base + 3, base - 1,
             base + 1, 10.0) }
 
     private val coin = AssetDef("m54-acciones-coin",
