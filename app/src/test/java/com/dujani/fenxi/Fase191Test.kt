@@ -22,7 +22,7 @@ class Fase191Test {
             Indicadores121.NivelLibro(464.5, 1.25, true),
             Indicadores121.NivelLibro(464.6, 0.75, false),
             Indicadores121.NivelLibro(464.9, 3.0, false))
-        val placa = OfertaDemanda185.calcular(libro199, 464.55)
+        val placa = OfertaDemanda185.calcular(libro, 464.55)
         assertEquals(464.5, placa.demandaPrecio!!, 0.001)
         assertEquals(464.6, placa.ofertaPrecio!!, 0.001)
         assertTrue(placa.demandaDeLibro)
