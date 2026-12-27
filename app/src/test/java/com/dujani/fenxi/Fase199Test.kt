@@ -1,7 +1,7 @@
 // © 2026 Dujani. Todos los derechos reservados.
 package com.dujani.fenxi
 
-import com.dujani.fenxi.graficas.Fase199
+import com.dujani.fenxi.graficas.LibroCompatibleGrafica
 import com.dujani.fenxi.graficas.Indicadores121
 import com.dujani.fenxi.graficas.OfertaDemanda185
 import org.junit.Assert.*
@@ -20,13 +20,13 @@ class Fase199Test {
         val ajeno = listOf(
             Indicadores121.NivelLibro(2.315, 91.28, true),
             Indicadores121.NivelLibro(2.347, 42.0, false))
-        assertFalse(Fase199.libroCompatible(ajeno, 700.0))
+        assertFalse(LibroCompatibleGrafica.libroCompatible(ajeno, 700.0))
         val propio = listOf(
             Indicadores121.NivelLibro(699.0, 10.0, true),
             Indicadores121.NivelLibro(701.0, 9.0, false))
-        assertTrue(Fase199.libroCompatible(propio, 700.0))
+        assertTrue(LibroCompatibleGrafica.libroCompatible(propio, 700.0))
         // Tramo ampliado solo lo justo al nivel cercano.
-        val tramo = Fase199.tramoConLibro(
+        val tramo = LibroCompatibleGrafica.tramoConLibro(
             690.0, 710.0, listOf(
                 Indicadores121.NivelLibro(688.0, 5.0, true),
                 Indicadores121.NivelLibro(712.0, 5.0, false)),
@@ -39,7 +39,7 @@ class Fase199Test {
         assertEquals(
             "Fuerza compra derivados 1.23 · no es % " +
                 "ni certeza · hace 0 s",
-            Fase199.textoDerivados(1.23))
+            LibroCompatibleGrafica.textoDerivados(1.23))
         val placa = OfertaDemanda185.calcular(listOf(
             Indicadores121.NivelLibro(2.315, 91.28, true),
             Indicadores121.NivelLibro(2.347, 42.0, false)))
@@ -52,7 +52,7 @@ class Fase199Test {
 
     @Test fun etiquetasYDenominador() {
         assertEquals("32 % DE 75 ACTIVADAS",
-            Fase199.pctConDenominador(32.0, 75))
+            LibroCompatibleGrafica.pctConDenominador(32.0, 75))
         val mt = fuente("src/main/java/com/dujani/" +
             "fenxi/analisis/MaquinaTiempo149.kt")
         assertFalse(mt.contains(
@@ -84,7 +84,7 @@ class Fase199Test {
 
     @Test fun versionFase199() {
         val gradle = fuente("build.gradle.kts")
-        assertTrue(gradle.contains("1.10.3-fase199"))
-        assertTrue(gradle.contains("versionCode = 200"))
+        assertTrue(gradle.contains(VersionActual.NOMBRE))
+        assertTrue(gradle.contains(VersionActual.CODIGO_GRADLE))
     }
 }

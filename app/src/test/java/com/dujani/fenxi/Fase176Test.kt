@@ -21,7 +21,7 @@ class Fase176Test {
         assertTrue(botones.contains("\"COMPRA MINORISTA\""))
         val fuentes = leer("graficas/FuentesExternas148.kt")
         assertTrue(fuentes.contains(
-            "Fase199.textoDerivados(puntuacion)"))
+            "LibroCompatibleGrafica.textoDerivados(puntuacion)"))
         assertFalse(fuentes.contains("$" + "fuentes puntuacion"))
     }
 
@@ -53,7 +53,7 @@ class Fase176Test {
 
     @Test fun version176() {
         val gradle = File("build.gradle.kts").readText()
-        assertTrue(gradle.contains("1.10.3-fase199"))
-        assertTrue(gradle.contains("versionCode = 200"))
+        assertTrue(gradle.contains(VersionActual.NOMBRE))
+        assertTrue(gradle.contains(VersionActual.CODIGO_GRADLE))
     }
 }

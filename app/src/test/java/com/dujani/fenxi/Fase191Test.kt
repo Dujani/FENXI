@@ -147,15 +147,15 @@ class Fase191Test {
         assertTrue(graf.contains("placa185.motivo"))
         // La causa del guion y del SIN LIBRO queda
         // declarada: libro solo Kraken Depth si hay par.
-        val datos = leer("datos/BaseDatosLocal.kt")
+        val datos = leer("datos/RedDescargas.kt")
         assertTrue(datos.contains("mapaCalor121"))
         assertTrue(datos.contains("api.kraken.com"))
     }
 
     @Test fun version191() {
         val gradle = File("build.gradle.kts").readText()
-        assertTrue(gradle.contains("versionCode = 200"))
+        assertTrue(gradle.contains(VersionActual.CODIGO_GRADLE))
         assertTrue(gradle.contains(
-            "versionName = \"1.10.3-fase199\""))
+            VersionActual.NOMBRE_GRADLE))
     }
 }

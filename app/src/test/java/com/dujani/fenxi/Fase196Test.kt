@@ -5,7 +5,7 @@ import com.dujani.fenxi.analisis.EventoMacro
 import com.dujani.fenxi.analisis.ImpactoMacro
 import com.dujani.fenxi.nucleo.NewsItem
 import com.dujani.fenxi.nucleo.ProviderStatus
-import com.dujani.fenxi.trading.Fase196
+import com.dujani.fenxi.trading.CalendarioFundamental
 import org.junit.Assert.*
 import org.junit.Test
 import java.io.File
@@ -40,13 +40,13 @@ class Fase196Test {
 
     @Test fun calendarioConFechaHoraReales() {
         val ahora = 1_800_000_000_000L
-        val texto = Fase196.textoCalendario196(
+        val texto = CalendarioFundamental.textoCalendario196(
             listOf(evento(ahora + 86_400_000L)),
             ahora, false, emptyList())
         assertTrue(texto.contains("FED"))
         assertTrue(texto.contains("FOMC"))
         assertTrue(texto.contains(
-            Fase196.fechaHora196(
+            CalendarioFundamental.fechaHora196(
                 ahora + 86_400_000L)))
         assertFalse(texto.contains(
             "SIN DATO cargado todavia"))
@@ -59,13 +59,13 @@ class Fase196Test {
             ProviderStatus("BEA", false, 0,
                 "Sin eventos legibles", 0L,
                 "sin datos"))
-        val texto = Fase196.textoCalendario196(
+        val texto = CalendarioFundamental.textoCalendario196(
             emptyList(), 0L, false, estados)
         assertTrue(texto.contains("Motivo exacto"))
         assertTrue(texto.contains("timeout"))
         assertFalse(texto.contains(
             "SIN DATO cargado todavia"))
-        val cargando = Fase196.textoCalendario196(
+        val cargando = CalendarioFundamental.textoCalendario196(
             emptyList(), 0L, true, emptyList())
         assertTrue(cargando.contains("CARGANDO"))
         assertTrue(cargando.contains("sin clave"))
@@ -77,7 +77,7 @@ class Fase196Test {
                 "es", "cripto", 0L, ""),
             NewsItem("Mercado cae hoy", "", "prueba",
                 "es", "cripto", 0L, ""))
-        val texto = Fase196.textoFundamental196(
+        val texto = CalendarioFundamental.textoFundamental196(
             emptyList(), noticias, 0L, false,
             emptyList())
         assertTrue(texto.contains(
@@ -103,8 +103,8 @@ class Fase196Test {
         val gradle = File("build.gradle.kts")
             .readText()
         assertTrue(gradle.contains(
-            "versionName = \"1.10.3-fase199\""))
+            VersionActual.NOMBRE_GRADLE))
         assertTrue(gradle.contains(
-            "versionCode = 200"))
+            VersionActual.CODIGO_GRADLE))
     }
 }

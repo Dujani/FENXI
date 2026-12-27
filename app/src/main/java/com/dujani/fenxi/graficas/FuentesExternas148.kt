@@ -745,7 +745,7 @@ object FuentesExternas148 {
                         "%.2f".format(Locale.US, puntuacion) +
                         " umbral |1,00|: " +
                         detallesDeriv.joinToString(" + "),
-                    Fase199.textoDerivados(puntuacion))
+                    LibroCompatibleGrafica.textoDerivados(puntuacion))
             }
             return Informe151(simbolo, senales, evidencias,
                 inicio, peticiones,

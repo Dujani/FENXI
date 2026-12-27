@@ -51,7 +51,7 @@ class Fase93Test {
         assertTrue(main.contains("Triple(\"NOTICIAS\""))
         assertTrue(!main.contains("Triple(\"OPORTUNIDADES\""))
         val red = leer(
-            "src/main/java/com/dujani/fenxi/datos/BaseDatosLocal.kt")
+            "src/main/java/com/dujani/fenxi/datos/RedDescargas.kt")
         assertTrue(red.contains("coins/markets"))
         assertTrue(red.contains("sparkline=true"))
         assertTrue(red.contains("conSerieReal93"))

@@ -19,7 +19,7 @@ class Fase194Test {
         // Causa: el libro solo venia de Kraken para 16
         // simbolos fijos; sin par, libro vacio y mapa
         // sin pintar ni motivo en la grafica.
-        val datos = leer("datos/BaseDatosLocal.kt")
+        val datos = leer("datos/RedDescargas.kt")
         assertTrue(datos.contains("mapaCalor194"))
         assertTrue(datos.contains("parKrakenDinamico"))
         assertTrue(datos.contains("instrumentoOkx"))
@@ -127,7 +127,7 @@ class Fase194Test {
             assertTrue(grafico.contains(it)) }
         val gradle = File("build.gradle.kts").readText()
         assertTrue(gradle.contains(
-            "versionName = \"1.10.3-fase199\""))
-        assertTrue(gradle.contains("versionCode = 200"))
+            VersionActual.NOMBRE_GRADLE))
+        assertTrue(gradle.contains(VersionActual.CODIGO_GRADLE))
     }
 }

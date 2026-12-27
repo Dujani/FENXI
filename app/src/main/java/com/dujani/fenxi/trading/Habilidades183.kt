@@ -95,7 +95,7 @@ object Habilidades183 {
             "Bloqueado por regimen: techo de exposicion " +
             "$techoExposicionPct% (<50%), el riesgo no permite " +
             "buscar candidatos swing ahora.")
-        return Fase192.sinDuplicados192(
+        return VelasActivoAbierto.sinDuplicados192(
             quotes.values.filter {
                 it.serie.size >= 20 && it.precio > 0 }
                 .sortedByDescending { it.serie.size }
@@ -106,7 +106,7 @@ object Habilidades183 {
                     else 0.0
                 val cercania = if (maximo > 0)
                     q.precio * 100.0 / maximo else 0.0
-                Triple(Fase192.nombreReal192(q.assetId),
+                Triple(VelasActivoAbierto.nombreReal192(q.assetId),
                     impulso + cercania / 10.0,
                     "impulso serie ${fmt183(impulso)}%, " +
                     "${fmt183(cercania)}% de su maximo, " +
@@ -277,7 +277,7 @@ object Habilidades183 {
     fun dayTrading183(quotes: Map<String, Quote>): String =
         // Fase 192: nombre real sin clave interna,
         // sin duplicados, cada activo en su renglon.
-        Fase192.textoDayTrading192(quotes)
+        VelasActivoAbierto.textoDayTrading192(quotes)
 
     fun fundamental183(eventos: List<EventoMacro>,
                        noticias: List<NewsItem>,

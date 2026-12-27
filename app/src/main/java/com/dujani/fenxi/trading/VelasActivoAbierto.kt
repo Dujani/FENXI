@@ -63,7 +63,7 @@ object VelasGrafica192 {
         estado[id]
 }
 
-object Fase192 {
+object VelasActivoAbierto {
 
     private val porId: Map<String, AssetDef> by lazy {
         (SelectorMercadoCore.universo71().map { it.second } +

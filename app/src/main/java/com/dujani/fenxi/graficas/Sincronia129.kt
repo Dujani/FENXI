@@ -53,12 +53,12 @@ object Sincronia129 {
         // correcta entera, sin conservar su vela
         // activa ni mezclar ambas series.
         val cierreVisto197 =
-            Fase197.cierreReciente197(actuales)
+            IdentidadSerieGrafica.cierreReciente197(actuales)
         val cierreNuevo197 =
-            Fase197.cierreReciente197(nuevas)
+            IdentidadSerieGrafica.cierreReciente197(nuevas)
         if (cierreVisto197 != null &&
             cierreNuevo197 != null &&
-            !Fase197.mismaEscala197(
+            !IdentidadSerieGrafica.mismaEscala197(
                 cierreVisto197, cierreNuevo197))
             return nuevas.sortedBy { it.tiempoEn }
                 .takeLast(240)

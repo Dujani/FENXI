@@ -129,7 +129,7 @@ class Fase119Test {
         var raiz = File(System.getProperty("user.dir"))
         if (!File(raiz, "src/main").exists()) raiz = File(raiz, "app")
         val datos = File(raiz, "src/main/java/com/dujani/" +
-            "fenxi/datos/BaseDatosLocal.kt").readText()
+            "fenxi/datos/RedDescargas.kt").readText()
         assertTrue(datos.contains("cadena de fuentes"))
         assertTrue(datos.contains("simbolosYahoo119"))
         val prim = File(raiz, "src/main/java/com/dujani/" +

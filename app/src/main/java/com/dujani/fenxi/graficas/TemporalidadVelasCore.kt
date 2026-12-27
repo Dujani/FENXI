@@ -54,7 +54,7 @@ object TemporalidadVelasCore {
         }
 
     /** Fase 197: simbolos Yahoo seguros del
-     *  activo (ver Fase197). Antes se probaba
+     *  activo (ver IdentidadSerieGrafica). Antes se probaba
      *  tambien el simbolo pelado y en Yahoo
      *  «BTC» es un fondo cotizado de unos
      *  $21.92, no Bitcoin: esa respuesta ganaba
@@ -64,7 +64,7 @@ object TemporalidadVelasCore {
      *  cripto solo SIMBOLO-USD y tradicional
      *  solo su clave oficial del catalogo. */
     fun simbolosYahoo119(def: AssetDef): List<String> =
-        Fase197.simbolosYahoo197(def)
+        IdentidadSerieGrafica.simbolosYahoo197(def)
 
     /** Intervalo Kraken OHLC en minutos; null = desde operaciones. */
     fun intervaloKraken77(t: String): Int? = when (t.uppercase()) {

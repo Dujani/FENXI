@@ -1,7 +1,7 @@
 // © 2026 Dujani. Todos los derechos reservados.
 package com.dujani.fenxi
 
-import com.dujani.fenxi.graficas.Fase197
+import com.dujani.fenxi.graficas.IdentidadSerieGrafica
 import com.dujani.fenxi.graficas.GraficosVelas
 import com.dujani.fenxi.graficas.Sincronia129
 import com.dujani.fenxi.graficas.Vela
@@ -39,24 +39,24 @@ class Fase197Test {
         // Bitcoin de Kraken: solo BTC-USD, nunca
         // BTC pelado ni la clave Kraken XXBTZUSD.
         assertEquals(listOf("BTC-USD"),
-            Fase197.simbolosYahoo197(def(
+            IdentidadSerieGrafica.simbolosYahoo197(def(
                 "BTC", Categoria.CRIPTO, "Kraken",
                 "XXBTZUSD")))
         // Cripto del catalogo de diez mercados:
         // categoria ACCIONES pero clave BTC-USD.
         assertEquals(listOf("BTC-USD"),
-            Fase197.simbolosYahoo197(def(
+            IdentidadSerieGrafica.simbolosYahoo197(def(
                 "BTC", Categoria.ACCIONES,
                 "Yahoo Finance", "BTC-USD")))
         // Cripto CoinGecko: nunca el id bitcoin
         // ni el simbolo pelado.
         assertEquals(listOf("PEPE-USD"),
-            Fase197.simbolosYahoo197(def(
+            IdentidadSerieGrafica.simbolosYahoo197(def(
                 "PEPE", Categoria.CRIPTO,
                 "CoinGecko", "pepe")))
         for (s in listOf("ETH", "SOL", "XRP",
             "DOGE", "ADA", "LINK")) {
-            val simbolos = Fase197.simbolosYahoo197(
+            val simbolos = IdentidadSerieGrafica.simbolosYahoo197(
                 def(s, Categoria.CRIPTO, "Kraken",
                     s + "USD"))
             assertEquals(listOf("$s-USD"), simbolos)
@@ -67,22 +67,22 @@ class Fase197Test {
     @Test fun tradicionalSoloClaveOficial() {
         // Indice: solo ^IXIC, nunca NASDAQ pelado.
         assertEquals(listOf("^IXIC"),
-            Fase197.simbolosYahoo197(def(
+            IdentidadSerieGrafica.simbolosYahoo197(def(
                 "NASDAQ", Categoria.INDICES,
                 "Yahoo Finance", "^IXIC")))
         // Oro: solo GC=F, nunca ORO pelado.
         assertEquals(listOf("GC=F"),
-            Fase197.simbolosYahoo197(def(
+            IdentidadSerieGrafica.simbolosYahoo197(def(
                 "ORO", Categoria.METALES,
                 "Yahoo Finance", "GC=F")))
         // Accion con clave igual al simbolo: ese
         // si es su simbolo oficial Yahoo.
         assertEquals(listOf("NVDA"),
-            Fase197.simbolosYahoo197(def(
+            IdentidadSerieGrafica.simbolosYahoo197(def(
                 "NVDA", Categoria.ACCIONES,
                 "Yahoo Finance", "NVDA")))
         // Sin clave no se adivina el pelado.
-        assertTrue(Fase197.simbolosYahoo197(def(
+        assertTrue(IdentidadSerieGrafica.simbolosYahoo197(def(
             "ZZZZ", Categoria.ACCIONES,
             "Yahoo Finance", "")).isEmpty())
     }
@@ -93,13 +93,13 @@ class Fase197Test {
         // real de Bitcoin $49,290.30.
         val fondo = velas(20.69, 21.40, 21.92,
             22.08, 21.95)
-        assertFalse(Fase197.escalaCompatible197(
+        assertFalse(IdentidadSerieGrafica.escalaCompatible197(
             fondo, 49_290.30))
         // La serie real de Bitcoin si pasa y su
         // MAX/MIN quedan en su escala.
         val bitcoin = velas(48_900.0, 49_100.0,
             49_290.30, 49_050.0)
-        assertTrue(Fase197.escalaCompatible197(
+        assertTrue(IdentidadSerieGrafica.escalaCompatible197(
             bitcoin, 49_290.30))
         assertTrue(bitcoin.maxOf { it.maximo } >
             49_000.0)
@@ -108,13 +108,13 @@ class Fase197Test {
         // Sin referencia no se rechaza por
         // escala; con menos de dos velas, no es
         // serie valida de grafica.
-        assertTrue(Fase197.escalaCompatible197(
+        assertTrue(IdentidadSerieGrafica.escalaCompatible197(
             bitcoin, null))
-        assertFalse(Fase197.escalaCompatible197(
+        assertFalse(IdentidadSerieGrafica.escalaCompatible197(
             velas(49_290.30), 49_290.30))
-        assertFalse(Fase197.mismaEscala197(
+        assertFalse(IdentidadSerieGrafica.mismaEscala197(
             49_290.30, 21.92))
-        assertTrue(Fase197.mismaEscala197(
+        assertTrue(IdentidadSerieGrafica.mismaEscala197(
             49_290.30, 48_900.0))
     }
 
@@ -168,7 +168,7 @@ class Fase197Test {
         fun leer(ruta: String) = File(
             "src/main/java/com/dujani/fenxi/$ruta")
             .readText()
-        val datos = leer("datos/BaseDatosLocal.kt")
+        val datos = leer("datos/RedDescargas.kt")
         assertTrue(datos.contains("velas197:"))
         assertTrue(datos.contains(
             "escalaCompatible197"))
@@ -192,8 +192,8 @@ class Fase197Test {
         val gradle = File("build.gradle.kts")
             .readText()
         assertTrue(gradle.contains(
-            "versionCode = 200"))
+            VersionActual.CODIGO_GRADLE))
         assertTrue(gradle.contains(
-            "1.10.3-fase199"))
+            VersionActual.NOMBRE))
     }
 }

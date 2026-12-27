@@ -5,7 +5,7 @@ import com.dujani.fenxi.graficas.Vela
 import com.dujani.fenxi.nucleo.AssetDef
 import com.dujani.fenxi.nucleo.Categoria
 import com.dujani.fenxi.nucleo.Quote
-import com.dujani.fenxi.trading.Fase192
+import com.dujani.fenxi.trading.VelasActivoAbierto
 import com.dujani.fenxi.trading.Habilidades183
 import org.junit.Assert.*
 import org.junit.Test
@@ -59,7 +59,7 @@ class Fase192Test {
         // COIN SIN DATO 0 minimo 12 porque leia la
         // cotizacion sin velas. Ahora recibe las de la
         // grafica del activo abierto.
-        val texto = Fase192.ict192(
+        val texto = VelasActivoAbierto.ict192(
             mapOf("m54-acciones-coin" to
                 quote("m54-acciones-coin")),
             coin, "4H" to velas(164))
@@ -72,7 +72,7 @@ class Fase192Test {
     }
 
     @Test fun ictMotivoExactoSiDeVerdadFaltan() {
-        val texto = Fase192.ict192(emptyMap(), coin,
+        val texto = VelasActivoAbierto.ict192(emptyMap(), coin,
             "4H" to velas(5))
         assertTrue(texto.contains("hay 5 velas reales"))
         assertTrue(texto.contains("faltan 7"))
@@ -80,7 +80,7 @@ class Fase192Test {
     }
 
     @Test fun patronesRecibeSerieRealDeLaGrafica() {
-        val texto = Fase192.patrones192(
+        val texto = VelasActivoAbierto.patrones192(
             mapOf("m54-acciones-coin" to
                 quote("m54-acciones-coin")),
             coin, "4H" to velas(164))
@@ -88,7 +88,7 @@ class Fase192Test {
         assertTrue(texto.contains(
             "Hombro-cabeza-hombro"))
         assertFalse(texto.contains("SIN DATO"))
-        val corto = Fase192.patrones192(emptyMap(), coin,
+        val corto = VelasActivoAbierto.patrones192(emptyMap(), coin,
             "4H" to velas(10))
         assertTrue(corto.contains("hay 10 puntos"))
         assertTrue(corto.contains("faltan 20"))
@@ -96,19 +96,19 @@ class Fase192Test {
     }
 
     @Test fun nombresRealesSinClaveInterna() {
-        assertEquals("NVDA", Fase192.nombreReal192(
+        assertEquals("NVDA", VelasActivoAbierto.nombreReal192(
             "m54-acciones-nvda"))
-        assertEquals("IBIT", Fase192.nombreReal192(
+        assertEquals("IBIT", VelasActivoAbierto.nombreReal192(
             "m54-etf-ibit"))
-        assertEquals("BTC", Fase192.nombreReal192(
+        assertEquals("BTC", VelasActivoAbierto.nombreReal192(
             "m54-cripto-btc"))
-        assertEquals("PLATA", Fase192.nombreReal192(
+        assertEquals("PLATA", VelasActivoAbierto.nombreReal192(
             "m54-materias-plata"))
-        assertEquals("NASDAQ", Fase192.nombreReal192(
+        assertEquals("NASDAQ", VelasActivoAbierto.nombreReal192(
             "m54-indices-nasdaq"))
-        assertEquals("S&P 500", Fase192.nombreReal192(
+        assertEquals("S&P 500", VelasActivoAbierto.nombreReal192(
             "m54-indices-sp500"))
-        assertEquals("S&P 500", Fase192.nombreReal192(
+        assertEquals("S&P 500", VelasActivoAbierto.nombreReal192(
             "sp500"))
     }
 
@@ -131,7 +131,7 @@ class Fase192Test {
             "sp500" to quote("sp500", variacion1h = 0.4),
             "m54-indices-sp500" to quote(
                 "m54-indices-sp500", variacion1h = 0.4))
-        val filas = Fase192.filasDayTrading192(quotes)
+        val filas = VelasActivoAbierto.filasDayTrading192(quotes)
         assertEquals(listOf("NVDA", "PLATA", "NASDAQ",
             "S&P 500"), filas.map { it.nombre })
         val texto = Habilidades183.dayTrading183(quotes)
@@ -148,8 +148,8 @@ class Fase192Test {
         assertTrue(leer("diseno/PrimitivasPantallasUi.kt")
             .contains("VelasGrafica192.guardar"))
         val gradle = File("build.gradle.kts").readText()
-        assertTrue(gradle.contains("versionCode = 200"))
+        assertTrue(gradle.contains(VersionActual.CODIGO_GRADLE))
         assertTrue(gradle.contains(
-            "versionName = \"1.10.3-fase199\""))
+            VersionActual.NOMBRE_GRADLE))
     }
 }

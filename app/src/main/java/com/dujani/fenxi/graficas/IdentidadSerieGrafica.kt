@@ -42,7 +42,7 @@ import com.dujani.fenxi.nucleo.Categoria
  * precio real del activo abierto, en todo el
  * mercado sin excepcion.
  */
-object Fase197 {
+object IdentidadSerieGrafica {
 
     /** Factor maximo de escala entre el cierre
      *  reciente de la serie y el precio real del

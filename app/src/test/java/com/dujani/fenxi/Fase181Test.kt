@@ -84,7 +84,7 @@ class Fase181Test {
         fun leer(ruta: String) =
             File("src/main/java/com/dujani/fenxi/$ruta")
                 .readText()
-        val red = leer("datos/BaseDatosLocal.kt")
+        val red = leer("datos/RedDescargas.kt")
         assertTrue(red.contains("cachePrimero181"))
         assertTrue(red.contains("primeraValida181"))
         assertTrue(red.contains("precio181:"))
@@ -98,7 +98,7 @@ class Fase181Test {
         assertTrue(rust.contains("sma177"))
         assertTrue(rust.contains("vwap177"))
         val gradle = File("build.gradle.kts").readText()
-        assertTrue(gradle.contains("versionCode = 200"))
-        assertTrue(gradle.contains("1.10.3-fase199"))
+        assertTrue(gradle.contains(VersionActual.CODIGO_GRADLE))
+        assertTrue(gradle.contains(VersionActual.NOMBRE))
     }
 }

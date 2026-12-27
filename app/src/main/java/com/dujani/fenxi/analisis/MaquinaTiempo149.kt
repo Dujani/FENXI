@@ -942,12 +942,12 @@ fun PanelMaquinaTiempo149(state: UiState, def: AssetDef,
         // ganadora es cobro ganancia y perdedora corto
         // perdida, no suman 100 por las abiertas.
         fila159("GANADORA",
-            com.dujani.fenxi.graficas.Fase199
+            com.dujani.fenxi.graficas.LibroCompatibleGrafica
                 .pctConDenominador(r.pctObjetivo,
                     r.disparos),
             Verde43)
         fila159("PERDEDORA",
-            com.dujani.fenxi.graficas.Fase199
+            com.dujani.fenxi.graficas.LibroCompatibleGrafica
                 .pctConDenominador(r.pctStop,
                     r.disparos), Rojo43)
         val minutos159 = when (temporalidad.uppercase()) {

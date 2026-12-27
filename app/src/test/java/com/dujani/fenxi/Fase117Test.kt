@@ -101,7 +101,7 @@ class Fase117Test {
         assertFalse(p013.contains("\"sin proveedor\""))
         val datos = File(
             "src/main/java/com/dujani/fenxi/datos/" +
-                "BaseDatosLocal.kt").readText()
+                "RedDescargas.kt").readText()
         assertTrue(datos.contains("blockstream.info/api/mempool/recent"))
         assertTrue(datos.contains("unconfirmed-transactions"))
     }
@@ -195,7 +195,7 @@ class Fase117Test {
 
     @Test fun version117() {
         val gradle = File("build.gradle.kts").readText()
-        assertTrue(gradle.contains("versionCode = 200"))
-        assertTrue(gradle.contains("1.10.3-fase199"))
+        assertTrue(gradle.contains(VersionActual.CODIGO_GRADLE))
+        assertTrue(gradle.contains(VersionActual.NOMBRE))
     }
 }

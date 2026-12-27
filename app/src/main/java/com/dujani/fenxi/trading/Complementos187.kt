@@ -60,10 +60,10 @@ object Complementos187 {
             "puntos o mas; al abrir o buscar cualquier " +
             "activo de todo el mercado, sin excepcion, se " +
             "calcula con su serie real, no solamente BTC."
-        val lineas = Fase192.sinDuplicados192(conSerie) {
+        val lineas = VelasActivoAbierto.sinDuplicados192(conSerie) {
             it.assetId }.map { q ->
             val b = Habilidades183.backtest183(q.serie)
-            Triple(Fase192.nombreReal192(q.assetId),
+            Triple(VelasActivoAbierto.nombreReal192(q.assetId),
                 b.fueraMuestraPct ?: -9999.0,
                 "dentro 70% " +
                 Habilidades183.fmt183(
@@ -89,7 +89,7 @@ object Complementos187 {
                           def: AssetDef): String =
         // Fase 192: ICT recibe las velas reales del
         // activo abierto que ya cargo la grafica.
-        Fase192.ict192(quotes, def,
+        VelasActivoAbierto.ict192(quotes, def,
             VelasGrafica192.de(def.id))
 }
 
@@ -209,7 +209,7 @@ fun Ict187(state: UiState, def: AssetDef) {
     val grafica = VelasGrafica192.estado[def.id]
     PlacaComplemento187(
         "ICT DINERO INTELIGENTE · TODO EL MERCADO",
-        Fase192.ict192(state.quotes, def, grafica))
+        VelasActivoAbierto.ict192(state.quotes, def, grafica))
 }
 
 @Composable
@@ -217,8 +217,8 @@ fun Patrones187(state: UiState, def: AssetDef) {
     val grafica = VelasGrafica192.estado[def.id]
     PlacaComplemento187(
         "PATRONES DE GRÁFICA · " +
-            Fase192.nombreReal192(def.id),
-        Fase192.patrones192(state.quotes, def, grafica))
+            VelasActivoAbierto.nombreReal192(def.id),
+        VelasActivoAbierto.patrones192(state.quotes, def, grafica))
 }
 
 @Composable
@@ -227,14 +227,14 @@ fun DayTrading187(state: UiState) {
     // industrial, nombre real sin clave interna,
     // variacion 1 h verde o roja y volumen real; sin
     // duplicados y sin ordenes reales.
-    val filas = Fase192.filasDayTrading192(state.quotes)
+    val filas = VelasActivoAbierto.filasDayTrading192(state.quotes)
     Placa43(Modifier.fillMaxWidth()) { Column(
         verticalArrangement = Arrangement.spacedBy(5.dp)) {
         Text("DAY TRADING · TEMPORALIDADES",
             color = Crema42, fontSize = 14.sp,
             fontWeight = FontWeight.ExtraBold)
         if (filas.isEmpty()) Text(
-            Fase192.textoDayTrading192(state.quotes),
+            VelasActivoAbierto.textoDayTrading192(state.quotes),
             color = Suave43, fontSize = 12.sp)
         filas.forEach { fila ->
             Placa43(Modifier.fillMaxWidth()) { Row(
@@ -289,7 +289,7 @@ fun Fundamental187(state: UiState) {
     // PROXIMAMENTE + CARGANDO de la captura.
     PlacaComplemento187(
         "FUNDAMENTAL Y CALENDARIO",
-        Fase196.textoFundamental196(
+        CalendarioFundamental.textoFundamental196(
             state.eventosMacro, state.news,
             System.currentTimeMillis(),
             state.cargandoCalendario,

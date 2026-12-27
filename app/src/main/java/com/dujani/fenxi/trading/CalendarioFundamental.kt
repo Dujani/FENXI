@@ -40,7 +40,7 @@ import java.util.Locale
  * y donde guardar la clave. El sentimiento por
  * titulares, conteo declarado, se conserva.
  */
-object Fase196 {
+object CalendarioFundamental {
 
     private val FUENTES_CALENDARIO = listOf(
         "Reserva Federal", "Banco Central Europeo", "BEA")

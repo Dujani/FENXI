@@ -100,7 +100,7 @@ class Fase92Test {
             "src/main/java/com/dujani/fenxi/noticias/NoticiasUniversalesCore.kt")
         assertTrue(universales.contains("cacheAfectados"))
         val red = leer(
-            "src/main/java/com/dujani/fenxi/datos/BaseDatosLocal.kt")
+            "src/main/java/com/dujani/fenxi/datos/RedDescargas.kt")
         assertTrue(red.contains("cotizacionConRespaldo92"))
         assertTrue(red.contains("api.binance.com"))
         assertTrue(red.contains("pro-api.coinmarketcap.com"))

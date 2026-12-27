@@ -94,9 +94,9 @@ object GraficosVelas {
         // misma escala se conserva la serie tal
         // cual hasta que llegue la descarga
         // correcta del activo abierto.
-        val cierre197 = Fase197.cierreReciente197(velas)
+        val cierre197 = IdentidadSerieGrafica.cierreReciente197(velas)
         if (cierre197 != null &&
-            !Fase197.mismaEscala197(precio, cierre197))
+            !IdentidadSerieGrafica.mismaEscala197(precio, cierre197))
             return velas
         val inicio = inicioVela(ahoraMs, t)
         val ultima = velas.lastOrNull()

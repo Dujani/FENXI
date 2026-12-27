@@ -17,7 +17,7 @@ import kotlin.math.min
  * abierto y el tramo visible se amplia solo lo justo
  * para incluir los niveles cercanos al precio.
  */
-object Fase199 {
+object LibroCompatibleGrafica {
 
     /** Libro compatible solo si su precio medio esta en
      *  la escala real del activo abierto (factor 4,

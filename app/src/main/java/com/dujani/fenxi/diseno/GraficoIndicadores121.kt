@@ -7,7 +7,7 @@ import com.dujani.fenxi.graficas.BotonesFlotantes130
 import com.dujani.fenxi.graficas.Indicadores121
 import com.dujani.fenxi.graficas.MapaCalor146
 import com.dujani.fenxi.graficas.MapaCalor194
-import com.dujani.fenxi.graficas.Fase199
+import com.dujani.fenxi.graficas.LibroCompatibleGrafica
 import com.dujani.fenxi.graficas.OfertaDemanda185
 import com.dujani.fenxi.nucleo.formatoPrecio
 import com.dujani.fenxi.ajustes.MayusculasCore
@@ -84,7 +84,7 @@ fun GraficoIndicadores121(
     // Fase 199: libro solo si es del activo abierto
     // (escala compatible con su precio real); el de
     // otro instrumento no pinta mapa ni demanda.
-    val libro199 = if (Fase199.libroCompatible(libro,
+    val libro199 = if (LibroCompatibleGrafica.libroCompatible(libro,
             velas.lastOrNull()?.cierre)) libro
         else emptyList()
     val subpaneles = listOf("VOLUMEN", "RSI", "MACD")
@@ -209,7 +209,7 @@ fun GraficoIndicadores121(
         // justo para incluir los niveles del libro
         // cercanos al precio actual.
         if ("MAPA DE CALOR" in activos) {
-            val tramo199 = Fase199.tramoConLibro(
+            val tramo199 = LibroCompatibleGrafica.tramoConLibro(
                 min, max, libro199,
                 visibles.lastOrNull()?.cierre)
             min = tramo199.first; max = tramo199.second

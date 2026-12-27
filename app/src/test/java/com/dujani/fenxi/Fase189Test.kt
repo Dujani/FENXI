@@ -33,8 +33,8 @@ class Fase189Test {
         assertFalse(mt.contains("PARA COMPRAR/LARGO ALCISTA"))
         assertFalse(mt.contains("PARA VENDER/CORTO BAJISTA"))
         val gradle = File("build.gradle.kts").readText()
-        assertTrue(gradle.contains("versionCode = 200"))
+        assertTrue(gradle.contains(VersionActual.CODIGO_GRADLE))
         assertTrue(gradle.contains(
-            "versionName = \"1.10.3-fase199\""))
+            VersionActual.NOMBRE_GRADLE))
     }
 }
