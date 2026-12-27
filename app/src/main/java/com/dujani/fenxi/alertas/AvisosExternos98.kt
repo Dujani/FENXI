@@ -114,7 +114,7 @@ object AvisosExternos98 {
         val simbolo = def?.simbolo ?: a.assetId.uppercase()
         return "FĒNXĪ · ALERTA $simbolo\n${a.descripcion}\n" +
             "Precio ${formatoPrecio(a.precio, def?.decimales ?: 2)} " +
-            "${def?.unidad ?: ""} · 24 h ${formatoVariacion(a.variacion24h)}\n" +
+            "${def?.let { codigoActivo(it.unidad) } ?: ""} · 24 h ${formatoVariacion(a.variacion24h)}\n" +
             "Puntuación ${a.puntuacion}/100 · Nivel ${a.nivel}\n" +
             "Fuente ${a.fuente}. Hipótesis con evidencias, no certeza."
     }

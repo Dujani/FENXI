@@ -559,7 +559,7 @@ private fun PanelAlertas24(state: UiState, nivel: Int, historial: Boolean, irA: 
                     Text(
                         "${def?.simbolo ?: principal.assetId.uppercase()} · " +
                             formatoPrecio(principal.precio, def?.decimales ?: 2) +
-                            " ${def?.unidad ?: ""} · ${fv24(principal.variacion24h)} 24 h",
+                            " ${def?.let { codigoActivo(it.unidad) } ?: ""} · ${fv24(principal.variacion24h)} 24 h",
                         color = Texto, fontSize = 13.sp, fontWeight = FontWeight.Bold,
                         maxLines = 2, overflow = TextOverflow.Ellipsis)
                     Text("Fuente: ${principal.fuente} · dato ${hace24(principal.datoEn)}",

@@ -135,7 +135,7 @@ object Notificaciones {
                         NotificationCompat.BigTextStyle().bigText(
                             alerta.descripcion + "\nPrecio " +
                                 formatoPrecio(alerta.precio, def?.decimales ?: 2) + " " +
-                                (def?.unidad ?: "") + " · 24 h " +
+                                (def?.let { codigoActivo(it.unidad) } ?: "") + " · 24 h " +
                                 formatoVariacion(alerta.variacion24h) +
                                 "\nToca para ver evidencias y desglose."
                         )

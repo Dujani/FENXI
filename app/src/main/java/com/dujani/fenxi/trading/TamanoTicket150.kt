@@ -218,7 +218,8 @@ object TamanoTicket150 {
 
     fun usd150(v: Double): String =
         (if (v < 0) "-" else "") +
-            formatoPrecio(abs(v), 2) + " USD"
+            // Fase 193: moneda elegida una sola vez.
+            formatoPrecio(abs(v), 2)
 
     fun cantidadTexto150(cantidad: Double,
                          fraccionable: Boolean): String =

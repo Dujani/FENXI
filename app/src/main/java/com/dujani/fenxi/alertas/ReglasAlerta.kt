@@ -53,7 +53,9 @@ data class Regla(
 ) {
     fun descripcion(def: AssetDef): String {
         val valor = when (tipo) {
-            TipoRegla.PRECIO -> formatoPrecio(umbral, def.decimales) + " " + def.unidad
+            TipoRegla.PRECIO -> formatoPrecio(umbral, def.decimales) +
+                (if (codigoActivo(def.unidad).isBlank()) ""
+                 else " " + codigoActivo(def.unidad))
             TipoRegla.VAR_1H, TipoRegla.VAR_24H ->
                 String.format(Locale.US, "%+.2f %%", umbral)
             TipoRegla.VOLUMEN -> String.format(Locale.US, "%.2f× su media", umbral)

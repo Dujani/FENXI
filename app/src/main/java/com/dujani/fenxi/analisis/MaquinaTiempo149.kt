@@ -993,9 +993,12 @@ fun PanelMaquinaTiempo149(state: UiState, def: AssetDef,
         fila159("CONFIRMACIÓN DE ENTRADA:",
             (if (plan.alcista) "COMPRAR/LARGO "
              else "VENDER/CORTO ") +
+                // Fase 193: formatoPrecio ya trae simbolo,
+                // monto y moneda elegida una sola vez;
+                // no se agrega USD otra vez.
                 formatoPrecio(plan.entrada,
                     MayusculasCore.decimales63(
-                        plan.entrada)) + " USD",
+                        plan.entrada)),
             if (plan.alcista) Verde43 else Rojo43)
         if (planGuardado152 != null) Text(
             PlanSalida152.difiereDeSenal152(

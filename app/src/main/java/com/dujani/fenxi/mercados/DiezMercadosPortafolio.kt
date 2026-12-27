@@ -299,8 +299,7 @@ fun ModuloMercado54(state: UiState, vm: CryptoViewModel, nav: Nav43,
                             fontWeight = FontWeight.Bold)
                     }
                     Column(horizontalAlignment = Alignment.End) {
-                        Text(q?.let { (if (def.unidad == "USD") "$" else "") +
-                            formatoPrecio(it.precio, def.decimales) +
+                        Text(q?.let { formatoPrecio(it.precio, def.decimales) +
                             if (def.unidad.isNotBlank() && def.unidad != "USD")
                                 " " + def.unidad else "" } ?: "SIN DATO",
                             color = Crema42, fontWeight = FontWeight.ExtraBold)
@@ -478,7 +477,7 @@ object Portafolio54 {
         Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
             Dato43("VALOR", formatoPrecio(valorTotal, 2), Modifier.weight(1f))
             Dato43("COSTE", formatoPrecio(costeTotal, 2), Modifier.weight(1f))
-            Dato43("P/L", (if (pnlTotal >= 0) "+$" else "-$") +
+            Dato43("P/L", (if (pnlTotal >= 0) "+" else "-") +
                 formatoPrecio(abs(pnlTotal), 2),
                 if (pnlTotal >= 0) Verde43 else Rojo43, Modifier.weight(1f))
         }
@@ -495,7 +494,7 @@ object Portafolio54 {
                     Column(Modifier.weight(1f)) {
                         Text(def.simbolo, color = Crema42, fontSize = 17.sp,
                             fontWeight = FontWeight.ExtraBold)
-                        Text("${pos.cantidad} A $" +
+                        Text("${pos.cantidad} A " +
                             formatoPrecio(pos.precioMedio, 2) + " · AHORA " +
                             (precio?.let { formatoPrecio(it, 2) }
                                 ?: "SIN DATO"),
@@ -512,7 +511,7 @@ object Portafolio54 {
                         Text(valor?.let { formatoPrecio(it, 2) }
                             ?: "SIN DATO", color = Crema42,
                             fontWeight = FontWeight.ExtraBold)
-                        Text(pnl?.let { (if (it >= 0) "+$" else "-$") +
+                        Text(pnl?.let { (if (it >= 0) "+" else "-") +
                             formatoPrecio(abs(it), 2) } ?: "SIN DATO",
                             color = if ((pnl ?: 0.0) >= 0) Verde43 else Rojo43,
                             fontWeight = FontWeight.Bold)
