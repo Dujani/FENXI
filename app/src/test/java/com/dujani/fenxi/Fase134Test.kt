@@ -47,7 +47,7 @@ class Fase134Test {
         // rojo abajo; manda la liquidez de cada precio.
         assertTrue(grafico.contains("MapaCalor146"))
         val gradle = leer("build.gradle.kts")
-        assertTrue(gradle.contains("versionCode = 196"))
+        assertTrue(gradle.contains("versionCode = 197"))
         assertTrue(gradle.contains("1.10.0-fase196"))
     }
 }

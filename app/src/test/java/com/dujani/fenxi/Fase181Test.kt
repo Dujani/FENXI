@@ -98,7 +98,7 @@ class Fase181Test {
         assertTrue(rust.contains("sma177"))
         assertTrue(rust.contains("vwap177"))
         val gradle = File("build.gradle.kts").readText()
-        assertTrue(gradle.contains("versionCode = 196"))
+        assertTrue(gradle.contains("versionCode = 197"))
         assertTrue(gradle.contains("1.10.0-fase196"))
     }
 }
