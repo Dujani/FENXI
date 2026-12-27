@@ -36,9 +36,8 @@ class Fase199Test {
     }
 
     @Test fun derivadosClaroYDemandaSinCantidad() {
-        assertEquals(
-            "Fuerza compra derivados 1.23 · no es % " +
-                "ni certeza · hace 0 s",
+        // Fase 201: derivados solo la palabra.
+        assertEquals("",
             LibroCompatibleGrafica.textoDerivados(1.23))
         val placa = OfertaDemanda185.calcular(listOf(
             Indicadores121.NivelLibro(2.315, 91.28, true),

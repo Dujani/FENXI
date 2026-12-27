@@ -712,11 +712,15 @@ fun GraficoIndicadores121(
         run {
             val placa185 = OfertaDemanda185.calcular(libro199,
                 visibles.lastOrNull()?.cierre)
+            // Fase 201: boton Demanda/Oferta un 30 %
+            // mas pequeno (factor 0.70 en letra, ancho
+            // y alto), misma proporcion y libro real.
+            val factor201 = 0.70f
             val paint185 = android.graphics.Paint().apply {
                 isAntiAlias = true
                 typeface = typeface140
-                textSize = (size.width * .020f)
-                    .coerceIn(15f, 24f)
+                textSize = (size.width * .020f * factor201)
+                    .coerceIn(15f * factor201, 24f * factor201)
                 color = android.graphics.Color.WHITE
             }
             // Fase 199: solo la cifra con la moneda
@@ -733,8 +737,8 @@ fun GraficoIndicadores121(
                     formato199)
             val ancho185 = maxOf(
                 paint185.measureText(filaDemanda185),
-                paint185.measureText(filaOferta185)) + 26f
-            val altoFila185 = paint185.textSize + 12f
+                paint185.measureText(filaOferta185)) + 26f * factor201
+            val altoFila185 = paint185.textSize + 12f * factor201
             val alto185 = altoFila185 * 2f
             val xVela185 = xDe(visibles.lastIndex)
             val yCierre185 = yDe(visibles.last().cierre)
@@ -787,11 +791,11 @@ fun GraficoIndicadores121(
             paint185.setShadowLayer(4f, 0f, 0f,
                 android.graphics.Color.argb(180, 0, 0, 0))
             drawContext.canvas.nativeCanvas.drawText(
-                filaDemanda185, x185 + 13f,
+                filaDemanda185, x185 + 13f * factor201,
                 y185 + altoFila185 / 2f +
                     paint185.textSize * .35f, paint185)
             drawContext.canvas.nativeCanvas.drawText(
-                filaOferta185, x185 + 13f,
+                filaOferta185, x185 + 13f * factor201,
                 y185 + altoFila185 + altoFila185 / 2f +
                     paint185.textSize * .35f, paint185)
             if (placa185.motivo.isNotBlank()) {

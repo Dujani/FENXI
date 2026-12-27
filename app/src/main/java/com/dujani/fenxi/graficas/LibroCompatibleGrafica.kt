@@ -61,16 +61,12 @@ object LibroCompatibleGrafica {
             max(max0, cercanos.max())
     }
 
-    /** Mini ventana de derivados en palabras claras: la
-     *  puntuacion es fuerza de compra o venta de
-     *  derivados, no un porcentaje ni una certeza. El
-     *  calculo real no cambia. */
-    fun textoDerivados(puntuacion: Double): String =
-        "Fuerza " +
-            (if (puntuacion > 0) "compra" else "venta") +
-            " derivados " +
-            "%.2f".format(Locale.US, puntuacion) +
-            " · no es % ni certeza · hace 0 s"
+    /** Fase 201: mini ventana de derivados solo con
+     *  la palabra COMPRA DE DERIVADOS o VENTA DE
+     *  DERIVADOS; fuera la leyenda de puntuacion,
+     *  probable y antiguedad. El calculo real de la
+     *  puntuacion sigue dentro sin cambiar. */
+    fun textoDerivados(puntuacion: Double): String = ""
 
     /** Porcentaje ganadora/perdedora con su denominador
      *  de sesiones activadas declarado. */

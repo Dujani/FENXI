@@ -1549,13 +1549,18 @@ fun ResumenIaExtenso174(state: UiState, def: AssetDef) {
 fun EvidenciaVisual158(def: AssetDef,
                        dentroContorno177: Boolean = false) {
     var detalle by remember(def.id) { mutableStateOf(false) }
-    // Fase 177: dentro del contorno de consenso no lleva
-    // placa propia; fuera conserva su placa de siempre.
-    if (dentroContorno177) Column(
-        Modifier.fillMaxWidth().clickable { detalle = !detalle },
+    // Fase 201: el estado (respondio neutro sin
+    // superar umbral, peticiones en paralelo) es un
+    // boton industrial con placa y relieve como el
+    // de CONSENSO FINAL UNICO, tambien dentro del
+    // contorno; tap despliega la informacion
+    // completa y otro tap la cierra.
+    if (dentroContorno177) Placa43(
+        Modifier.fillMaxWidth(),
+        alTocar = { detalle = !detalle }) { Column(
         verticalArrangement = Arrangement.spacedBy(4.dp)) {
         ContenidoEvidencia158(def, detalle)
-    } else Placa43(Modifier.fillMaxWidth(),
+    } } else Placa43(Modifier.fillMaxWidth(),
         alTocar = { detalle = !detalle }) { Column(
         verticalArrangement = Arrangement.spacedBy(4.dp)) {
         ContenidoEvidencia158(def, detalle)
@@ -1581,6 +1586,11 @@ private fun ContenidoEvidencia158(def: AssetDef,
             fontWeight = FontWeight.Bold)
         else {
             val presion = informe.puntuacionDerivados
+            // Fase 201: titulo del boton desplegable,
+            // como CONSENSO FINAL UNICO TOCA PARA ABRIR.
+            Etiqueta43("ESTADO · TOCA PARA " +
+                if (detalle) "CERRAR" else "ABRIR",
+                Ambar41, 13)
             Text("ESTADO: " + when {
                     presion == null -> "SIN DATO DE DERIVADOS"
                     kotlin.math.abs(presion) < 1.0 ->
@@ -1596,7 +1606,9 @@ private fun ContenidoEvidencia158(def: AssetDef,
                 (((presion ?: 0.0).coerceIn(-3.0, 3.0) + 3) / 6)
                     .toFloat(),
                 presion?.let { it >= 0 })
-            informe.evidencias.forEach { ev ->
+            // Fase 201: fuentes, funding, motivo y
+            // consultado solo al desplegar con tap.
+            if (detalle) informe.evidencias.forEach { ev ->
                 // Fase 186: horizontal ancho completo,
                 // sin letras verticales si el valor es
                 // largo (misma causa que Familias157).
@@ -1612,7 +1624,7 @@ private fun ContenidoEvidencia158(def: AssetDef,
                         fontWeight = FontWeight.Bold)
                 }
             }
-            Text("CONSULTADO " +
+            if (detalle) Text("CONSULTADO " +
                 java.text.SimpleDateFormat("dd/MM HH:mm:ss",
                     java.util.Locale("es", "MX"))
                     .format(java.util.Date(

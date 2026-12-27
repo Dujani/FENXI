@@ -873,6 +873,19 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
         // indicadores, fuera de contorno, los botones
         // MAX 24H, MIN 24H, VOLUMEN y VARIACION 1H,
         // cada uno con su propio boton.
+        // Fase 201: RESUMEN IA EXTENSO y ANALISIS IA
+        // completos arriba del boton INDICADORES
+        // NOMBRE COMPLETO Y VALOR REAL, sin duplicar
+        // ni perder informacion.
+        ResumenIaExtenso174(state, def)
+        val senal = senalIA39(def, q)
+        Placa43(Modifier.fillMaxWidth(), alTocar = { nav.ir("005") }) { Column {
+            Row { Icon(Icons.Filled.Psychology, null, tint = Ambar41)
+                Spacer(Modifier.width(8.dp)); Etiqueta43("ANÁLISIS IA") }
+            Text(senal?.let { resumenSenal43(it) } ?: "Sin cotización para analizar este activo.",
+                color = Crema42, fontSize = 12.sp)
+            AnalisisIa10_95(state, def)
+        } }
         PanelIndicadores56(state, def, serie,
             incluirAlgoritmos173 = false)
         // Fase 184: fuera los botones grandes MAX
@@ -890,15 +903,6 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
         // resumen noticia, sin agarrar estado neutro
         // OKX/Hyperliquid ni consenso de algoritmos,
         // que van fuera en su propio contorno.
-        ResumenIaExtenso174(state, def)
-        val senal = senalIA39(def, q)
-        Placa43(Modifier.fillMaxWidth(), alTocar = { nav.ir("005") }) { Column {
-            Row { Icon(Icons.Filled.Psychology, null, tint = Ambar41)
-                Spacer(Modifier.width(8.dp)); Etiqueta43("ANÁLISIS IA") }
-            Text(senal?.let { resumenSenal43(it) } ?: "Sin cotización para analizar este activo.",
-                color = Crema42, fontSize = 12.sp)
-            AnalisisIa10_95(state, def)
-        } }
         PanelEvidenciaConsenso174(state, def)
         // Fase 158: el apartado Resultados oficiales
         // SEC XBRL completo se quito de Detalle de
