@@ -972,6 +972,170 @@ fun PanelMaquinaTiempo149(state: UiState, def: AssetDef,
         }
         // Fase 202: solo GANAS y PIERDES, sin la
         // palabra ARRIESGAS, por orden de Dujani.
+        // Fase 203: ANACRONIA con todo. El complemento
+        // conjunto (indicadores, 68 algoritmos por
+        // familias sin doble voto, noticias, IA,
+        // aprendizaje y miedo/codicia) se calcula aqui
+        // arriba, no solo al abrir el detalle, porque la
+        // direccion final sale de todos los grupos.
+        val ia203 = state.iaAnalisis?.takeIf {
+            it.assetId == def.id &&
+                System.currentTimeMillis() -
+                    it.generadoEn < 2L * 3600_000 }
+        val complemento203 = complemento ?:
+            calculoSegundoPlano92(
+                "comp203|" + def.id + "|" + temporalidad +
+                    "|" + velasUsadas.size + "|" +
+                    (velasUsadas.lastOrNull()?.tiempoEn
+                        ?: 0L),
+                null as Complemento128.Resultado?) {
+                val serie203 = velasUsadas.map { it.cierre }
+                    .filter { it > 0 }
+                val noticias203 = state.expedientes
+                    .filter { e -> def.id in e.activos ||
+                        e.titulo.contains(def.simbolo, true) }
+                val impacto203 = if (noticias203.isEmpty())
+                    null else noticias203.map { e ->
+                        when (e.tono) {
+                            "Positivo" -> 100.0
+                            "Negativo" -> -100.0
+                            else -> 0.0 } }.average()
+                val senal203 = senalIA39(def, q)
+                val algoritmos203 = Algoritmos31.calcular(
+                    serie203, velasUsadas,
+                    state.miedoCodicia?.valor,
+                    impactoNoticias = impacto203)
+                Complemento128.calcular(
+                    indicadores = com.dujani.fenxi.graficas
+                        .Indicadores121.voto(
+                            velasUsadas.map {
+                                com.dujani.fenxi.graficas
+                                    .VelaOHLCV(it.tiempoEn,
+                                        it.apertura,
+                                        it.maximo, it.minimo,
+                                        it.cierre,
+                                        if (it.volumen > 0)
+                                            it.volumen
+                                        else null) })
+                        .componentes,
+                    algoritmos = algoritmos203,
+                    noticiasImpacto = impacto203,
+                    noticiasDetalle = if (
+                        noticias203.isEmpty())
+                        "SIN NOTICIAS RELEVANTES DE " +
+                            def.simbolo + " (CONGRESO, " +
+                            "EDGAR, GANANCIAS, CALENDARIO " +
+                            "Y SENTIMIENTO SIN DATO DEL " +
+                            "ACTIVO TODAVIA)"
+                        else noticias203.size.toString() +
+                            " NOTICIA(S) DEL ACTIVO · " +
+                            "IMPACTO OFICIAL Y RECIENTE, " +
+                            "CONGRESO, EDGAR, GANANCIAS, " +
+                            "CALENDARIO Y SENTIMIENTO EN " +
+                            "UN SOLO VOTO",
+                    iaPuntuacion = ia203?.puntuacion
+                        ?.toDouble() ?: senal203?.let {
+                            (if (it.alcista) 1.0 else -1.0) *
+                                it.fuerza },
+                    iaDetalle = ia203?.let {
+                        it.proveedor + " · " + it.modelo +
+                            " · " + it.sesgo }
+                        ?: senal203?.let {
+                            "IA LOCAL DE LA APP · SESGO " +
+                                if (it.alcista) "ALCISTA"
+                                else "BAJISTA" }
+                        ?: ("SIN COTIZACION REAL DE " +
+                            def.simbolo + " TODAVIA"),
+                    aprendizaje = listOf(
+                        AprendizajeAvanzado91
+                            .transformerProfundo(serie203),
+                        AprendizajeAvanzado91
+                            .refuerzoProfundo(serie203),
+                        AprendizajeAvanzado91
+                            .autosupervisado(serie203),
+                        AprendizajeAvanzado91
+                            .federadoLocal(algoritmos203
+                                .mapNotNull {
+                                    it.puntuacion })),
+                    miedoCodicia = state.miedoCodicia?.valor)
+            }
+        // Grupos extra reales: sesiones simuladas,
+        // flujo masivo (derivados funding, libro
+        // demanda/oferta y ballenas en un solo voto) y
+        // calendario proximo como riesgo declarado.
+        val sesiones203 = if (r.disparos > 0)
+            ((r.pctObjetivo - r.pctStop) *
+                if (plan.alcista) 1 else -1)
+                .coerceIn(-100.0, 100.0) else null
+        val prof203 = state.flujos?.profundidad
+            ?.takeIf { it.par.contains(def.simbolo, true) }
+        val libro203 = prof203?.let {
+            val compras = it.compras1Pct + it.compras2Pct
+            val ventas = it.ventas1Pct + it.ventas2Pct
+            if (compras + ventas > 0)
+                (compras - ventas) / (compras + ventas) *
+                    100 else null }
+        val derivados203 = state.flujos?.interesAbierto
+            ?.firstOrNull {
+                it.simbolo.contains(def.simbolo, true) }
+            ?.fundingRate?.let {
+                (-it * 100000).coerceIn(-100.0, 100.0) }
+        val ballenas203 = state.movimientosBallenas
+            .filter { it.assetId == def.id }
+        val ballenasVoto203 = if (ballenas203.isEmpty())
+            null else {
+            val compra = ballenas203.filter {
+                it.tipo.name == "COMPRA_GRANDE" ||
+                    it.tipo.name == "DESDE_EXCHANGE" }
+                .sumOf { it.valorUsd ?: it.cantidad }
+            val venta = ballenas203.filter {
+                it.tipo.name == "VENTA_GRANDE" ||
+                    it.tipo.name == "HACIA_EXCHANGE" }
+                .sumOf { it.valorUsd ?: it.cantidad }
+            if (compra + venta > 0)
+                (compra - venta) / (compra + venta) * 100
+            else null }
+        val grupos203 = mutableListOf<Anacronia203
+            .Grupo203>()
+        complemento203?.grupos?.forEach { g ->
+            grupos203 += Anacronia203.Grupo203(
+                g.nombre, g.puntuacion, g.peso,
+                g.conDato.toString() + "/" + g.total +
+                    " CON DATO · " + g.detalle) }
+        if (complemento203 == null) grupos203 +=
+            Anacronia203.Grupo203(
+                "COMPLEMENTO CONJUNTO", null, 1.0,
+                "CALCULANDO CON DATOS REALES TODAVIA")
+        grupos203 += Anacronia203.Grupo203(
+            "SIMULACION DE SESIONES", sesiones203, 1.2,
+            r.sesionesReales.toString() + " SESIONES · " +
+                r.disparos + " ACTIVADAS · GANADORA Y " +
+                "PERDEDORA SON HISTORIAL, NO CERTEZA")
+        grupos203 += Anacronia203.grupoFlujo203(
+            derivados203, libro203, ballenasVoto203,
+            listOfNotNull(
+                derivados203?.let {
+                    "DERIVADOS FUNDING CON DATO" },
+                libro203?.let {
+                    "LIBRO DEMANDA/OFERTA CON DATO" },
+                ballenasVoto203?.let {
+                    ballenas203.size.toString() +
+                        " MOVIMIENTO(S) DE BALLENAS" })
+                .joinToString(" · ").ifBlank {
+                    "SIN DERIVADOS, LIBRO NI BALLENAS " +
+                        "DE " + def.simbolo +
+                        " CARGADOS TODAVIA" })
+        val tendencia203 = complemento203?.grupos
+            ?.firstOrNull {
+                it.nombre.startsWith("31 ALGORITMOS") }
+            ?.puntuacion ?: complemento203?.consenso
+        val decision203 = Anacronia203.decidir203(
+            grupos203, tendencia203)
+        val alcista203 = when (decision203.direccion) {
+            Anacronia203.Direccion203.LARGO -> true
+            Anacronia203.Direccion203.CORTO -> false
+            Anacronia203.Direccion203.NO_ENTRAR ->
+                plan.alcista }
         fila159("GANAS",
             formatoPrecio(ganas202,
                 MayusculasCore.decimales63(ganas202)) +
@@ -1034,24 +1198,29 @@ fun PanelMaquinaTiempo149(state: UiState, def: AssetDef,
             (plan.entrada - precio159) / precio159 * 100
             else 0.0
         val confirmado159 = ultimaVela159 != null &&
-            ((plan.alcista &&
+            decision203.direccion !=
+                Anacronia203.Direccion203.NO_ENTRAR &&
+            ((alcista203 &&
                 ultimaVela159.cierre >= plan.entrada) ||
-             (!plan.alcista &&
+             (!alcista203 &&
                 ultimaVela159.cierre <= plan.entrada))
         // Fase 189: el boton NO ENTRAR (o COMPRAR /
         // VENDER confirmado) va arriba del boton
         // CONFIRMACION DE ENTRADA.
         fila159(when {
                 !confirmado159 -> "NO ENTRAR"
-                plan.alcista -> "COMPRAR"
+                alcista203 -> "COMPRAR"
                 else -> "VENDER" },
             if (confirmado159) "VELA CONFIRMÓ"
+            else if (decision203.direccion ==
+                Anacronia203.Direccion203.NO_ENTRAR)
+                decision203.motivo
             else "FALTA " +
                 (if (falta159 >= 0) "SUBIR " else "BAJAR ") +
                 "%.1f %%".format(abs(falta159)),
             when {
                 !confirmado159 -> Ambar41
-                plan.alcista -> Verde43
+                alcista203 -> Verde43
                 else -> Rojo43 })
         // Fase 189: confirmacion de entrada limpia,
         // sin falta bajar/subir porcentaje para y sin
@@ -1064,15 +1233,34 @@ fun PanelMaquinaTiempo149(state: UiState, def: AssetDef,
         // plan activo y la temporalidad abierta; y la
         // direccion largo o corto en claro.
         fila159("CONFIRMACIÓN DE ENTRADA:",
-            Anacronia202.textoConfirmacion202(
-                plan.alcista,
+            Anacronia203.textoConfirmacion203(
+                decision203,
                 formatoPrecio(plan.entrada,
                     MayusculasCore.decimales63(
-                        plan.entrada))),
-            if (plan.alcista) Verde43 else Rojo43)
+                        plan.entrada)),
+                "FALTA " + (if (falta159 >= 0)
+                    "SUBIR " else "BAJAR ") +
+                    "%.1f %%".format(abs(falta159))),
+            when (decision203.direccion) {
+                Anacronia203.Direccion203.LARGO ->
+                    Verde43
+                Anacronia203.Direccion203.CORTO ->
+                    Rojo43
+                Anacronia203.Direccion203.NO_ENTRAR ->
+                    Ambar41 })
         fila159("DIRECCIÓN:",
-            Anacronia202.textoDireccion202(plan.alcista),
-            if (plan.alcista) Verde43 else Rojo43)
+            if (decision203.direccion ==
+                Anacronia203.Direccion203.NO_ENTRAR)
+                decision203.motivo
+            else Anacronia202.textoDireccion202(
+                alcista203) + " · " + decision203.motivo,
+            when (decision203.direccion) {
+                Anacronia203.Direccion203.LARGO ->
+                    Verde43
+                Anacronia203.Direccion203.CORTO ->
+                    Rojo43
+                Anacronia203.Direccion203.NO_ENTRAR ->
+                    Ambar41 })
         if (planGuardado152 != null) Text(
             PlanSalida152.difiereDeSenal152(
                 planGuardado152, senal),
@@ -1137,87 +1325,27 @@ fun PanelMaquinaTiempo149(state: UiState, def: AssetDef,
             // calcula aqui con consenso, IA y sesiones
             // reales si no viene dado; antes nadie lo
             // pasaba y siempre decia sin calculo.
-            val complemento199 = complemento ?:
-                calculoSegundoPlano92(
-                    "comp199|" + def.id + "|" +
-                        temporalidad + "|" +
-                        velasUsadas.size + "|" +
-                        (velasUsadas.lastOrNull()
-                            ?.tiempoEn ?: 0L),
-                    null as Complemento128.Resultado?) {
-                    val serie199 = velasUsadas
-                        .map { it.cierre }
-                        .filter { it > 0 }
-                    val noticias199 = state.expedientes
-                        .filter { e -> def.id in e.activos ||
-                            e.titulo.contains(
-                                def.simbolo, true) }
-                    val impacto199 = if (
-                        noticias199.isEmpty()) null
-                        else noticias199.map { e ->
-                            when (e.tono) {
-                                "Positivo" -> 100.0
-                                "Negativo" -> -100.0
-                                else -> 0.0 } }.average()
-                    val senal199 = senalIA39(def, q)
-                    Complemento128.calcular(
-                        indicadores =
-                            com.dujani.fenxi.graficas
-                                .Indicadores121.voto(
-                                    velasUsadas.map {
-                                        com.dujani.fenxi
-                                            .graficas
-                                            .VelaOHLCV(
-                                                it.tiempoEn,
-                                                it.apertura,
-                                                it.maximo,
-                                                it.minimo,
-                                                it.cierre,
-                                                if (it.volumen > 0)
-                                                    it.volumen
-                                                else null) })
-                                .componentes,
-                        algoritmos = Algoritmos31
-                            .calcular(serie199,
-                                velasUsadas,
-                                state.miedoCodicia
-                                    ?.valor,
-                                impactoNoticias =
-                                    impacto199),
-                        noticiasImpacto = impacto199,
-                        noticiasDetalle = if (
-                            noticias199.isEmpty())
-                            "SIN NOTICIAS RELEVANTES DE " +
-                                def.simbolo
-                            else noticias199.size
-                                .toString() +
-                                " NOTICIA(S) DEL ACTIVO",
-                        iaPuntuacion = ia
-                            ?.puntuacion?.toDouble()
-                            ?: senal199?.let {
-                                (if (it.alcista) 1.0
-                                 else -1.0) * it.fuerza },
-                        iaDetalle = ia?.let {
-                            it.proveedor + " · " +
-                                it.modelo + " · " +
-                                it.sesgo }
-                            ?: senal199?.let {
-                                "IA LOCAL DE LA APP · " +
-                                    "SESGO " +
-                                    if (it.alcista)
-                                        "ALCISTA"
-                                    else "BAJISTA" }
-                            ?: ("SIN COTIZACION REAL DE " +
-                                def.simbolo + " TODAVIA"),
-                        miedoCodicia = state
-                            .miedoCodicia?.valor)
-                }
+            val complemento199 = complemento203
             val comp = MaquinaTiempo149.complementar149(
                 plan, complemento199, state.ajustes.modoIA,
                 ia?.let { it.proveedor + " · " + it.modelo +
                     " · " + it.sesgo } ?: "")
             Text(comp.texto, color = Crema42,
                 fontSize = 12.sp)
+            // Fase 203: direccion final con todo, un
+            // voto por grupo, giro masivo y faltantes
+            // con motivo exacto; correlacion no es
+            // causalidad y nada es certeza.
+            Text("ANACRONIA CON TODO · " +
+                decision203.motivo, color = Ambar41,
+                fontSize = 12.sp,
+                fontWeight = FontWeight.Bold)
+            decision203.evidencias.forEach {
+                Text("GRUPO · $it", color = Suave43,
+                    fontSize = 12.sp) }
+            decision203.faltantes.forEach {
+                Text("FALTA · $it", color = Rojo43,
+                    fontSize = 12.sp) }
             comp.evidencias.forEach {
                 Text("EVIDENCIA · $it", color = Suave43,
                     fontSize = 12.sp) }

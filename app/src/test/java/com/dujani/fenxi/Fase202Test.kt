@@ -97,8 +97,8 @@ class Fase202Test {
     }
 
     @Test fun version202() {
-        assertEquals(203, VersionActual.CODIGO)
-        assertEquals("1.10.6-fase202", VersionActual.NOMBRE)
+        assertEquals(204, VersionActual.CODIGO)
+        assertEquals("1.10.7-fase203", VersionActual.NOMBRE)
         val gradle = fuente("build.gradle.kts")
         assertTrue(gradle.contains(VersionActual.CODIGO_GRADLE))
         assertTrue(gradle.contains(VersionActual.NOMBRE_GRADLE))
