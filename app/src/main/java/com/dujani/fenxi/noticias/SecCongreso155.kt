@@ -1539,31 +1539,12 @@ fun PanelSecNoticias155(state: UiState,
             verificada = "VERIFICADA",
             color = if (impacto172 >= 8) Rojo43
                 else Ambar41,
-            detalle = {
-                if (filing.items.isEmpty()) Texto155(
-                    "APARTADO SIN CODIGO DECLARADO EN EL " +
-                        "REGISTRO; SE LEE EN EL DOCUMENTO " +
-                        "OFICIAL ENLAZADO.", Ambar41)
-                filing.items.forEach { codigo ->
-                    val apartado =
-                        SecCongreso155.apartado155(codigo)
-                    Texto155("APARTADO " + apartado.codigo +
-                        " · " + apartado.nombre +
-                        " · IMPORTANCIA " +
-                        apartado.importancia + "/10. " +
-                        apartado.explicacion)
-                }
-                if (titular != null) Texto155(
-                    "TITULAR YAHOO (" + filing.ticker +
-                        " EXACTO, FUENTE DECLARADA YAHOO " +
-                        "FINANCE): " + titular.titulo)
-                else Texto155("SIN TITULAR YAHOO PARA " +
-                    filing.ticker + " EN ESTA CONSULTA; " +
-                    "EL MOVIMIENTO FUERTE SE MARCA IGUAL " +
-                    "SI LO HAY.", Ambar41)
-                if (def != null) Texto155(
-                    reaccionTexto155(state, def), Suave43)
-            },
+            // Fase 190: bloque de detalle oculto en
+            // Noticias (apartado, titular Yahoo y
+            // reaccion); quedan titular, grafica,
+            // PUBLICO, DECLARA, correlacion, tono,
+            // ENTRADA/OBJETIVO/STOP y boton oficial.
+            detalle = {},
             consenso = if (def == null) null else {
                 {
                     val complemento =
@@ -1588,9 +1569,7 @@ fun PanelSecNoticias155(state: UiState,
                             SecCongreso155.apartado155(it)
                                 .nombre } +
                         " DECLARADO OFICIALMENTE EL " +
-                        filing.fecha + "; LA REACCION DE " +
-                        "PRECIO Y VOLUMEN DE ARRIBA ES " +
-                        "MEDIDA, NO CAUSALIDAD DEMOSTRADA.",
+                        filing.fecha + ".",
                         Suave43)
                 }
             },
@@ -1816,8 +1795,9 @@ fun PanelSecFicha155(state: UiState, def: AssetDef,
                         ?: "SIN DATO") +
                     " · CONTRA EL MISMO TRIMESTRE DEL " +
                     "ANO ANTERIOR " + variacion(fila.epsYoY))
-                Texto155(reaccionTexto155(state, def),
-                    Suave43)
+                // Fase 190: reaccion medida oculta en
+                // Noticias; quedan ingresos, margenes,
+                // beneficio por accion y doce meses.
                 // Fase 172: ultimos doce meses sin bloque
                 // en Noticias; dato en detalle/ficha.
                 if (fila == resumen.filas.firstOrNull())
@@ -1845,10 +1825,7 @@ fun PanelSecFicha155(state: UiState, def: AssetDef,
                             it.confianza + " %" }
                         ?: " · SIN SENAL IA SIN " +
                             "COTIZACION REAL") +
-                    ". QUE CAMBIO SE LEE ARRIBA TRIMESTRE " +
-                    "A TRIMESTRE CONTRA EL ANO ANTERIOR; " +
-                    "LA REACCION ES MEDIDA, NO " +
-                    "CAUSALIDAD DEMOSTRADA.", Suave43)
+                    ".", Suave43)
             },
             botones = {
                 resumen.enlaceComunicado?.let { enlace ->
@@ -1978,41 +1955,14 @@ fun PanelCongreso155(state: UiState,
             fuentes = "1 FUENTE(S) · PRIMARIA OFICIAL",
             verificada = "VERIFICADA",
             color = if (seguido) Verde43 else Ambar41,
-            detalle = {
-                Texto155("ACTIVO: " + fila.activo +
-                    if (fila.tipoActivo.isNotBlank() &&
-                        !fila.activo.contains(
-                            "[" + fila.tipoActivo + "]"))
-                        " [" + fila.tipoActivo + "]"
-                    else "")
-                Texto155("TITULAR: " + fila.titular +
-                    " · IMPORTE DECLARADO: " +
-                    fila.rangoImporte)
-                if (fila.opciones.isNotBlank() ||
-                    fila.strike.isNotBlank() ||
-                    fila.vencimiento.isNotBlank())
-                    Texto155("OPCIONES: " +
-                        fila.opciones.ifBlank {
-                            "DECLARADAS" } +
-                        " · STRIKE " +
-                        fila.strike.ifBlank { "SIN DATO" } +
-                        " · VENCIMIENTO " +
-                        fila.vencimiento.ifBlank {
-                            "SIN DATO" })
-                Texto155("OPERACION " +
-                    fila.fechaOperacion +
-                    " · DECLARADO " +
-                    fila.fechaNotificacion + " · " +
-                    (fila.diasAtraso?.toString()
-                        ?: "SIN DATO") +
-                    " DIAS DE ATRASO (HASTA 45, " +
-                    "CONTEXTO Y NUNCA SENAL AL " +
-                    "INSTANTE) · INFORME " + fila.docId +
-                    " PRESENTADO " +
-                    fila.fechaPresentacion, Suave43)
-                if (def != null) Texto155(
-                    reaccionTexto155(state, def), Suave43)
-            },
+            // Fase 190: bloque ACTIVO, TITULAR e
+            // importe, OPCIONES, OPERACION/DECLARADO
+            // con atraso e informe y REACCION MEDIDA
+            // oculto en todas las noticias; quedan
+            // titular, grafica, PUBLICO, DECLARA,
+            // correlacion, tono, ENTRADA/OBJETIVO/STOP
+            // y boton del informe oficial.
+            detalle = {},
             consenso = if (def == null) null else {
                 {
                     val complemento =
@@ -2023,10 +1973,7 @@ fun PanelCongreso155(state: UiState,
                             Complemento128.resumen(it) }
                             ?: "CALCULANDO EN SEGUNDO " +
                                 "PLANO") +
-                        ". IMPACTO REAL MEDIDO CON LA " +
-                        "REACCION DE ARRIBA; LA OPERACION " +
-                        "SE DECLARO CON ATRASO, NO ES " +
-                        "INFORMACION PRIVILEGIADA.",
+                        ".",
                         Suave43)
                 }
             },
