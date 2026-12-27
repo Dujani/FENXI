@@ -853,12 +853,13 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
         // debajo de la grafica y fuera de su contorno,
         // no dentro de la grafica ni abajo del todo.
         PanelMaquinaTiempo149(state, def)
-        // Fase 187: backtest todo el mercado sin
-        // excepcion junto a ANACRONIA/Maquina del
-        // Tiempo; ICT todo el mercado junto a mini
-        // botones/mapa de calor; patrones en la
-        // grafica; day trading junto a temporalidades.
-        Backtest187(state)
+        // Fase 192: INVESTIGACION Y BACKTEST
+        // AUDITADO oculto completo por orden de
+        // Dujani (solamente es informacion); ICT
+        // todo el mercado junto a mini botones/mapa
+        // de calor con las velas reales de la
+        // grafica; patrones en la grafica; day
+        // trading junto a temporalidades.
         Ict187(state, def)
         Patrones187(state, def)
         DayTrading187(state)

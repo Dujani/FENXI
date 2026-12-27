@@ -361,6 +361,16 @@ fun Grafico43(serie: List<Double>, modifier: Modifier = Modifier,
     var velasReales by remember(def?.id, tiempo) {
         mutableStateOf<List<Vela>>(emptyList()) }
     var cargandoTF by remember { mutableStateOf(false) }
+    // Fase 192: entregar las velas reales que esta
+    // grafica ya cargo a ICT y Patrones del activo
+    // abierto; antes vivian solo aqui dentro y esos
+    // apartados decian 0 velas aunque la grafica
+    // mostrara sus velas reales.
+    LaunchedEffect(def?.id, tiempo, velasReales) {
+        if (def != null && velasReales.isNotEmpty())
+            VelasGrafica192.guardar(def.id, tiempo,
+                velasReales)
+    }
     // Fase 121: indicadores de la imagen, todos activados por
     // defecto y cada uno encendible/apagable sin perder su
     // calculo interno. Libro real para el mapa de calor.

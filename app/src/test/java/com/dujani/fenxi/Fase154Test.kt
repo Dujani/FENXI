@@ -429,7 +429,7 @@ class Fase154Test {
             "trading/AutoTradingUi.kt")
         assertTrue(auto.contains("PanelRiesgo154"))
         val gradle = leer("build.gradle.kts")
-        assertTrue(gradle.contains("versionCode = 192"))
-        assertTrue(gradle.contains("1.9.5-fase191"))
+        assertTrue(gradle.contains("versionCode = 193"))
+        assertTrue(gradle.contains("1.9.6-fase192"))
     }
 }

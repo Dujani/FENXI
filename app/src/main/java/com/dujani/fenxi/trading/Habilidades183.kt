@@ -95,16 +95,18 @@ object Habilidades183 {
             "Bloqueado por regimen: techo de exposicion " +
             "$techoExposicionPct% (<50%), el riesgo no permite " +
             "buscar candidatos swing ahora.")
-        return quotes.values.filter {
-            it.serie.size >= 20 && it.precio > 0 }
-            .map { q ->
+        return Fase192.sinDuplicados192(
+            quotes.values.filter {
+                it.serie.size >= 20 && it.precio > 0 }
+                .sortedByDescending { it.serie.size }
+        ) { it.assetId }.map { q ->
                 val maximo = q.serie.max()
                 val impulso = if (q.serie.first() > 0)
                     (q.serie.last() / q.serie.first() - 1) * 100
                     else 0.0
                 val cercania = if (maximo > 0)
                     q.precio * 100.0 / maximo else 0.0
-                Triple(q.assetId.uppercase(),
+                Triple(Fase192.nombreReal192(q.assetId),
                     impulso + cercania / 10.0,
                     "impulso serie ${fmt183(impulso)}%, " +
                     "${fmt183(cercania)}% de su maximo, " +
@@ -272,24 +274,10 @@ object Habilidades183 {
             "con la serie real cargada."
     }
 
-    fun dayTrading183(quotes: Map<String, Quote>): String {
-        val conHora = quotes.values.filter {
-            it.variacion1h != null }
-        if (conHora.isEmpty()) return "SIN DATO: la fuente " +
-            "todavia no dio variacion de 1 h real de ningun " +
-            "activo cargado; scalping y momentum intradia " +
-            "esperan ese dato, no se inventa."
-        val ordenados = conHora.sortedByDescending {
-            abs(it.variacion1h!!) }.take(5)
-        return ordenados.joinToString("; ") {
-            "${it.assetId.uppercase()} 1 h " +
-            "${fmt183(it.variacion1h!!)}%" +
-            (it.volumenRatio?.let { r ->
-                ", volumen x${fmt183(r)}" } ?: "") } +
-            ". Rupturas y scalping solo con temporalidades " +
-            "reales de la grafica y puerta de disciplina " +
-            "pasada; sin ordenes reales."
-    }
+    fun dayTrading183(quotes: Map<String, Quote>): String =
+        // Fase 192: nombre real sin clave interna,
+        // sin duplicados, cada activo en su renglon.
+        Fase192.textoDayTrading192(quotes)
 
     fun fundamental183(eventos: List<EventoMacro>,
                        noticias: List<NewsItem>,

@@ -60,9 +60,10 @@ object Complementos187 {
             "puntos o mas; al abrir o buscar cualquier " +
             "activo de todo el mercado, sin excepcion, se " +
             "calcula con su serie real, no solamente BTC."
-        val lineas = conSerie.map { q ->
+        val lineas = Fase192.sinDuplicados192(conSerie) {
+            it.assetId }.map { q ->
             val b = Habilidades183.backtest183(q.serie)
-            Triple(q.assetId.uppercase(),
+            Triple(Fase192.nombreReal192(q.assetId),
                 b.fueraMuestraPct ?: -9999.0,
                 "dentro 70% " +
                 Habilidades183.fmt183(
@@ -85,18 +86,11 @@ object Complementos187 {
     }
 
     fun ictTodoMercado187(quotes: Map<String, Quote>,
-                          def: AssetDef): String {
-        val conVelas = quotes.values.count {
-            it.velas.size >= 12 }
-        val propio = Habilidades183.ict183(
-            quotes[def.id]?.velas ?: emptyList())
-        return "Activo abierto ${def.simbolo}: $propio " +
-            "Todo el mercado sin excepcion, no solamente " +
-            "BTC: $conVelas activos con velas reales " +
-            "cargadas ahora; al abrir o buscar cualquier " +
-            "otro activo se calcula con sus velas reales " +
-            "junto a mini botones y mapa de calor."
-    }
+                          def: AssetDef): String =
+        // Fase 192: ICT recibe las velas reales del
+        // activo abierto que ya cargo la grafica.
+        Fase192.ict192(quotes, def,
+            VelasGrafica192.de(def.id))
 }
 
 @Composable
@@ -200,33 +194,79 @@ fun Memoria187() {
         "existen, alimentando el aprendizaje.")
 }
 
-@Composable
-fun Backtest187(state: UiState) {
-    PlacaComplemento187(
-        "INVESTIGACIÓN Y BACKTEST AUDITADO · TODO EL MERCADO",
-        Complementos187.backtestTodoMercado187(state.quotes))
-}
+// Fase 192: INVESTIGACION Y BACKTEST AUDITADO oculto
+// completo de Detalle de Activo por orden de Dujani,
+// porque solamente es informacion. La logica queda
+// dentro sin mostrarse; ANACRONIA, Maquina del
+// Tiempo, consenso y senales no se tocan.
 
 @Composable
 fun Ict187(state: UiState, def: AssetDef) {
+    // Fase 192: leer el puente de velas de la grafica
+    // para recalcular en cuanto lleguen las velas
+    // reales del activo abierto, todo el mercado sin
+    // excepcion al abrir o buscar cualquier activo.
+    val grafica = VelasGrafica192.estado[def.id]
     PlacaComplemento187(
         "ICT DINERO INTELIGENTE · TODO EL MERCADO",
-        Complementos187.ictTodoMercado187(state.quotes, def))
+        Fase192.ict192(state.quotes, def, grafica))
 }
 
 @Composable
 fun Patrones187(state: UiState, def: AssetDef) {
+    val grafica = VelasGrafica192.estado[def.id]
     PlacaComplemento187(
-        "PATRONES DE GRÁFICA · ${def.simbolo}",
-        Habilidades183.patrones183(
-            state.quotes[def.id]?.serie ?: emptyList()))
+        "PATRONES DE GRÁFICA · " +
+            Fase192.nombreReal192(def.id),
+        Fase192.patrones192(state.quotes, def, grafica))
 }
 
 @Composable
 fun DayTrading187(state: UiState) {
-    PlacaComplemento187(
-        "DAY TRADING · TEMPORALIDADES",
-        Habilidades183.dayTrading183(state.quotes))
+    // Fase 192: cada activo en su renglon o placa
+    // industrial, nombre real sin clave interna,
+    // variacion 1 h verde o roja y volumen real; sin
+    // duplicados y sin ordenes reales.
+    val filas = Fase192.filasDayTrading192(state.quotes)
+    Placa43(Modifier.fillMaxWidth()) { Column(
+        verticalArrangement = Arrangement.spacedBy(5.dp)) {
+        Text("DAY TRADING · TEMPORALIDADES",
+            color = Crema42, fontSize = 14.sp,
+            fontWeight = FontWeight.ExtraBold)
+        if (filas.isEmpty()) Text(
+            Fase192.textoDayTrading192(state.quotes),
+            color = Suave43, fontSize = 12.sp)
+        filas.forEach { fila ->
+            Placa43(Modifier.fillMaxWidth()) { Row(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement =
+                    Arrangement.SpaceBetween) {
+                Text(fila.nombre, color = Crema42,
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.ExtraBold)
+                Text("1 H " +
+                    Habilidades183.fmt183(
+                        fila.variacion1h) + "%",
+                    color = if (fila.variacion1h >= 0)
+                        Verde43 else Rojo43,
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.ExtraBold)
+                Text(fila.volumenRatio?.let {
+                    "VOLUMEN x" +
+                    Habilidades183.fmt183(it) }
+                    ?: "VOLUMEN SIN DATO",
+                    color = Suave43, fontSize = 12.sp)
+            } }
+        }
+        if (filas.isNotEmpty()) Text(
+            "Rupturas y scalping solo con " +
+            "temporalidades reales de la grafica y " +
+            "puerta de disciplina pasada; sin " +
+            "ordenes reales: solo mira y avisa, no " +
+            "compra ni vende y el dinero real sigue " +
+            "bloqueado.",
+            color = Suave43, fontSize = 12.sp)
+    } }
 }
 
 @Composable
