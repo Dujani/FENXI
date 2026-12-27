@@ -23,6 +23,9 @@ import com.dujani.fenxi.senales.*
 import com.dujani.fenxi.servidor.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -143,17 +146,25 @@ fun Cartera187(state: UiState) {
     val c = remember(state.quotes) {
         Habilidades183.cartera183(
             Portafolio54.leer(ctx), precios) }
+    var div188 by remember { mutableStateOf(
+        Fuentes188.Resultado188(
+            " Dividendos y ETF: CARGANDO fuentes " +
+            "sin clave y con clave gratuita…",
+            null)) }
+    LaunchedEffect(Unit) {
+        div188 = withContext(Dispatchers.IO) {
+            Fuentes188.dividendos188(ctx,
+                Portafolio54.leer(ctx)
+                    .map { it.simbolo }) } }
     PlacaComplemento187(
         "CARTERA, DIVIDENDOS Y ETF",
         "Valor Portafolio con precio real: " +
         Habilidades183.fmt183(c.total) +
         (c.mayorSimbolo?.let { "; mayor peso $it " +
             Habilidades183.fmt183(c.mayorPesoPct ?: 0.0) +
-            "%" } ?: "") + ". Rebalanceo: " + c.rebalanceo,
-        "PRÓXIMAMENTE dividendos y datos de ETF: falta " +
-        "fuente de dividendos sin clave verificada; " +
-        "algunas fuentes piden API pagada y eso se " +
-        "declara antes de usarlas.")
+            "%" } ?: "") + ". Rebalanceo: " +
+        c.rebalanceo + div188.texto,
+        div188.proximamente)
 }
 
 @Composable
@@ -220,19 +231,38 @@ fun DayTrading187(state: UiState) {
 
 @Composable
 fun Fundamental187(state: UiState) {
+    val ctx = LocalContext.current
+    var gan188 by remember { mutableStateOf(
+        Fuentes188.Resultado188(
+            " Ganancias por empresa: CARGANDO " +
+            "fuentes sin clave y con clave " +
+            "gratuita…", null)) }
+    LaunchedEffect(Unit) {
+        gan188 = withContext(Dispatchers.IO) {
+            Fuentes188.ganancias188(ctx,
+                Portafolio54.leer(ctx)
+                    .map { it.simbolo }) } }
     PlacaComplemento187(
         "FUNDAMENTAL Y CALENDARIO",
         Habilidades183.fundamental183(state.eventosMacro,
-            state.news, System.currentTimeMillis()),
-        "PRÓXIMAMENTE calendario de ganancias por " +
-        "empresa: falta fuente sin clave verificada.")
+            state.news, System.currentTimeMillis()) +
+        gan188.texto,
+        gan188.proximamente)
 }
 
 @Composable
 fun Cripto187(state: UiState) {
+    val ctx = LocalContext.current
+    var cad188 by remember { mutableStateOf(
+        Fuentes188.Resultado188(
+            " En cadena: CARGANDO fuentes sin " +
+            "clave y con clave gratuita…", null)) }
+    LaunchedEffect(Unit) {
+        cad188 = withContext(Dispatchers.IO) {
+            Fuentes188.cadena188(ctx) } }
     PlacaComplemento187(
         "CRIPTO ESPECÍFICO",
-        Habilidades183.cripto183(state.quotes["btc"]?.precio),
-        "PRÓXIMAMENTE análisis en cadena: falta fuente " +
-        "en cadena sin clave verificada en la aplicación.")
+        Habilidades183.cripto183(
+            state.quotes["btc"]?.precio) + cad188.texto,
+        cad188.proximamente)
 }
