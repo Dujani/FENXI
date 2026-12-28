@@ -881,7 +881,8 @@ object Notificaciones111 {
         val acento = d.formato.color
         p.color = acento
         c.drawCircle(70f, 56f, 15f, p)
-        textoAjustado(c, p, d.formato.cabecera +
+        textoAjustado(c, p, "FĒNXĪ · ahora · " +
+            d.formato.cabecera +
             if (d.simbolo.isNotBlank())
                 " · " + d.simbolo.uppercase() else "",
             104f, 70f, w - 104f - 330f, acento, 44f)
@@ -914,8 +915,57 @@ object Notificaciones111 {
         // zonas grises a los lados ni abajo. Queda solo
         // la cabecera del sistema (icono, nombre y hora),
         // que ninguna aplicacion puede quitar.
-        return Bitmap.createScaledBitmap(
-            completa, 1440, 810, true)
+        return borde209(completa, d)
+    }
+
+    /** Fase 209: la tarjeta cubre toda la notificacion
+     *  borde a borde como la tarjeta multimedia de la
+     *  captura de Dujani: fondo industrial grafito con
+     *  placas, relieve y contornos cian/cobre/ambar en
+     *  todo el ancho y todo el largo que Android da a
+     *  la imagen expandida, con "FĒNXĪ · ahora" arriba
+     *  dentro del mismo fondo. La informacion completa
+     *  de sentimiento, impacto alto y noticia/mercado
+     *  afectado se dibuja debajo sin cortarse. Limite
+     *  exacto del sistema: Android conserva su cabecera
+     *  (icono pequeno, nombre de la app y hora), las
+     *  esquinas redondeadas, los margenes externos de
+     *  la tarjeta del sistema y el alto maximo de la
+     *  vista expandida; ninguna aplicacion puede
+     *  quitarlos. Dentro de ese rectangulo, todo el
+     *  fondo y todo el contenido son de FĒNXĪ. */
+    fun borde209(completa: Bitmap, d: Datos112): Bitmap {
+        val w = 1440; val h = 810
+        val bmp = Bitmap.createBitmap(w, h,
+            Bitmap.Config.ARGB_8888)
+        val c = Canvas(bmp)
+        val p = Paint(Paint.ANTI_ALIAS_FLAG)
+        placaBase(c, w, h, d.formato.color)
+        // Cabecera dentro del mismo fondo industrial.
+        p.color = d.formato.color
+        c.drawCircle(64f, 52f, 14f, p)
+        textoAjustado(c, p, "FĒNXĪ · ahora", 96f, 68f,
+            700f, AMBAR, 46f)
+        textoAjustado(c, p,
+            d.hora.ifBlank { horaCdmx() }, w - 56f, 68f,
+            420f, GRIS, 40f, Paint.Align.RIGHT)
+        p.color = 0xFFD98A4A.toInt(); p.alpha = 170
+        p.strokeWidth = 3f
+        c.drawLine(40f, 92f, w - 40f, 92f, p)
+        p.alpha = 255
+        // Contenido completo debajo, de borde a borde.
+        val destino = android.graphics.RectF(
+            0f, 96f, w.toFloat(), h.toFloat())
+        c.drawBitmap(completa, null, destino, p)
+        // Contorno unico alrededor de todo.
+        p.style = Paint.Style.STROKE; p.strokeWidth = 5f
+        p.color = d.formato.color
+        c.drawRect(3f, 3f, w - 3f, h - 3f, p)
+        p.color = 0xFFD98A4A.toInt(); p.alpha = 150
+        p.strokeWidth = 2f
+        c.drawRect(10f, 10f, w - 10f, h - 10f, p)
+        p.alpha = 255; p.style = Paint.Style.FILL
+        return bmp
     }
 
     /** Compatibilidad fase 111. */

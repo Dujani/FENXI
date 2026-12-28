@@ -48,7 +48,7 @@ class Fase147Test {
         assertTrue(manif.contains("RECEIVE_BOOT_COMPLETED"))
         val notif = leer("src/main/java/com/dujani/fenxi/" +
             "alertas/Notificaciones111.kt")
-        assertTrue(notif.contains("1440, 810"))
+        assertTrue(notif.contains("borde209")) // fase 209: 1440x810 borde a borde
         val ui = leer("src/main/java/com/dujani/fenxi/" +
             "pantallas/PantallasPrincipales.kt")
         // Selector arriba, botones pequenos ajustados.

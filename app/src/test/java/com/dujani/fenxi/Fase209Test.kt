@@ -1,0 +1,45 @@
+// © 2026 Dujani. Todos los derechos reservados.
+package com.dujani.fenxi
+
+import org.junit.Assert.*
+import org.junit.Test
+import java.io.File
+
+/** Fase 209: notificacion borde a borde con
+ *  "FĒNXĪ · ahora" dentro del fondo industrial. */
+class Fase209Test {
+    private fun fuente(ruta: String): String =
+        listOf(File(ruta), File("app/$ruta"),
+            File("../$ruta")).first { it.exists() }
+            .readText()
+
+    @Test fun borde209ConCabeceraDentroDelFondo() {
+        val n = fuente("src/main/java/com/dujani/fenxi/" +
+            "alertas/Notificaciones111.kt")
+        assertTrue(n.contains("fun borde209"))
+        assertTrue(n.contains("FĒNXĪ · ahora"))
+        assertTrue(n.contains("val w = 1440; val h = 810"))
+        assertTrue(n.contains("placaBase(c, w, h"))
+        // Formatos existentes conservados completos.
+        listOf("placaSentimiento", "placaNoticia",
+            "placaPersistente", "MERCADOS AFECTADOS",
+            "NEGATIVO", "IA UNIVERSAL · ",
+            "50 ALGORITMOS · TODO EL MERCADO",
+            "CALCULANDO EN SEGUNDO PLANO CON DATOS REALES")
+            .forEach { assertTrue(it, n.contains(it)) }
+        // Expandida borde a borde y una por una.
+        assertTrue(n.contains("BigPictureStyle()"))
+        assertTrue(n.contains("setGroupSummary(false)"))
+        assertTrue(n.contains("setCustomContentView"))
+        assertTrue(n.contains("setCustomHeadsUpContentView"))
+        assertTrue(n.contains("setColorized(true)"))
+        // Limite del sistema declarado en el codigo.
+        assertTrue(n.contains("Limite"))
+        assertTrue(n.contains("cabecera"))
+    }
+
+    @Test fun version209() {
+        assertEquals(210, VersionActual.CODIGO)
+        assertEquals("1.11.3-fase209", VersionActual.NOMBRE)
+    }
+}
