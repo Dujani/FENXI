@@ -1591,11 +1591,11 @@ fun PantallaCobre43(numero: String, state: UiState, vm: CryptoViewModel,
         "042" -> P042(state, vm, nav, def, cambiarDef); "043" -> P043(state, nav)
         "044" -> P044(state, nav); "045" -> P045(state, nav)
         "046" -> P046(state, nav); "047" -> P047(state, nav); "048" -> P048(state, nav)
-        "049" -> PantallaAutoTrading52(state, nav)
+        "049" -> PantallaAutoTrading52(state, nav, vm)
         "050" -> P050(state, nav); "051" -> P051(state, vm, nav)
         "052" -> P052(state, vm, nav); "053" -> P053(state, vm, nav)
         "054" -> P054(state, vm, nav); "055" -> P055(state, vm, nav)
         "056" -> P056(state, vm, nav); "057" -> P057(state, vm, nav)
-        else -> PantallaAutoTrading52(state, nav)
+        else -> PantallaAutoTrading52(state, nav, vm)
     }
 }

@@ -48,7 +48,8 @@ import org.json.JSONObject
  *  de placas, relieve y colores. Paper real con precios de la
  *  app; dinero real bloqueado y declarado, nunca fingido. */
 @Composable
-fun PantallaAutoTrading52(state: UiState, nav: Nav43) {
+fun PantallaAutoTrading52(state: UiState, nav: Nav43,
+    vm: CryptoViewModel? = null) {
     val ctx = LocalContext.current
     val alcance = rememberCoroutineScope()
     var tick by remember { mutableIntStateOf(0) }
@@ -79,16 +80,45 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43) {
     var buscarSimbolo206 by remember { mutableStateOf("") }
     // Fase 208: pestanas Posiciones/Activos del panel.
     var pestana208 by remember { mutableStateOf("POSICIONES") }
+    // Fase 211: activo elegido en el buscador universal.
+    var defElegido211 by remember { mutableStateOf<AssetDef?>(null) }
+    var universales211 by remember {
+        mutableStateOf<List<ItemCatalogo>>(emptyList()) }
+    var buscando211 by remember { mutableStateOf(false) }
 
     fun actualizar(bloque: () -> Unit) {
         bloque(); AlmacenTrading.guardar(ctx, e); tick++
     }
     fun precios(): Map<String, Double> = ACTIVOS.mapNotNull { def ->
         state.quotes[def.id]?.let { def.simbolo to it.precio } }.toMap()
-    val precioActual = precios()[e.simbolo]
-    val defActual = ACTIVOS.firstOrNull { it.simbolo == e.simbolo } ?: ACTIVOS[0]
+    val defActual = defElegido211
+        ?.takeIf { it.simbolo == e.simbolo }
+        ?: SelectorMercadoCore.universo71()
+            .map { it.second }
+            .firstOrNull { it.simbolo == e.simbolo }
+        ?: ACTIVOS.firstOrNull { it.simbolo == e.simbolo }
+        ?: ACTIVOS[0]
+    val precioActual = state.quotes[defActual.id]?.precio
+        ?: precios()[e.simbolo]
     val serie = cierres43(state, defActual.id)
     val senal = precioActual?.let { Motor52.senal(e.simbolo, serie, it) }
+
+    LaunchedEffect(buscarSimbolo206, verSimbolos88) {
+        if (!verSimbolos88 ||
+            buscarSimbolo206.trim().length < 2 || vm == null) {
+            universales211 = emptyList(); return@LaunchedEffect
+        }
+        kotlinx.coroutines.delay(500)
+        buscando211 = true
+        universales211 = try {
+            (vm.buscarTradicional(buscarSimbolo206.trim()) +
+                vm.buscarCripto(buscarSimbolo206.trim()))
+                .distinctBy { it.id }
+        } catch (ex: kotlinx.coroutines.CancellationException) {
+            throw ex
+        } catch (_: Exception) { emptyList() }
+        buscando211 = false
+    }
 
     LaunchedEffect(precioActual, e.simbolo) {
         precioActual?.let { p ->
@@ -345,43 +375,120 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43) {
                     actualizar { e.mercado = m } }
             }
         }
-        // Fase 88: fuera botones BTC/ETH/XRP/XLM/HBAR; la
-        // funcion de elegir simbolo queda en un solo boton
-        // con todos los simbolos disponibles.
-        // Fase 206: buscador de simbolo, no lista fija.
-        Chip43("BUSCAR SÍMBOLO: " + e.simbolo + "  ▾",
-            elegido = true,
-            modifier = Modifier.fillMaxWidth()) {
-            verSimbolos88 = true }
+        // Fase 211: BUSCAR SIMBOLO con el mismo diseno y
+        // la misma funcion que el boton de mercado de la
+        // tercera imagen (SOL/USDT, nombre, precio, TOCA
+        // PARA ELEGIR MERCADO, icono a la izquierda y
+        // placa de precio a la derecha). Fuera los
+        // botones fijos y la ventana de lista fija, sin
+        // esconderlos: al tocar se abre el buscador
+        // universal de todo el mercado.
+        Placa43(Modifier.fillMaxWidth(),
+            alTocar = { verSimbolos88 = true }) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                IconoActivo43(defActual.simbolo, 52)
+                Spacer(Modifier.width(11.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(if (defActual.categoria ==
+                            Categoria.CRIPTO)
+                        defActual.simbolo + "/USDT"
+                        else defActual.simbolo,
+                        color = Crema42, fontSize = 24.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                        maxLines = 1, softWrap = false)
+                    Text(defActual.nombre.uppercase(),
+                        color = Suave43, fontSize = 12.sp,
+                        maxLines = 1)
+                    Text((precioActual?.let {
+                            dinero52(it) + " USD" }
+                            ?: "SIN PRECIO · PRÓXIMAMENTE") +
+                        " · TOCA PARA ELEGIR MERCADO",
+                        color = if (precioActual == null)
+                            Rojo43 else Suave43,
+                        fontSize = 12.sp, maxLines = 1)
+                }
+                Chip43(precioActual?.let {
+                        dinero52(it) + " USD" }
+                        ?: "SIN PRECIO",
+                    elegido = precioActual != null,
+                    color = if (precioActual == null)
+                        Rojo43 else Ambar41,
+                    modifier = Modifier.widthIn(max = 148.dp))
+            }
+        }
         if (verSimbolos88) androidx.compose.ui.window.Dialog(
             onDismissRequest = { verSimbolos88 = false }) {
             Placa43(Modifier.fillMaxWidth()) { Column {
-                Etiqueta43("BUSCAR SÍMBOLO", Ambar41, 13)
+                Etiqueta43("BUSCAR SÍMBOLO · TODO EL MERCADO",
+                    Ambar41, 13)
                 Spacer(Modifier.height(8.dp))
                 Campo52(buscarSimbolo206,
                     { buscarSimbolo206 = it },
                     "ESCRIBE SÍMBOLO O NOMBRE")
                 Spacer(Modifier.height(8.dp))
-                ACTIVOS.filter { def ->
-                    buscarSimbolo206.isBlank() ||
-                    def.simbolo.contains(
-                        buscarSimbolo206, true) ||
-                    def.nombre.contains(
-                        buscarSimbolo206, true) }
-                    .map { it.simbolo }.distinct()
-                    .chunked(3).forEach { fila ->
-                    Row(horizontalArrangement =
+                if (buscarSimbolo206.isBlank()) Text(
+                    "ESCRIBE PARA BUSCAR EN TODO EL " +
+                    "MERCADO: CRIPTO, ACCIONES, ÍNDICES, " +
+                    "MATERIAS, FOREX Y DEMÁS. SIN LISTA FIJA.",
+                    color = Suave43, fontSize = 12.sp,
+                    fontWeight = FontWeight.Bold)
+                if (buscando211) Text(
+                    "BUSCANDO EN YAHOO FINANCE Y COINGECKO…",
+                    color = Ambar41, fontSize = 11.sp,
+                    fontWeight = FontWeight.Bold)
+                Column(Modifier.heightIn(max = 430.dp)
+                    .verticalScroll(rememberScrollState()),
+                    verticalArrangement =
                         Arrangement.spacedBy(7.dp)) {
-                        fila.forEach { s ->
-                            Chip43(s, elegido = e.simbolo == s,
-                                modifier = Modifier.weight(1f)) {
-                                actualizar { e.simbolo = s }
-                                verSimbolos88 = false }
+                    val locales211 = if (
+                        buscarSimbolo206.isBlank())
+                        emptyList()
+                    else SelectorMercadoCore.filtrar71(
+                        SelectorMercadoCore.universo71(),
+                        "", buscarSimbolo206.trim())
+                        .take(30)
+                    locales211.forEach { (mercado, d) ->
+                        FilaResultado211(d,
+                            precio43(d, state.quotes[d.id]),
+                            mercado) {
+                            defElegido211 = d
+                            actualizar { e.simbolo = d.simbolo }
+                            vm?.cargarMercado54(listOf(d))
+                            verSimbolos88 = false
                         }
-                        repeat(3 - fila.size) {
-                            Spacer(Modifier.weight(1f)) }
                     }
-                    Spacer(Modifier.height(7.dp))
+                    val idsLocales211 = locales211
+                        .map { it.second.claveFuente }.toSet()
+                    universales211.filter {
+                        it.claveFuente !in idsLocales211 }
+                        .take(30).forEach { item ->
+                        val d = item.aDef()
+                        FilaResultado211(d,
+                            state.quotes[d.id]?.let {
+                                precio43(d, it) }
+                                ?: item.precio?.let {
+                                    formatoPrecio(it,
+                                        d.decimales) }
+                                ?: "SIN PRECIO · " +
+                                    "PRÓXIMAMENTE",
+                            item.fuente.uppercase() + " · " +
+                                item.categoria.etiqueta
+                                    .uppercase()) {
+                            defElegido211 = d
+                            actualizar { e.simbolo = d.simbolo }
+                            vm?.cargarMercado54(listOf(d))
+                            verSimbolos88 = false
+                        }
+                    }
+                    if (buscarSimbolo206.isNotBlank() &&
+                        locales211.isEmpty() &&
+                        universales211.isEmpty() &&
+                        !buscando211) Text(
+                        "SIN RESULTADOS REALES PARA " +
+                        buscarSimbolo206.trim().uppercase() +
+                        " · PRÓXIMAMENTE",
+                        color = Rojo43, fontSize = 12.sp,
+                        fontWeight = FontWeight.Bold)
                 }
             } }
         }
@@ -1057,3 +1164,26 @@ fun TextoSlider52(etiqueta: String, valor: Double,
 fun dinero52(v: Double): String =
     (if (v < 0) "-" else "") + formatoPrecio(kotlin.math.abs(v), 2)
 fun si52(v: Boolean): String = if (v) "SÍ" else "NO"
+
+/** Fase 211: resultado del buscador universal con
+ *  icono oficial o monograma, nombre y precio real. */
+@Composable
+fun FilaResultado211(d: AssetDef, precio: String,
+                     detalle: String, alTocar: () -> Unit) {
+    Placa43(Modifier.fillMaxWidth(), alTocar = alTocar) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            IconoActivo43(d.simbolo, 42)
+            Spacer(Modifier.width(10.dp))
+            Column(Modifier.weight(1f)) {
+                Text(d.simbolo + " · " + d.nombre,
+                    color = Crema42, fontSize = 15.sp,
+                    fontWeight = FontWeight.Bold, maxLines = 1)
+                Text(detalle, color = Suave43, fontSize = 11.sp,
+                    maxLines = 1)
+            }
+            Text(precio, color = if (precio.contains("SIN"))
+                    Rojo43 else Crema42,
+                fontSize = 13.sp, fontWeight = FontWeight.Bold)
+        }
+    }
+}
