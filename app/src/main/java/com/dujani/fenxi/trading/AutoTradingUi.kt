@@ -269,7 +269,7 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43) {
             Ambar41, 15)
         // Resumen: solo PANEL GENERAL (fase 206).
         if (apartado52 == 0)
-        Placa43(Modifier.fillMaxWidth()) { Column {
+            Placa43(Modifier.fillMaxWidth()) { Column {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Filled.SmartToy, null, tint = Ambar41,
                     modifier = Modifier.size(42.dp))
@@ -551,7 +551,7 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43) {
                 modifier = Modifier.fillMaxWidth()) {
                 verAvanzadas206 = !verAvanzadas206 }
             if (verAvanzadas206)
-            listOf(TipoOrden52.STOP_LIMIT,
+                listOf(TipoOrden52.STOP_LIMIT,
                 TipoOrden52.TRAILING_STOP,
                 TipoOrden52.OCO).chunked(3)
                 .forEach { fila ->
@@ -757,7 +757,7 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43) {
             modifier = Modifier.fillMaxWidth()) {
             verExplicacion206 = !verExplicacion206 }
         if (verExplicacion206)
-            PanelTicket150(state, defActual, e,
+                PanelTicket150(state, defActual, e,
                 datosTicket150(ladoTicket150),
                 resultadoTicket150(ladoTicket150),
                 { actualizar { } },
@@ -839,7 +839,7 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43) {
             modifier = Modifier.fillMaxWidth()) {
             verRiesgo206 = !verRiesgo206 }
         if (verRiesgo206)
-            PanelRiesgo154(state, defActual, e,
+                PanelRiesgo154(state, defActual, e,
                 datosTicket150(ladoTicket150)) {
                 actualizar { } }
         }
@@ -885,7 +885,7 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43) {
             modifier = Modifier.fillMaxWidth()) {
             verDineroReal206 = !verDineroReal206 }
         if (verDineroReal206)
-        Placa43(Modifier.fillMaxWidth(),
+            Placa43(Modifier.fillMaxWidth(),
             acento = Rojo43) { Column {
             Proximamente43("DINERO REAL BLOQUEADO")
             Text("Infraestructura ${if (e.infraReal) "activada" else "desactivada"} · " +

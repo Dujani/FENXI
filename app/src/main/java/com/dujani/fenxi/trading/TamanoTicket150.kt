@@ -865,7 +865,7 @@ fun PanelTicket150(state: UiState, def: AssetDef,
             System.currentTimeMillis() - it.generadoEn <
                 2L * 3600_000 }
     if (parte206 == "TODO" || parte206 == "TICKET")
-    Placa43(Modifier.fillMaxWidth(),
+        Placa43(Modifier.fillMaxWidth(),
         acento = if (resultado.pasa) Verde43
             else Rojo43) { Column(
         verticalArrangement =
@@ -1002,7 +1002,7 @@ fun PanelTicket150(state: UiState, def: AssetDef,
             alAbrirDetalle206() }
     } }
     if (parte206 == "TODO" || parte206 == "LIMITES")
-    Placa43(Modifier.fillMaxWidth()) { Column(
+        Placa43(Modifier.fillMaxWidth()) { Column(
         verticalArrangement =
             Arrangement.spacedBy(6.dp)) {
         // Limites editables por Dujani dentro de la app,
@@ -1107,7 +1107,7 @@ fun PanelTicket150(state: UiState, def: AssetDef,
         }
     } }
     if (parte206 == "TODO" || parte206 == "EXPLICACION")
-    Placa43(Modifier.fillMaxWidth()) { Column(
+        Placa43(Modifier.fillMaxWidth()) { Column(
         verticalArrangement =
             Arrangement.spacedBy(6.dp)) {
         // Explicacion con senal, maquina del tiempo ya
@@ -1142,7 +1142,7 @@ fun PanelTicket150(state: UiState, def: AssetDef,
         // ticket de Ejecucion.
     } }
     if (parte206 == "TODO" || parte206 == "TICKETS")
-    Placa43(Modifier.fillMaxWidth()) { Column(
+        Placa43(Modifier.fillMaxWidth()) { Column(
         verticalArrangement =
             Arrangement.spacedBy(6.dp)) {
         // Registro paper existente: tickets con el si
