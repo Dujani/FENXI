@@ -34,9 +34,12 @@ import javax.net.ssl.SSLSocketFactory
 
 /** Fase 98: avisos externos de mercado. Telegram y correo
  *  envían de verdad con los datos que Dujani guarda cifrados
- *  (AES-256-GCM Keystore, BovedaProveedores). WhatsApp, SMS
- *  y llamada cobran por aviso: quedan PRÓXIMAMENTE en rojo
- *  con motivo hasta contratar el servicio, sin fingir envío. */
+ *  (AES-256-GCM Keystore, BovedaProveedores). Fase 205:
+ *  WhatsApp Messenger (el normal, no Business) abre el chat
+ *  con el mensaje ya escrito para enviarlo con un toque;
+ *  Messenger personal no tiene vía oficial gratuita de envío
+ *  automático a uno mismo y no se finge. SMS normal y
+ *  llamada eliminados por orden de Dujani. */
 enum class Canal98(val titulo: String, val pago: Boolean,
                    val motivo: String, val pideDestino: String,
                    val pideExtra: String, val pideSecreto: String) {
@@ -45,22 +48,12 @@ enum class Canal98(val titulo: String, val pago: Boolean,
     CORREO("Correo electrónico", false, "",
         "CORREO DESTINO", "SERVIDOR SMTP:PUERTO|USUARIO",
         "CONTRASEÑA DE APLICACIÓN (CIFRADA)"),
-    WHATSAPP("WhatsApp", true,
-        "PRÓXIMAMENTE: WhatsApp cobra por conversación con su " +
-            "plataforma oficial de negocios; sin contratarla no " +
-            "se manda nada ni se arriesga el número",
-        "NÚMERO WHATSAPP", "ID DEL NÚMERO DE NEGOCIOS",
-        "TOKEN DE META (CIFRADO)"),
-    SMS("SMS normal", true,
-        "PRÓXIMAMENTE: cada SMS cobra con un servicio de " +
-            "mensajes; sin contratarlo no se manda nada",
-        "NÚMERO PARA SMS", "CUENTA DEL SERVICIO SMS",
-        "CLAVE DEL SERVICIO (CIFRADA)"),
-    LLAMADA("Llamada", true,
-        "PRÓXIMAMENTE: cada llamada cobra con un servicio de " +
-            "llamadas con voz; sin contratarlo no se marca nada",
-        "NÚMERO PARA LLAMADA", "CUENTA DEL SERVICIO DE LLAMADAS",
-        "CLAVE DEL SERVICIO (CIFRADA)")
+    WHATSAPP("WhatsApp Messenger", false,
+        "Messenger personal no tiene vía oficial gratuita " +
+            "de envío automático: se abre tu WhatsApp " +
+            "Messenger con el mensaje ya escrito y lo " +
+            "envías con un toque, sin fingir automático",
+        "TU NÚMERO WHATSAPP MESSENGER (CLAVE DE PAÍS)", "", "")
 }
 
 object AvisosExternos98 {
@@ -89,7 +82,11 @@ object AvisosExternos98 {
                       secreto: String): String? = when {
         c.pago -> c.motivo
         destino.isBlank() -> "Falta ${c.pideDestino.lowercase()}"
-        secreto.isBlank() -> "Falta ${c.pideSecreto.lowercase()}"
+        c == Canal98.WHATSAPP &&
+            destino.filter { it.isDigit() }.length < 10 ->
+            "Escribe tu número con clave de país, solo dígitos"
+        c != Canal98.WHATSAPP && secreto.isBlank() ->
+            "Falta ${c.pideSecreto.lowercase()}"
         c == Canal98.CORREO && !destino.contains("@") ->
             "El correo destino no parece un correo"
         c == Canal98.CORREO && extraSmtp(extra) == null ->
@@ -132,7 +129,8 @@ object AvisosExternos98 {
                 when (c) {
                     Canal98.TELEGRAM -> enviarTelegram(destino, secreto, texto)
                     Canal98.CORREO -> enviarCorreo(destino, extra, secreto, texto)
-                    else -> c.motivo
+                    Canal98.WHATSAPP ->
+                        abrirWhatsAppMessenger(ctx, destino, texto)
                 }
             } catch (e: Exception) {
                 "Sin conexión o rechazado: ${e.message ?: e.javaClass.simpleName}"
@@ -140,6 +138,43 @@ object AvisosExternos98 {
             guardarResultado(ctx, c, r)
             r
         }
+
+    /** Fase 205: enlace oficial wa.me de WhatsApp Messenger
+     *  con el mensaje preparado; no es Business ni envío
+     *  automático: Dujani toca enviar en su Messenger. */
+    fun enlaceWhatsApp205(numero: String, texto: String): String =
+        "https://wa.me/" + numero.filter { it.isDigit() } +
+            "?text=" + java.net.URLEncoder.encode(texto, "UTF-8")
+                .replace("+", "%20")
+
+    private fun abrirWhatsAppMessenger(ctx: Context,
+            numero: String, texto: String): String {
+        val enlace = enlaceWhatsApp205(numero, texto)
+        val intento = android.content.Intent(
+            android.content.Intent.ACTION_VIEW,
+            android.net.Uri.parse(enlace)).apply {
+            setPackage("com.whatsapp")
+            addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        return try {
+            ctx.startActivity(intento)
+            "Abierto en WhatsApp Messenger con el mensaje " +
+                "escrito: toca enviar ✓"
+        } catch (e: Exception) {
+            try {
+                ctx.startActivity(android.content.Intent(
+                    android.content.Intent.ACTION_VIEW,
+                    android.net.Uri.parse(enlace)).apply {
+                    addFlags(android.content.Intent
+                        .FLAG_ACTIVITY_NEW_TASK) })
+                "Abierto el enlace de WhatsApp Messenger con " +
+                    "el mensaje escrito: toca enviar ✓"
+            } catch (e2: Exception) {
+                "No se pudo abrir WhatsApp Messenger: " +
+                    (e2.message ?: e2.javaClass.simpleName)
+            }
+        }
+    }
 
     private fun enviarTelegram(chatId: String, token: String,
                                texto: String): String {
@@ -226,8 +261,6 @@ private fun icono98(c: Canal98): ImageVector = when (c) {
     Canal98.TELEGRAM -> Icons.Filled.Send
     Canal98.CORREO -> Icons.Filled.Email
     Canal98.WHATSAPP -> Icons.Filled.Chat
-    Canal98.SMS -> Icons.Filled.Sms
-    Canal98.LLAMADA -> Icons.Filled.Call
 }
 
 /** Subapartado Avisos externos dentro de Alertas (006). */
@@ -237,9 +270,11 @@ fun PanelAvisosExternos98() {
     val alcance = rememberCoroutineScope()
     Etiqueta43("AVISOS EXTERNOS", TemaAjustesCore.naranja, 13)
     Text("TELEGRAM Y CORREO MANDAN DE VERDAD CON TUS DATOS " +
-        "GUARDADOS CIFRADOS EN EL TELÉFONO. WHATSAPP, SMS Y " +
-        "LLAMADA COBRAN POR AVISO Y QUEDAN PRÓXIMAMENTE EN " +
-        "ROJO HASTA CONTRATAR EL SERVICIO.",
+        "GUARDADOS CIFRADOS EN EL TELÉFONO. WHATSAPP " +
+        "MESSENGER, EL NORMAL Y NO BUSINESS, ABRE TU CHAT " +
+        "CON EL MENSAJE YA ESCRITO PARA ENVIARLO CON UN " +
+        "TOQUE; NO HAY VÍA OFICIAL GRATUITA AUTOMÁTICA Y " +
+        "NO SE FINGE.",
         color = Suave43, fontSize = 12.sp)
     Canal98.entries.forEach { c ->
         var activo by remember(c) {
@@ -263,8 +298,12 @@ fun PanelAvisosExternos98() {
                 Column(Modifier.weight(1f)) {
                     Text(c.titulo.uppercase(), color = Crema42,
                         fontSize = 17.sp, fontWeight = FontWeight.Bold)
-                    Text(if (c.pago) "COBRA POR AVISO · SIN CONTRATAR"
-                        else "SIN COSTO POR AVISO",
+                    Text(when {
+                            c == Canal98.WHATSAPP ->
+                                "MENSAJE PREPARADO · UN TOQUE " +
+                                    "PARA ENVIAR"
+                            c.pago -> "COBRA POR AVISO · SIN CONTRATAR"
+                            else -> "SIN COSTO POR AVISO" },
                         color = if (c.pago) Rojo43 else Verde43,
                         fontSize = 12.sp, fontWeight = FontWeight.Bold)
                 }
@@ -275,6 +314,10 @@ fun PanelAvisosExternos98() {
                 Spacer(Modifier.height(8.dp))
                 Proximamente43()
                 Text(c.motivo, color = Rojo43, fontSize = 12.sp)
+            }
+            if (c == Canal98.WHATSAPP) {
+                Spacer(Modifier.height(8.dp))
+                Text(c.motivo, color = Suave43, fontSize = 12.sp)
             }
             Chip43(if (configurar111) "OCULTAR CONFIGURACIÓN"
                 else "CONFIGURAR",
@@ -287,8 +330,11 @@ fun PanelAvisosExternos98() {
                 Spacer(Modifier.height(6.dp))
                 Campo52(extra, { extra = it }, c.pideExtra)
             }
-            Spacer(Modifier.height(6.dp))
-            Campo52(secreto, { secreto = it }, c.pideSecreto, secreto = true)
+            if (c.pideSecreto.isNotEmpty()) {
+                Spacer(Modifier.height(6.dp))
+                Campo52(secreto, { secreto = it }, c.pideSecreto,
+                    secreto = true)
+            }
             Spacer(Modifier.height(8.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Chip43("GUARDAR CIFRADO", modifier = Modifier.weight(1f)) {

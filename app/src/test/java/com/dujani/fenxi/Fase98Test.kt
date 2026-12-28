@@ -24,15 +24,13 @@ class Fase98Test {
         assertTrue(ajustes.funciones.any { it.numero == "034" })
         assertTrue(ajustes.funciones.any { it.numero == "040" })
     }
-    @Test fun canalesPagoProximamenteSinFingir() {
-        for (c in listOf(Canal98.WHATSAPP, Canal98.SMS, Canal98.LLAMADA)) {
-            assertTrue(c.pago)
-            val motivo = AvisosExternos98.motivoNoEnvia(
-                c, "+521234567890", "cuenta", "clave")
-            assertTrue(motivo!!.startsWith("PRÓXIMAMENTE"))
-        }
-        assertFalse(Canal98.TELEGRAM.pago)
-        assertFalse(Canal98.CORREO.pago)
+    @Test fun canalesSinPagoFase205() {
+        // Fase 205: SMS y llamada eliminados; WhatsApp
+        // Messenger abre el chat con el mensaje escrito.
+        assertEquals(3, Canal98.entries.size)
+        for (c in Canal98.entries) assertFalse(c.pago)
+        assertNull(AvisosExternos98.motivoNoEnvia(
+            Canal98.WHATSAPP, "+521234567890", "", ""))
     }
     @Test fun telegramYCorreoValidanDatos() {
         assertNull(AvisosExternos98.motivoNoEnvia(

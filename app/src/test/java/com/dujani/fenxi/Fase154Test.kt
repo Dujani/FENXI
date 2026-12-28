@@ -418,12 +418,14 @@ class Fase154Test {
         assertTrue(alertas.contains(
             "CIERRE PLANO AUTOMATICO"))
         assertTrue(alertas.contains("unaSolaVez"))
+        // Fase 205: apartado eliminado completo; ya no
+        // se muestra ni dispara en segundo plano.
         val segundo = leer(base +
             "alertas/SegundoPlano98.kt")
-        assertTrue(segundo.contains("ciclo154"))
+        assertFalse(segundo.contains("ciclo154"))
         val pantallas = leer(base +
             "pantallas/PantallasPrincipales.kt")
-        assertTrue(pantallas.contains(
+        assertFalse(pantallas.contains(
             "PanelAlertasPlan154(state)"))
         val auto = leer(base +
             "trading/AutoTradingUi.kt")

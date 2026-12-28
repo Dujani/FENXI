@@ -3,7 +3,10 @@ package com.dujani.fenxi.alertas
 
 import com.dujani.fenxi.ajustes.Text
 import com.dujani.fenxi.diseno.*
+import android.content.Context
 import androidx.compose.foundation.layout.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -19,9 +22,13 @@ import java.net.URL
  *  Telegram (vista publica de canales oficiales) y YouTube
  *  (RSS oficial del canal) responden sin clave, verificado.
  *  Reddit se intenta por RSS publico; si bloquea (403) se
- *  declara. X y Discord no dan acceso gratuito sin clave o
- *  bot: PRÓXIMAMENTE rojo con motivo, sin fingir. Todo aviso
- *  de red va NO VERIFICADA hasta confirmar en pagina oficial. */
+ *  declara. Fase 205: todas las redes en botones, nombre a
+ *  la izquierda y activar/configurar a la derecha. Con
+ *  acceso real sin clave: Telegram, YouTube, Reddit (si no
+ *  bloquea) y Mastodon (RSS publico de etiqueta). El resto
+ *  PRÓXIMAMENTE rojo con motivo exacto, sin fingir. Todo
+ *  aviso de red va NO VERIFICADA hasta confirmar en la
+ *  pagina oficial. */
 object Redes102 {
     data class Aviso(val red: String, val titulo: String,
         val tipo: String)
@@ -66,6 +73,57 @@ object Redes102 {
             .take(5).map { Aviso(red, it.take(220), clasificar(it)) }
             .toList()
 
+    /** Fase 205: catalogo completo de redes, en el orden
+     *  pedido; motivo no vacio = PRÓXIMAMENTE rojo. */
+    data class Red205(val nombre: String, val motivo: String)
+    val catalogo205 = listOf(
+        Red205("X", "SU API ES DE PAGO Y SIN CLAVE NO SE LEE"),
+        Red205("REDDIT", ""),
+        Red205("TELEGRAM", ""),
+        Red205("DISCORD", "EXIGE BOT Y TOKEN DEL SERVIDOR"),
+        Red205("YOUTUBE", ""),
+        Red205("FACEBOOK", "SU API EXIGE APLICACIÓN Y TOKEN " +
+            "APROBADO DE META, SIN CLAVE NO SE LEE"),
+        Red205("INSTAGRAM", "SU API EXIGE CUENTA PROFESIONAL " +
+            "Y TOKEN DE META, SIN CLAVE NO SE LEE"),
+        Red205("THREADS", "SU API EXIGE TOKEN DE META CON " +
+            "APROBACIÓN, SIN CLAVE NO SE LEE"),
+        Red205("TIKTOK", "SU API EXIGE APLICACIÓN APROBADA " +
+            "Y TOKEN, SIN CLAVE NO SE LEE"),
+        Red205("LINKEDIN", "SU API EXIGE APLICACIÓN Y TOKEN " +
+            "APROBADO, SIN CLAVE NO SE LEE"),
+        Red205("TWITCH", "SU API EXIGE CLAVE DE APLICACIÓN, " +
+            "SIN CLAVE NO SE LEE"),
+        Red205("KICK", "SIN API PÚBLICA GRATUITA SIN CLAVE " +
+            "PARA LEER AVISOS"),
+        Red205("MASTODON", ""),
+        Red205("BLUESKY", "SU BÚSQUEDA PÚBLICA PIDE SESIÓN " +
+            "AUTENTICADA, SIN CUENTA NO SE LEE"),
+        Red205("PINTEREST", "SU API EXIGE APLICACIÓN Y TOKEN " +
+            "APROBADO, SIN CLAVE NO SE LEE"),
+        Red205("SNAPCHAT", "SIN API PÚBLICA PARA LEER " +
+            "PUBLICACIONES DE TERCEROS"))
+
+    private const val PREFS205 = "redes_sociales_205"
+    fun activa205(ctx: Context, nombre: String): Boolean =
+        ctx.getSharedPreferences(PREFS205, Context.MODE_PRIVATE)
+            .getBoolean("activa-$nombre",
+                nombre == "TELEGRAM" || nombre == "YOUTUBE")
+    fun fijarActiva205(ctx: Context, nombre: String, v: Boolean) {
+        ctx.getSharedPreferences(PREFS205, Context.MODE_PRIVATE)
+            .edit().putBoolean("activa-$nombre", v).apply()
+    }
+
+    fun parseRss(xml: String, red: String): List<Aviso> =
+        Regex("<item>(.*?)</item>", RegexOption.DOT_MATCHES_ALL)
+            .findAll(xml).mapNotNull { e ->
+                Regex("<title>(.*?)</title>",
+                    RegexOption.DOT_MATCHES_ALL)
+                    .find(e.groupValues[1])?.groupValues?.get(1)
+            }.map { limpiar(it) }.filter { it.length > 10 }
+            .take(5).map { Aviso(red, it.take(220), clasificar(it)) }
+            .toList()
+
     private fun bajar(url: String): Pair<Int, String> {
         val c = URL(url).openConnection() as HttpURLConnection
         c.connectTimeout = 12000; c.readTimeout = 12000
@@ -79,101 +137,162 @@ object Redes102 {
         return codigo to cuerpo
     }
 
-    /** Busca de verdad en cada red; devuelve avisos y estado
-     *  real por red (codigo o motivo), sin inventar. */
-    fun buscar(): Pair<List<Aviso>, List<String>> {
+    /** Fase 205: busca de verdad en una red; devuelve
+     *  avisos y estado real (operativo, bloqueo o motivo
+     *  PRÓXIMAMENTE exacto), sin inventar. */
+    fun buscarRed205(nombre: String): Pair<List<Aviso>, String> {
+        val red = catalogo205.firstOrNull { it.nombre == nombre }
+            ?: return emptyList<Aviso>() to "$nombre · NO CATALOGADA"
+        if (red.motivo.isNotEmpty())
+            return emptyList<Aviso>() to
+                "$nombre · PRÓXIMAMENTE · ${red.motivo}, SIN FINGIR"
+        val (url, etiqueta, rss) = when (nombre) {
+            "TELEGRAM" -> Triple(
+                "https://t.me/s/binance_announcements",
+                "TELEGRAM · BINANCE_ANNOUNCEMENTS", false)
+            "YOUTUBE" -> Triple("https://www.youtube.com/feeds/" +
+                "videos.xml?channel_id=UCqK_GSMbpiV8spgD3ZGloSw",
+                "YOUTUBE · COIN BUREAU", false)
+            "REDDIT" -> Triple(
+                "https://www.reddit.com/r/CryptoCurrency/new/.rss",
+                "REDDIT · r/CryptoCurrency", true)
+            else -> Triple(
+                "https://mastodon.social/tags/bitcoin.rss",
+                "MASTODON · #bitcoin", true)
+        }
+        return runCatching { bajar(url) }.fold(
+            onSuccess = { (cod, cuerpo) ->
+                if (cod == 200) {
+                    val a = when (nombre) {
+                        "TELEGRAM" -> parseTelegram(cuerpo,
+                            "BINANCE_ANNOUNCEMENTS")
+                        "YOUTUBE" -> parseAtom(cuerpo, etiqueta)
+                        else -> parseRss(cuerpo, etiqueta)
+                    }
+                    a to "$nombre · OPERATIVO · ${a.size} AVISOS"
+                } else emptyList<Aviso>() to
+                    "$nombre · BLOQUEADO HTTP $cod SIN CLAVE, " +
+                    "SE DECLARA SIN FINGIR"
+            },
+            onFailure = { emptyList<Aviso>() to
+                "$nombre · SIN CONEXIÓN" })
+    }
+
+    /** Busca solo en las redes activadas; primero los de
+     *  tipo critico, luego el resto. */
+    fun buscar(activas: List<String> =
+            listOf("TELEGRAM", "YOUTUBE", "REDDIT", "MASTODON")):
+            Pair<List<Aviso>, List<String>> {
         val avisos = mutableListOf<Aviso>()
         val estados = mutableListOf<String>()
-        // Telegram: canales oficiales, vista publica sin clave.
-        listOf("binance_announcements").forEach { canal ->
-            runCatching { bajar("https://t.me/s/$canal") }
-                .onSuccess { (cod, cuerpo) ->
-                    if (cod == 200) {
-                        val a = parseTelegram(cuerpo, canal.uppercase())
-                        avisos += a
-                        estados += "TELEGRAM $canal · OPERATIVO · " +
-                            a.size + " AVISOS"
-                    } else estados += "TELEGRAM $canal · HTTP $cod"
-                }.onFailure {
-                    estados += "TELEGRAM $canal · SIN CONEXIÓN" }
+        activas.forEach { nombre ->
+            val (a, e) = buscarRed205(nombre)
+            avisos += a; estados += e
         }
-        // YouTube: RSS oficial del canal, sin clave.
-        runCatching { bajar("https://www.youtube.com/feeds/" +
-            "videos.xml?channel_id=UCqK_GSMbpiV8spgD3ZGloSw") }
-            .onSuccess { (cod, cuerpo) ->
-                if (cod == 200) {
-                    val a = parseAtom(cuerpo, "YOUTUBE · COIN BUREAU")
-                    avisos += a
-                    estados += "YOUTUBE · OPERATIVO · " + a.size +
-                        " AVISOS"
-                } else estados += "YOUTUBE · HTTP $cod"
-            }.onFailure { estados += "YOUTUBE · SIN CONEXIÓN" }
-        // Reddit: RSS publico; suele bloquear sin clave (403).
-        runCatching { bajar(
-            "https://www.reddit.com/r/CryptoCurrency/new/.rss") }
-            .onSuccess { (cod, cuerpo) ->
-                if (cod == 200) {
-                    val a = parseAtom(cuerpo, "REDDIT · r/CryptoCurrency")
-                    avisos += a
-                    estados += "REDDIT · OPERATIVO · " + a.size +
-                        " AVISOS"
-                } else estados += "REDDIT · BLOQUEADO HTTP $cod " +
-                    "SIN CLAVE, SE DECLARA SIN FINGIR"
-            }.onFailure { estados += "REDDIT · SIN CONEXIÓN" }
-        // X y Discord: sin acceso gratuito real.
-        estados += "X · PRÓXIMAMENTE · SU API ES DE PAGO Y " +
-            "SIN CLAVE NO SE LEE, SIN FINGIR"
-        estados += "DISCORD · PRÓXIMAMENTE · EXIGE BOT Y TOKEN " +
-            "DEL SERVIDOR, SIN FINGIR"
-        // Primero los de tipo critico, luego el resto.
         val orden = avisos.sortedBy {
             if (it.tipo == "AVISO DE RED") 1 else 0 }
         return orden to estados
     }
+
 }
 
 @Composable
 fun PanelRedes102() {
+    val ctx = LocalContext.current
     var buscando by remember { mutableStateOf(false) }
     var avisos by remember { mutableStateOf<List<Redes102.Aviso>>(
         emptyList()) }
-    var estados by remember { mutableStateOf<List<String>>(
-        emptyList()) }
+    var estados by remember { mutableStateOf<Map<String, String>>(
+        emptyMap()) }
     val alcance = rememberCoroutineScope()
     Etiqueta43("REDES SOCIALES · ALERTA TEMPRANA", Ambar41, 13)
-    Placa43(Modifier.fillMaxWidth()) { Column(
-        verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text("X, REDDIT, TELEGRAM, DISCORD Y YOUTUBE COMO " +
-            "AVISO TEMPRANO DE HACKEO, PAUSA, DESBLOQUEO, " +
-            "FINANCIAMIENTO Y LIQUIDACIONES. TODO AVISO DE RED " +
-            "VA NO VERIFICADA HASTA CONFIRMAR EN LA PÁGINA " +
-            "OFICIAL; SIN ACCESO REAL, PRÓXIMAMENTE EN ROJO " +
-            "CON EL MOTIVO.", color = Suave43, fontSize = 12.sp)
-        Chip43(if (buscando) "BUSCANDO EN REDES…"
-            else "BUSCAR AHORA EN REDES",
-            modifier = Modifier.fillMaxWidth()) {
-            if (!buscando) {
-                buscando = true
-                alcance.launch {
-                    val (a, e) = withContext(Dispatchers.IO) {
-                        Redes102.buscar() }
-                    avisos = a; estados = e; buscando = false
+    Text("TODAS LAS REDES EN BOTONES: NOMBRE A LA IZQUIERDA " +
+        "Y ACTIVAR O CONFIGURAR A LA DERECHA. AVISO TEMPRANO " +
+        "DE HACKEO, PAUSA, DESBLOQUEO, FINANCIAMIENTO Y " +
+        "LIQUIDACIONES, NO VERIFICADA HASTA CONFIRMAR EN LA " +
+        "PÁGINA OFICIAL; SIN ACCESO REAL, PRÓXIMAMENTE EN " +
+        "ROJO CON EL MOTIVO.", color = Suave43, fontSize = 12.sp)
+    Redes102.catalogo205.forEach { red ->
+        var activa by remember(red.nombre) { mutableStateOf(
+            Redes102.activa205(ctx, red.nombre)) }
+        var configurar by remember(red.nombre) {
+            mutableStateOf(false) }
+        Placa43(Modifier.fillMaxWidth()) { Column(
+            verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(red.nombre, color = Crema42, fontSize = 16.sp,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.weight(1f))
+                Chip43(if (configurar) "CERRAR" else "CONFIGURAR",
+                    tamanoSp = 11) { configurar = !configurar }
+                Spacer(Modifier.width(8.dp))
+                Interruptor43(activa) {
+                    activa = it
+                    Redes102.fijarActiva205(ctx, red.nombre, it)
                 }
             }
-        }
-        estados.forEach { e ->
-            Text(e, color = if (e.contains("PRÓXIMAMENTE") ||
-                e.contains("BLOQUEADO")) Rojo43 else Verde43,
+            Text(when {
+                    red.motivo.isNotEmpty() ->
+                        "PRÓXIMAMENTE · " + red.motivo
+                    activa -> "ACTIVA · BUSCA AVISOS REALES"
+                    else -> "DESACTIVADA · ACTÍVALA PARA BUSCAR" },
+                color = if (red.motivo.isNotEmpty()) Rojo43
+                    else if (activa) Verde43 else Suave43,
                 fontSize = 11.sp, fontWeight = FontWeight.Bold)
+            estados[red.nombre]?.let { e ->
+                Text(e, color = if (e.contains("PRÓXIMAMENTE") ||
+                    e.contains("BLOQUEADO")) Rojo43 else Verde43,
+                    fontSize = 11.sp, fontWeight = FontWeight.Bold)
+            }
+            if (configurar) {
+                Text(if (red.motivo.isNotEmpty())
+                        "PRÓXIMAMENTE EN ROJO: " + red.motivo +
+                            ". SIN ESE ACCESO NO SE LEE NI SE FINGE."
+                    else "SE LEE DE SU FUENTE PÚBLICA REAL SIN " +
+                        "CLAVE; TODO AVISO VA NO VERIFICADA " +
+                        "HASTA CONFIRMAR EN LA PÁGINA OFICIAL.",
+                    color = Suave43, fontSize = 12.sp)
+                Chip43("BUSCAR AHORA EN " + red.nombre,
+                    modifier = Modifier.fillMaxWidth()) {
+                    if (!buscando) {
+                        buscando = true
+                        alcance.launch {
+                            val (a, e) = withContext(
+                                Dispatchers.IO) {
+                                Redes102.buscarRed205(red.nombre) }
+                            avisos = a
+                            estados = estados + (red.nombre to e)
+                            buscando = false
+                        }
+                    }
+                }
+            }
+        } }
+    }
+    Chip43(if (buscando) "BUSCANDO EN REDES…"
+        else "BUSCAR AHORA EN REDES ACTIVAS",
+        modifier = Modifier.fillMaxWidth()) {
+        if (!buscando) {
+            buscando = true
+            val activas = Redes102.catalogo205
+                .filter { Redes102.activa205(ctx, it.nombre) }
+                .map { it.nombre }
+            alcance.launch {
+                val (a, e) = withContext(Dispatchers.IO) {
+                    Redes102.buscar(activas) }
+                avisos = a
+                estados = e.associateBy { it.substringBefore(" ·") }
+                buscando = false
+            }
         }
-        avisos.forEach { a ->
-            Text(a.tipo + " · " + a.red + " · NO VERIFICADA",
-                color = Ambar41, fontSize = 11.sp,
-                fontWeight = FontWeight.Bold)
-            Text(a.titulo, color = Crema42, fontSize = 12.sp)
-        }
-        if (estados.isNotEmpty() && avisos.isEmpty())
-            Text("SIN AVISOS DE RED EN ESTA BÚSQUEDA.",
-                color = Suave43, fontSize = 11.sp)
-    } }
+    }
+    avisos.forEach { a ->
+        Text(a.tipo + " · " + a.red + " · NO VERIFICADA",
+            color = Ambar41, fontSize = 11.sp,
+            fontWeight = FontWeight.Bold)
+        Text(a.titulo, color = Crema42, fontSize = 12.sp)
+    }
+    if (estados.isNotEmpty() && avisos.isEmpty())
+        Text("SIN AVISOS DE RED EN ESTA BÚSQUEDA.",
+            color = Suave43, fontSize = 11.sp)
 }
