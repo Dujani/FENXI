@@ -686,10 +686,25 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43) {
             { actualizar { } }, parte206 = "TICKETS")
         }
         // Estrategias: solo ESTRATEGIAS IA.
+        // Fase 210: cada estrategia en su tarjeta con
+        // boton real de estado; INACTIVA tocable activa
+        // solo Paper con confirmacion, ACTIVA tocable
+        // pausa, PAUSADA tocable reactiva; botones
+        // dentro de la tarjeta seleccionada, sin bajar
+        // toda la lista; estado persistente con
+        // AlmacenTrading.guardar en actualizar.
         if (apartado52 == 1) {
-        Etiqueta43("ESTRATEGIAS", Ambar41, 13)
+        Spacer(Modifier.height(4.dp))
+        Etiqueta43("ESTRATEGIAS IA", Ambar41, 15)
+        Text("TOCA INACTIVA PARA ACTIVAR SOLO EN PAPER · " +
+            "DINERO REAL BLOQUEADO",
+            color = Suave43, fontSize = 11.sp,
+            fontWeight = FontWeight.Bold)
         e.estrategias.forEach { s ->
+            val seleccionada210 = estrategiaSel == s.id
             Placa43(Modifier.fillMaxWidth(),
+                acento = if (seleccionada210) Verde43
+                    else Cobre41,
                 alTocar = { estrategiaSel = s.id }) { Column {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
@@ -699,42 +714,88 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43) {
                         Text("${s.mercado.name} · ${s.temporalidad} · CAPITAL " +
                             "${dinero52(s.capitalAsignado)} · RIESGO ${s.riesgoPct} %",
                             color = Suave43, fontSize = 11.sp)
+                        if (seleccionada210) Text("SELECCIONADA",
+                            color = Verde43, fontSize = 11.sp,
+                            fontWeight = FontWeight.ExtraBold)
                     }
                     Chip43(when { s.activa && !s.pausada -> "ACTIVA"
                         s.pausada -> "PAUSADA"; else -> "INACTIVA" },
-                        elegido = s.activa && !s.pausada)
+                        elegido = s.activa && !s.pausada,
+                        color = if (s.activa && !s.pausada)
+                            Verde43 else Ambar41) {
+                        estrategiaSel = s.id
+                        when {
+                            s.activa && !s.pausada -> actualizar {
+                                s.pausada = true
+                                e.registrar("ESTRATEGIA",
+                                    s.nombre + " pausada Paper") }
+                            else -> confirmacion =
+                                "Activar ${s.nombre} solo en Paper. " +
+                                "Dinero real bloqueado." to {
+                                    actualizar {
+                                        s.activa = true
+                                        s.pausada = false
+                                        e.registrar("ESTRATEGIA",
+                                            s.nombre +
+                                            " activa Paper") } }
+                        }
+                    }
+                }
+                if (seleccionada210) {
+                    Spacer(Modifier.height(8.dp))
+                    Botones52(listOf(
+                        "CREAR ESTRATEGIA" to { actualizar {
+                            val id = "custom-" +
+                                System.currentTimeMillis()
+                            e.estrategias.add(Estrategia52(id,
+                                "Personalizada " +
+                                (e.estrategias.size + 1),
+                                "Creada por ti; inactiva " +
+                                "hasta autorizarla"))
+                            estrategiaSel = id } },
+                        "DUPLICAR" to { actualizar {
+                            val id = "copia-" +
+                                System.currentTimeMillis()
+                            e.estrategias.add(s.copy(id = id,
+                                nombre = s.nombre + " copia",
+                                activa = false, pausada = false))
+                            estrategiaSel = id } },
+                        (if (s.activa && !s.pausada)
+                            "PAUSAR ESTRATEGIA"
+                            else "ACTIVAR") to {
+                            if (s.activa && !s.pausada)
+                                actualizar { s.pausada = true }
+                            else confirmacion =
+                                "Activar ${s.nombre} solo " +
+                                "en Paper." to {
+                                    actualizar {
+                                        s.activa = true
+                                        s.pausada = false
+                                        e.registrar("ESTRATEGIA",
+                                            s.nombre +
+                                            " activa Paper") } } },
+                        "DETENER ESTRATEGIA" to { actualizar {
+                            s.activa = false; s.pausada = false
+                            e.registrar("ESTRATEGIA",
+                                s.nombre + " detenida") } },
+                        "ELIMINAR" to { confirmacion =
+                            "Eliminar ${s.nombre}." to {
+                                actualizar {
+                                    e.estrategias.remove(s)
+                                    estrategiaSel =
+                                        e.estrategias
+                                            .firstOrNull()?.id
+                                            ?: "" } } },
+                        "PROBAR / BACKTEST" to {
+                            backtest = Motor52.backtest(serie,
+                                e.capitalVirtual, s.riesgoPct)
+                            actualizar { s.ejecuciones++
+                                e.registrar("BACKTEST",
+                                    s.nombre) } }
+                    ))
                 }
             } }
         }
-        val estrategia = e.estrategias.firstOrNull { it.id == estrategiaSel }
-        if (estrategia != null) Botones52(listOf(
-            "CREAR ESTRATEGIA" to { actualizar {
-                val id = "custom-${System.currentTimeMillis()}"
-                e.estrategias.add(Estrategia52(id, "Personalizada ${e.estrategias.size + 1}",
-                    "Creada por ti; inactiva hasta autorizarla"))
-                estrategiaSel = id } },
-            "DUPLICAR" to { actualizar {
-                val id = "copia-${System.currentTimeMillis()}"
-                e.estrategias.add(estrategia.copy(id = id,
-                    nombre = estrategia.nombre + " copia", activa = false))
-                estrategiaSel = id } },
-            "ACTIVAR" to { confirmacion =
-                "Activar ${estrategia.nombre} solo en Paper." to {
-                    actualizar { estrategia.activa = true; estrategia.pausada = false
-                        e.registrar("ESTRATEGIA", estrategia.nombre + " activa Paper") } } },
-            "PAUSAR ESTRATEGIA" to { actualizar { estrategia.pausada = true } },
-            "DETENER ESTRATEGIA" to { actualizar {
-                estrategia.activa = false; estrategia.pausada = false } },
-            "ELIMINAR" to { confirmacion =
-                "Eliminar ${estrategia.nombre}." to { actualizar {
-                    e.estrategias.remove(estrategia)
-                    estrategiaSel = e.estrategias.firstOrNull()?.id ?: "" } } },
-            "PROBAR / BACKTEST" to {
-                backtest = Motor52.backtest(serie, e.capitalVirtual,
-                    estrategia.riesgoPct)
-                actualizar { estrategia.ejecuciones++
-                    e.registrar("BACKTEST", estrategia.nombre) } }
-        ))
         backtest?.let { b ->
             Placa43(Modifier.fillMaxWidth()) { Column {
                 Text("BACKTESTING · SERIE REAL CARGADA", color = Crema42,
