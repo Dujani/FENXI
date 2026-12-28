@@ -15,7 +15,7 @@ class Fase168Test {
             "analisis/MaquinaTiempo149.kt").readText()
         assertTrue(m.contains("botones"))
         assertTrue(m.contains("textoConfirmacion204"))
-        assertTrue(m.contains("textoDireccion204"))
+        assertTrue(m.contains("textoDireccion207"))
     }
 
     @Test fun version168() {

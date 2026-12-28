@@ -549,6 +549,22 @@ object MaquinaTiempo149 {
     fun ultimoResultado173(simbolo: String):
         Resultado149? = ultimo149[simbolo.uppercase()]
 
+    // Fase 207: ultima decision con todo por simbolo,
+    // misma fuente unica para el resumen de Auto
+    // Trading y el Detalle de Activo.
+    private val ultimaDecision207 =
+        ConcurrentHashMap<String,
+            Anacronia203.Resultado203>()
+
+    fun guardarDecision207(simbolo: String,
+        r: Anacronia203.Resultado203) {
+        ultimaDecision207[simbolo.uppercase()] = r
+    }
+
+    fun ultimaDecision207(simbolo: String):
+        Anacronia203.Resultado203? =
+        ultimaDecision207[simbolo.uppercase()]
+
     fun ultimoTexto149(simbolo: String): String =
         ultimo149[simbolo.uppercase()]?.linea149()
             ?: ("MÁQUINA DEL TIEMPO · PRÓXIMAMENTE · SIN " +
@@ -1131,6 +1147,8 @@ fun PanelMaquinaTiempo149(state: UiState, def: AssetDef,
             ?.puntuacion ?: complemento203?.consenso
         val decision203 = Anacronia203.decidir203(
             grupos203, tendencia203)
+        MaquinaTiempo149.guardarDecision207(
+            def.simbolo, decision203)
         val alcista203 = when (decision203.direccion) {
             Anacronia203.Direccion203.LARGO -> true
             Anacronia203.Direccion203.CORTO -> false
@@ -1161,17 +1179,17 @@ fun PanelMaquinaTiempo149(state: UiState, def: AssetDef,
                 .pctConDenominador(r.pctObjetivo,
                     r.disparos),
             Verde43)
-        // Fase 204: NEUTRO en letras blancas entre
-        // GANADORA y PERDEDORA, porcentaje de las
-        // activadas que no llegaron ni a ganadora ni
-        // a perdedora, con su denominador.
+        // Fase 207: NEUTRO con su porcentaje en
+        // amarillo por ser el apartado neutro entre
+        // GANADORA verde y PERDEDORA roja; la palabra
+        // NEUTRO queda blanca y el calculo intacto.
         fila159("NEUTRO",
             com.dujani.fenxi.graficas.LibroCompatibleGrafica
                 .pctConDenominador(
                     Anacronia204.pctNeutro204(
                         r.pctObjetivo, r.pctStop),
                     r.disparos),
-            Crema42)
+            Ambar41)
         fila159("PERDEDORA",
             com.dujani.fenxi.graficas.LibroCompatibleGrafica
                 .pctConDenominador(r.pctStop,
@@ -1242,19 +1260,20 @@ fun PanelMaquinaTiempo149(state: UiState, def: AssetDef,
                     Rojo43
                 Anacronia203.Direccion203.NO_ENTRAR ->
                     Ambar41 })
-        // Fase 204: direccion solo la operacion,
-        // COMPRAR/LARGO verde, VENDER/CORTO rojo o
-        // NO ENTRAR rojo, fuera el texto largo.
+        // Fase 207: DIRECCION dice la direccion
+        // predominante de todo el analisis aunque
+        // TRADING diga NO ENTRAR por confirmacion o
+        // consenso debil; solo sin predominante o
+        // sin dato dice PROXIMAMENTE rojo con motivo.
         fila159("DIRECCIÓN:",
-            Anacronia204.textoDireccion204(
-                decision203.direccion),
-            when (decision203.direccion) {
+            Anacronia207.textoDireccion207(decision203),
+            when (Anacronia207
+                .predominante207(decision203)) {
                 Anacronia203.Direccion203.LARGO ->
                     Verde43
                 Anacronia203.Direccion203.CORTO ->
                     Rojo43
-                Anacronia203.Direccion203.NO_ENTRAR ->
-                    Rojo43 })
+                else -> Rojo43 })
         if (planGuardado152 != null) Text(
             PlanSalida152.difiereDeSenal152(
                 planGuardado152, senal),

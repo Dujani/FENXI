@@ -973,12 +973,30 @@ fun PanelTicket150(state: UiState, def: AssetDef,
                     if (confirmado206) Verde43
                         else Rojo43,
                     Modifier.weight(1f))
+                // Fase 207: misma direccion
+                // predominante que el Detalle, desde
+                // la decision con todo guardada; sin
+                // decision todavia, la del plan.
+                val decision207 = MaquinaTiempo149
+                    .ultimaDecision207(def.simbolo)
                 Dato43("DIRECCIÓN",
-                    if (anac206.alcista)
-                        "COMPRAR/LARGO"
-                    else "VENDER/CORTO",
-                    if (anac206.alcista) Verde43
-                        else Rojo43,
+                    decision207?.let {
+                        Anacronia207
+                            .textoDireccion207(it) }
+                        ?: if (anac206.alcista)
+                            "COMPRAR/LARGO"
+                        else "VENDER/CORTO",
+                    when (decision207?.let {
+                        Anacronia207
+                            .predominante207(it) }) {
+                        Anacronia203.Direccion203
+                            .LARGO -> Verde43
+                        Anacronia203.Direccion203
+                            .CORTO -> Rojo43
+                        else -> if (decision207 != null)
+                            Rojo43
+                        else if (anac206.alcista)
+                            Verde43 else Rojo43 },
                     Modifier.weight(1f))
             }
             Text("CONFIRMACIÓN DE ENTRADA: " +

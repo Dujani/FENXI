@@ -72,7 +72,7 @@ class Fase204Test {
         assertTrue(mt.contains("textoTrading204"))
         assertTrue(mt.contains("textoFalta204"))
         assertTrue(mt.contains("textoConfirmacion204"))
-        assertTrue(mt.contains("textoDireccion204"))
+        assertTrue(mt.contains("textoDireccion207"))
         assertFalse(mt.contains("CUANDO LA VELA LLEGUE"))
         assertFalse(mt.contains("SIN VENTAJA CLARA"))
     }
@@ -88,8 +88,8 @@ class Fase204Test {
     }
 
     @Test fun version204() {
-        assertEquals(207, VersionActual.CODIGO)
-        assertEquals("1.11.0-fase206",
+        assertEquals(208, VersionActual.CODIGO)
+        assertEquals("1.11.1-fase207",
             VersionActual.NOMBRE)
         val gradle = fuente("build.gradle.kts")
         assertTrue(gradle.contains(
