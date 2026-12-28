@@ -11,9 +11,10 @@ class Fase165Test {
             "analisis/MaquinaTiempo149.kt").readText()
         assertTrue(m.contains("sin contorno exterior"))
         assertTrue(m.contains("CONFIRMACIÓN DE ENTRADA"))
-        assertTrue(m.contains("\"NO ENTRAR\""))
-        assertTrue(m.contains("\"COMPRAR\""))
-        assertTrue(m.contains("\"VENDER\""))
+        // Fase 204: fila TRADING, solo ENTRAR o
+        // NO ENTRAR a la derecha.
+        assertTrue(m.contains("\"TRADING\""))
+        assertTrue(m.contains("textoTrading204"))
     }
 
     @Test fun version165() {

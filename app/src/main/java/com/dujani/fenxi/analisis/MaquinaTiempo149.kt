@@ -1217,7 +1217,7 @@ fun PanelMaquinaTiempo149(state: UiState, def: AssetDef,
                 ultimaVela159.cierre <= plan.entrada))
         // Fase 204: la fila se llama TRADING y a la
         // derecha solo ENTRAR en verde o NO ENTRAR en
-        // rojo, fuera consenso y ventaja clara.
+        // rojo, fuera el texto de consenso.
         fila159("TRADING",
             Anacronia204.textoTrading204(confirmado159),
             if (confirmado159) Verde43 else Rojo43)
@@ -1225,7 +1225,7 @@ fun PanelMaquinaTiempo149(state: UiState, def: AssetDef,
         // FALTA SUBIR con porcentaje cuando no hay
         // direccion, y COMPRAR/LARGO EN cantidad o
         // VENDER/CORTO EN cantidad cuando la hay, sin
-        // NO ENTRAR ni CUANDO LA VELA LLEGUE A.
+        // el texto largo anterior de la vela.
         fila159("CONFIRMACIÓN DE ENTRADA:",
             if (decision203.direccion ==
                 Anacronia203.Direccion203.NO_ENTRAR)

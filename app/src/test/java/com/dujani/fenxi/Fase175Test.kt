@@ -24,7 +24,7 @@ class Fase175Test {
         assertTrue(maq.contains("CERRAR OPERACIÓN:"))
         assertTrue(maq.contains(
             "CONFIRMACIÓN DE ENTRADA:"))
-        assertTrue(maq.contains("\"NO ENTRAR\""))
+        assertTrue(maq.contains("\"TRADING\""))
         assertTrue(maq.contains("softWrap = true"))
     }
 

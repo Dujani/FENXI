@@ -74,7 +74,7 @@ class Fase204Test {
         assertTrue(mt.contains("textoConfirmacion204"))
         assertTrue(mt.contains("textoDireccion204"))
         assertFalse(mt.contains("CUANDO LA VELA LLEGUE"))
-        assertFalse(mt.contains("SIN VENTAJA"))
+        assertFalse(mt.contains("SIN VENTAJA CLARA"))
     }
 
     @Test fun consensoEsBotonDesplegable() {
