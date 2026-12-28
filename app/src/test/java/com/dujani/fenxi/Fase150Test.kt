@@ -317,7 +317,7 @@ class Fase150Test {
         val nucleo = leer("trading/TamanoTicket150.kt")
         assertTrue(nucleo.contains(
             "Jakeschincariol/day-trader-skill"))
-        assertTrue(nucleo.contains("PanelMaquinaTiempo149"))
+        assertTrue(nucleo.contains("ultimoResultado173"))
         assertTrue(nucleo.contains("Complemento128"))
         assertTrue(nucleo.contains("senalIA39"))
         assertTrue(nucleo.contains("ultimoTexto149"))
