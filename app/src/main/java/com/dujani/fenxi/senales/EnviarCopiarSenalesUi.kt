@@ -1016,12 +1016,14 @@ fun TarjetaSenal70(s: Senal70, precio: Double?,
 @Composable
 fun MenuApartadosAutoTrading70(seleccionado: Int, alElegir: (Int) -> Unit) {
     Etiqueta43("APARTADOS DE AUTO TRADING", Ambar41, 13)
-    Motor70.apartadosAutoTrading.chunked(3).forEach { fila ->
+    // Fase 206: dos por fila para que ningun nombre
+    // de apartado se corte.
+    Motor70.apartadosAutoTrading.chunked(2).forEach { fila ->
         Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
             fila.forEach { nombre ->
                 val idx = Motor70.apartadosAutoTrading.indexOf(nombre)
                 Chip43(nombre, elegido = seleccionado == idx,
-                    modifier = Modifier.weight(1f), tamanoSp = 11) {
+                    modifier = Modifier.weight(1f), tamanoSp = 12) {
                     alElegir(idx) }
             }
         }

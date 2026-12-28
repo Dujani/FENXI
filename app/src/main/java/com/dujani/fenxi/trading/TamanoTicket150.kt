@@ -751,7 +751,13 @@ data class TicketGuardado150(
 fun PanelTicket150(state: UiState, def: AssetDef,
     e: EstadoTrading52, datos: TamanoTicket150.Datos150,
     resultado: TamanoTicket150.Resultado150,
-    alGuardar: () -> Unit) {
+    alGuardar: () -> Unit,
+    // Fase 206: el panel se reparte por apartado de
+    // Auto Trading sin duplicar calculos: TICKET en
+    // Ejecucion, LIMITES en Riesgo, EXPLICACION en
+    // Estrategias IA y TICKETS en Historial.
+    parte206: String = "TODO",
+    alAbrirDetalle206: () -> Unit = {}) {
     var motivoAbierto by remember(def.id) {
         mutableStateOf(false) }
     var perdidaTexto by remember(def.id) {
@@ -858,6 +864,7 @@ fun PanelTicket150(state: UiState, def: AssetDef,
         it.assetId == def.id &&
             System.currentTimeMillis() - it.generadoEn <
                 2L * 3600_000 }
+    if (parte206 == "TODO" || parte206 == "TICKET")
     Placa43(Modifier.fillMaxWidth(),
         acento = if (resultado.pasa) Verde43
             else Rojo43) { Column(
@@ -933,6 +940,71 @@ fun PanelTicket150(state: UiState, def: AssetDef,
                     FontWeight.ExtraBold
                     else FontWeight.Normal)
         }
+
+        // Fase 206: ANACRONIA completa fuera de Auto
+        // Trading; solo resumen TRADING, DIRECCION y
+        // CONFIRMACION con la misma fuente unica, y
+        // toque a Detalle de Activo para verla completa.
+        val anac206 = MaquinaTiempo149
+            .ultimoResultado173(def.simbolo)
+        Text("ANACRONÍA · RESUMEN", color = Ambar41,
+            fontSize = 15.sp,
+            fontWeight = FontWeight.ExtraBold)
+        if (anac206 == null) {
+            Text("PRÓXIMAMENTE · SIN RESULTADO " +
+                "CALCULADO TODAVÍA PARA " + def.simbolo +
+                "; ABRE DETALLE DE ACTIVO PARA " +
+                "CALCULARLO CON VELAS REALES",
+                color = Rojo43, fontSize = 12.sp,
+                fontWeight = FontWeight.Bold)
+        } else {
+            val precio206 = q?.precio
+            val confirmado206 = precio206 != null &&
+                precio206 <= anac206.entrada
+            val falta206 = if (precio206 != null &&
+                precio206 > 0)
+                (anac206.entrada - precio206) /
+                    precio206 * 100.0 else null
+            Row(horizontalArrangement =
+                Arrangement.spacedBy(9.dp)) {
+                Dato43("TRADING",
+                    Anacronia204.textoTrading204(
+                        confirmado206),
+                    if (confirmado206) Verde43
+                        else Rojo43,
+                    Modifier.weight(1f))
+                Dato43("DIRECCIÓN",
+                    if (anac206.alcista)
+                        "COMPRAR/LARGO"
+                    else "VENDER/CORTO",
+                    if (anac206.alcista) Verde43
+                        else Rojo43,
+                    Modifier.weight(1f))
+            }
+            Text("CONFIRMACIÓN DE ENTRADA: " +
+                if (confirmado206)
+                    Anacronia204
+                        .textoConfirmacion204(
+                            anac206.alcista,
+                            TamanoTicket150.usd150(
+                                anac206.entrada))
+                else falta206?.let {
+                    Anacronia204.textoFalta204(it) }
+                    ?: "SIN PRECIO REAL TODAVÍA",
+                color = if (confirmado206)
+                    if (anac206.alcista) Verde43
+                    else Rojo43 else Ambar41,
+                fontSize = 13.sp,
+                fontWeight = FontWeight.ExtraBold)
+        }
+        Chip43("VER ANACRONÍA COMPLETA EN DETALLE",
+            modifier = Modifier.fillMaxWidth()) {
+            alAbrirDetalle206() }
+    } }
+    if (parte206 == "TODO" || parte206 == "LIMITES")
+    Placa43(Modifier.fillMaxWidth()) { Column(
+        verticalArrangement =
+            Arrangement.spacedBy(6.dp)) {
         // Limites editables por Dujani dentro de la app,
         // con valores por defecto declarados; el
         // presupuesto y la perdida maxima reusan capital
@@ -1033,6 +1105,11 @@ fun PanelTicket150(state: UiState, def: AssetDef,
             minimoTexto = ""
             alGuardar()
         }
+    } }
+    if (parte206 == "TODO" || parte206 == "EXPLICACION")
+    Placa43(Modifier.fillMaxWidth()) { Column(
+        verticalArrangement =
+            Arrangement.spacedBy(6.dp)) {
         // Explicacion con senal, maquina del tiempo ya
         // calculada, IA y todos los algoritmos; solo
         // explica, nunca altera tamano ni PASA/BLOQUEA.
@@ -1059,12 +1136,15 @@ fun PanelTicket150(state: UiState, def: AssetDef,
                         Rojo43
                     else -> Suave43 },
                     fontSize = 12.sp) }
-        // Maquina del tiempo completa ya implementada
-        // (probabilidades ya calculadas contra sesiones
-        // reales, sin recalcular otra cosa aqui) con el
-        // mismo complemento conjunto.
-        PanelMaquinaTiempo149(state, def,
-            complemento = complemento)
+        // Fase 206: la ANACRONIA completa ya no se
+        // repite aqui; vive en Detalle de Activo y en
+        // Auto Trading solo queda su resumen en el
+        // ticket de Ejecucion.
+    } }
+    if (parte206 == "TODO" || parte206 == "TICKETS")
+    Placa43(Modifier.fillMaxWidth()) { Column(
+        verticalArrangement =
+            Arrangement.spacedBy(6.dp)) {
         // Registro paper existente: tickets con el si
         // expreso guardado por cada orden confirmada.
         Text("TICKETS CON TU SÍ EXPRESO GUARDADO (" +

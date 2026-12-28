@@ -71,6 +71,12 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43) {
     var ladoTicket150 by remember {
         mutableStateOf(Lado52.LONG) }
     var verSimbolos88 by remember { mutableStateOf(false) }
+    // Fase 206: desplegables de Auto Trading unificado.
+    var verExplicacion206 by remember { mutableStateOf(false) }
+    var verRiesgo206 by remember { mutableStateOf(false) }
+    var verAvanzadas206 by remember { mutableStateOf(false) }
+    var verDineroReal206 by remember { mutableStateOf(false) }
+    var buscarSimbolo206 by remember { mutableStateOf("") }
 
     fun actualizar(bloque: () -> Unit) {
         bloque(); AlmacenTrading.guardar(ctx, e); tick++
@@ -257,11 +263,12 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43) {
     Cuerpo43 {
         key(tick) {
         MenuApartadosAutoTrading70(apartado52) { apartado52 = it }
-        if (apartado52 != 0) Text(
-            "APARTADO " + Motor70.apartadosAutoTrading[apartado52] +
-            " DENTRO DEL PANEL GENERAL DE AUTO TRADING",
-            color = Ambar41, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-        // Resumen
+        // Fase 206: cada apartado abre solo lo suyo.
+        if (apartado52 != 0) Etiqueta43(
+            Motor70.apartadosAutoTrading[apartado52],
+            Ambar41, 15)
+        // Resumen: solo PANEL GENERAL (fase 206).
+        if (apartado52 == 0)
         Placa43(Modifier.fillMaxWidth()) { Column {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Filled.SmartToy, null, tint = Ambar41,
@@ -293,9 +300,6 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43) {
                     Modifier.weight(1f))
                 Dato52("COMISIONES", dinero52(e.comisiones), Modifier.weight(1f))
             }
-            Text("Datos reales: N/D sin backend conectado. Lo simulado se " +
-                "etiqueta PAPER y nunca se presenta como ejecución real.",
-                color = Suave43, fontSize = 12.sp)
         } }
         mensaje?.let { Text(it.uppercase(), color = Ambar41,
             fontWeight = FontWeight.Bold, fontSize = 13.sp) }
@@ -306,9 +310,10 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43) {
         // sin votar en el consenso.
         // Fase 187: solo disciplina queda en Auto
         // Trading; lo demas complementa su seccion.
-        Disciplina187(state, e)
+        if (apartado52 == 4) Disciplina187(state, e)
 
-        // Controles principales
+        // Controles principales: solo PANEL GENERAL.
+        if (apartado52 == 0) {
         Etiqueta43("CONTROL PRINCIPAL", Ambar41, 13)
         Botones52(listOf(
             "INICIAR TRADING" to { actualizar {
@@ -320,14 +325,7 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43) {
             "REANUDAR" to { actualizar { e.corriendo = true; e.pausado = false
                 e.killSwitch = false; e.registrar("REANUDAR", "Paper") } },
             "DETENER" to { actualizar { e.corriendo = false; e.pausado = true
-                e.registrar("DETENER", "Sin nuevas operaciones") } },
-            "MODO MANUAL" to { actualizar { e.modo = Modo52.MANUAL } },
-            "SEMIAUTOMÁTICO" to { actualizar { e.modo = Modo52.SEMIAUTOMATICO } },
-            "AUTOMÁTICO" to { actualizar { e.modo = Modo52.AUTOMATICO
-                e.registrar("MODO", "Automático solo Paper en esta fase") }
-                mensaje = "Automático Paper: el riesgo puede rechazar todo" },
-            "PAPER TRADING" to { actualizar { e.paperActivo = true }
-                mensaje = "Paper activo con precios reales" }
+                e.registrar("DETENER", "Sin nuevas operaciones") } }
         ))
         Placa43(Modifier.fillMaxWidth(), acento = Rojo43) { Column {
             Text("KILL SWITCH · DETENER TODO", color = Rojo43, fontSize = 18.sp,
@@ -348,7 +346,7 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43) {
             }
         } }
 
-        // Mercados y señal
+        // Mercados y señal: sigue en PANEL GENERAL.
         Etiqueta43("MERCADO Y SEÑAL IA", Ambar41, 13)
         Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
             Mercado52.entries.forEach { m ->
@@ -360,15 +358,27 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43) {
         // Fase 88: fuera botones BTC/ETH/XRP/XLM/HBAR; la
         // funcion de elegir simbolo queda en un solo boton
         // con todos los simbolos disponibles.
-        Chip43("SÍMBOLO: " + e.simbolo + "  ▾", elegido = true,
+        // Fase 206: buscador de simbolo, no lista fija.
+        Chip43("BUSCAR SÍMBOLO: " + e.simbolo + "  ▾",
+            elegido = true,
             modifier = Modifier.fillMaxWidth()) {
             verSimbolos88 = true }
         if (verSimbolos88) androidx.compose.ui.window.Dialog(
             onDismissRequest = { verSimbolos88 = false }) {
             Placa43(Modifier.fillMaxWidth()) { Column {
-                Etiqueta43("ELEGIR SÍMBOLO", Ambar41, 13)
+                Etiqueta43("BUSCAR SÍMBOLO", Ambar41, 13)
                 Spacer(Modifier.height(8.dp))
-                ACTIVOS.map { it.simbolo }.distinct()
+                Campo52(buscarSimbolo206,
+                    { buscarSimbolo206 = it },
+                    "ESCRIBE SÍMBOLO O NOMBRE")
+                Spacer(Modifier.height(8.dp))
+                ACTIVOS.filter { def ->
+                    buscarSimbolo206.isBlank() ||
+                    def.simbolo.contains(
+                        buscarSimbolo206, true) ||
+                    def.nombre.contains(
+                        buscarSimbolo206, true) }
+                    .map { it.simbolo }.distinct()
                     .chunked(3).forEach { fila ->
                     Row(horizontalArrangement =
                         Arrangement.spacedBy(7.dp)) {
@@ -427,7 +437,9 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43) {
             ))
         } }
 
-        // Exchanges
+        }
+        // Exchanges: solo CONEXIONES DE EXCHANGES.
+        if (apartado52 == 5) {
         Etiqueta43("EXCHANGES CONECTADOS", Ambar41, 13)
         Exchange52.entries.forEach { ex ->
             Placa43(Modifier.fillMaxWidth(),
@@ -504,7 +516,9 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43) {
             ))
         } }
 
-        // Operaciones Paper
+        }
+        // Operaciones Paper: solo EJECUCIÓN AUTOMÁTICA.
+        if (apartado52 == 2) {
         Etiqueta43("OPERACIONES PAPER", Ambar41, 13)
         Placa43(Modifier.fillMaxWidth()) { Column {
             Campo52(monto, { monto = it },
@@ -518,7 +532,29 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43) {
                 Box(Modifier.weight(1f)) { Campo52(takeTexto,
                     { takeTexto = it }, "TAKE-PROFIT") }
             }
-            TipoOrden52.entries.chunked(4).forEach { fila ->
+            // Fase 206: ordenes basicas visibles y
+            // avanzadas en desplegable.
+            listOf(TipoOrden52.MARKET, TipoOrden52.LIMIT,
+                TipoOrden52.STOP_LOSS,
+                TipoOrden52.TAKE_PROFIT).chunked(4)
+                .forEach { fila ->
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    fila.forEach { t ->
+                        Chip43(t.name.replace("_", " "), elegido = tipoOrden == t,
+                            modifier = Modifier.weight(1f)) { tipoOrden = t }
+                    }
+                }
+            }
+            Chip43(if (verAvanzadas206)
+                "ÓRDENES AVANZADAS · TOCA PARA CERRAR"
+                else "ÓRDENES AVANZADAS · TOCA PARA ABRIR",
+                modifier = Modifier.fillMaxWidth()) {
+                verAvanzadas206 = !verAvanzadas206 }
+            if (verAvanzadas206)
+            listOf(TipoOrden52.STOP_LIMIT,
+                TipoOrden52.TRAILING_STOP,
+                TipoOrden52.OCO).chunked(3)
+                .forEach { fila ->
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     fila.forEach { t ->
                         Chip43(t.name.replace("_", " "), elegido = tipoOrden == t,
@@ -540,26 +576,27 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43) {
             }
             PanelTicket150(state, defActual, e,
                 datosTicket150(ladoTicket150),
-                resultadoTicket150(ladoTicket150)) {
-                actualizar { } }
-            // Fase 154: reglas de riesgo que faltan,
-            // con PASA/BLOQUEA por regla y complemento
-            // IA/algoritmos que solo explica.
-            PanelRiesgo154(state, defActual, e,
-                datosTicket150(ladoTicket150)) {
-                actualizar { } }
+                resultadoTicket150(ladoTicket150),
+                { actualizar { } },
+                parte206 = "TICKET",
+                alAbrirDetalle206 = {
+                    nav.abrirActivo(defActual) })
+            // Fase 206: un solo camino segun el lado
+            // elegido en TICKET LONG/SHORT.
             Botones52(listOf(
-                "COMPRAR / LONG" to { ordenar(Lado52.LONG) },
-                "VENDER / SHORT" to {
+                (if (ladoTicket150 == Lado52.LONG)
+                    "ABRIR COMPRAR / LARGO"
+                    else "ABRIR VENDER / CORTO") to {
                     val abierta = e.posiciones.firstOrNull { it.simbolo == e.simbolo }
-                    if (e.mercado == Mercado52.SPOT && abierta != null &&
+                    if (ladoTicket150 == Lado52.SHORT &&
+                        e.mercado == Mercado52.SPOT &&
+                        abierta != null &&
                         precioActual != null) {
                         confirmacion = "Cerrar Paper ${abierta.simbolo}." to {
                             actualizar { Motor52.cerrarPosicion(e, abierta.id,
                                 precioActual) } }
-                    } else ordenar(Lado52.SHORT)
+                    } else ordenar(ladoTicket150)
                 },
-                "ABRIR POSICIÓN" to { ordenar(Lado52.LONG) },
                 "CERRAR POSICIÓN" to {
                     val p = e.posiciones.firstOrNull()
                     if (p == null || precios()[p.simbolo] == null)
@@ -617,6 +654,8 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43) {
                 ))
             } }
         }
+        }
+        if (apartado52 == 7) {
         Etiqueta43("ÓRDENES E HISTORIAL", Ambar41, 13)
         if (e.ordenes.isEmpty()) SinDato43("SIN ÓRDENES TODAVÍA")
         e.ordenes.take(20).forEach { o ->
@@ -636,7 +675,13 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43) {
             } }
         }
 
-        // Estrategias
+        PanelTicket150(state, defActual, e,
+            datosTicket150(ladoTicket150),
+            resultadoTicket150(ladoTicket150),
+            { actualizar { } }, parte206 = "TICKETS")
+        }
+        // Estrategias: solo ESTRATEGIAS IA.
+        if (apartado52 == 1) {
         Etiqueta43("ESTRATEGIAS", Ambar41, 13)
         e.estrategias.forEach { s ->
             Placa43(Modifier.fillMaxWidth(),
@@ -683,9 +728,7 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43) {
                 backtest = Motor52.backtest(serie, e.capitalVirtual,
                     estrategia.riesgoPct)
                 actualizar { estrategia.ejecuciones++
-                    e.registrar("BACKTEST", estrategia.nombre) } },
-            "EDITAR CAPITAL +100" to { actualizar {
-                estrategia.capitalAsignado += 100 } }
+                    e.registrar("BACKTEST", estrategia.nombre) } }
         ))
         backtest?.let { b ->
             Placa43(Modifier.fillMaxWidth()) { Column {
@@ -705,7 +748,24 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43) {
             } }
         }
 
-        // Capital, riesgo y apalancamiento
+        // Fase 206: por que este plan y complemento IA
+        // unificados en un desplegable de Estrategias.
+        Chip43(if (verExplicacion206)
+            "POR QUÉ ESTE PLAN Y COMPLEMENTO IA · CERRAR"
+            else
+            "POR QUÉ ESTE PLAN Y COMPLEMENTO IA · ABRIR",
+            modifier = Modifier.fillMaxWidth()) {
+            verExplicacion206 = !verExplicacion206 }
+        if (verExplicacion206)
+            PanelTicket150(state, defActual, e,
+                datosTicket150(ladoTicket150),
+                resultadoTicket150(ladoTicket150),
+                { actualizar { } },
+                parte206 = "EXPLICACION")
+        }
+        // Capital, riesgo y apalancamiento: solo
+        // ADMINISTRADOR DE RIESGO, una sola fuente.
+        if (apartado52 == 4) {
         Etiqueta43("CAPITAL, RIESGO Y APALANCAMIENTO", Ambar41, 13)
         Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
             listOf("CONSERVADOR", "MODERADO", "AGRESIVO", "PERSONALIZADO")
@@ -730,8 +790,10 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43) {
                             e.comisiones = 0.0; e.perdidaHoy = 0.0
                             e.disponible = e.capitalVirtual
                             e.registrar("PAPER", "Reiniciado") } } },
-                "RESTAURAR RIESGO" to { actualizar {
-                    Motor52.aplicarPerfil(e, "CONSERVADOR") } }
+                "RESTAURAR RIESGO" to { confirmacion =
+                    "Restaurar riesgo al perfil " +
+                    "CONSERVADOR." to { actualizar {
+                    Motor52.aplicarPerfil(e, "CONSERVADOR") } } }
             ))
             TextoSlider52("RIESGO POR OPERACIÓN", e.riesgo.riesgoOperacionPct,
                 0.1f..5f, "%") { v -> actualizar {
@@ -767,8 +829,24 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43) {
                 color = Ambar41, fontWeight = FontWeight.Bold, fontSize = 12.sp)
         } }
 
-        // Estadísticas y real bloqueado
-        Etiqueta43("ESTADÍSTICAS Y DINERO REAL", Ambar41, 13)
+        PanelTicket150(state, defActual, e,
+            datosTicket150(ladoTicket150),
+            resultadoTicket150(ladoTicket150),
+            { actualizar { } }, parte206 = "LIMITES")
+        Chip43(if (verRiesgo206)
+            "REGLAS DE RIESGO Y VENTANA · CERRAR"
+            else "REGLAS DE RIESGO Y VENTANA · ABRIR",
+            modifier = Modifier.fillMaxWidth()) {
+            verRiesgo206 = !verRiesgo206 }
+        if (verRiesgo206)
+            PanelRiesgo154(state, defActual, e,
+                datosTicket150(ladoTicket150)) {
+                actualizar { } }
+        }
+        // Estadísticas: solo ESTADÍSTICAS Y
+        // RENDIMIENTO, sin dinero real mezclado.
+        if (apartado52 == 6) {
+        Etiqueta43("ESTADÍSTICAS Y RENDIMIENTO", Ambar41, 13)
         val ganadas = e.resultados.count { it > 0 }
         Placa43(Modifier.fillMaxWidth()) { Column {
             Text("CERRADAS ${e.resultados.size} · WIN RATE " +
@@ -780,6 +858,35 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43) {
                 if (e.capitalVirtual > 0)
                     "${"%.2f".format(e.realizado / e.capitalVirtual * 100)} %"
                 else "N/D", color = Suave43, fontSize = 12.sp)
+        } }
+        }
+        // Configuración: modos, dinero real bloqueado
+        // en desplegable y seguridad.
+        if (apartado52 == 8) {
+        Etiqueta43("MODOS DE OPERACIÓN", Ambar41, 13)
+        Botones52(listOf(
+            "MODO MANUAL" to { actualizar { e.modo = Modo52.MANUAL } },
+            "SEMIAUTOMÁTICO" to { actualizar { e.modo = Modo52.SEMIAUTOMATICO } },
+            "AUTOMÁTICO" to { actualizar { e.modo = Modo52.AUTOMATICO
+                e.registrar("MODO", "Automático solo Paper en esta fase") }
+                mensaje = "Automático Paper: el riesgo puede rechazar todo" },
+            "PAPER TRADING" to { actualizar { e.paperActivo = true }
+                mensaje = "Paper activo con precios reales" }
+        ))
+        Text("MODO ACTUAL: " + e.modo.name +
+            " · PAPER " + if (e.paperActivo)
+                "ACTIVO" else "INACTIVO",
+            color = Ambar41, fontSize = 12.sp,
+            fontWeight = FontWeight.Bold)
+        Chip43(if (verDineroReal206)
+            "DINERO REAL BLOQUEADO · CERRAR"
+            else "DINERO REAL BLOQUEADO · ABRIR",
+            color = Rojo43,
+            modifier = Modifier.fillMaxWidth()) {
+            verDineroReal206 = !verDineroReal206 }
+        if (verDineroReal206)
+        Placa43(Modifier.fillMaxWidth(),
+            acento = Rojo43) { Column {
             Proximamente43("DINERO REAL BLOQUEADO")
             Text("Infraestructura ${if (e.infraReal) "activada" else "desactivada"} · " +
                 "autorización ${if (e.realAutorizado) "registrada" else "no dada"}. " +
@@ -796,18 +903,19 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43) {
                             e.registrar("REAL", "Autorización registrada; bloqueado") } } },
                 "REVOCAR AUTORIZACIÓN" to { actualizar {
                     e.realAutorizado = false; e.infraReal = false
-                    e.registrar("REAL", "Autorización revocada") } },
-                "ORDEN REAL" to { mensaje =
-                    "PRÓXIMAMENTE: dinero real bloqueado por seguridad" }
+                    e.registrar("REAL", "Autorización revocada") } }
             ))
         } }
 
+        Boton43("SEGURIDAD · HUELLA / PIN / COPIA") { nav.ir("040") }
+        }
+        if (apartado52 == 7) {
         Etiqueta43("REGISTRO DE ACTIVIDAD", Ambar41, 13)
         if (e.auditoria.isEmpty()) SinDato43("SIN ACTIVIDAD REGISTRADA")
         e.auditoria.take(25).forEach { a ->
             Fila43(Icons.Filled.History, a.tipo, a.detalle)
         }
-        Boton43("SEGURIDAD · HUELLA / PIN / COPIA") { nav.ir("040") }
+        }
         }
     }
 
