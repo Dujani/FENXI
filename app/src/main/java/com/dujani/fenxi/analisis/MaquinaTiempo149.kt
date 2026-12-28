@@ -1161,6 +1161,17 @@ fun PanelMaquinaTiempo149(state: UiState, def: AssetDef,
                 .pctConDenominador(r.pctObjetivo,
                     r.disparos),
             Verde43)
+        // Fase 204: NEUTRO en letras blancas entre
+        // GANADORA y PERDEDORA, porcentaje de las
+        // activadas que no llegaron ni a ganadora ni
+        // a perdedora, con su denominador.
+        fila159("NEUTRO",
+            com.dujani.fenxi.graficas.LibroCompatibleGrafica
+                .pctConDenominador(
+                    Anacronia204.pctNeutro204(
+                        r.pctObjetivo, r.pctStop),
+                    r.disparos),
+            Crema42)
         fila159("PERDEDORA",
             com.dujani.fenxi.graficas.LibroCompatibleGrafica
                 .pctConDenominador(r.pctStop,
@@ -1204,43 +1215,22 @@ fun PanelMaquinaTiempo149(state: UiState, def: AssetDef,
                 ultimaVela159.cierre >= plan.entrada) ||
              (!alcista203 &&
                 ultimaVela159.cierre <= plan.entrada))
-        // Fase 189: el boton NO ENTRAR (o COMPRAR /
-        // VENDER confirmado) va arriba del boton
-        // CONFIRMACION DE ENTRADA.
-        fila159(when {
-                !confirmado159 -> "NO ENTRAR"
-                alcista203 -> "COMPRAR"
-                else -> "VENDER" },
-            if (confirmado159) "VELA CONFIRMÓ"
-            else if (decision203.direccion ==
-                Anacronia203.Direccion203.NO_ENTRAR)
-                decision203.motivo
-            else "FALTA " +
-                (if (falta159 >= 0) "SUBIR " else "BAJAR ") +
-                "%.1f %%".format(abs(falta159)),
-            when {
-                !confirmado159 -> Ambar41
-                alcista203 -> Verde43
-                else -> Rojo43 })
-        // Fase 189: confirmacion de entrada limpia,
-        // sin falta bajar/subir porcentaje para y sin
-        // bajista/alcista vela completa en; solo
-        // VENDER/CORTO con su monto o COMPRAR/LARGO
-        // con su monto segun la entrada.
-        // Fase 202: una sola cantidad fija a la que la
-        // vela debe llegar para la operacion, en la
-        // moneda elegida una sola vez, estable para el
-        // plan activo y la temporalidad abierta; y la
-        // direccion largo o corto en claro.
+        // Fase 204: la fila se llama TRADING y a la
+        // derecha solo ENTRAR en verde o NO ENTRAR en
+        // rojo, fuera consenso y ventaja clara.
+        fila159("TRADING",
+            Anacronia204.textoTrading204(confirmado159),
+            if (confirmado159) Verde43 else Rojo43)
+        // Fase 204: confirmacion solo FALTA BAJAR o
+        // FALTA SUBIR con porcentaje cuando no hay
+        // direccion, y COMPRAR/LARGO EN cantidad o
+        // VENDER/CORTO EN cantidad cuando la hay, sin
+        // NO ENTRAR ni CUANDO LA VELA LLEGUE A.
         fila159("CONFIRMACIÓN DE ENTRADA:",
             if (decision203.direccion ==
                 Anacronia203.Direccion203.NO_ENTRAR)
-                Anacronia203.textoConfirmacion203(
-                    decision203, "",
-                    "FALTA " + (if (falta159 >= 0)
-                        "SUBIR " else "BAJAR ") +
-                        "%.1f %%".format(abs(falta159)))
-            else Anacronia202.textoConfirmacion202(
+                Anacronia204.textoFalta204(falta159)
+            else Anacronia204.textoConfirmacion204(
                 alcista203,
                 formatoPrecio(plan.entrada,
                     MayusculasCore.decimales63(
@@ -1252,19 +1242,19 @@ fun PanelMaquinaTiempo149(state: UiState, def: AssetDef,
                     Rojo43
                 Anacronia203.Direccion203.NO_ENTRAR ->
                     Ambar41 })
+        // Fase 204: direccion solo la operacion,
+        // COMPRAR/LARGO verde, VENDER/CORTO rojo o
+        // NO ENTRAR rojo, fuera el texto largo.
         fila159("DIRECCIÓN:",
-            if (decision203.direccion ==
-                Anacronia203.Direccion203.NO_ENTRAR)
-                decision203.motivo
-            else Anacronia202.textoDireccion202(
-                alcista203) + " · " + decision203.motivo,
+            Anacronia204.textoDireccion204(
+                decision203.direccion),
             when (decision203.direccion) {
                 Anacronia203.Direccion203.LARGO ->
                     Verde43
                 Anacronia203.Direccion203.CORTO ->
                     Rojo43
                 Anacronia203.Direccion203.NO_ENTRAR ->
-                    Ambar41 })
+                    Rojo43 })
         if (planGuardado152 != null) Text(
             PlanSalida152.difiereDeSenal152(
                 planGuardado152, senal),

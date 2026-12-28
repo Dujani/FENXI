@@ -62,7 +62,7 @@ class Fase199Test {
         assertFalse(mt.contains("SIN CALCULO TODAVIA"))
         // Confirmacion del mismo plan activo+temporalidad.
         assertTrue(mt.contains(
-            "textoConfirmacion202("))
+            "textoConfirmacion204("))
         assertTrue(mt.contains(
             "def.id + \"|\" + temporalidad"))
     }

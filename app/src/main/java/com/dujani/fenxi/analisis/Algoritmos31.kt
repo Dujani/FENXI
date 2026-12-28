@@ -1482,11 +1482,29 @@ fun PanelEvidenciaConsenso174(state: UiState,
         verticalArrangement =
             Arrangement.spacedBy(8.dp)) {
         EvidenciaVisual158(def, dentroContorno177 = true)
-        Etiqueta43("CONSENSO Y ALGORITMOS UNIFICADOS · " +
-            "FUERA DE ANÁLISIS IA", Ambar41, 13)
-        PanelAlgoritmos31(state, def,
-            cierres43(state, def.id),
-            completo95 = false)
+        // Fase 204: CONSENSO Y ALGORITMOS UNIFICADOS
+        // es boton industrial completo con placa y
+        // relieve igual que ESTADO, no solo texto;
+        // toque despliega la informacion completa y
+        // otro toque la cierra, sin quitar ni
+        // duplicar el calculo en segundo plano ni su
+        // barra mientras calcula.
+        var consenso204 by remember(def.id) {
+            mutableStateOf(true) }
+        Placa43(Modifier.fillMaxWidth(),
+            alTocar = { consenso204 = !consenso204 }) {
+            Column(verticalArrangement =
+                Arrangement.spacedBy(8.dp)) {
+                Etiqueta43("CONSENSO Y ALGORITMOS " +
+                    "UNIFICADOS · FUERA DE ANÁLISIS IA" +
+                    " · TOCA PARA " +
+                    if (consenso204) "CERRAR"
+                    else "ABRIR", Ambar41, 13)
+                if (consenso204) PanelAlgoritmos31(
+                    state, def,
+                    cierres43(state, def.id),
+                    completo95 = false)
+            } }
     } }
 }
 

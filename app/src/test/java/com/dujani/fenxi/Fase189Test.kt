@@ -27,8 +27,8 @@ class Fase189Test {
         assertFalse(mt.contains("fecha159 + \" TU HORA\""))
         assertTrue(mt.indexOf("\"NO ENTRAR\"") <
             mt.indexOf("\"CONFIRMACIÓN DE ENTRADA:\""))
-        assertTrue(mt.contains("textoConfirmacion202"))
-        assertTrue(mt.contains("CUANDO LA VELA LLEGUE") || mt.contains("textoConfirmacion202"))
+        assertTrue(mt.contains("textoConfirmacion204"))
+        assertFalse(mt.contains("CUANDO LA VELA LLEGUE"))
         assertFalse(mt.contains("VELA COMPLETA EN"))
         assertFalse(mt.contains("PARA COMPRAR/LARGO ALCISTA"))
         assertFalse(mt.contains("PARA VENDER/CORTO BAJISTA"))

@@ -14,8 +14,8 @@ class Fase168Test {
         val m = File("src/main/java/com/dujani/fenxi/" +
             "analisis/MaquinaTiempo149.kt").readText()
         assertTrue(m.contains("botones"))
-        assertTrue(m.contains("textoConfirmacion202"))
-        assertTrue(m.contains("textoDireccion202"))
+        assertTrue(m.contains("textoConfirmacion204"))
+        assertTrue(m.contains("textoDireccion204"))
     }
 
     @Test fun version168() {
