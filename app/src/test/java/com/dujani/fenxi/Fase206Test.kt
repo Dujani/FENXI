@@ -19,7 +19,7 @@ class Fase206Test {
         fuente(raiz + "trading/TamanoTicket150.kt") }
 
     @Test fun nueveApartadosReales() {
-        for (n in 0..8)
+        for (n in 0..7) // fase 208: ocho apartados
             assertTrue("apartado $n",
                 auto.contains("apartado52 == $n"))
         assertFalse(auto.contains(
