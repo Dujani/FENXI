@@ -2,6 +2,7 @@
 package com.dujani.fenxi.trading
 
 import com.dujani.fenxi.*
+import com.dujani.fenxi.ajustes.*
 import com.dujani.fenxi.diseno.*
 import com.dujani.fenxi.nucleo.*
 import androidx.compose.foundation.background
