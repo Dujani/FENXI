@@ -904,6 +904,7 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43) {
             Fila43(Icons.Filled.History, a.tipo, a.detalle)
         }
         }
+        }
     }
 
     confirmacion?.let { (texto, accion) ->
