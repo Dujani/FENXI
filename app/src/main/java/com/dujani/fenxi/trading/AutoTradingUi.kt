@@ -77,6 +77,8 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43) {
     var verAvanzadas206 by remember { mutableStateOf(false) }
     var verDineroReal206 by remember { mutableStateOf(false) }
     var buscarSimbolo206 by remember { mutableStateOf("") }
+    // Fase 208: pestanas Posiciones/Activos del panel.
+    var pestana208 by remember { mutableStateOf("POSICIONES") }
 
     fun actualizar(bloque: () -> Unit) {
         bloque(); AlmacenTrading.guardar(ctx, e); tick++
@@ -284,23 +286,11 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43) {
                 Chip43(if (e.killSwitch) "DETENIDO" else if (e.corriendo && !e.pausado)
                     "ACTIVO" else "PAUSADO", elegido = e.corriendo && !e.killSwitch)
             }
-            Spacer(Modifier.height(8.dp))
-            // Fase 97: 2 por fila, texto horizontal ancho completo,
-            // nunca letra por letra en vertical.
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Dato52("CAPITAL VIRTUAL", dinero52(e.capitalVirtual), Modifier.weight(1f))
-                Dato52("DISPONIBLE", dinero52(e.disponible), Modifier.weight(1f))
-            }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Dato52("EXPOSICIÓN", dinero52(e.exposicion()), Modifier.weight(1f))
-                Dato52("P/L REALIZADO", dinero52(e.realizado), Modifier.weight(1f))
-            }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Dato52("P/L ABIERTO", dinero52(e.pnlNoRealizado(precios())),
-                    Modifier.weight(1f))
-                Dato52("COMISIONES", dinero52(e.comisiones), Modifier.weight(1f))
-            }
         } }
+        // Fase 208: en el sitio de las seis tarjetas,
+        // pestanas Posiciones/Activos con datos paper.
+        if (apartado52 == 0) PosicionesActivos208(
+            e, precios(), pestana208) { pestana208 = it }
         mensaje?.let { Text(it.uppercase(), color = Ambar41,
             fontWeight = FontWeight.Bold, fontSize = 13.sp) }
 
@@ -655,7 +645,22 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43) {
             } }
         }
         }
-        if (apartado52 == 7) {
+        if (apartado52 == 6) {
+        // Fase 208: el resumen de Estadisticas vive
+        // aqui, en Historial, sin apartado repetido.
+        Etiqueta43("ESTADÍSTICAS Y RENDIMIENTO", Ambar41, 13)
+        val ganadas208 = e.resultados.count { it > 0 }
+        Placa43(Modifier.fillMaxWidth()) { Column {
+            Text("CERRADAS ${e.resultados.size} · WIN RATE " +
+                if (e.resultados.isEmpty()) "N/D"
+                else "${ganadas208 * 100 / e.resultados.size} %",
+                color = Crema42, fontWeight = FontWeight.Bold,
+                textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+            Text("RENDIMIENTO PAPER " +
+                if (e.capitalVirtual > 0)
+                    "${"%.2f".format(e.realizado / e.capitalVirtual * 100)} %"
+                else "N/D", color = Suave43, fontSize = 12.sp)
+        } }
         Etiqueta43("ÓRDENES E HISTORIAL", Ambar41, 13)
         if (e.ordenes.isEmpty()) SinDato43("SIN ÓRDENES TODAVÍA")
         e.ordenes.take(20).forEach { o ->
@@ -843,26 +848,9 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43) {
                 datosTicket150(ladoTicket150)) {
                 actualizar { } }
         }
-        // Estadísticas: solo ESTADÍSTICAS Y
-        // RENDIMIENTO, sin dinero real mezclado.
-        if (apartado52 == 6) {
-        Etiqueta43("ESTADÍSTICAS Y RENDIMIENTO", Ambar41, 13)
-        val ganadas = e.resultados.count { it > 0 }
-        Placa43(Modifier.fillMaxWidth()) { Column {
-            Text("CERRADAS ${e.resultados.size} · WIN RATE " +
-                if (e.resultados.isEmpty()) "N/D"
-                else "${ganadas * 100 / e.resultados.size} %",
-                color = Crema42, fontWeight = FontWeight.Bold,
-                textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
-            Text("RENDIMIENTO PAPER " +
-                if (e.capitalVirtual > 0)
-                    "${"%.2f".format(e.realizado / e.capitalVirtual * 100)} %"
-                else "N/D", color = Suave43, fontSize = 12.sp)
-        } }
-        }
         // Configuración: modos, dinero real bloqueado
         // en desplegable y seguridad.
-        if (apartado52 == 8) {
+        if (apartado52 == 7) {
         Etiqueta43("MODOS DE OPERACIÓN", Ambar41, 13)
         Botones52(listOf(
             "MODO MANUAL" to { actualizar { e.modo = Modo52.MANUAL } },
@@ -909,12 +897,11 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43) {
 
         Boton43("SEGURIDAD · HUELLA / PIN / COPIA") { nav.ir("040") }
         }
-        if (apartado52 == 7) {
+        if (apartado52 == 6) {
         Etiqueta43("REGISTRO DE ACTIVIDAD", Ambar41, 13)
         if (e.auditoria.isEmpty()) SinDato43("SIN ACTIVIDAD REGISTRADA")
         e.auditoria.take(25).forEach { a ->
             Fila43(Icons.Filled.History, a.tipo, a.detalle)
-        }
         }
         }
     }
