@@ -375,7 +375,7 @@ fun TarjetaNoticiaImpacto92(e: Expediente, state: UiState,
     // Fase 217: fecha arriba junto al activo y hora
     // abajo, sin repetir la hora dos veces.
     val fecha217 = java.text.SimpleDateFormat(
-        "dd/MM/yyyy", Locale.getDefault())
+        "dd/MM/yyyy", Locale.US)
         .format(java.util.Date(e.ultimaPublicacionEn))
     Placa43(Modifier.fillMaxWidth(), acento = color,
         alTocar = alTocar) { Column {
