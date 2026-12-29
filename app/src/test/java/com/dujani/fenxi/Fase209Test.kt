@@ -17,7 +17,10 @@ class Fase209Test {
         val n = fuente("src/main/java/com/dujani/fenxi/" +
             "alertas/Notificaciones111.kt")
         assertTrue(n.contains("fun borde209"))
-        assertTrue(n.contains("FĒNXĪ · ahora"))
+        // Fase 216/217: sin cabecera repetida dentro
+        // de la portada multimedia.
+        assertFalse(n.contains(
+            "textoAjustado(c, p, \"FĒNXĪ · ahora\""))
         assertTrue(n.contains("val w = 1440; val h = 810"))
         assertTrue(n.contains("placaBase(c, w, h"))
         // Formatos existentes conservados completos.
