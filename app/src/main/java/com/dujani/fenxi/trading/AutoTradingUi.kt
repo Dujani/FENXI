@@ -81,6 +81,12 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43,
     // Fase 213: categoria del menu de activo y
     // desplegable de copiar senal en Ejecucion.
     var categoria213 by remember { mutableStateOf("") }
+    // Fase 216: ajustes y ayuda en desplegable
+    // cerrado y selector simulador/dinero real.
+    var verAjustes216 by remember { mutableStateOf(false) }
+    var verReal216 by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        TemporalidadPersistente143.cargar(ctx) }
     var verSenales213 by remember { mutableStateOf(false) }
     // Fase 211: activo elegido en el buscador universal.
     var defElegido211 by remember { mutableStateOf<AssetDef?>(null) }
@@ -323,6 +329,83 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43,
                     "ACTIVO" else "PAUSADO", elegido = e.corriendo && !e.killSwitch)
             }
         } }
+        // Fase 216: un solo selector simulador o
+        // dinero real bloqueado, cuatro acciones
+        // principales y el mismo camino corto en
+        // ambos modos; nada se quita.
+        if (apartado52 == 0) {
+            Row(horizontalArrangement =
+                Arrangement.spacedBy(7.dp)) {
+                Chip43("SIMULADOR · SIN DINERO REAL",
+                    elegido = !verReal216, color = Verde43,
+                    modifier = Modifier.weight(1f)) {
+                    verReal216 = false }
+                Chip43("DINERO REAL · BLOQUEADO",
+                    elegido = verReal216, color = Rojo43,
+                    modifier = Modifier.weight(1f)) {
+                    verReal216 = true }
+            }
+            if (verReal216) Text(
+                Fase216Core.MOTIVO_REAL_BLOQUEADO216,
+                color = Rojo43, fontSize = 12.sp,
+                fontWeight = FontWeight.Bold)
+            Etiqueta43("¿QUÉ QUIERES HACER?", Ambar41, 13)
+            Fase216Core.acciones216
+                .forEachIndexed { i, accion ->
+                Placa43(Modifier.fillMaxWidth(),
+                    acento = Verde43,
+                    alTocar = { apartado52 =
+                        Fase216Core
+                            .apartadoDeAccion216(i) }) {
+                    Column {
+                        Text(accion.first, color = Crema42,
+                            fontSize = 18.sp,
+                            fontWeight =
+                                FontWeight.ExtraBold)
+                        Text(accion.second,
+                            color = Suave43,
+                            fontSize = 11.sp)
+                    }
+                }
+            }
+            Etiqueta43("EL MISMO CAMINO SIEMPRE",
+                Ambar41, 13)
+            Fase216Core.pasos216.forEach { paso ->
+                Text(paso, color = Suave43,
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Bold)
+            }
+            // Temporalidad persistente global: misma
+            // fuente guardada que grafica, Detalle,
+            // ANACRONIA, Simulador y Enviar senales.
+            Etiqueta43("TEMPORALIDAD · " +
+                TemporalidadPersistente143.actual +
+                " · SE GUARDA Y SIGUE AL REABRIR",
+                Ambar41, 13)
+            listOf("1M", "5M", "15M", "30M", "1H",
+                "4H", "1D", "1S").chunked(4)
+                .forEach { fila ->
+                Row(horizontalArrangement =
+                    Arrangement.spacedBy(7.dp)) {
+                    fila.forEach { t ->
+                        Chip43(t,
+                            elegido =
+                                TemporalidadPersistente143
+                                    .actual == t,
+                            modifier =
+                                Modifier.weight(1f)) {
+                            TemporalidadPersistente143
+                                .elegir(ctx, t) }
+                    }
+                }
+            }
+            // Panel de IA usadas en el ultimo analisis.
+            state.iaAnalisis?.takeIf {
+                it.assetId == defActual.id }?.let {
+                PanelFuentesIa216(it.fuentesIa216) {
+                    nav.ir("038") }
+            }
+        }
         // Fase 208: en el sitio de las seis tarjetas,
         // pestanas Posiciones/Activos con datos paper.
         if (apartado52 == 0) Posiciones208Ui(e, precios())
@@ -618,9 +701,19 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43,
             ))
         } }
 
-        // Fase 215 punto 18: al final del Panel, los
-        // seis apartados con su explicacion.
-        MenuApartados215(apartado52) { apartado52 = it }
+        // Fase 216: riesgo, conexiones, glosario,
+        // ayuda y los seis apartados quedan en el
+        // desplegable cerrado de ajustes y ayuda,
+        // sin quitar ninguna funcion.
+        Chip43(if (verAjustes216)
+            "AJUSTES Y AYUDA DE AUTO TRADING · CERRAR"
+            else
+            "AJUSTES Y AYUDA DE AUTO TRADING · ABRIR",
+            modifier = Modifier.fillMaxWidth()) {
+            verAjustes216 = !verAjustes216 }
+        if (verAjustes216)
+            MenuApartados215(apartado52) {
+                apartado52 = it }
         }
         // Exchanges: solo CONEXIONES DE EXCHANGES.
         if (apartado52 == 4) {
@@ -817,7 +910,10 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43,
                 { actualizar { } },
                 parte206 = "TICKET",
                 alAbrirDetalle206 = {
-                    nav.abrirActivo(defActual) })
+                    nav.abrirActivo(defActual) },
+                alSimular216 = { apartado52 = 2 },
+                alAbrirPapel216 = {
+                    ordenar(ladoTicket150) })
             // Fase 206: un solo camino segun el lado
             // elegido en TICKET LONG/SHORT.
             Botones52(listOf(

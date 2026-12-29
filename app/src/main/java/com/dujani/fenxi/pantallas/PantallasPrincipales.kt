@@ -1217,7 +1217,7 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
     var vibracion by remember { mutableStateOf(state.ajustes.vibracionAlertas) }
     var guardada by remember { mutableStateOf(false) }
     Cuerpo43 {
-        SelectorMercado71(state, vm, def, cambiar, precio43(def, q), "/USDT", mostrarInfo = true)
+        SelectorMercado71(state, vm, def, cambiar, precio43(def, q), "/USDT", mostrarInfo = true, alResolver216 = { nav.ir("038") })
         
         Etiqueta43("CONDICIÓN", Ambar41, 13)
         val precio = q?.precio ?: 0.0

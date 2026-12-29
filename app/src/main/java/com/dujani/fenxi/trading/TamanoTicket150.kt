@@ -757,8 +757,17 @@ fun PanelTicket150(state: UiState, def: AssetDef,
     // Ejecucion, LIMITES en Riesgo, EXPLICACION en
     // Estrategias IA y TICKETS en Historial.
     parte206: String = "TODO",
-    alAbrirDetalle206: () -> Unit = {}) {
+    alAbrirDetalle206: () -> Unit = {},
+    // Fase 216: un solo boton principal de la
+    // tarjeta corta segun el caso.
+    alSimular216: () -> Unit = {},
+    alAbrirPapel216: () -> Unit = {}) {
     var motivoAbierto by remember(def.id) {
+        mutableStateOf(false) }
+    // Fase 216: la pared de texto del ticket vive
+    // oculta en este desplegable cerrado; la logica,
+    // los limites y el calculo quedan intactos.
+    var verDetalle216 by remember(def.id) {
         mutableStateOf(false) }
     var perdidaTexto by remember(def.id) {
         mutableStateOf("") }
@@ -882,6 +891,73 @@ fun PanelTicket150(state: UiState, def: AssetDef,
                 fontSize = 15.sp,
                 fontWeight = FontWeight.ExtraBold)
         }
+        // Fase 216: tarjeta corta con solo cinco
+        // datos y un boton principal; sin ceros
+        // cuando falta un dato del plan.
+        val falta216 = Fase216Core.motivoSinDato216(
+            datos.entrada, datos.objetivo, datos.stop)
+        Dato43("ACTIVO Y PRECIO AHORA",
+            datos.simbolo + " · " +
+                (datos.precioReal?.let {
+                    TamanoTicket150.usd150(it) }
+                    ?: "SIN DATO"),
+            Crema42, Modifier.fillMaxWidth())
+        Row(horizontalArrangement =
+            Arrangement.spacedBy(9.dp)) {
+            Dato43("ENTRADA",
+                datos.entrada?.let {
+                    TamanoTicket150.usd150(it) }
+                    ?: "SIN DATO",
+                if (datos.entrada == null) Rojo43
+                else Crema42, Modifier.weight(1f))
+            Dato43("OBJETIVO",
+                datos.objetivo?.let {
+                    TamanoTicket150.usd150(it) }
+                    ?: "SIN DATO",
+                if (datos.objetivo == null) Rojo43
+                else Verde43, Modifier.weight(1f))
+            Dato43("CORTE DE PÉRDIDA",
+                datos.stop?.let {
+                    TamanoTicket150.usd150(it) }
+                    ?: "SIN DATO",
+                if (datos.stop == null) Rojo43
+                else Rojo43, Modifier.weight(1f))
+        }
+        Text("RESULTADO: " +
+            Fase216Core.resultadoCorto216(resultado.pasa),
+            color = if (resultado.pasa) Verde43
+                else Rojo43,
+            fontSize = 16.sp,
+            fontWeight = FontWeight.ExtraBold)
+        Text(falta216 ?: resultado.motivosBloqueo
+                .firstOrNull()
+                ?: "EL PLAN ESTÁ COMPLETO Y CABE " +
+                    "EN TUS LÍMITES",
+            color = if (resultado.pasa) Suave43
+                else Rojo43,
+            fontSize = 12.sp,
+            fontWeight = FontWeight.Bold)
+        Chip43(when {
+                resultado.pasa -> "ABRIR EN PAPEL"
+                falta216 != null ->
+                    "CALCULAR EN DETALLE DE ACTIVO"
+                else -> "SIMULAR CON MIS NÚMEROS" },
+            color = if (resultado.pasa) Verde43
+                else Ambar41,
+            modifier = Modifier.fillMaxWidth()) {
+            when {
+                resultado.pasa -> alAbrirPapel216()
+                falta216 != null -> alAbrirDetalle206()
+                else -> alSimular216()
+            }
+        }
+        Chip43(if (verDetalle216)
+            "VER DETALLE COMPLETO DEL CÁLCULO · CERRAR"
+            else
+            "VER DETALLE COMPLETO DEL CÁLCULO · ABRIR",
+            modifier = Modifier.fillMaxWidth()) {
+            verDetalle216 = !verDetalle216 }
+        if (verDetalle216) {
         Text("ANTES DE CONFIRMAR CUALQUIER OPERACIÓN " +
             "EN PAPEL SE CALCULA LA CANTIDAD EXACTA " +
             "QUE CABE SEGÚN TU PRESUPUESTO, TU " +
@@ -894,21 +970,24 @@ fun PanelTicket150(state: UiState, def: AssetDef,
         Row(horizontalArrangement =
             Arrangement.spacedBy(9.dp)) {
             Dato43("CANTIDAD EXACTA",
-                TamanoTicket150.cantidadTexto150(
+                if (falta216 != null) "SIN DATO"
+                else TamanoTicket150.cantidadTexto150(
                     resultado.cantidad,
                     datos.fraccionable) + " " +
                     datos.simbolo,
                 if (resultado.pasa) Verde43 else Rojo43,
                 Modifier.weight(1f))
             Dato43("MONTO EN PAPEL",
-                TamanoTicket150.usd150(
+                if (falta216 != null) "SIN DATO"
+                else TamanoTicket150.usd150(
                     resultado.montoUsd),
                 Crema42, Modifier.weight(1f))
         }
         Row(horizontalArrangement =
             Arrangement.spacedBy(9.dp)) {
             Dato43("PÉRDIDA MÁXIMA SI TOCA EL STOP",
-                TamanoTicket150.usd150(
+                if (falta216 != null) "SIN DATO"
+                else TamanoTicket150.usd150(
                     resultado.perdidaSiStopUsd),
                 Rojo43, Modifier.weight(1f))
             Dato43("DECIDIÓ EL TAMAÑO",
@@ -940,6 +1019,7 @@ fun PanelTicket150(state: UiState, def: AssetDef,
                     FontWeight.ExtraBold
                     else FontWeight.Normal)
         }
+        }
 
         // Fase 206: ANACRONIA completa fuera de Auto
         // Trading; solo resumen TRADING, DIRECCION y
@@ -951,12 +1031,15 @@ fun PanelTicket150(state: UiState, def: AssetDef,
             fontSize = 15.sp,
             fontWeight = FontWeight.ExtraBold)
         if (anac206 == null) {
-            Text("PRÓXIMAMENTE · SIN RESULTADO " +
-                "CALCULADO TODAVÍA PARA " + def.simbolo +
-                "; ABRE DETALLE DE ACTIVO PARA " +
-                "CALCULARLO CON VELAS REALES",
+            // Fase 216: linea corta sin bloque rojo
+            // largo, con boton para calcularla.
+            Text("SEÑAL AÚN SIN CALCULAR PARA " +
+                def.simbolo,
                 color = Rojo43, fontSize = 12.sp,
                 fontWeight = FontWeight.Bold)
+            Chip43("CALCULAR AHORA",
+                modifier = Modifier.fillMaxWidth()) {
+                alAbrirDetalle206() }
         } else {
             val precio206 = q?.precio
             val confirmado206 = precio206 != null &&

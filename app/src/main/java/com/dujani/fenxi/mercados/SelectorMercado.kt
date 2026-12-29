@@ -64,7 +64,8 @@ object SelectorMercadoCore {
 fun SelectorMercado71(state: UiState, vm: CryptoViewModel,
                       def: AssetDef, cambiarDef: (AssetDef) -> Unit,
                       etiquetaDerecha: String, sufijo: String = "/USD",
-                      mostrarInfo: Boolean = false) {
+                      mostrarInfo: Boolean = false,
+                      alResolver216: () -> Unit = {}) {
     var verLista by remember { mutableStateOf(false) }
     var busqueda by remember { mutableStateOf("") }
     var mercadoFiltro by remember { mutableStateOf("") }
@@ -239,7 +240,7 @@ fun SelectorMercado71(state: UiState, vm: CryptoViewModel,
         }
     }
     if (mostrarInfo) state.iaAnalisis?.takeIf { it.assetId == def.id }
-        ?.let { InfoAnalisis71(it, state, def) }
+        ?.let { InfoAnalisis71(it, state, def, alResolver216) }
     if (analizando) SinDato43(
         "LA IA ESTÁ ANALIZANDO ${def.simbolo} CON DATOS REALES…")
     error?.let { SinDato43("ERROR DE ANÁLISIS: $it") }
@@ -274,7 +275,8 @@ fun SelectorMercado71(state: UiState, vm: CryptoViewModel,
 /** Toda la informacion del analisis IA del elegido. */
 @Composable
 fun InfoAnalisis71(ia: AnalisisIA, state: UiState? = null,
-                   def: AssetDef? = null) {
+                   def: AssetDef? = null,
+                   alResolver216: () -> Unit = {}) {
     // Fase 174: todo Analisis IA a 12 sp como el
     // resumen noticia; contorno propio aparte.
     Placa43(Modifier.fillMaxWidth()) { Column {
@@ -292,6 +294,10 @@ fun InfoAnalisis71(ia: AnalisisIA, state: UiState? = null,
             " · " + ia.modelo, color = Suave43, fontSize = 12.sp)
         ia.textoRemoto?.takeIf { it.isNotBlank() }?.let {
             Text(it, color = Crema42, fontSize = 12.sp) }
+        // Fase 216: que IA se usaron de verdad en
+        // este analisis y cuales no, con motivo
+        // exacto y boton para resolverlo en Ajustes.
+        PanelFuentesIa216(ia.fuentesIa216, alResolver216)
         if (state != null) AnalisisIa10_95(state, def)
     } }
     if (state != null && def != null)

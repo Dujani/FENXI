@@ -1,0 +1,247 @@
+// © 2026 Dujani. Todos los derechos reservados.
+package com.dujani.fenxi.ia
+
+import com.dujani.fenxi.*
+import com.dujani.fenxi.diseno.*
+import androidx.compose.foundation.layout.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+import kotlin.math.roundToInt
+
+/** Fase 216: toda la IA configurada analiza el
+ *  mercado de verdad. Auditoria fase 215: FreeLLMAPI
+ *  interno 3002 y los modelos locales solo se usaban
+ *  en Ajustes/probar, Automático nunca los elegia y
+ *  Online/Nube solo cambiaban el resumen sin votar.
+ *  Ahora cada fuente configurada y disponible se
+ *  llama en el analisis, su voto declarado entra
+ *  como una sola fuente sin doble voto y el panel
+ *  dice USADA AHORA con hora o NO USADA con el
+ *  motivo exacto. Sin clave, modelo, servidor o
+ *  consentimiento no se inventa ningun uso. */
+
+data class EstadoFuente216(
+    val nombre: String,
+    val usada: Boolean,
+    val motivo: String,
+    val horaMs: Long = 0L,
+    val voto: Int? = null
+)
+
+object Fase216Core {
+    /** Cuatro acciones principales de Auto Trading. */
+    val acciones216 = listOf(
+        "SIMULAR" to "PROBAR SIN ABRIR NADA",
+        "OPERAR EN PAPEL" to
+            "POSICIONES FALSAS CON PRECIO EN VIVO",
+        "ESTRATEGIAS" to
+            "REGLAS AUTOMÁTICAS ACTIVAR O PAUSAR",
+        "HISTORIAL" to
+            "LO QUE YA PASÓ Y CUÁNTO GANASTE O PERDISTE")
+
+    /** Apartado real que abre cada accion: SIMULAR y
+     *  OPERAR EN PAPEL viven en Ejecucion (2),
+     *  ESTRATEGIAS en 1 e HISTORIAL en 5. Ninguna
+     *  funcion se quita; riesgo, conexiones, glosario
+     *  y ayuda quedan en el desplegable de ajustes. */
+    fun apartadoDeAccion216(accion: Int): Int =
+        listOf(2, 2, 1, 5).getOrElse(accion) { 0 }
+
+    /** Mismo camino corto en simulador y dinero real. */
+    val pasos216 = listOf(
+        "1 ELIGE EL ACTIVO",
+        "2 REVISA LA DECISIÓN",
+        "3 CONFIRMA EL RESUMEN CORTO",
+        "4 SE ABRE O SE SIMULA")
+
+    const val MOTIVO_REAL_BLOQUEADO216 =
+        "DINERO REAL · BLOQUEADO: TODAVÍA NO EXISTE " +
+            "EJECUTOR SEGURO CON BACKEND, CLAVES SIN " +
+            "RETIRO Y TU AUTORIZACIÓN POR EXCHANGE; " +
+            "EL CAMINO ES EL MISMO QUE EN SIMULADOR"
+
+    /** Pide el voto declarado en la primera linea
+     *  para que entre en la puntuacion, no solo en
+     *  el resumen. */
+    fun promptVoto216(promptBase: String): String =
+        promptBase + "\n\nResponde en español, breve. " +
+            "Primera línea exacta: VOTO: <entero entre " +
+            "-100 y 100, negativo bajista, positivo " +
+            "alcista, 0 neutral>. Segunda línea: " +
+            "DIRECCION: ALCISTA, BAJISTA o NEUTRAL. " +
+            "Después el resumen con evidencias, " +
+            "riesgos e invalidación. No inventes datos " +
+            "ni des certezas de compra o venta."
+
+    fun votoDeTexto216(texto: String): Int? {
+        val m = Regex(
+            "(?i)VOTO\\s*[:=]?\\s*([+-]?\\d{1,3})")
+            .find(texto)
+        if (m != null)
+            return m.groupValues[1].toIntOrNull()
+                ?.coerceIn(-100, 100)
+        val d = Regex(
+            "(?i)DIRECCI[ÓO]N\\s*[:=]?\\s*" +
+                "(ALCISTA|BAJISTA|NEUTRAL)")
+            .find(texto) ?: return null
+        return when (d.groupValues[1].uppercase()) {
+            "ALCISTA" -> 50
+            "BAJISTA" -> -50
+            else -> 0
+        }
+    }
+
+    /** Las respuestas de error de los motores locales
+     *  e interno llegan como texto; se declaran como
+     *  NO USADA con ese motivo, nunca como analisis. */
+    fun esError216(texto: String): Boolean {
+        val t = texto.trim().uppercase()
+        if (t.isBlank()) return true
+        val inicios = listOf(
+            "SIN MODELO", "SIN PESOS", "SIN DESCARGAR",
+            "SIN ALCANCE", "SIN MEMORIA", "ERROR",
+            "PAUSADO", "DETENIDO", "PRÓXIMAMENTE",
+            "PROXIMAMENTE", "MOTOR INTEGRADO NO",
+            "MODELO LOCAL YA NO", "REPOSITORIO PRINCIPAL",
+            "INFERENCIA CANCELADA",
+            "EL MOTOR RESPONDIO SIN",
+            "EL MOTOR RESPONDIÓ SIN",
+            "FORMATO ", "ARCHIVO NO ENCONTRADO")
+        return inicios.any { t.startsWith(it) } ||
+            "SIN RUNTIME" in t ||
+            "NO INCLUIDA EN ESTA APK" in t
+    }
+
+    fun sesgoDePuntuacion216(p: Int): String = when {
+        p >= 25 -> "SESGO ALCISTA"
+        p <= -25 -> "SESGO BAJISTA"
+        else -> "SESGO NEUTRAL"
+    }
+
+    /** Fusiona la respuesta de una IA de modelo con
+     *  el calculo local: el voto declarado entra en
+     *  la puntuacion como una sola fuente (media con
+     *  el calculo de indicadores, sin doble voto) y
+     *  queda como evidencia declarada. Esa misma
+     *  puntuacion es la que leen algoritmos,
+     *  complemento conjunto y ANACRONIA como grupo
+     *  IA; ningun voto puede saltarse el riesgo ni
+     *  convertir un BLOQUEA en un PASA. */
+    fun fusionarVoto216(local: AnalisisIA, texto: String,
+                        fuente: String, modelo: String,
+                        ahoraMs: Long): AnalisisIA {
+        val voto = votoDeTexto216(texto)
+        val puntuacion = if (voto == null)
+            local.puntuacion
+        else ((local.puntuacion + voto) / 2.0)
+            .roundToInt().coerceIn(-100, 100)
+        val primera = texto.lineSequence()
+            .map { it.trim().trim('#', '*', ' ') }
+            .firstOrNull {
+                it.length > 20 &&
+                    !it.uppercase().startsWith("VOTO") &&
+                    !it.uppercase()
+                        .startsWith("DIRECCI") }
+        val evidencia = EvidenciaIA(
+            "VOTO IA · " + fuente,
+            if (voto == null)
+                "La IA respondió sin voto declarado; " +
+                    "su texto entra en el resumen y " +
+                    "la puntuación sigue siendo la " +
+                    "del cálculo de indicadores."
+            else "Voto declarado " +
+                (if (voto >= 0) "+" else "") + voto +
+                " de -100 a 100; entra en la " +
+                "puntuación como una sola fuente " +
+                "junto al cálculo de indicadores (" +
+                local.puntuacion + "), sin doble " +
+                "voto y sin saltarse ningún límite " +
+                "de riesgo.",
+            voto?.let { if (it == 0) null else it > 0 },
+            fuente + " · " + modelo, ahoraMs)
+        return local.copy(
+            puntuacion = puntuacion,
+            sesgo = sesgoDePuntuacion216(puntuacion),
+            resumen = (primera ?: local.resumen) +
+                " (Resumen de " + fuente +
+                " sobre las evidencias medidas; " +
+                "estimación, no recomendación.)",
+            evidencias = local.evidencias + evidencia,
+            modoUsado = fuente,
+            proveedor = fuente,
+            modelo = modelo,
+            generadoEn = ahoraMs,
+            textoRemoto = texto)
+    }
+
+    /** Una sola fuente por IA, sin doble voto: la
+     *  puntuacion final es la media del calculo de
+     *  indicadores y el voto declarado de cada IA
+     *  usada, cada una contando una sola vez. */
+    fun puntuacionConVotos216(localPuntuacion: Int,
+                               votos: List<Int>): Int =
+        if (votos.isEmpty()) localPuntuacion
+        else ((localPuntuacion + votos.sum()).toDouble() /
+            (votos.size + 1)).roundToInt()
+            .coerceIn(-100, 100)
+
+    fun hora216(ms: Long): String =
+        if (ms <= 0) "SIN HORA"
+        else SimpleDateFormat("HH:mm",
+            Locale("es", "MX")).format(Date(ms))
+
+    fun textoEstado216(e: EstadoFuente216): String =
+        if (e.usada) "USADA AHORA · " + hora216(e.horaMs) +
+            (e.voto?.let {
+                " · VOTO " + (if (it >= 0) "+" else "") + it
+            } ?: " · SIN VOTO DECLARADO")
+        else "NO USADA · " + e.motivo
+
+    /** Motivo corto y exacto cuando falta un dato del
+     *  plan; sin ceros que parezcan resultado. */
+    fun motivoSinDato216(entrada: Double?,
+                         objetivo: Double?,
+                         corte: Double?): String? {
+        val faltan = mutableListOf<String>()
+        if (entrada == null) faltan += "LA ENTRADA"
+        if (objetivo == null) faltan += "EL OBJETIVO"
+        if (corte == null) faltan += "EL CORTE DE PÉRDIDA"
+        if (faltan.isEmpty()) return null
+        return "FALTA " + faltan.joinToString(" Y ") +
+            " DE LA SEÑAL"
+    }
+
+    fun resultadoCorto216(pasa: Boolean): String =
+        if (pasa) "PUEDES ENTRAR EN PAPEL"
+        else "NO ENTRAR TODAVÍA"
+}
+
+/** Panel visible: que IA se usaron en este analisis
+ *  y cuales no, con motivo exacto y boton para
+ *  resolverlo en Ajustes. */
+@Composable
+fun PanelFuentesIa216(fuentes: List<EstadoFuente216>,
+                      alResolver: () -> Unit = {}) {
+    if (fuentes.isEmpty()) return
+    Placa43(Modifier.fillMaxWidth()) { Column(
+        verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Etiqueta43("IA USADAS EN ESTE ANÁLISIS", Ambar41, 13)
+        fuentes.forEach { f ->
+            Text(f.nombre + ": " +
+                Fase216Core.textoEstado216(f),
+                color = if (f.usada) Verde43 else Rojo43,
+                fontSize = 12.sp,
+                fontWeight = FontWeight.Bold)
+        }
+        if (fuentes.any { !it.usada })
+            Chip43("RESOLVER EN AJUSTES DE IA",
+                modifier = Modifier.fillMaxWidth()) {
+                alResolver() }
+    } }
+}

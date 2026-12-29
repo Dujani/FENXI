@@ -136,14 +136,14 @@ class Fase191Test {
             "OfertaDemanda185.calcular(libro199,"))
         assertTrue(graf.contains(
             "visibles.lastOrNull()?.cierre"))
-        // Demanda verde arriba, oferta roja abajo, diseno
+        // Fase 216: oferta roja arriba, demanda verde abajo, igual que el mapa de calor, diseno
         // industrial de placas con relieve y colores.
         val iPlaca = graf.indexOf("placa185")
         assertTrue(iPlaca >= 0)
-        assertTrue(graf.indexOf("filaDemanda185", iPlaca) <
-            graf.indexOf("filaOferta185", iPlaca))
-        assertTrue(graf.contains("0xFF0E7A3E"))
-        assertTrue(graf.contains("0xFFB01E28"))
+        assertTrue(graf.indexOf("filaOferta185, x185", iPlaca) <
+            graf.indexOf("filaDemanda185, x185", iPlaca))
+        assertTrue(graf.contains("0xFF16C784"))
+        assertTrue(graf.contains("0xFFEA3943"))
         assertTrue(graf.contains("placa185.motivo"))
         // La causa del guion y del SIN LIBRO queda
         // declarada: libro solo Kraken Depth si hay par.

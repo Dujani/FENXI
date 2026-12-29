@@ -2,10 +2,14 @@
 package com.dujani.fenxi.graficas
 
 /**
- * Fase 185: demanda arriba y oferta abajo, invertido a la
- * captura de Dujani, en la primera vela activa del lado
- * derecho de la grafica, con las cantidades de cuanto esta
- * valiendo en ese momento la oferta y la demanda.
+ * Fase 216: oferta roja arriba y demanda verde abajo,
+ * igual que el mapa de calor y la escalera de precios
+ * (la oferta/venta ask cuesta mas y va sobre el precio;
+ * la demanda/compra bid cuesta menos y va bajo el
+ * precio), en la primera vela activa del lado derecho
+ * de la grafica. Antes la demanda verde iba arriba con
+ * el precio menor y parecia invertido; los datos ya
+ * eran correctos y no cambian.
  *
  * Los montos salen del libro de ordenes real que ya carga la
  * grafica cada 5 segundos: la demanda es el mejor precio de

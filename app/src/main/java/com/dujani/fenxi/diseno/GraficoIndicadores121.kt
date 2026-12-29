@@ -634,7 +634,7 @@ fun GraficoIndicadores121(
                 val xB = colocacion.x
                 val yB = colocacion.y
                 val fondo = if (boton.tipo.compra)
-                    Color(0xFF0E7A3E) else Color(0xFFB01E28)
+                    Color(0xFF16C784) else Color(0xFFEA3943)
                 // Linea senalando su vela, del borde de la
                 // mini ventana al punto de la mecha.
                 val bordeX = colocacion.anclaX.coerceIn(
@@ -658,7 +658,7 @@ fun GraficoIndicadores121(
                 val xB = colocacion.x
                 val yB = colocacion.y
                 val fondo = if (boton.tipo.compra)
-                    Color(0xFF0E7A3E) else Color(0xFFB01E28)
+                    Color(0xFF16C784) else Color(0xFFEA3943)
                 drawRoundRect(fondo.copy(alpha = .92f * alfa130),
                     Offset(xB, yB), Size(anchoB, altoB),
                     CornerRadius(6f, 6f))
@@ -692,10 +692,22 @@ fun GraficoIndicadores121(
             }
         }
 
-        // Fase 185: en la primera vela activa del lado
-        // derecho, placa industrial con la demanda en
-        // verde ARRIBA y la oferta en rojo ABAJO, o sea
-        // invertido a la captura, con las cantidades de
+        // Fase 216: corregido el orden visual contra
+        // el mapa de calor y la escalera de precios:
+        // la oferta (venta, ask, precio mayor) va en
+        // rojo ARRIBA y la demanda (compra, bid,
+        // precio menor) en verde ABAJO, igual que el
+        // mapa de calor (venta roja sobre el precio,
+        // compra verde bajo el precio) y con sus
+        // mismos colores exactos. Antes la demanda
+        // verde iba arriba con el precio menor y la
+        // oferta roja abajo con el precio mayor, y
+        // parecia invertido. Los datos ya eran
+        // correctos: demanda es el mejor bid y oferta
+        // el mejor ask del libro real, ask mayor que
+        // bid siempre que hay libro. En la primera
+        // vela activa del lado derecho, placa
+        // industrial con las cantidades de
         // cuanto esta valiendo en ese momento cada una,
         // del libro real que se refresca cada 5 segundos.
         // Pegada al borde derecho junto a la vela activa,
@@ -753,25 +765,27 @@ fun GraficoIndicadores121(
             val y185 = (yCierre185 - alto185 / 2f).coerceIn(
                 mainTop + 4f,
                 maxOf(mainTop + 4f, mainBottom - alto185 - 4f))
-            // Relieve industrial: sombra, placa verde
-            // demanda arriba y placa roja oferta abajo,
-            // contorno cobre y tornillos como el marco.
+            // Relieve industrial: sombra, placa roja
+            // oferta arriba y placa verde demanda
+            // abajo (fase 216, igual que el mapa de
+            // calor: venta 0xFFEA3943, compra
+            // 0xFF16C784), contorno cobre y tornillos.
             drawRoundRect(Color.Black.copy(alpha = .45f),
                 Offset(x185 + 3f, y185 + 4f),
                 Size(ancho185, alto185), CornerRadius(8f, 8f))
-            drawRoundRect(Color(0xFF0E7A3E).copy(alpha = .94f),
+            drawRoundRect(Color(0xFFEA3943).copy(alpha = .94f),
                 Offset(x185, y185),
                 Size(ancho185, altoFila185),
                 CornerRadius(8f, 8f))
-            drawRoundRect(Color(0xFFB01E28).copy(alpha = .94f),
+            drawRoundRect(Color(0xFF16C784).copy(alpha = .94f),
                 Offset(x185, y185 + altoFila185),
                 Size(ancho185, altoFila185),
                 CornerRadius(8f, 8f))
             // Tapa la curva interior entre las dos filas.
-            drawRect(Color(0xFF0E7A3E).copy(alpha = .94f),
+            drawRect(Color(0xFFEA3943).copy(alpha = .94f),
                 Offset(x185, y185 + altoFila185 - 8f),
                 Size(ancho185, 8f))
-            drawRect(Color(0xFFB01E28).copy(alpha = .94f),
+            drawRect(Color(0xFF16C784).copy(alpha = .94f),
                 Offset(x185, y185 + altoFila185),
                 Size(ancho185, 8f))
             drawRoundRect(Color(0xFFD98A4A),
@@ -791,11 +805,11 @@ fun GraficoIndicadores121(
             paint185.setShadowLayer(4f, 0f, 0f,
                 android.graphics.Color.argb(180, 0, 0, 0))
             drawContext.canvas.nativeCanvas.drawText(
-                filaDemanda185, x185 + 13f * factor201,
+                filaOferta185, x185 + 13f * factor201,
                 y185 + altoFila185 / 2f +
                     paint185.textSize * .35f, paint185)
             drawContext.canvas.nativeCanvas.drawText(
-                filaOferta185, x185 + 13f * factor201,
+                filaDemanda185, x185 + 13f * factor201,
                 y185 + altoFila185 + altoFila185 / 2f +
                     paint185.textSize * .35f, paint185)
             if (placa185.motivo.isNotBlank()) {

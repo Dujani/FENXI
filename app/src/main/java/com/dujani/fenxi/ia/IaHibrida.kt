@@ -171,7 +171,10 @@ data class AnalisisIA(
     val tokensEntrada: Int,
     val tokensSalida: Int,
     /** Texto íntegro del proveedor remoto, si lo hubo. */
-    val textoRemoto: String? = null
+    val textoRemoto: String? = null,
+    /** Fase 216: que IA configuradas se usaron en
+     *  este analisis y cuales no, con motivo exacto. */
+    val fuentesIa216: List<EstadoFuente216> = emptyList()
 )
 
 /** Todo lo real que se reúne antes de analizar; nada se inventa. */
@@ -616,8 +619,21 @@ fun enrutarAutomatico(
     gastoMes: Double,
     limiteGasto: Double,
     costeEstimado: Double?,
-    complejidadAlta: Boolean
+    complejidadAlta: Boolean,
+    // Fase 216: Automático detecta y puede elegir
+    // cualquier modelo configurado, no solo el
+    // proveedor Online: FreeLLMAPI interno y el
+    // modelo local descargado entran en el enrutado
+    // y se llaman en el analisis junto al calculo.
+    tieneFreeLlmApi216: Boolean = false,
+    tieneModeloLocal216: Boolean = false
 ): DecisionAutomatica = when {
+    !hayConexion && tieneModeloLocal216 ->
+        DecisionAutomatica(
+            ModoIA.LOCAL,
+            "Sin conexión: responde tu modelo local " +
+                "descargado y el cálculo de indicadores."
+        )
     !hayConexion -> DecisionAutomatica(
         ModoIA.LOCAL, "Sin conexión: responde el motor Local."
     )
@@ -640,6 +656,19 @@ fun enrutarAutomatico(
         ModoIA.NUBE,
         "Sin clave Online pero con servidor propio: responde Nube."
     )
+    tieneFreeLlmApi216 || tieneModeloLocal216 ->
+        DecisionAutomatica(
+            ModoIA.LOCAL,
+            "Automático detectó " + listOfNotNull(
+                if (tieneFreeLlmApi216)
+                    "FreeLLMAPI interno" else null,
+                if (tieneModeloLocal216)
+                    "tu modelo local descargado" else null)
+                .joinToString(" y ") +
+                ": se llama en este análisis junto al " +
+                "cálculo de indicadores, sin enviar " +
+                "nada fuera del teléfono."
+        )
     else -> DecisionAutomatica(
         ModoIA.LOCAL,
         "Sin clave Online ni servidor Nube: responde el motor Local."

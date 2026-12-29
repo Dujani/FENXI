@@ -32,6 +32,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.platform.LocalContext
 
 /**
  * Fase 69: Simulador completo.
@@ -89,7 +90,16 @@ fun Simulador69(state: UiState, vm: CryptoViewModel, nav: Nav43,
     var capital by remember { mutableFloatStateOf(1000f) }
     var riesgo by remember { mutableFloatStateOf(25f) }
     var apalancamiento by remember { mutableFloatStateOf(1f) }
-    var tiempo by remember { mutableStateOf("15M") }
+    // Fase 216: temporalidad persistente global,
+    // misma fuente unica guardada que la grafica:
+    // al elegirla se guarda al momento y sobrevive
+    // cerrar, reabrir y detener la aplicacion hasta
+    // que elija otra. Antes vivia solo en memoria
+    // con 15M y volvia a 15M al reabrir.
+    val ctx216 = LocalContext.current
+    LaunchedEffect(Unit) {
+        TemporalidadPersistente143.cargar(ctx216) }
+    val tiempo = TemporalidadPersistente143.actual
     var iniciada by remember { mutableStateOf(false) }
     var resultado by remember { mutableStateOf<ResultadoSimulacion?>(null) }
     var aviso by remember { mutableStateOf("") }
@@ -106,7 +116,8 @@ fun Simulador69(state: UiState, vm: CryptoViewModel, nav: Nav43,
         // buscador de todos los mercados (SelectorMercado71).
         SelectorMercado71(state, vm, def, { d ->
             elegido = d; iniciada = false; resultado = null; aviso = ""
-        }, precio43(def, q), "/USDT", mostrarInfo = true)
+        }, precio43(def, q), "/USDT", mostrarInfo = true,
+            alResolver216 = { nav.ir("038") })
         Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
             DatoSim69("CAPITAL", Moneda56.formatoDinero(capital.toDouble(), 2),
                 modifier = Modifier.weight(1f))
@@ -121,6 +132,23 @@ fun Simulador69(state: UiState, vm: CryptoViewModel, nav: Nav43,
             DatoSim69("STOP", senal?.let {
                 Moneda56.formatoDinero(it.stopLoss, MayusculasCore.decimales63(it.stopLoss))
             } ?: "SIN DATO", Rojo43, Modifier.weight(1f))
+        }
+        Etiqueta43("TEMPORALIDAD · " + tiempo +
+            " · SE GUARDA Y SIGUE AL REABRIR", Ambar41, 13)
+        (SimuladorCore.tiempos69 +
+            listOf(tiempo)).distinct().chunked(4)
+            .forEach { fila ->
+            Row(horizontalArrangement =
+                Arrangement.spacedBy(7.dp)) {
+                fila.forEach { t ->
+                    Chip43(t, elegido = tiempo == t,
+                        modifier = Modifier.weight(1f)) {
+                        TemporalidadPersistente143
+                            .elegir(ctx216, t) }
+                }
+                repeat(4 - fila.size) {
+                    Spacer(Modifier.weight(1f)) }
+            }
         }
         // Fase 149: maquina del tiempo con la entrada, el
         // objetivo y el stop reales de arriba, sincronizada

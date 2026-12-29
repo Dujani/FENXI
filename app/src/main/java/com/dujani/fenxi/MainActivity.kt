@@ -1296,7 +1296,8 @@ class CryptoViewModel(app: Application) : AndroidViewModel(app) {
             it.name == ajustes.proveedorIA
         } ?: ProveedorIA.OPENAI
         val modelo = ajustes.modeloIA.ifBlank { proveedor.modeloDefecto }
-        val prompt = construirPrompt(ctx, local)
+        val prompt = Fase216Core.promptVoto216(
+            construirPrompt(ctx, local))
         val tokens = estimarTokens(prompt)
         val estimado = costeEstimadoUsd(proveedor, tokens)
         val gasto = gastoVigente(
@@ -1312,7 +1313,10 @@ class CryptoViewModel(app: Application) : AndroidViewModel(app) {
                 costeEstimado = estimado,
                 complejidadAlta = ctx.expedientes.count {
                     def.id in it.activos
-                } >= 4 || ctx.anomalia != null
+                } >= 4 || ctx.anomalia != null,
+                tieneFreeLlmApi216 = tieneFreeLlmApi216(),
+                tieneModeloLocal216 = mlcListo216() != null ||
+                    principalEsLocal216()
             )
             decision = d.motivo
             d.modo
@@ -1335,89 +1339,339 @@ class CryptoViewModel(app: Application) : AndroidViewModel(app) {
         )
     }
 
+    /** Fase 216: detecta el modelo MLC descargado y
+     *  listo para inferir (pesos y libreria), si hay. */
+    private fun mlcListo216(): Mlc85.Modelo? =
+        Mlc85.catalogo.firstOrNull { m ->
+            val carpeta = Mlc85.carpeta(appRef, m)
+            java.io.File(carpeta, "mlc-chat-config.json")
+                .exists() &&
+                (Mlc85.libreriaDescargada(appRef, m)
+                    .let { it.exists() && it.length() > 0 } ||
+                    m.nombre == Mlc99.MODELO_COMPILADO)
+        }
+
+    private fun principalEsLocal216(): Boolean =
+        MarketAlertsAIProvider.principal(appRef)
+            .ifBlank { MarketAlertsAIProvider
+                .alternativo(appRef) }
+            .substringBefore("|") == "local"
+
+    private fun tieneFreeLlmApi216(): Boolean {
+        val elegido = MarketAlertsAIProvider
+            .principal(appRef)
+            .ifBlank { MarketAlertsAIProvider
+                .alternativo(appRef) }
+        if (elegido.isBlank() ||
+            elegido.substringBefore("|") == "local")
+            return false
+        val repo = AdministradoresIa.repositorios(appRef)
+            .firstOrNull {
+                it.id == elegido.substringBefore("|") }
+        return repo != null
+    }
+
     /**
-     * Ejecuta la preparación ya consentida. Local no envía nada. Online
-     * y Nube exigen clave/servidor y respetan el límite de gasto.
+     * Ejecuta la preparación ya consentida. Fase 216:
+     * toda la IA configurada y disponible analiza de
+     * verdad en cada analisis: calculo de indicadores,
+     * FreeLLMAPI interno o repositorio principal,
+     * modelo local descargado, Online y Nube segun
+     * modo, clave, servidor y consentimiento. Cada
+     * voto declarado entra como una sola fuente sin
+     * doble voto en la puntuacion que leen algoritmos,
+     * complemento y ANACRONIA; ninguna IA se salta el
+     * riesgo ni convierte un BLOQUEA en un PASA. Lo
+     * que no se usa queda declarado con motivo exacto.
      */
     suspend fun ejecutarIA(prep: PreparacionIA): AnalisisIA {
         val ajustes = _state.value.ajustes
         val ahora = System.currentTimeMillis()
-        val resultado = when (prep.modoResuelto) {
-            ModoIA.LOCAL, ModoIA.AUTOMATICO -> prep.local
-            ModoIA.ONLINE -> {
-                val proveedor = ProveedorIA.entries.firstOrNull {
-                    it.name == ajustes.proveedorIA
-                } ?: ProveedorIA.OPENAI
-                val modelo = ajustes.modeloIA.ifBlank {
-                    proveedor.modeloDefecto
+        val modoElegido = ModoIA.entries.firstOrNull {
+            it.name == ajustes.modoIA
+        } ?: ModoIA.AUTOMATICO
+        val fuentes = mutableListOf<EstadoFuente216>()
+        val votos = mutableListOf<Int>()
+        var resultado = prep.local
+        fuentes += EstadoFuente216(
+            "CÁLCULO DE INDICADORES DE LA APP", true,
+            "RSI, EMA, medias, MACD y evidencias medidas",
+            ahora, prep.local.puntuacion)
+
+        // FreeLLMAPI interno / repositorio principal /
+        // modelo local elegido como principal: antes
+        // inferir() no tenia ningun llamador.
+        val elegido216 = MarketAlertsAIProvider
+            .principal(appRef)
+            .ifBlank { MarketAlertsAIProvider
+                .alternativo(appRef) }
+        if (elegido216.isBlank()) {
+            fuentes += EstadoFuente216(
+                "FREELLMAPI / REPOSITORIO PRINCIPAL",
+                false,
+                "SIN MODELO PRINCIPAL ELEGIDO EN " +
+                    "AJUSTES > ADMINISTRADOR DE IA " +
+                    "LOCAL > REPOSITORIOS EXTERNOS")
+        } else {
+            val esLocal216 = principalEsLocal216()
+            val nombre216 = if (esLocal216)
+                "MODELO LOCAL ELEGIDO"
+            else "FREELLMAPI / REPOSITORIO PRINCIPAL"
+            val texto216 = withContext(Dispatchers.IO) {
+                runCatching {
+                    MarketAlertsAIProvider.inferir(
+                        appRef, prep.contexto.def.simbolo,
+                        prep.prompt)
+                }.getOrElse {
+                    "ERROR REAL: " +
+                        it.javaClass.simpleName + ": " +
+                        (it.message ?: "").take(160)
                 }
-                if (modelo.isBlank()) {
-                    throw IllegalStateException(
-                        "Falta el modelo del proveedor compatible."
-                    )
-                }
-                if (proveedor == ProveedorIA.COMPATIBLE &&
-                    ajustes.endpointCompatible.isBlank()
-                ) {
-                    throw IllegalStateException(
-                        "Falta el endpoint del proveedor compatible."
-                    )
-                }
-                val clave = BovedaClaveIA.leer(appRef)
-                    ?: throw IllegalStateException(
-                        "No hay clave guardada. El modo Local sigue " +
-                            "funcionando sin clave."
-                    )
-                val gasto = gastoVigente(
-                    ajustes.gastoIAUsd, ajustes.gastoIAMes, ahora
-                )
-                if (!puedeGastar(
-                        gasto, ajustes.limiteGastoIAUsd, prep.costeEstimado
-                    )
-                ) {
-                    throw IllegalStateException(
-                        "El coste estimado supera tu límite mensual de " +
-                            "gasto IA. Sube el límite o usa el modo Local."
-                    )
-                }
-                val respuesta = RedIA.analizarOnline(
-                    proveedor, modelo, ajustes.endpointCompatible,
-                    clave, prep.prompt
-                )
-                val coste = costeRealUsd(
-                    proveedor, respuesta.tokensEntrada,
-                    respuesta.tokensSalida
-                )
-                registrarGastoIA(
-                    coste ?: 0.0, respuesta.tokensEntrada,
-                    respuesta.tokensSalida, ahora
-                )
-                fusionarRemoto(
-                    prep.local, respuesta, ModoIA.ONLINE,
-                    proveedor.nombre, modelo, coste, ahora
-                )
             }
-            ModoIA.NUBE -> {
-                if (ajustes.endpointNube.isBlank()) {
-                    throw IllegalStateException(
-                        "Falta el endpoint de tu servidor Casa/Rentado."
-                    )
-                }
-                val modelo = ajustes.modeloNube.ifBlank { "default" }
-                val clave = BovedaClaveIA.leer(appRef) ?: ""
-                val respuesta = RedIA.analizarNube(
-                    ajustes.endpointNube, modelo, clave, prep.prompt
-                )
-                registrarGastoIA(
-                    0.0, respuesta.tokensEntrada, respuesta.tokensSalida,
-                    ahora
-                )
-                fusionarRemoto(
-                    prep.local, respuesta, ModoIA.NUBE,
-                    "Servidor propio (Casa/Rentado)", modelo, null, ahora
-                )
+            if (Fase216Core.esError216(texto216)) {
+                fuentes += EstadoFuente216(nombre216,
+                    false, texto216.take(220))
+            } else {
+                val voto216 = Fase216Core
+                    .votoDeTexto216(texto216)
+                voto216?.let { votos += it }
+                resultado = Fase216Core.fusionarVoto216(
+                    resultado, texto216, nombre216,
+                    elegido216.substringAfter("|", ""),
+                    System.currentTimeMillis())
+                fuentes += EstadoFuente216(nombre216,
+                    true, "Llamada real en este análisis",
+                    System.currentTimeMillis(), voto216)
             }
         }
+
+        // Modelo MLC descargado (Qwen, Mistral y demas
+        // del catalogo): antes solo PROBAR en Ajustes.
+        val mlc216 = mlcListo216()
+        if (mlc216 == null) {
+            fuentes += EstadoFuente216(
+                "MODELO LOCAL MLC DESCARGADO", false,
+                "NINGÚN MODELO MLC DESCARGADO Y LISTO " +
+                    "EN AJUSTES > ADMINISTRADOR DE IA " +
+                    "LOCAL; DESCARGA UNO PARA QUE " +
+                    "ANALICE EN TU CHIP")
+        } else {
+            val textoMlc216 = withContext(Dispatchers.IO) {
+                runCatching {
+                    val lib216 = Mlc85
+                        .libreriaDescargada(appRef, mlc216)
+                    if (lib216.exists() &&
+                        lib216.length() > 0)
+                        Mlc99.inferirDescargado(
+                            Mlc85.carpeta(appRef, mlc216),
+                            mlc216.modelLib, mlc216.nombre,
+                            lib216, prep.prompt)
+                    else Mlc99.inferir(appRef,
+                        Mlc85.carpeta(appRef, mlc216),
+                        prep.prompt)
+                }.getOrElse {
+                    "ERROR REAL: " +
+                        it.javaClass.simpleName + ": " +
+                        (it.message ?: "").take(160)
+                }
+            }
+            if (Fase216Core.esError216(textoMlc216)) {
+                fuentes += EstadoFuente216(
+                    "MODELO LOCAL MLC · " + mlc216.nombre,
+                    false, textoMlc216.take(220))
+            } else {
+                val voto216 = Fase216Core
+                    .votoDeTexto216(textoMlc216)
+                voto216?.let { votos += it }
+                resultado = Fase216Core.fusionarVoto216(
+                    resultado, textoMlc216,
+                    "MODELO LOCAL MLC", mlc216.nombre,
+                    System.currentTimeMillis())
+                fuentes += EstadoFuente216(
+                    "MODELO LOCAL MLC · " + mlc216.nombre,
+                    true, "Inferencia real en tu chip",
+                    System.currentTimeMillis(), voto216)
+            }
+        }
+
+        // Online: solo con modo Online o Automático
+        // que resuelva a Online, clave, modelo,
+        // presupuesto y tu confirmación de envío.
+        val proveedor216 = ProveedorIA.entries
+            .firstOrNull { it.name == ajustes.proveedorIA }
+            ?: ProveedorIA.OPENAI
+        val modeloOnline216 = ajustes.modeloIA
+            .ifBlank { proveedor216.modeloDefecto }
+        when {
+            prep.modoResuelto == ModoIA.ONLINE -> {
+                if (modeloOnline216.isBlank()) {
+                    fuentes += EstadoFuente216(
+                        "IA ONLINE · " + proveedor216.nombre,
+                        false,
+                        "FALTA EL MODELO DEL PROVEEDOR " +
+                            "COMPATIBLE EN AJUSTES")
+                } else if (proveedor216 ==
+                    ProveedorIA.COMPATIBLE &&
+                    ajustes.endpointCompatible.isBlank()) {
+                    fuentes += EstadoFuente216(
+                        "IA ONLINE · " + proveedor216.nombre,
+                        false,
+                        "FALTA EL ENDPOINT DEL " +
+                            "PROVEEDOR COMPATIBLE EN AJUSTES")
+                } else {
+                    val clave216 = BovedaClaveIA.leer(appRef)
+                    val gasto216 = gastoVigente(
+                        ajustes.gastoIAUsd,
+                        ajustes.gastoIAMes, ahora)
+                    when {
+                        clave216 == null ->
+                            fuentes += EstadoFuente216(
+                                "IA ONLINE · " +
+                                    proveedor216.nombre,
+                                false,
+                                "SIN CLAVE GUARDADA EN " +
+                                    "AJUSTES; EL RESTO DE " +
+                                    "IA SIGUE ANALIZANDO")
+                        !puedeGastar(gasto216,
+                            ajustes.limiteGastoIAUsd,
+                            prep.costeEstimado) ->
+                            fuentes += EstadoFuente216(
+                                "IA ONLINE · " +
+                                    proveedor216.nombre,
+                                false,
+                                "EL COSTE ESTIMADO SUPERA " +
+                                    "TU LÍMITE MENSUAL DE " +
+                                    "GASTO IA EN AJUSTES")
+                        else -> {
+                            val respuesta216 =
+                                RedIA.analizarOnline(
+                                    proveedor216,
+                                    modeloOnline216,
+                                    ajustes.endpointCompatible,
+                                    clave216, prep.prompt)
+                            val coste216 = costeRealUsd(
+                                proveedor216,
+                                respuesta216.tokensEntrada,
+                                respuesta216.tokensSalida)
+                            registrarGastoIA(coste216 ?: 0.0,
+                                respuesta216.tokensEntrada,
+                                respuesta216.tokensSalida,
+                                ahora)
+                            val voto216 = Fase216Core
+                                .votoDeTexto216(
+                                    respuesta216.texto)
+                            voto216?.let { votos += it }
+                            resultado = Fase216Core
+                                .fusionarVoto216(resultado,
+                                    respuesta216.texto,
+                                    "IA ONLINE · " +
+                                        proveedor216.nombre,
+                                    modeloOnline216, ahora)
+                                .copy(costeUsd = coste216,
+                                    tokensEntrada =
+                                        respuesta216
+                                            .tokensEntrada,
+                                    tokensSalida =
+                                        respuesta216
+                                            .tokensSalida)
+                            fuentes += EstadoFuente216(
+                                "IA ONLINE · " +
+                                    proveedor216.nombre,
+                                true,
+                                "Llamada real con tu " +
+                                    "confirmación de envío",
+                                System.currentTimeMillis(),
+                                voto216)
+                        }
+                    }
+                }
+            }
+            modoElegido == ModoIA.LOCAL ->
+                fuentes += EstadoFuente216(
+                    "IA ONLINE · " + proveedor216.nombre,
+                    false,
+                    "MODO LOCAL ELEGIDO EN AJUSTES; " +
+                        "ELIGE ONLINE O AUTOMÁTICO " +
+                        "PARA QUE ANALICE")
+            !_state.value.iaHayClave ->
+                fuentes += EstadoFuente216(
+                    "IA ONLINE · " + proveedor216.nombre,
+                    false,
+                    "SIN CLAVE GUARDADA EN AJUSTES")
+            else ->
+                fuentes += EstadoFuente216(
+                    "IA ONLINE · " + proveedor216.nombre,
+                    false,
+                    "AUTOMÁTICO RESOLVIÓ A OTRA FUENTE " +
+                        "EN ESTE ANÁLISIS")
+        }
+
+        // Nube servidor propio: solo con endpoint,
+        // modo Nube o Automático que resuelva a Nube
+        // y tu confirmación de envío.
+        when {
+            prep.modoResuelto == ModoIA.NUBE -> {
+                if (ajustes.endpointNube.isBlank()) {
+                    fuentes += EstadoFuente216(
+                        "IA NUBE · SERVIDOR PROPIO", false,
+                        "FALTA EL ENDPOINT DE TU " +
+                            "SERVIDOR CASA/RENTADO EN AJUSTES")
+                } else {
+                    val modeloNube216 = ajustes.modeloNube
+                        .ifBlank { "default" }
+                    val clave216 =
+                        BovedaClaveIA.leer(appRef) ?: ""
+                    val respuesta216 = RedIA.analizarNube(
+                        ajustes.endpointNube, modeloNube216,
+                        clave216, prep.prompt)
+                    registrarGastoIA(0.0,
+                        respuesta216.tokensEntrada,
+                        respuesta216.tokensSalida, ahora)
+                    val voto216 = Fase216Core
+                        .votoDeTexto216(respuesta216.texto)
+                    voto216?.let { votos += it }
+                    resultado = Fase216Core.fusionarVoto216(
+                        resultado, respuesta216.texto,
+                        "IA NUBE · SERVIDOR PROPIO",
+                        modeloNube216, ahora)
+                        .copy(tokensEntrada =
+                            respuesta216.tokensEntrada,
+                            tokensSalida =
+                                respuesta216.tokensSalida)
+                    fuentes += EstadoFuente216(
+                        "IA NUBE · SERVIDOR PROPIO", true,
+                        "Llamada real a tu servidor con " +
+                            "tu confirmación de envío",
+                        System.currentTimeMillis(), voto216)
+                }
+            }
+            ajustes.endpointNube.isBlank() ->
+                fuentes += EstadoFuente216(
+                    "IA NUBE · SERVIDOR PROPIO", false,
+                    "SIN SERVIDOR CASA/RENTADO " +
+                        "CONFIGURADO EN AJUSTES")
+            modoElegido == ModoIA.LOCAL ->
+                fuentes += EstadoFuente216(
+                    "IA NUBE · SERVIDOR PROPIO", false,
+                    "MODO LOCAL ELEGIDO EN AJUSTES; " +
+                        "ELIGE NUBE O AUTOMÁTICO PARA " +
+                        "QUE ANALICE")
+            else ->
+                fuentes += EstadoFuente216(
+                    "IA NUBE · SERVIDOR PROPIO", false,
+                    "AUTOMÁTICO RESOLVIÓ A OTRA FUENTE " +
+                        "EN ESTE ANÁLISIS")
+        }
+
+        // Una sola fuente por IA, sin doble voto.
+        val puntuacion216 = Fase216Core
+            .puntuacionConVotos216(
+                prep.local.puntuacion, votos)
+        resultado = resultado.copy(
+            puntuacion = puntuacion216,
+            sesgo = Fase216Core
+                .sesgoDePuntuacion216(puntuacion216),
+            fuentesIa216 = fuentes)
         try {
             dao.insertarAnalisisIA(AnalisisIAEntity.de(resultado))
             dao.podarAnalisisIA()

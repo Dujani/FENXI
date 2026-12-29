@@ -58,12 +58,12 @@ class Fase185Test {
     @Test fun placaIndustrialVelaActivaDerecha() {
         val graf = leer("diseno/GraficoIndicadores121.kt")
         assertTrue(graf.contains("OfertaDemanda185.calcular(libro199,"))
-        // Demanda verde arriba, oferta roja abajo.
-        val iVerde = graf.indexOf("0xFF0E7A3E")
+        // Fase 216: oferta roja arriba, demanda verde abajo, igual que el mapa de calor.
+        val iVerde = graf.indexOf("0xFF16C784")
         val iPlaca = graf.indexOf("placa185")
         assertTrue(iPlaca >= 0)
-        assertTrue(graf.indexOf("filaDemanda185", iPlaca) <
-            graf.indexOf("filaOferta185", iPlaca))
+        assertTrue(graf.indexOf("filaOferta185, x185", iPlaca) <
+            graf.indexOf("filaDemanda185, x185", iPlaca))
         assertTrue(graf.contains("xDe(visibles.lastIndex)"))
         assertTrue(graf.contains("visibles.last().cierre"))
         assertTrue(iVerde >= 0)

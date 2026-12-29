@@ -66,7 +66,17 @@ fun PantallaSenales70(state: UiState, trading: EstadoTrading52,
     var tp1 by remember { mutableStateOf("") }
     var tp2 by remember { mutableStateOf("") }
     var tp3 by remember { mutableStateOf("") }
-    var temporalidad by remember { mutableStateOf("1h") }
+    // Fase 216: temporalidad persistente global,
+    // misma fuente unica guardada que la grafica;
+    // antes partia siempre de 1h en memoria.
+    LaunchedEffect(Unit) {
+        TemporalidadPersistente143.cargar(ctx) }
+    var temporalidad by remember {
+        mutableStateOf(
+            TemporalidadPersistente143.actual.lowercase()) }
+    LaunchedEffect(TemporalidadPersistente143.actual) {
+        temporalidad =
+            TemporalidadPersistente143.actual.lowercase() }
     var apal by remember { mutableStateOf("1") }
     var riesgoTxt by remember { mutableStateOf("MEDIO") }
     var descripcion by remember { mutableStateOf("") }
@@ -339,12 +349,18 @@ fun PantallaSenales70(state: UiState, trading: EstadoTrading52,
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     Motor70.temporalidades.take(4).forEach { t ->
                         Chip43(t.uppercase(), elegido = temporalidad == t,
-                            modifier = Modifier.weight(1f)) { temporalidad = t } }
+                            modifier = Modifier.weight(1f)) {
+                            temporalidad = t
+                            TemporalidadPersistente143
+                                .elegir(ctx, t.uppercase()) } }
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     Motor70.temporalidades.drop(4).forEach { t ->
                         Chip43(t.uppercase(), elegido = temporalidad == t,
-                            modifier = Modifier.weight(1f)) { temporalidad = t } }
+                            modifier = Modifier.weight(1f)) {
+                            temporalidad = t
+                            TemporalidadPersistente143
+                                .elegir(ctx, t.uppercase()) } }
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Box(Modifier.weight(1f)) { Campo52(apal, { apal = it },
