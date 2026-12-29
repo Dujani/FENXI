@@ -32,3 +32,22 @@ Una sola fuente guardada (`TemporalidadPersistente143`): al elegir una temporali
 Auditoría: los datos ya eran correctos — demanda es el mejor bid (compra, precio menor) y oferta el mejor ask (venta, precio mayor) del libro real; por eso la oferta cuesta más que la demanda, como en cualquier libro. Lo invertido era el orden visual: la demanda verde iba arriba con el precio menor y la oferta roja abajo con el precio mayor, al revés de la escalera de precios y del mapa de calor, donde la venta roja está sobre el precio y la compra verde bajo el precio. Corregido: oferta roja arriba y demanda verde abajo, con los colores exactos del mapa de calor (venta 0xFFEA3943, compra 0xFF16C784), también en las mini ventanas compra/venta. Sin libro real no se inventa bid ni ask: precio vigente real y motivo SIN LIBRO visible.
 
 Dinero real bloqueado, en papel primero. Nada instalado en el RedMagic por Muse; su captura manda.
+
+## Agregado persistencia IA y algoritmos
+
+Causa de que FreeLLMAPI dejara de funcionar en
+segundo plano: el servicio era START_NOT_STICKY y
+supervisaba una sola corrida; si el proceso Node
+moría, el servicio se detenía y nada lo rearrancaba
+hasta abrir Ajustes o analizar. Ahora: estado
+encendido guardado, START_STICKY, bucle de
+rearranque automático con espera creciente,
+vigilancia de salud del motor que ya responde,
+comprobación periódica cada 15 minutos que
+rearranca motor y vigilancia de algoritmos,
+restauración al abrir, al encender el teléfono y
+al actualizar, y panel de estado persistente.
+Límite honesto: forzar detención en Ajustes impide
+autoarrancar hasta abrir la aplicación. Modelos
+locales disponibles sin cargar todos a la vez en
+memoria; online/nube solo con clave y confirmación.

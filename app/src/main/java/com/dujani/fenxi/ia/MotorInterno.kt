@@ -75,6 +75,10 @@ class MotorInterno : Service() {
         private const val ID_PASS81 = "motor81-pass"
 
         fun iniciar78(ctx: Context) {
+            // Fase 216: encendido guardado; al abrir
+            // o encender el telefono se restaura solo.
+            Persistencia216.fijarMotorDeseado(ctx, true)
+            Persistencia216.programarSalud216(ctx)
             cancelado81 = false
             val i = Intent(ctx, MotorInterno::class.java)
             if (Build.VERSION.SDK_INT >= 26) ctx.startForegroundService(i)
@@ -82,6 +86,7 @@ class MotorInterno : Service() {
         }
 
         fun detener78(ctx: Context) {
+            Persistencia216.fijarMotorDeseado(ctx, false)
             cancelado81 = true
             claveUnificada81 = null
             ctx.stopService(Intent(ctx, MotorInterno::class.java))
@@ -340,7 +345,9 @@ class MotorInterno : Service() {
             detener = false
             Thread({ supervisar78() }, "motor78").start()
         }
-        return START_NOT_STICKY
+        // Fase 216: si Android mata el servicio
+        // estando deseado, el sistema lo recrea.
+        return START_STICKY
     }
 
     private fun claveCifrado78(): String {
@@ -397,10 +404,35 @@ class MotorInterno : Service() {
     }
 
     private fun supervisar78() {
+        // Fase 216: rearranque automatico si el
+        // proceso Node muere estando deseado; antes
+        // una sola corrida y el servicio se detenia,
+        // por eso FreeLLMAPI dejaba de funcionar al
+        // cierto momento en segundo plano.
+        var espera216 = 5_000L
+        while (!detener &&
+            Persistencia216.motorDeseado(this)) {
         try {
             estado78 = "INICIANDO"
             if (responde78()) {
-                estado78 = "EN EJECUCION"; ultimoError78 = ""; return
+                // Ya responde: vigilar su salud y
+                // rearrancar si deja de responder.
+                estado78 = "EN EJECUCION"
+                ultimoError78 = ""
+                while (!detener &&
+                    Persistencia216.motorDeseado(this) &&
+                    responde78()) {
+                    Thread.sleep(15_000)
+                }
+                if (detener ||
+                    !Persistencia216.motorDeseado(this))
+                    break
+                Persistencia216.registrarRearranque(
+                    this, "motor dejó de responder")
+                estado78 = "REARRANCANDO"
+                Thread.sleep(espera216)
+                espera216 = minOf(espera216 * 2, 60_000L)
+                continue
             }
             val dir = preparar78()
             val node = File(applicationInfo.nativeLibraryDir,
@@ -466,16 +498,26 @@ class MotorInterno : Service() {
             proceso = null
             runCatching { stdinNode?.close() }; stdinNode = null
             estado78 = if (detener) "DETENIDO" else "ERROR"
-            if (!detener) ultimoError78 =
+            if (!detener) {
+                Persistencia216.registrarRearranque(
+                    this, "motor terminó código $codigo")
+                ultimoError78 =
                 "El motor interno terminó con código $codigo" +
                 (salida80.lastOrNull { "error" in it.lowercase() ||
                     "expected" in it.lowercase() ||
                     "failed" in it.lowercase() }
                     ?: salida80.lastOrNull())
                     ?.let { ": $it" }.orEmpty()
+            }
         } catch (e: Exception) {
             estado78 = if (detener) "DETENIDO" else "ERROR"
             ultimoError78 = e.message ?: e.javaClass.simpleName
+        }
+        if (detener ||
+            !Persistencia216.motorDeseado(this)) break
+        estado78 = "REARRANCANDO"
+        runCatching { Thread.sleep(espera216) }
+        espera216 = minOf(espera216 * 2, 60_000L)
         }
         runCatching { if (wakeLock?.isHeld == true) wakeLock?.release() }
         runCatching { stopForeground(STOP_FOREGROUND_REMOVE) }

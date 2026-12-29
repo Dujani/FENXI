@@ -2223,6 +2223,9 @@ class MainActivity : ComponentActivity() {
             }
             MotorAlertas.programarPeriodico(this)
             SegundoPlano98.reanudarSiDeseado(this)
+            // Fase 216: restaurar motor FreeLLMAPI y
+            // algoritmos persistentes al abrir.
+            Persistencia216.restaurar216(this)
         }
         setContent {
             MaterialTheme(

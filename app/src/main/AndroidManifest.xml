@@ -87,5 +87,15 @@
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
             </intent-filter>
         </receiver>
+        <!-- Fase 216: restaurar motor IA y algoritmos
+             persistentes al encender o actualizar. -->
+        <receiver
+            android:name=".ia.ArranqueIa216"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
     </application>
 </manifest>

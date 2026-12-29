@@ -215,3 +215,41 @@ class Fase216Test {
         assertEquals(217, VersionActual.CODIGO)
     }
 }
+
+class Fase216PersistenciaTest {
+    private fun fuente(ruta: String): String {
+        var dir = java.io.File(System.getProperty("user.dir"))
+        while (dir != null &&
+            !java.io.File(dir, ruta).exists())
+            dir = dir.parentFile
+        return java.io.File(dir, ruta).readText()
+    }
+
+    @Test fun estadoGuardadoYRestauracion() {
+        val p = fuente("app/src/main/java/com/dujani/" +
+            "fenxi/ia/Persistencia216.kt")
+        assertTrue(p.contains("motorDeseado"))
+        assertTrue(p.contains("algoritmosDeseados"))
+        assertTrue(p.contains("fun restaurar216"))
+        assertTrue(p.contains("ACTION_BOOT_COMPLETED"))
+        assertTrue(p.contains("ACTION_MY_PACKAGE_REPLACED"))
+        assertTrue(p.contains("SaludIa216Worker"))
+        assertTrue(p.contains("comprobarSalud216"))
+        assertTrue(p.contains("LIMITE_HONESTO216"))
+        assertTrue(p.contains("FUERZAS LA DETENCIÓN"))
+        assertTrue(p.contains("PanelPersistencia216"))
+        val m = fuente("app/src/main/java/com/dujani/" +
+            "fenxi/ia/MotorInterno.kt")
+        assertTrue(m.contains("START_STICKY"))
+        assertTrue(m.contains("REARRANCANDO"))
+        assertTrue(m.contains("registrarRearranque"))
+        assertTrue(m.contains("fijarMotorDeseado"))
+        val manifest = fuente(
+            "app/src/main/AndroidManifest.xml")
+        assertTrue(manifest.contains("ArranqueIa216"))
+        val main = fuente("app/src/main/java/com/" +
+            "dujani/fenxi/MainActivity.kt")
+        assertTrue(main.contains(
+            "Persistencia216.restaurar216"))
+    }
+}
