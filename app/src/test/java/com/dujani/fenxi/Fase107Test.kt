@@ -18,7 +18,7 @@ class Fase107Test {
             "MONTO SUGERIDO", "MONTO LIBRE", "CONVERSIÓN",
             "ESCANEA PARA DONAR CON", "QR generado automáticamente",
             "Pago seguro vía PayPal",
-            "El QR se genera automáticamente").forEach {
+            "El QR de Binance Pay no fija moneda ni monto").forEach {
             assertTrue(it, panel.contains(it)) }
         listOf("META DEL MES", "MURO DE AGRADECIMIENTOS",
             "zorro_carinosa104").forEach {

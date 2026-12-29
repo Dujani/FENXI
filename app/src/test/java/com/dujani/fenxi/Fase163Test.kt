@@ -10,8 +10,8 @@ class Fase163Test {
         val c = File("src/main/java/com/dujani/fenxi/" +
             "ajustes/Carinosa104.kt").readText()
         assertTrue(c.contains("qrVerificado163"))
-        assertTrue(c.contains("QR VÁLIDO"))
-        assertTrue(c.contains("REINTENTANDO"))
+        assertTrue(c.contains("QR VERIFICADO"))
+        assertTrue(c.contains("REINTENTAR PRECIO"))
         assertTrue(c.contains("MONTO SUGERIDO"))
     }
 
