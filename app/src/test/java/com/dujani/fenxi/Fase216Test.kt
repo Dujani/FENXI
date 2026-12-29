@@ -3,6 +3,7 @@ package com.dujani.fenxi
 
 import com.dujani.fenxi.graficas.OfertaDemanda185
 import com.dujani.fenxi.ia.Fase216Core
+import com.dujani.fenxi.ia.InventarioAutomatico216
 import com.dujani.fenxi.ia.ModoIA
 import com.dujani.fenxi.ia.enrutarAutomatico
 import org.junit.Assert.*
