@@ -39,7 +39,7 @@ class Fase211Test {
     }
 
     @Test fun version211() {
-        assertEquals(217, VersionActual.CODIGO)
-        assertEquals("1.12.0-fase216", VersionActual.NOMBRE)
+        assertEquals(218, VersionActual.CODIGO)
+        assertEquals("1.12.1-fase217", VersionActual.NOMBRE)
     }
 }

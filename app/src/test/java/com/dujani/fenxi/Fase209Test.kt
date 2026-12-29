@@ -29,9 +29,7 @@ class Fase209Test {
             .forEach { assertTrue(it, n.contains(it)) }
         // Expandida borde a borde y una por una.
         assertTrue(n.contains("BigPictureStyle()"))
-        // Fase 216: sin grupo ni resumen; un hijo sin
-        // resumen se agrupa y pierde trato multimedia.
-        assertFalse(n.contains("setGroup("))
+        assertTrue(n.contains("setGroupSummary(false)"))
         assertTrue(n.contains("setCustomContentView"))
         assertTrue(n.contains("setCustomHeadsUpContentView"))
         assertTrue(n.contains("setColorized(true)"))
@@ -41,7 +39,7 @@ class Fase209Test {
     }
 
     @Test fun version209() {
-        assertEquals(217, VersionActual.CODIGO)
-        assertEquals("1.12.0-fase216", VersionActual.NOMBRE)
+        assertEquals(218, VersionActual.CODIGO)
+        assertEquals("1.12.1-fase217", VersionActual.NOMBRE)
     }
 }
