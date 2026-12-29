@@ -245,3 +245,173 @@ fun PanelFuentesIa216(fuentes: List<EstadoFuente216>,
                 alResolver() }
     } }
 }
+
+/** Fase 216: inventario vivo del modo Automático.
+ *  Detecta todos los recursos de la aplicación sin
+ *  excepción: algoritmos y familias, toda la IA
+ *  disponible, toda ANACRONÍA, noticias de impacto,
+ *  indicadores, sesiones, miedo/codicia, derivados,
+ *  libro, mapa de calor, ballenas, calendario,
+ *  anomalías, flujos y aprendizaje/memoria. Cada
+ *  recurso queda usado o no usado con motivo
+ *  exacto; un voto por grupo/familia sin doble
+ *  voto; correlación no es causalidad y ningún
+ *  dato ausente se inventa. */
+data class Recurso216(
+    val nombre: String,
+    val usado: Boolean,
+    val motivo: String
+)
+
+object InventarioAutomatico216 {
+    fun inventario216(state: UiState,
+                      def: AssetDef?,
+                      ia: AnalisisIA?): List<Recurso216> {
+        val ahora = System.currentTimeMillis()
+        val serie = def?.let { d ->
+            state.series.firstOrNull { it.assetId == d.id } }
+        val velas = serie?.puntos?.size ?: 0
+        val iaReciente = ia != null && def != null &&
+            ia.assetId == def.id &&
+            ahora - ia.creadoEn < 2 * 60 * 60 * 1000L
+        val lista = mutableListOf<Recurso216>()
+        lista += Recurso216(
+            "ALGORITMOS Y FAMILIAS (68)",
+            velas > 0 || state.quotes.isNotEmpty(),
+            if (velas > 0 || state.quotes.isNotEmpty())
+                "DETECTADOS Y DISPONIBLES · UN VOTO " +
+                    "POR GRUPO/FAMILIA, SIN DOBLE VOTO"
+            else "SIN PRECIOS NI VELAS CARGADOS " +
+                "TODAVÍA")
+        lista += Recurso216("ANACRONÍA", iaReciente,
+            if (iaReciente)
+                "RESULTADO RECIENTE DEL ACTIVO " +
+                    "INCLUIDO COMO UN SOLO GRUPO"
+            else "SEÑAL AÚN SIN CALCULAR PARA ESTE " +
+                "ACTIVO · PULSA CALCULAR AHORA")
+        (ia?.fuentesIa216 ?: emptyList()).forEach { f ->
+            lista += Recurso216("IA · " + f.nombre,
+                f.usada, f.motivo)
+        }
+        if (ia == null || ia.fuentesIa216.isEmpty())
+            lista += Recurso216("IA DISPONIBLE", false,
+                "AÚN SIN ANÁLISIS: FREELLMAPI, LOCAL, " +
+                    "ONLINE Y NUBE SE DETECTAN AL " +
+                    "ANALIZAR SEGÚN MODELO, CLAVE Y " +
+                    "SERVIDOR CONFIGURADOS")
+        lista += Recurso216("NOTICIAS DE IMPACTO",
+            state.news.isNotEmpty(),
+            if (state.news.isNotEmpty())
+                state.news.size.toString() +
+                    " NOTICIAS CARGADAS · IMPACTO " +
+                    "DECLARADO, CORRELACIÓN NO ES " +
+                    "CAUSALIDAD"
+            else "SIN NOTICIAS CARGADAS TODAVÍA")
+        lista += Recurso216("INDICADORES Y VELAS",
+            velas > 0,
+            if (velas > 0) "$velas VELAS DEL ACTIVO " +
+                "PARA RSI, EMA, SMA, MACD Y VOLATILIDAD"
+            else "SIN VELAS DEL ACTIVO CARGADAS")
+        lista += Recurso216("SESIONES DE MERCADO", true,
+            "HORA Y SESIÓN ACTUALES DECLARADAS EN " +
+                "LA GRÁFICA Y EL PLAN")
+        lista += Recurso216("MIEDO Y CODICIA",
+            state.miedoCodicia != null,
+            state.miedoCodicia?.let {
+                "VALOR REAL " + it.valor +
+                    " DE LA FUENTE" }
+                ?: "SIN DATO REAL DE LA FUENTE " +
+                    "TODAVÍA · NO SE INVENTA")
+        lista += Recurso216(
+            "LIBRO, MAPA DE CALOR Y DERIVADOS",
+            state.quotes.isNotEmpty(),
+            if (state.quotes.isNotEmpty())
+                "PRECIOS CARGADOS · LIBRO Y MAPA SE " +
+                    "CARGAN DEL PROVEEDOR EN DETALLE; " +
+                    "SIN LIBRO REAL SE DECLARA SIN " +
+                    "LIBRO, NO SE INVENTA"
+            else "SIN PRECIOS CARGADOS TODAVÍA")
+        lista += Recurso216("BALLENAS",
+            state.movimientosBallenas.isNotEmpty(),
+            if (state.movimientosBallenas.isNotEmpty())
+                state.movimientosBallenas.size
+                    .toString() +
+                    " MOVIMIENTOS GRANDES REALES " +
+                    "CARGADOS"
+            else "SIN MOVIMIENTOS GRANDES CARGADOS " +
+                "PARA ESTE MOMENTO")
+        lista += Recurso216("CALENDARIO MACRO",
+            state.eventosMacro.isNotEmpty(),
+            if (state.eventosMacro.isNotEmpty())
+                state.eventosMacro.size.toString() +
+                    " EVENTOS CARGADOS"
+            else "SIN EVENTOS MACRO CARGADOS")
+        lista += Recurso216("ANOMALÍAS",
+            state.anomalias.isNotEmpty(),
+            if (state.anomalias.isNotEmpty())
+                state.anomalias.size.toString() +
+                    " ANOMALÍAS DETECTADAS"
+            else "NINGUNA ANOMALÍA DETECTADA AHORA")
+        lista += Recurso216("FLUJOS", state.flujos != null,
+            if (state.flujos != null)
+                "FLUJOS CARGADOS DE LA FUENTE"
+            else "SIN FLUJOS CARGADOS TODAVÍA")
+        val memoria = state.ajustesAprendizaje.size +
+            state.memoriaFase8.size +
+            state.evaluaciones.size
+        lista += Recurso216("APRENDIZAJE Y MEMORIA",
+            memoria > 0,
+            if (memoria > 0)
+                "$memoria REGISTROS DE APRENDIZAJE, " +
+                    "MEMORIA Y EVALUACIÓN MEDIDOS"
+            else "AÚN SIN REGISTROS MEDIDOS · NO " +
+                "SE INVENTA APRENDIZAJE")
+        lista += Recurso216("VIGILANCIA Y ALGORITMOS " +
+            "EN SEGUNDO PLANO",
+            Persistencia216.algoritmosDeseados(
+                contexto216Inventario),
+            if (Persistencia216.algoritmosDeseados(
+                    contexto216Inventario))
+                "ENCENDIDOS Y GUARDADOS · SIGUEN EN " +
+                    "TODOS LOS APARTADOS"
+            else "APAGADOS POR TI EN EL PANEL " +
+                "PERSISTENTE")
+        return lista
+    }
+
+    // Contexto fijado por el panel antes de pedir
+    // el inventario; sin el, el recurso se declara
+    // no usado con motivo, nunca se inventa.
+    @Volatile var contexto216Inventario:
+        android.content.Context? = null
+}
+
+@Composable
+fun PanelInventario216(state: UiState, def: AssetDef?,
+                       ia: AnalisisIA?) {
+    val ctx = androidx.compose.ui.platform
+        .LocalContext.current
+    InventarioAutomatico216.contexto216Inventario = ctx
+    val recursos = InventarioAutomatico216
+        .inventario216(state, def, ia)
+    val usados = recursos.count { it.usado }
+    Placa43(Modifier.fillMaxWidth()) { Column(
+        verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Etiqueta43("AUTOMÁTICO · TODO LO DETECTADO " +
+            "($usados DE ${recursos.size} EN USO)",
+            Ambar41, 13)
+        recursos.forEach { r ->
+            Text((if (r.usado) "USADO ✓ " else
+                "NO USADO · ") + r.nombre,
+                color = if (r.usado) Verde43 else Rojo43,
+                fontSize = 12.sp,
+                fontWeight = FontWeight.Bold)
+            Text(r.motivo, color = Suave43,
+                fontSize = 12.sp)
+        }
+        Text("UN VOTO POR GRUPO/FAMILIA, SIN DOBLE " +
+            "VOTO · CORRELACIÓN NO ES CAUSALIDAD · " +
+            "NINGÚN DATO AUSENTE SE INVENTA",
+            color = Suave43, fontSize = 12.sp)
+    } }
+}

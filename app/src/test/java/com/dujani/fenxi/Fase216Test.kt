@@ -253,3 +253,35 @@ class Fase216PersistenciaTest {
             "Persistencia216.restaurar216"))
     }
 }
+
+class Fase216InventarioTest {
+    private fun fuente(ruta: String): String {
+        var dir = java.io.File(System.getProperty("user.dir"))
+        while (dir != null &&
+            !java.io.File(dir, ruta).exists())
+            dir = dir.parentFile
+        return java.io.File(dir, ruta).readText()
+    }
+
+    @Test fun inventarioAutomaticoCompleto() {
+        val f = fuente("app/src/main/java/com/dujani/" +
+            "fenxi/ia/Fase216Ia.kt")
+        for (recurso in listOf(
+            "ALGORITMOS Y FAMILIAS (68)", "ANACRONÍA",
+            "NOTICIAS DE IMPACTO", "INDICADORES Y VELAS",
+            "SESIONES DE MERCADO", "MIEDO Y CODICIA",
+            "LIBRO, MAPA DE CALOR Y DERIVADOS",
+            "BALLENAS", "CALENDARIO MACRO",
+            "ANOMALÍAS", "FLUJOS",
+            "APRENDIZAJE Y MEMORIA",
+            "PanelInventario216",
+            "SIN DOBLE VOTO",
+            "CORRELACIÓN NO ES CAUSALIDAD"))
+            assertTrue(recurso, f.contains(recurso))
+        val inv = InventarioAutomatico216
+            .inventario216(UiState(), null, null)
+        assertTrue(inv.size >= 12)
+        assertTrue(inv.all { it.motivo.isNotBlank() })
+        assertTrue(inv.any { !it.usado })
+    }
+}

@@ -51,3 +51,16 @@ Límite honesto: forzar detención en Ajustes impide
 autoarrancar hasta abrir la aplicación. Modelos
 locales disponibles sin cargar todos a la vez en
 memoria; online/nube solo con clave y confirmación.
+
+## Agregado Automático detecta todo
+
+Inventario vivo de recursos: algoritmos y familias,
+toda la IA disponible, toda ANACRONÍA, noticias de
+impacto, indicadores, sesiones, miedo/codicia,
+libro/mapa de calor/derivados, ballenas, calendario
+macro, anomalías, flujos, aprendizaje/memoria y
+vigilancia en segundo plano. Cada recurso usado o
+no usado con motivo exacto, un voto por
+grupo/familia sin doble voto, correlación no es
+causalidad, sin inventar dato ausente. Panel
+completo en Auto Trading y en el análisis IA.

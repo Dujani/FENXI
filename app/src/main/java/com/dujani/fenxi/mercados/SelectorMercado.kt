@@ -298,6 +298,8 @@ fun InfoAnalisis71(ia: AnalisisIA, state: UiState? = null,
         // este analisis y cuales no, con motivo
         // exacto y boton para resolverlo en Ajustes.
         PanelFuentesIa216(ia.fuentesIa216, alResolver216)
+        if (state != null)
+            PanelInventario216(state, def, ia)
         if (state != null) AnalisisIa10_95(state, def)
     } }
     if (state != null && def != null)

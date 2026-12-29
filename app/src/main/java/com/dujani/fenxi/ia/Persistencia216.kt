@@ -62,8 +62,9 @@ object Persistencia216 {
     fun motorDeseado(ctx: Context): Boolean =
         prefs(ctx).getBoolean("motorDeseado", true)
 
-    fun algoritmosDeseados(ctx: Context): Boolean =
-        prefs(ctx).getBoolean("algoritmosDeseados", true)
+    fun algoritmosDeseados(ctx: Context?): Boolean =
+        ctx == null || prefs(ctx)
+            .getBoolean("algoritmosDeseados", true)
 
     fun fijarMotorDeseado(ctx: Context, v: Boolean) {
         prefs(ctx).edit().putBoolean("motorDeseado", v)

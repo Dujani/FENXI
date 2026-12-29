@@ -406,6 +406,9 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43,
                     nav.ir("038") }
             }
             PanelPersistencia216()
+            PanelInventario216(state, defActual,
+                state.iaAnalisis?.takeIf {
+                    it.assetId == defActual.id })
         }
         // Fase 208: en el sitio de las seis tarjetas,
         // pestanas Posiciones/Activos con datos paper.
