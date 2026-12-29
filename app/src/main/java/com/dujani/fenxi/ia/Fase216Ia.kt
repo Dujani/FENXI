@@ -266,13 +266,23 @@ data class Recurso216(
 )
 
 object InventarioAutomatico216 {
+    fun hora217(ms: Long): String =
+        if (ms <= 0L) " (AÚN SIN COMPROBAR)"
+        else " (" + java.text.SimpleDateFormat(
+            "HH:mm", java.util.Locale.getDefault())
+            .format(java.util.Date(ms)) + ")"
+
     fun inventario216(state: UiState,
                       def: AssetDef?,
                       ia: AnalisisIA?): List<Recurso216> {
         val ahora = System.currentTimeMillis()
         val serie = def?.let { d ->
             state.series.firstOrNull { it.assetId == d.id } }
-        val velas = serie?.puntos?.size ?: 0
+        // Fase 217: velas cargadas al entrar cuentan
+        // tambien desde la cotizacion del activo.
+        val velas = maxOf(serie?.puntos?.size ?: 0,
+            def?.let { state.quotes[it.id]?.velas?.size }
+                ?: 0)
         val iaReciente = ia != null && def != null &&
             ia.assetId == def.id &&
             ahora - ia.generadoEn < 2 * 60 * 60 * 1000L
@@ -340,8 +350,10 @@ object InventarioAutomatico216 {
                     .toString() +
                     " MOVIMIENTOS GRANDES REALES " +
                     "CARGADOS"
-            else "SIN MOVIMIENTOS GRANDES CARGADOS " +
-                "PARA ESTE MOMENTO")
+            else "SIN MOVIMIENTOS GRANDES EN LA " +
+                "ÚLTIMA COMPROBACIÓN" +
+                hora217(state.ballenasComprobadoEn217) +
+                " · NO SE INVENTAN")
         lista += Recurso216("CALENDARIO MACRO",
             state.eventosMacro.isNotEmpty(),
             if (state.eventosMacro.isNotEmpty())
@@ -357,7 +369,10 @@ object InventarioAutomatico216 {
         lista += Recurso216("FLUJOS", state.flujos != null,
             if (state.flujos != null)
                 "FLUJOS CARGADOS DE LA FUENTE"
-            else "SIN FLUJOS CARGADOS TODAVÍA")
+            else "SIN FLUJOS DE LA FUENTE EN LA " +
+                "ÚLTIMA COMPROBACIÓN" +
+                hora217(state.flujosComprobadoEn217) +
+                " · NO SE INVENTAN")
         val memoria = state.ajustesAprendizaje.size +
             state.memoriaFase8.size +
             state.evaluaciones.size
@@ -390,13 +405,28 @@ object InventarioAutomatico216 {
 
 @Composable
 fun PanelInventario216(state: UiState, def: AssetDef?,
-                       ia: AnalisisIA?) {
+                       ia: AnalisisIA?,
+                       alResolver217: (String) -> Unit = {}) {
     val ctx = androidx.compose.ui.platform
         .LocalContext.current
     InventarioAutomatico216.contexto216Inventario = ctx
     val recursos = InventarioAutomatico216
         .inventario216(state, def, ia)
     val usados = recursos.count { it.usado }
+    val noUsados = recursos.size - usados
+    // Fase 217: inventario oculto en desplegable
+    // cerrado con resumen corto vivo; el detalle
+    // completo solo se abre al tocar, sin quitar nada.
+    var abierto217 by remember { mutableStateOf(false) }
+    Chip43((if (abierto217) "INVENTARIO AUTOMÁTICO · " +
+            "CERRAR · " else
+            "INVENTARIO AUTOMÁTICO · ABRIR · ") +
+        "$usados USADOS · $noUsados NO USADOS",
+        elegido = abierto217,
+        color = if (noUsados == 0) Verde43 else Ambar41,
+        modifier = Modifier.fillMaxWidth()) {
+        abierto217 = !abierto217 }
+    if (!abierto217) return
     Placa43(Modifier.fillMaxWidth()) { Column(
         verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Etiqueta43("AUTOMÁTICO · TODO LO DETECTADO " +
@@ -410,6 +440,11 @@ fun PanelInventario216(state: UiState, def: AssetDef?,
                 fontWeight = FontWeight.Bold)
             Text(r.motivo, color = Suave43,
                 fontSize = 12.sp)
+            if (!r.usado) Chip43(
+                Fase217Core.accionResolver217(r.nombre),
+                color = Ambar41,
+                modifier = Modifier.fillMaxWidth()) {
+                alResolver217(r.nombre) }
         }
         Text("UN VOTO POR GRUPO/FAMILIA, SIN DOBLE " +
             "VOTO · CORRELACIÓN NO ES CAUSALIDAD · " +

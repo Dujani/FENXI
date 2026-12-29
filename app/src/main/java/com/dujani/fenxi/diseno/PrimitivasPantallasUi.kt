@@ -1521,8 +1521,15 @@ fun Buscador43(texto: String, pista: String, alCambiar: (String) -> Unit) {
 
 /** Contenedor de cuerpo: scroll con separacion de placa de imagen. */
 @Composable
-fun Cuerpo43(contenido: @Composable ColumnScope.() -> Unit) {
+fun Cuerpo43(claveScroll217: Any? = null,
+    contenido: @Composable ColumnScope.() -> Unit) {
     val scroll78 = rememberScrollState()
+    // Fase 217: al cambiar de apartado se vuelve
+    // arriba; antes el desplazamiento guardado dejaba
+    // el simulador fuera de la pantalla visible.
+    androidx.compose.runtime.LaunchedEffect(
+        claveScroll217) {
+        if (claveScroll217 != null) scroll78.scrollTo(0) }
     // Fase 78: registro para la captura completa al compartir.
     androidx.compose.runtime.SideEffect { CompartirUniversal.scroll = scroll78 }
     Column(Modifier.fillMaxSize()

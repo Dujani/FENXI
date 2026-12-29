@@ -194,7 +194,15 @@ data class UiState(
     // Fase 136: movimientos grandes reales ya cargados,
     // para sincronizar ballenas/exchange/cartera fria con
     // la vela de su hora en la grafica.
-    val movimientosBallenas: List<MovimientoGrande> = emptyList()
+    val movimientosBallenas: List<MovimientoGrande> = emptyList(),
+    // Fase 217: hora de la ultima comprobacion real de
+    // ballenas y flujos y clasificacion IA de noticias
+    // (solo FreeLLMAPI/local, sin enviar datos fuera).
+    val ballenasComprobadoEn217: Long = 0L,
+    val flujosComprobadoEn217: Long = 0L,
+    val clasificacionNoticiasIa217: Map<String, String> =
+        emptyMap(),
+    val clasificacionNoticiasEstado217: String = ""
 )
 
 /** Solo captura CI con datos de ejemplo: sin red ni WebSocket. */
@@ -458,6 +466,7 @@ class CryptoViewModel(app: Application) : AndroidViewModel(app) {
                     }
                 }
                 traducirPendientes()
+                clasificarNoticiasIa217()
             }
         } catch (_: Exception) { /* sin caché todavía */ }
     }
@@ -1038,7 +1047,9 @@ class CryptoViewModel(app: Application) : AndroidViewModel(app) {
                     }
                 }
             } catch (_: Exception) { } finally {
-                _state.update { it.copy(cargandoFlujos = false) }
+                _state.update { it.copy(cargandoFlujos = false,
+                    flujosComprobadoEn217 =
+                        System.currentTimeMillis()) }
             }
         }
     }
@@ -1093,7 +1104,9 @@ class CryptoViewModel(app: Application) : AndroidViewModel(app) {
                 estados = st.estados.filter { e ->
                     resultado.estados.none { it.nombre == e.nombre }
                 } + resultado.estados,
-                movimientosBallenas = resultado.movimientos
+                movimientosBallenas = resultado.movimientos,
+                ballenasComprobadoEn217 =
+                    System.currentTimeMillis()
             )
         }
         // Alerta opcional con enfriamiento de 1 hora, apagada por defecto.
@@ -1285,6 +1298,106 @@ class CryptoViewModel(app: Application) : AndroidViewModel(app) {
      * resuelto, prompt exacto, destino y coste estimado para la vista
      * previa y el consentimiento.
      */
+    // Fase 217: al entrar a Auto Trading se carga y
+    // calcula solo lo que falta, sin inventar: velas
+    // reales en la temporalidad persistente, ballenas,
+    // flujos y analisis ANACRONIA/IA solo con
+    // FreeLLMAPI interno y modelo local (sin enviar
+    // datos fuera; Online/Nube esperan confirmacion).
+    private var carga217EnCurso: String = ""
+    fun cargarAutoTrading217(def: AssetDef) {
+        if (ModoCaptura.activo) return
+        val temporalidad = TemporalidadPersistente143.actual
+        val clave = def.id + "|" + temporalidad
+        if (carga217EnCurso == clave) return
+        carga217EnCurso = clave
+        viewModelScope.launch {
+            try {
+                val velas = withContext(Dispatchers.IO) {
+                    runCatching {
+                        Red.velasTemporalidad(def,
+                            temporalidad, 240,
+                            _state.value.quotes[def.id]
+                                ?.precio)
+                    }.getOrDefault(emptyList()) }
+                if (velas.isNotEmpty())
+                    _state.update { st ->
+                        val q = st.quotes[def.id]
+                        if (q == null) st else st.copy(
+                            quotes = st.quotes +
+                                (def.id to q.copy(
+                                    velas = velas,
+                                    serie = velas.map {
+                                        it.cierre })))
+                    }
+                val precios = _state.value.quotes
+                    .values.associate {
+                        it.assetId to it.precio }
+                runCatching {
+                    cargarBallenas(precios,
+                        _state.value.ajustes
+                            .umbralBallenasUsd) }
+                cargarFlujos("XXBTZUSD", "BTC/USD")
+                val prep = prepararIA(def)
+                ejecutarIA(prep, permitirRemoto217 = false)
+            } catch (_: Exception) {
+            } finally {
+                if (carga217EnCurso == clave)
+                    carga217EnCurso = ""
+            }
+        }
+    }
+
+    // Fase 217 correccion menor: Noticias clasifica con
+    // la IA disponible que no envia datos fuera
+    // (FreeLLMAPI interno o modelo local elegido). Si no
+    // hay modelo principal o no responde, se declara y
+    // sigue la clasificacion local por reglas/algoritmos;
+    // nunca se afirma un uso que no ocurrio. En linea y
+    // nube no se llaman sin confirmacion de envio.
+    private var clasificando217 = false
+    fun clasificarNoticiasIa217() {
+        if (ModoCaptura.activo || clasificando217) return
+        val noticias = _state.value.news
+            .filter { it.enlace.isNotBlank() }
+            .take(12)
+        if (noticias.isEmpty()) return
+        if (noticias.all {
+                it.enlace in
+                    _state.value
+                        .clasificacionNoticiasIa217 })
+            return
+        clasificando217 = true
+        viewModelScope.launch {
+            try {
+                val prompt = Fase217NoticiasCore
+                    .promptClasificacion217(noticias)
+                val texto = withContext(Dispatchers.IO) {
+                    runCatching {
+                        MarketAlertsAIProvider.inferir(
+                            appRef, "NOTICIAS", prompt)
+                    }.getOrElse {
+                        "ERROR REAL: " +
+                            it.javaClass.simpleName } }
+                val mapa = Fase217NoticiasCore
+                    .leerClasificacion217(texto, noticias)
+                _state.update { st -> st.copy(
+                    clasificacionNoticiasIa217 =
+                        st.clasificacionNoticiasIa217 + mapa,
+                    clasificacionNoticiasEstado217 =
+                        if (mapa.isNotEmpty())
+                            "CLASIFICACIÓN IA USADA AHORA: " +
+                                "FREELLMAPI / MODELO LOCAL " +
+                                "SIN ENVIAR DATOS FUERA · " +
+                                mapa.size + " NOTICIAS"
+                        else "IA NO USADA EN NOTICIAS: " +
+                            texto.take(160) +
+                            " · SIGUE LA CLASIFICACIÓN " +
+                            "LOCAL POR ALGORITMOS") }
+            } finally { clasificando217 = false }
+        }
+    }
+
     suspend fun prepararIA(def: AssetDef): PreparacionIA {
         val ctx = contextoIA(def)
         val local = withContext(Dispatchers.Default) { analizarLocal(ctx) }
@@ -1384,7 +1497,8 @@ class CryptoViewModel(app: Application) : AndroidViewModel(app) {
      * riesgo ni convierte un BLOQUEA en un PASA. Lo
      * que no se usa queda declarado con motivo exacto.
      */
-    suspend fun ejecutarIA(prep: PreparacionIA): AnalisisIA {
+    suspend fun ejecutarIA(prep: PreparacionIA,
+        permitirRemoto217: Boolean = true): AnalisisIA {
         val ajustes = _state.value.ajustes
         val ahora = System.currentTimeMillis()
         val modoElegido = ModoIA.entries.firstOrNull {
@@ -1503,6 +1617,15 @@ class CryptoViewModel(app: Application) : AndroidViewModel(app) {
         val modeloOnline216 = ajustes.modeloIA
             .ifBlank { proveedor216.modeloDefecto }
         when {
+            prep.modoResuelto == ModoIA.ONLINE &&
+                !permitirRemoto217 ->
+                fuentes += EstadoFuente216(
+                    "IA ONLINE · " + proveedor216.nombre,
+                    false,
+                    "NO USADA AHORA: NECESITA TU " +
+                        "CONFIRMACIÓN DE ENVÍO; " +
+                        "FREELLMAPI Y LOCAL SÍ " +
+                        "ANALIZARON SIN ENVIAR DATOS FUERA")
             prep.modoResuelto == ModoIA.ONLINE -> {
                 if (modeloOnline216.isBlank()) {
                     fuentes += EstadoFuente216(
@@ -1610,6 +1733,14 @@ class CryptoViewModel(app: Application) : AndroidViewModel(app) {
         // modo Nube o Automático que resuelva a Nube
         // y tu confirmación de envío.
         when {
+            prep.modoResuelto == ModoIA.NUBE &&
+                !permitirRemoto217 ->
+                fuentes += EstadoFuente216(
+                    "IA NUBE · SERVIDOR PROPIO", false,
+                    "NO USADA AHORA: NECESITA TU " +
+                        "CONFIRMACIÓN DE ENVÍO; " +
+                        "FREELLMAPI Y LOCAL SÍ " +
+                        "ANALIZARON SIN ENVIAR DATOS FUERA")
             prep.modoResuelto == ModoIA.NUBE -> {
                 if (ajustes.endpointNube.isBlank()) {
                     fuentes += EstadoFuente216(

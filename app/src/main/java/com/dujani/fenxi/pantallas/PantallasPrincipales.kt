@@ -1462,6 +1462,14 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
                 NoticiasUniversalesCore.perteneceAMercado(e, filtro!!) },
             state.quotes.mapValues { it.value.variacion24h }) }
     Cuerpo43 {
+        // Fase 217: clasificacion con IA disponible
+        // declarada; si no respondio, se dice y sigue
+        // la clasificacion local por algoritmos.
+        if (state.clasificacionNoticiasEstado217
+                .isNotBlank())
+            Text(state.clasificacionNoticiasEstado217,
+                color = Ambar41, fontSize = 11.sp,
+                fontWeight = FontWeight.Bold)
         // Fase 187: fundamental complementa Noticias.
         Fundamental187(state)
         // Fase 92: cabecera de la imagen de impacto.

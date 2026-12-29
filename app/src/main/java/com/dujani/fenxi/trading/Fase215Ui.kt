@@ -81,38 +81,37 @@ fun Pasos215(pasoActual: Int, alTocarPaso: (Int) -> Unit) {
     }
 }
 
-/** Fase 216 (correccion de Dujani 2026-12-29):
- *  seis apartados con el mismo boton Chip43 que
- *  USAR STOP/OBJETIVO IA, SEMI: PREPARAR ORDEN y
- *  AUTO PAPER: EVALUAR (Botones52): misma placa
- *  oscura, contorno, esquinas cortadas, tornillos,
- *  relieve y letra ambar centrada. Ancho uniforme
- *  y menor (margen lateral parejo, dos columnas
- *  iguales), alto uniforme, sin descripciones:
- *  solo el titulo principal centrado. El elegido
- *  se marca con el estado elegido del propio chip,
- *  sin quitar ninguna funcion de los apartados. */
+/** Punto 6: seis apartados con nombre y
+ *  explicacion de una linea, dos por fila. */
 @Composable
 fun MenuApartados215(seleccionado: Int,
                      alElegir: (Int) -> Unit) {
     Etiqueta43("APARTADOS DE AUTO TRADING", Ambar41, 13)
-    Column(Modifier.padding(horizontal = 18.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Motor70.apartadosAutoTrading.indices
-            .chunked(2).forEach { fila ->
-            Row(horizontalArrangement =
-                Arrangement.spacedBy(8.dp)) {
-                fila.forEach { idx ->
-                    Chip43(Motor70
-                        .apartadosAutoTrading[idx],
-                        elegido = seleccionado == idx,
-                        color = Ambar41,
-                        modifier = Modifier.weight(1f)) {
-                        alElegir(idx) }
+    Motor70.apartadosAutoTrading.indices
+        .chunked(2).forEach { fila ->
+        Row(horizontalArrangement =
+            Arrangement.spacedBy(7.dp)) {
+            fila.forEach { idx ->
+                Placa43(Modifier.weight(1f),
+                    acento = if (seleccionado == idx)
+                        Verde43 else Cobre41,
+                    alTocar = { alElegir(idx) }) {
+                    Column {
+                        Text(Motor70
+                            .apartadosAutoTrading[idx],
+                            color = if (seleccionado == idx)
+                                Verde43 else Crema42,
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.ExtraBold)
+                        Text(Fase215Core
+                            .explicacionesApartados215[idx],
+                            color = Suave43,
+                            fontSize = 10.sp)
+                    }
                 }
-                repeat(2 - fila.size) {
-                    Spacer(Modifier.weight(1f)) }
             }
+            repeat(2 - fila.size) {
+                Spacer(Modifier.weight(1f)) }
         }
     }
 }
@@ -601,6 +600,16 @@ fun Simulacion215(
 
     // Punto 14: comparar simulaciones guardadas,
     // separadas del historial de posiciones.
+    // Fase 217: guardadas en desplegable cerrado.
+    var verGuardadas217 by remember {
+        mutableStateOf(false) }
+    Chip43(if (verGuardadas217)
+        "SIMULACIONES GUARDADAS · CERRAR"
+        else "SIMULACIONES GUARDADAS (" +
+            guardadas.size + ") · ABRIR",
+        modifier = Modifier.fillMaxWidth()) {
+        verGuardadas217 = !verGuardadas217 }
+    if (verGuardadas217) {
     Etiqueta43("SIMULACIONES GUARDADAS PARA COMPARAR",
         Ambar41, 13)
     if (guardadas.isEmpty())
@@ -666,5 +675,6 @@ fun Simulacion215(
                 }
             }
         }
+    }
     }
 }

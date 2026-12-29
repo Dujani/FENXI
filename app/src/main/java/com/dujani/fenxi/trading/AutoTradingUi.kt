@@ -110,6 +110,13 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43,
         ?: precios()[e.simbolo]
     val serie = cierres43(state, defActual.id)
     val senal = precioActual?.let { Motor52.senal(e.simbolo, serie, it) }
+    // Fase 217: al entrar a Auto Trading (y al cambiar
+    // activo o temporalidad) se cargan velas, ballenas
+    // y flujos y se calcula ANACRONIA/IA local sin
+    // pulsar nada y sin enviar datos fuera.
+    LaunchedEffect(defActual.id,
+        TemporalidadPersistente143.actual) {
+        vm?.cargarAutoTrading217(defActual) }
 
     LaunchedEffect(buscarSimbolo206, verSimbolos88) {
         if (!verSimbolos88 ||
@@ -286,7 +293,7 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43,
         }
     }
 
-    Cuerpo43 {
+    Cuerpo43(claveScroll217 = apartado52) {
         key(tick) {
         // Fase 215: estado siempre visible, tres pasos
         // numerados y ayuda dentro del apartado. En el
@@ -294,6 +301,17 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43,
         // 18); en los demas apartados van arriba para
         // poder volver sin bajar toda la pantalla.
         BarraEstado215(e)
+        // Fase 217: guia y ayuda en desplegable cerrado
+        // en el panel; una sola decision y las cuatro
+        // acciones primero, sin pared de texto.
+        var verGuia217 by remember {
+            mutableStateOf(false) }
+        if (apartado52 == 0) Chip43(
+            if (verGuia217) "GUÍA Y AYUDA · CERRAR"
+            else "GUÍA Y AYUDA · ABRIR",
+            modifier = Modifier.fillMaxWidth()) {
+            verGuia217 = !verGuia217 }
+        if (apartado52 != 0 || verGuia217) {
         Pasos215(Fase215Core.pasoActual215(apartado52,
             senal != null)) { paso215 ->
             when (paso215) {
@@ -304,6 +322,7 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43,
             }
         }
         Ayuda215(apartado52)
+        }
         if (apartado52 != 0)
             MenuApartados215(apartado52) {
                 apartado52 = it }
@@ -339,7 +358,10 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43,
                 Chip43("SIMULADOR · SIN DINERO REAL",
                     elegido = !verReal216, color = Verde43,
                     modifier = Modifier.weight(1f)) {
-                    verReal216 = false }
+                    // Fase 217: activar el simulador lo
+                    // abre visible de inmediato, no se
+                    // queda en la grafica sin nada.
+                    verReal216 = false; apartado52 = 2 }
                 Chip43("DINERO REAL · BLOQUEADO",
                     elegido = verReal216, color = Rojo43,
                     modifier = Modifier.weight(1f)) {
@@ -368,9 +390,15 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43,
                     }
                 }
             }
-            Etiqueta43("EL MISMO CAMINO SIEMPRE",
-                Ambar41, 13)
-            Fase216Core.pasos216.forEach { paso ->
+            var verCamino217 by remember {
+                mutableStateOf(false) }
+            Chip43(if (verCamino217)
+                "EL MISMO CAMINO SIEMPRE · CERRAR"
+                else "EL MISMO CAMINO SIEMPRE · ABRIR",
+                modifier = Modifier.fillMaxWidth()) {
+                verCamino217 = !verCamino217 }
+            if (verCamino217)
+                Fase216Core.pasos216.forEach { paso ->
                 Text(paso, color = Suave43,
                     fontSize = 12.sp,
                     fontWeight = FontWeight.Bold)
@@ -408,7 +436,17 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43,
             PanelPersistencia216()
             PanelInventario216(state, defActual,
                 state.iaAnalisis?.takeIf {
-                    it.assetId == defActual.id })
+                    it.assetId == defActual.id }) { nombre ->
+                when {
+                    nombre.startsWith("IA") &&
+                        state.iaAnalisis == null ->
+                        nav.ir("038")
+                    nombre.startsWith("NOTICIAS") ->
+                        nav.ir("010")
+                    else -> {
+                        vm?.cargarAutoTrading217(defActual)
+                        mensaje = "CARGANDO Y CALCULANDO " +
+                            "AHORA: " + nombre } } }
         }
         // Fase 208: en el sitio de las seis tarjetas,
         // pestanas Posiciones/Activos con datos paper.
@@ -830,6 +868,47 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43,
         }
         // Operaciones Paper: solo EJECUCIÓN AUTOMÁTICA.
         if (apartado52 == 2) {
+        // Fase 217: el simulador se abre visible de
+        // inmediato con activo, precio real,
+        // temporalidad persistente y grafica pequena
+        // dentro de esta misma pantalla, con entrada,
+        // objetivo y corte de la senal si existen.
+        Placa43(Modifier.fillMaxWidth(),
+            acento = Verde43) { Column {
+            Text("SIMULADOR · SIN DINERO REAL",
+                color = Verde43, fontSize = 18.sp,
+                fontWeight = FontWeight.ExtraBold)
+            Text(e.simbolo + " · " +
+                (precioActual?.let { dinero52(it) }
+                    ?: "SIN PRECIO REAL TODAVÍA") +
+                " · " +
+                TemporalidadPersistente143.actual,
+                color = Crema42, fontSize = 14.sp,
+                fontWeight = FontWeight.Bold)
+            Text("ESTÁS PROBANDO SIN ABRIR NADA · " +
+                "SIGUE: ELIGE UNO DE LOS TRES MODOS",
+                color = Suave43, fontSize = 11.sp,
+                fontWeight = FontWeight.Bold)
+            if (serie.size >= 2) Grafico43(serie,
+                velas = true, def = defActual,
+                precioActual = precioActual,
+                estado = state)
+            else Text("PRÓXIMAMENTE · SIN VELAS " +
+                "CARGADAS TODAVÍA PARA LA GRÁFICA",
+                color = Rojo43, fontSize = 12.sp,
+                fontWeight = FontWeight.Bold)
+            senal?.let {
+                Text("ENTRADA " + dinero52(it.entrada) +
+                    " · OBJETIVO " +
+                    dinero52(it.takeProfit) +
+                    " · CORTE DE PÉRDIDA " +
+                    dinero52(it.stopLoss),
+                    color = Ambar41, fontSize = 12.sp,
+                    fontWeight = FontWeight.Bold) }
+            Chip43("VOLVER A AUTO TRADING",
+                modifier = Modifier.fillMaxWidth()) {
+                apartado52 = 0 }
+        } }
         // Fase 215: simulacion clara en tres modos,
         // guiada paso a paso, antes del ticket.
         Simulacion215(e, e.simbolo, precioActual, senal,

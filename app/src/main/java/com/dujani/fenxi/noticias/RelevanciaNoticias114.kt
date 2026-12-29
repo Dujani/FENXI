@@ -75,6 +75,14 @@ object RelevanciaNoticias114 {
 
     /** True solo si la noticia afecta al mercado. */
     fun afectaMercado(item: NewsItem): Boolean {
+        // Fase 217: hackeo/robo solo si es de mercado;
+        // un robo comun queda fuera aunque venga de una
+        // fuente general.
+        val texto217 = item.titulo + " " + item.resumen
+        if (Fase217NoticiasCore.esDelito217(texto217))
+            return Fase217NoticiasCore
+                .esHackRoboMercado217(texto217) ||
+                item.empresa.isNotBlank()
         if (item.primaria || item.empresa.isNotBlank())
             return true
         val texto = sinAcentos(item.titulo + " " +

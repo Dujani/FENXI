@@ -14,8 +14,8 @@ android {
         applicationId = "com.dujani.fenxi"
         minSdk = 29
         targetSdk = 36
-        versionCode = 217
-        versionName = "1.12.0-fase216"
+        versionCode = 218
+        versionName = "1.12.1-fase217"
     }
 
     buildTypes {
