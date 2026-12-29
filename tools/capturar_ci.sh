@@ -73,6 +73,10 @@ for s in "$@"; do
     # antes de capturar, la app sigue en primer plano.
     timeout 15 adb shell am force-stop com.google.android.apps.nexuslauncher >/dev/null 2>&1 || true
     sleep 1
+    if [ "$s" = "NOTIFICACION212" ]; then
+      timeout 15 adb shell cmd statusbar expand-notifications || true
+      sleep 3
+    fi
     if timeout 25 adb exec-out screencap -p > "capturas/$s.png.tmp" && png_valido "capturas/$s.png.tmp"; then
       mv "capturas/$s.png.tmp" "capturas/$s.png"; ok=1; break
     fi

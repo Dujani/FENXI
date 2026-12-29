@@ -64,6 +64,14 @@
         <meta-data
             android:name="com.google.firebase.messaging.default_notification_channel_id"
             android:value="servidor_push" />
+        <receiver
+            android:name=".alertas.Notificacion212Receiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.dujani.fenxi.NOTIFICACION212_ABRIR" />
+                <action android:name="com.dujani.fenxi.NOTIFICACION212_CERRAR" />
+            </intent-filter>
+        </receiver>
             <receiver
             android:name=".alertas.ArranqueVigilancia147"
             android:exported="true">

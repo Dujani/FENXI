@@ -1926,6 +1926,16 @@ class MainActivity : ComponentActivity() {
         pestanaInicial = intent?.getStringExtra("pestana")
         ejemploInicial = intent?.getBooleanExtra("ejemplo", false) == true
         ModoCaptura.activo = ejemploInicial
+        // Fase 212: solo captura CI (ejemplo=true y
+        // seccion NOTIFICACION212): publica la
+        // notificacion multimedia de ejemplo con los
+        // datos de la imagen concepto aprobada para
+        // capturarla en la cortina del emulador qemu.
+        if (ejemploInicial &&
+            seccionInicial == "NOTIFICACION212") {
+            com.dujani.fenxi.alertas.Notificacion212Ejemplo
+                .publicar(this)
+        }
         // Fase 143: temporalidad de la grafica persistente
         // cargada antes de dibujar, para que al volver a
         // la grafica o reabrir la aplicacion siga la

@@ -315,8 +315,10 @@ object Alertas101 {
                 datos, titulo, texto).build()
         else Notificaciones111.aplicar(ctx, builder,
             titulo, texto).build()
-        val id = (titulo + texto).hashCode() +
-            (System.currentTimeMillis() / 1000L).toInt()
+        // Fase 212: id estable, una vigente por tipo
+        // sin repetidas como en la captura 8:52.
+        val id = Notificaciones111.id212(datos
+            ?: Notificaciones111.datosDesdeTexto(titulo, texto))
         manager.notify(id, n)
         return id
     }

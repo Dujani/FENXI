@@ -14,8 +14,8 @@ android {
         applicationId = "com.dujani.fenxi"
         minSdk = 29
         targetSdk = 36
-        versionCode = 212
-        versionName = "1.11.5-fase211"
+        versionCode = 213
+        versionName = "1.11.6-fase212"
     }
 
     buildTypes {
@@ -62,6 +62,7 @@ dependencies {
     implementation(files("libs/tvm4j_core.jar"))
     implementation(platform("androidx.compose:compose-bom:2025.12.01"))
     implementation("androidx.core:core-ktx:1.17.0")
+    implementation("androidx.media:media:1.7.0")
     implementation("androidx.activity:activity-compose:1.11.0")
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.9.4")
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.9.4")

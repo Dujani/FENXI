@@ -231,8 +231,10 @@ object Notificaciones111 {
             formato = formato,
             simbolo = simbolo,
             hora = horaCdmx(),
-            titular = lineas.firstOrNull() ?: titulo,
-            descripcion = lineas.drop(1).joinToString("\n"),
+            titular = limpiarPorcentajes212(
+                lineas.firstOrNull() ?: titulo),
+            descripcion = limpiarPorcentajes212(
+                lineas.drop(1).joinToString("\n")),
             variacion = variacion?.let {
                 val v = it.replace(',', '.').toDoubleOrNull()
                 if (v == null) "" else String.format(
@@ -251,7 +253,8 @@ object Notificaciones111 {
             objetivo = niveles?.groupValues?.get(2)
                 ?: "SIN DATO",
             stop = niveles?.groupValues?.get(3) ?: "SIN DATO",
-            tonoLinea = lineas.firstOrNull() ?: titulo,
+            tonoLinea = limpiarPorcentajes212(
+                lineas.firstOrNull() ?: titulo),
             mercados = mercados,
             detalle = texto,
             maquinaTiempo149 = lineas.firstOrNull {
@@ -918,6 +921,219 @@ object Notificaciones111 {
         return borde209(completa, d)
     }
 
+    /** Fase 212: portada multimedia 1920x1080 renderizada
+     *  con los datos reales del aviso, sin usar ninguna
+     *  captura como fondo. Forense de la imagen concepto
+     *  aprobada (1216x1984; tarjeta aprox. x55..1160,
+     *  y360..1620): fondo grafito casi negro #0C0E10 a
+     *  #26313D, contorno cian #19C8D8, cobre #D98A4A,
+     *  ambar #F5A623, azul titulo #3FA9D8, verde
+     *  #2EE66B, rojo #F04B4B, crema #F5F7FA. La tarjeta
+     *  multimedia de Android es ancha: la informacion
+     *  del concepto se reorganiza en columnas grandes
+     *  y se reserva la franja inferior para los
+     *  controles que el sistema pone encima. */
+    fun placa212(d: Datos112): Bitmap {
+        val w = 1920; val h = 1080
+        val bmp = Bitmap.createBitmap(w, h,
+            Bitmap.Config.ARGB_8888)
+        val c = Canvas(bmp)
+        val p = Paint(Paint.ANTI_ALIAS_FLAG)
+        placaBase(c, w, h, d.formato.color)
+        // Diagonales cobre/cian del concepto.
+        p.style = Paint.Style.STROKE; p.strokeWidth = 4f
+        p.color = 0xFFD98A4A.toInt(); p.alpha = 110
+        c.drawLine(w * 0.55f, 0f, w.toFloat(), h * 0.42f, p)
+        p.color = TURQUESA; p.alpha = 80
+        c.drawLine(w * 0.62f, 0f, w.toFloat(), h * 0.36f, p)
+        p.alpha = 255; p.style = Paint.Style.FILL
+        // Cabecera dentro del mismo fondo.
+        p.color = d.formato.color
+        c.drawCircle(76f, 72f, 17f, p)
+        textoAjustado(c, p, "FĒNXĪ · ahora", 116f, 92f,
+            760f, AMBAR, 58f)
+        textoAjustado(c, p, d.hora.ifBlank { horaCdmx() },
+            w - 64f, 92f, 480f, GRIS, 50f,
+            Paint.Align.RIGHT)
+        p.color = 0xFFD98A4A.toInt(); p.alpha = 180
+        p.strokeWidth = 4f
+        c.drawLine(52f, 124f, w - 52f, 124f, p)
+        p.alpha = 255
+        if (d.formato == Formato.SENTIMIENTO) {
+            texto(c, p, "⚙", 56f, 216f, AMBAR, 66f)
+            textoAjustado(c, p,
+                "ANÁLISIS IA · SENTIMIENTO", 156f, 216f,
+                1180f, 0xFF3FA9D8.toInt(), 64f)
+            p.color = 0xFF0A1116.toInt()
+            c.drawRoundRect(RectF(w - 470f, 152f, w - 56f,
+                232f), 40f, 40f, p)
+            p.style = Paint.Style.STROKE; p.strokeWidth = 4f
+            p.color = TURQUESA
+            c.drawRoundRect(RectF(w - 470f, 152f, w - 56f,
+                232f), 40f, 40f, p)
+            p.style = Paint.Style.FILL
+            texto(c, p, "IA UNIVERSAL", w - 290f, 208f,
+                AMBAR, 44f, alineacion = Paint.Align.CENTER)
+            p.color = TURQUESA
+            c.drawCircle(w - 104f, 192f, 14f, p)
+            bloque(c, p, d.tonoLinea.ifBlank { d.titular }
+                .uppercase(), 56f, 292f, w - 112f, CREMA,
+                52f, maxLineas = 1, salto = 62f)
+            val tonoUp = (d.tono + " " + d.tonoLinea)
+                .uppercase()
+            val posicion = when {
+                tonoUp.contains("POSITIVO") -> 0.82f
+                tonoUp.contains("NEGATIVO") -> 0.18f
+                else -> 0.5f
+            }
+            p.shader = LinearGradient(56f, 0f, w - 56f, 0f,
+                intArrayOf(ROJO, AMBAR, VERDE), null,
+                Shader.TileMode.CLAMP)
+            c.drawRoundRect(RectF(56f, 326f, w - 56f, 366f),
+                20f, 20f, p)
+            p.shader = null
+            p.color = CREMA
+            c.drawCircle(56f + (w - 112f) * posicion,
+                346f, 22f, p)
+            texto(c, p, "NEGATIVO", 56f, 428f, ROJO, 42f)
+            texto(c, p, "NEUTRAL", w / 2f, 428f, GRIS, 42f,
+                alineacion = Paint.Align.CENTER)
+            texto(c, p, "POSITIVO", w - 56f, 428f, VERDE,
+                42f, alineacion = Paint.Align.RIGHT)
+            texto(c, p, "MERCADOS AFECTADOS", 56f, 500f,
+                AMBAR, 56f)
+            val mercados = d.mercados.ifEmpty {
+                listOf(Mercado112(
+                    d.simbolo.ifBlank { "FĒNXĪ" }, d.titular))
+            }.take(3)
+            val anchoCol = (w - 112f) / mercados.size
+            mercados.forEachIndexed { i, m ->
+                val x = 56f + anchoCol * i
+                if (i > 0) {
+                    p.color = TURQUESA; p.alpha = 70
+                    p.strokeWidth = 3f
+                    c.drawLine(x - 18f, 536f, x - 18f, 872f, p)
+                    p.alpha = 255
+                }
+                iconoActivo(c, m.simbolo, x + 58f, 596f, 56f)
+                bloque(c, p, m.simbolo.uppercase(),
+                    x + 136f, 584f, anchoCol - 160f, CREMA,
+                    54f, maxLineas = 1)
+                bloque(c, p, m.nombre.uppercase(),
+                    x + 136f, 640f, anchoCol - 160f, GRIS,
+                    38f, maxLineas = 1)
+                if (m.variacion.isNotBlank())
+                    textoAjustado(c, p, m.variacion, x,
+                        724f, anchoCol - 36f,
+                        if (m.variacionPositiva) VERDE
+                        else ROJO, 62f)
+                textoAjustado(c, p,
+                    "ENTRADA " + m.entrada, x, 792f,
+                    anchoCol - 36f, CREMA, 44f)
+                textoAjustado(c, p,
+                    "OBJETIVO " + m.objetivo, x, 848f,
+                    anchoCol - 36f, VERDE, 44f)
+                textoAjustado(c, p, "STOP " + m.stop, x,
+                    904f, anchoCol - 36f, ROJO, 44f)
+            }
+            textoAjustado(c, p,
+                "IA UNIVERSAL · 50 ALGORITMOS · " +
+                    "TODO EL MERCADO", 56f, 972f, 980f,
+                AMBAR, 42f)
+            textoAjustado(c, p,
+                "CALCULANDO EN SEGUNDO PLANO " +
+                    "CON DATOS REALES...", w - 56f, 972f,
+                760f, GRIS, 36f, Paint.Align.RIGHT)
+            barras(c, 56f, 992f, w - 112f, 0.45f, AMBAR,
+                alto = 26f)
+        } else {
+            val acento = d.formato.color
+            iconoActivo(c, d.simbolo.ifBlank { "FĒNXĪ" },
+                170f, 300f, 112f)
+            bloque(c, p, d.formato.cabecera, 330f, 216f,
+                w - 400f, acento, 52f, maxLineas = 1)
+            bloque(c, p, d.titular.uppercase(), 330f,
+                300f, w - 400f, CREMA, 62f, maxLineas = 2,
+                salto = 74f)
+            val colorVar = if (d.variacionPositiva) VERDE
+                else ROJO
+            textoAjustado(c, p,
+                d.variacion.ifBlank { "SIN DATO" }, 64f,
+                560f, 560f,
+                if (d.variacion.isBlank()) ROJO
+                else colorVar, 92f)
+            spark(c, d.serie, 64f, 596f, 520f, 130f,
+                d.variacionPositiva)
+            textoAjustado(c, p, d.par.ifBlank {
+                "${d.simbolo} / USD · 24H" }, 64f, 786f,
+                560f, GRIS, 42f)
+            if (d.publico.isNotBlank()) {
+                texto(c, p, "PUBLICÓ:", w - 64f, 500f,
+                    AMBAR, 42f, alineacion = Paint.Align.RIGHT)
+                bloqueDerecha(c, p, d.publico.uppercase(),
+                    w - 64f, 562f, 560f, AMBAR, 48f)
+            }
+            if (d.impacto != null) {
+                texto(c, p, "IMPACTO", 700f, 500f, GRIS, 42f)
+                texto(c, p, String.format(Locale.US,
+                    "%.1f / 10", d.impacto), 700f, 574f,
+                    acento, 68f)
+                barras(c, 700f, 604f, 460f,
+                    (d.impacto / 10).toFloat(), acento)
+            }
+            textoAjustado(c, p,
+                "CORRELACIÓN NOTICIA-PRECIO: " +
+                    d.correlacion.ifBlank { "SIN DATO REAL" },
+                700f, 786f, w - 764f, GRIS, 44f)
+            niveles(c, p, w, 900f, d.entrada, d.objetivo,
+                d.stop, tamEtiqueta = 44f, tamValor = 58f,
+                saltoValor = 72f)
+            if (d.estado.isNotBlank())
+                textoAjustado(c, p,
+                    d.estado.uppercase() + "  ›", w - 64f,
+                    1040f, 760f,
+                    if (d.estado.uppercase()
+                            .contains("NO VERIFICADA")) ROJO
+                    else VERDE, 42f, Paint.Align.RIGHT)
+        }
+        // Franja inferior oscura para controles del
+        // sistema encima de la portada multimedia.
+        p.shader = LinearGradient(0f, h - 150f, 0f,
+            h.toFloat(), 0x00000000, 0xCC000000.toInt(),
+            Shader.TileMode.CLAMP)
+        c.drawRect(0f, h - 150f, w.toFloat(), h.toFloat(), p)
+        p.shader = null
+        p.style = Paint.Style.STROKE; p.strokeWidth = 6f
+        p.color = d.formato.color
+        c.drawRect(4f, 4f, w - 4f, h - 4f, p)
+        p.color = 0xFFD98A4A.toInt(); p.alpha = 150
+        p.strokeWidth = 3f
+        c.drawRect(14f, 14f, w - 14f, h - 14f, p)
+        p.alpha = 255; p.style = Paint.Style.FILL
+        return bmp
+    }
+
+    /** Id estable 212: una vigente por tipo; noticia e
+     *  impacto una por simbolo, sin repetidas. */
+    fun id212(d: Datos112): Int = when (d.formato) {
+        Formato.SENTIMIENTO -> 212_001
+        Formato.PERSISTENTE -> 212_002
+        Formato.IMPACTO -> 212_100 +
+            (d.simbolo.uppercase().hashCode() and 0x3FF)
+        Formato.NOTICIA -> 213_100 +
+            (d.simbolo.uppercase().hashCode() and 0x3FF)
+    }
+
+    /** Porcentajes legibles: -0.0107505...% -> -0.01 %. */
+    fun limpiarPorcentajes212(s: String): String =
+        Regex("""([+-]?\d+(?:[.,]\d+)?)\s*%""")
+            .replace(s) { m ->
+                val v = m.groupValues[1].replace(',', '.')
+                    .toDoubleOrNull()
+                if (v == null) m.value else String.format(
+                    Locale.US, "%+.2f %%", v)
+            }
+
     /** Fase 209: la tarjeta cubre toda la notificacion
      *  borde a borde como la tarjeta multimedia de la
      *  captura de Dujani: fondo industrial grafito con
@@ -983,6 +1199,19 @@ object Notificaciones111 {
         b: NotificationCompat.Builder, d: Datos112,
         titulo: String, texto: String):
         NotificationCompat.Builder {
+        // Fase 212: via multimedia como YouTube; si la
+        // sesion falla, respaldo expandida fase 209.
+        return try {
+            Notificacion212.aplicar(ctx, b, d, titulo, texto)
+        } catch (_: Exception) {
+            aplicarRespaldo209(ctx, b, d, titulo, texto)
+        }
+    }
+
+    fun aplicarRespaldo209(ctx: Context,
+        b: NotificationCompat.Builder, d: Datos112,
+        titulo: String, texto: String):
+        NotificationCompat.Builder {
         val tarjeta = placa(ctx, d)
         val resumen = placaResumen133(d)
         val vista = RemoteViews(ctx.packageName,
@@ -1002,7 +1231,8 @@ object Notificaciones111 {
             .setColor(FONDO)
             .setContentTitle(titulo)
             .setContentText(texto)
-            .setGroup("fenxi114-" + System.nanoTime())
+            .setGroup("fenxi212-" + d.formato.name)
+            .setOnlyAlertOnce(true)
             .setGroupSummary(false)
             .setCustomContentView(vista)
             .setCustomHeadsUpContentView(vistaFlotante)

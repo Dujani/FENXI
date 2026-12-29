@@ -302,7 +302,7 @@ class ServicioPushFcm : FirebaseMessagingService() {
             .setAutoCancel(true)).build()
         try {
             NotificationManagerCompat.from(this).notify(
-                (System.currentTimeMillis() % 100_000).toInt(), notificacion
+                212_504, notificacion
             )
         } catch (_: SecurityException) {
             // Sin permiso de notificaciones: queda en la app.

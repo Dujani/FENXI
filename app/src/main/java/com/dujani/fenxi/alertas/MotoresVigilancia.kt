@@ -576,7 +576,7 @@ object MotorNoticias {
             ).build()
         try {
             NotificationManagerCompat.from(context)
-                .notify(expediente.id.hashCode(), notificacion)
+                .notify(Notificaciones111.id212(datos112), notificacion)
         } catch (_: SecurityException) {
             // Sin permiso: el expediente queda visible en la app.
         }
@@ -717,7 +717,7 @@ object MotorIntermercado {
             ).build()
         try {
             NotificationManagerCompat.from(context)
-                .notify(("ruptura-" + ruptura.a + ruptura.b).hashCode(), notificacion)
+                .notify(212_500, notificacion)
         } catch (_: SecurityException) {
             // Sin permiso: la ruptura queda visible en Intermercado.
         }
@@ -769,7 +769,7 @@ object MotorBallenas {
             .setContentIntent(pendiente)
             ).build()
         try {
-            NotificationManagerCompat.from(context).notify(77_001 + (m.simbolo + m.cantidad).hashCode() % 900, notificacion)
+            NotificationManagerCompat.from(context).notify(212_501, notificacion)
         } catch (_: SecurityException) { }
     }
 }
@@ -824,7 +824,7 @@ object MotorFase5 {
             .setContentIntent(pendiente(context, Seccion.RIESGOS, 77_501))
             ).build()
         try {
-            NotificationManagerCompat.from(context).notify(77_501 + (a.simbolo + a.variacion24h).hashCode() % 400, notificacion)
+            NotificationManagerCompat.from(context).notify(212_502, notificacion)
         } catch (_: SecurityException) { }
     }
 
@@ -855,7 +855,7 @@ object MotorFase5 {
             .setContentIntent(pendiente(context, Seccion.CALENDARIO, 77_502))
             ).build()
         try {
-            NotificationManagerCompat.from(context).notify(77_502 + (e.organismo + e.titulo).hashCode() % 400, notificacion)
+            NotificationManagerCompat.from(context).notify(212_503, notificacion)
         } catch (_: SecurityException) { }
     }
 }
