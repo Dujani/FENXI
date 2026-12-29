@@ -282,7 +282,25 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43,
 
     Cuerpo43 {
         key(tick) {
-        MenuApartadosAutoTrading70(apartado52) { apartado52 = it }
+        // Fase 215: estado siempre visible, tres pasos
+        // numerados y ayuda dentro del apartado. En el
+        // Panel los seis apartados van al final (punto
+        // 18); en los demas apartados van arriba para
+        // poder volver sin bajar toda la pantalla.
+        BarraEstado215(e)
+        Pasos215(Fase215Core.pasoActual215(apartado52,
+            senal != null)) { paso215 ->
+            when (paso215) {
+                1 -> { apartado52 = 0
+                    verSimbolos88 = true }
+                2 -> apartado52 = 0
+                else -> apartado52 = 2
+            }
+        }
+        Ayuda215(apartado52)
+        if (apartado52 != 0)
+            MenuApartados215(apartado52) {
+                apartado52 = it }
         // Fase 206: cada apartado abre solo lo suyo.
         if (apartado52 != 0) Etiqueta43(
             Motor70.apartadosAutoTrading[apartado52],
@@ -345,8 +363,10 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43,
                 }
             }
             Chip43("DETENER TODO AHORA", color = Rojo43, modifier = Modifier.fillMaxWidth()) {
-                confirmacion = "Kill Switch: bloquea nuevas operaciones, " +
-                    "cancela pendientes y aplica ${e.politicaKill.name}." to {
+                confirmacion = "Se detendrá todo ahora (KILL SWITCH): " +
+                    "no se abrirán operaciones nuevas, se cancelarán " +
+                    "las pendientes y se aplicará ${e.politicaKill.name} " +
+                    "a tus posiciones en papel. Nada es dinero real." to {
                     actualizar { Motor52.killSwitch(e, precios()) }
                     mensaje = "Kill Switch activo"
                 }
@@ -504,6 +524,58 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43,
                     fontWeight = FontWeight.Bold)
             }
         }
+        // Fase 215: decision en palabras claras,
+        // direccion, cuanto falta para confirmar y un
+        // solo boton principal en el Panel.
+        Placa43(Modifier.fillMaxWidth(),
+            acento = when (senal?.direccion) {
+                "LONG" -> Verde43
+                "SHORT" -> Rojo43
+                else -> Ambar41 }) { Column {
+            Text("DECISIÓN: " + Fase215Core.decision215(
+                senal?.direccion),
+                color = Crema42, fontSize = 16.sp,
+                fontWeight = FontWeight.ExtraBold)
+            if (senal != null && precioActual != null) {
+                val falta215 = (senal.entrada -
+                    precioActual) / precioActual * 100
+                Text(if (kotlin.math.abs(falta215) < 0.05)
+                    "CONFIRMACIÓN: EL PRECIO YA ESTÁ " +
+                        "EN LA ENTRADA DE LA SEÑAL"
+                    else if (falta215 > 0)
+                    "CONFIRMACIÓN: FALTA SUBIR " +
+                        "${"%.2f".format(falta215)} % " +
+                        "HASTA LA ENTRADA"
+                    else "CONFIRMACIÓN: FALTA BAJAR " +
+                        "${"%.2f".format(
+                            kotlin.math.abs(falta215))} % " +
+                        "HASTA LA ENTRADA",
+                    color = Ambar41, fontSize = 12.sp,
+                    fontWeight = FontWeight.Bold)
+            } else Text("CONFIRMACIÓN: SIN PRECIO O " +
+                "SIN SEÑAL TODAVÍA · PRÓXIMAMENTE",
+                color = Rojo43, fontSize = 12.sp,
+                fontWeight = FontWeight.Bold)
+            val posicion215 = e.posiciones
+                .firstOrNull { it.simbolo == e.simbolo }
+            Text(if (posicion215 == null)
+                "TU POSICIÓN EN PAPEL: NINGUNA ABIERTA " +
+                    "EN ${e.simbolo}"
+                else "TU POSICIÓN EN PAPEL: " +
+                    "${posicion215.simbolo} " +
+                    "${posicion215.lado.name} · " +
+                    "GANANCIA/PÉRDIDA " +
+                    (precioActual?.let {
+                        dinero52(posicion215.pnl(it)) }
+                        ?: "SIN PRECIO"),
+                color = Suave43, fontSize = 12.sp)
+            Chip43(if (posicion215 == null)
+                "SIMULAR ESTA OPERACIÓN"
+                else "VER MI POSICIÓN",
+                color = Verde43,
+                modifier = Modifier.fillMaxWidth()) {
+                apartado52 = 2 }
+        } }
         Placa43(Modifier.fillMaxWidth()) { Column {
             Text("${e.simbolo} · ${precioActual?.let { dinero52(it) } ?: "SIN DATO"}",
                 color = Crema42, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
@@ -546,6 +618,9 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43,
             ))
         } }
 
+        // Fase 215 punto 18: al final del Panel, los
+        // seis apartados con su explicacion.
+        MenuApartados215(apartado52) { apartado52 = it }
         }
         // Exchanges: solo CONEXIONES DE EXCHANGES.
         if (apartado52 == 4) {
@@ -658,6 +733,16 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43,
         }
         // Operaciones Paper: solo EJECUCIÓN AUTOMÁTICA.
         if (apartado52 == 2) {
+        // Fase 215: simulacion clara en tres modos,
+        // guiada paso a paso, antes del ticket.
+        Simulacion215(e, e.simbolo, precioActual, senal,
+            serie,
+            alCambiarActivo = {
+                apartado52 = 0; verSimbolos88 = true },
+            alOperarEnPapel = { ordenar(it) },
+            alConfirmar = { texto, accion ->
+                confirmacion = texto to accion },
+            alMensaje = { mensaje = it })
         // Fase 213: copiar senal y proveedores viven
         // aqui, en Ejecucion; los canales de envio en
         // Alertas. Sin apartado repetido.
@@ -744,7 +829,8 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43,
                         e.mercado == Mercado52.SPOT &&
                         abierta != null &&
                         precioActual != null) {
-                        confirmacion = "Cerrar Paper ${abierta.simbolo}." to {
+                        confirmacion = "Se cerrará tu posición en papel de ${abierta.simbolo} " +
+                            "y se guardará en el historial." to {
                             actualizar { Motor52.cerrarPosicion(e, abierta.id,
                                 precioActual) } }
                     } else ordenar(ladoTicket150)
@@ -753,7 +839,8 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43,
                     val p = e.posiciones.firstOrNull()
                     if (p == null || precios()[p.simbolo] == null)
                         mensaje = "Sin posición Paper o sin precio real"
-                    else confirmacion = "Cerrar ${p.simbolo} Paper." to {
+                    else confirmacion = "Se cerrará tu posición en papel de ${p.simbolo} " +
+                        "y se guardará en el historial." to {
                         actualizar { Motor52.cerrarPosicion(e, p.id,
                             precios().getValue(p.simbolo)) } }
                 },
@@ -941,7 +1028,8 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43,
                             e.registrar("ESTRATEGIA",
                                 s.nombre + " detenida") } },
                         "ELIMINAR" to { confirmacion =
-                            "Eliminar ${s.nombre}." to {
+                            "Se eliminará la estrategia ${s.nombre}. Tus posiciones " +
+                                "en papel y tu historial no se tocan." to {
                                 actualizar {
                                     e.estrategias.remove(s)
                                     estrategiaSel =
@@ -1010,7 +1098,7 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43,
                     e.disponible += c - e.capitalVirtual
                     e.capitalVirtual = c; e.riesgo.capitalTotal = c } },
                 "REINICIAR PAPER" to { confirmacion =
-                    "Reiniciar Paper: borra posiciones, órdenes e historial local." to {
+                    "Se reiniciará el papel: se borrarán posiciones, órdenes e historial local en papel. No se toca dinero real." to {
                         actualizar {
                             e.posiciones.clear(); e.ordenes.clear()
                             e.tickets150.clear()
