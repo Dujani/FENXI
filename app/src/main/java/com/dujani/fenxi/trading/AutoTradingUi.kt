@@ -579,6 +579,7 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43,
                         Lado52.LONG else Lado52.SHORT)
                 }
             ))
+        } }
         // dinero real bloqueado, cuatro acciones
         // principales y el mismo camino corto en
         // ambos modos; nada se quita.
@@ -619,6 +620,7 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43,
                             fontSize = 11.sp)
                     }
                 }
+            }
             }
         Etiqueta43("MODOS DE OPERACIÓN", Ambar41, 13)
         Botones52(listOf(
