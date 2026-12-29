@@ -50,8 +50,8 @@ class Fase70Test {
     }
 
     @Test fun estructuraApartadoIndependienteYOchoSubapartados() {
-        assertEquals(8, Motor70.apartadosAutoTrading.size) // fase 208: Estadisticas fusionada en Historial
-        assertEquals("ENVIAR Y COPIAR SEÑALES",
+        assertEquals(6, Motor70.apartadosAutoTrading.size) // fase 213: seis apartados
+        assertEquals("ADMINISTRADOR DE RIESGO",
             Motor70.apartadosAutoTrading[3])
         assertEquals(8, Motor70.subapartados.size)
         assertEquals(8, ModoSenales70.entries.size)

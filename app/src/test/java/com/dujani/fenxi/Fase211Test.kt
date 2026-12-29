@@ -19,9 +19,10 @@ class Fase211Test {
             "TOCA PARA ELEGIR MERCADO"))
         assertTrue(auto.contains("IconoActivo43(defActual.simbolo"))
         assertTrue(auto.contains("/USDT"))
+        // Fase 213: menu completo como Detalle.
         assertTrue(auto.contains(
-            "BUSCAR SÍMBOLO · TODO EL MERCADO"))
-        assertTrue(auto.contains("SIN LISTA FIJA"))
+            "BUSCAR ACTIVO, EMPRESA, DIVISA"))
+        assertTrue(auto.contains("Mercados54.lista"))
         assertTrue(auto.contains("buscarTradicional"))
         assertTrue(auto.contains("buscarCripto"))
         assertTrue(auto.contains("filtrar71"))
@@ -38,7 +39,7 @@ class Fase211Test {
     }
 
     @Test fun version211() {
-        assertEquals(213, VersionActual.CODIGO)
-        assertEquals("1.11.6-fase212", VersionActual.NOMBRE)
+        assertEquals(214, VersionActual.CODIGO)
+        assertEquals("1.11.7-fase213", VersionActual.NOMBRE)
     }
 }

@@ -19,7 +19,7 @@ class Fase206Test {
         fuente(raiz + "trading/TamanoTicket150.kt") }
 
     @Test fun nueveApartadosReales() {
-        for (n in 0..7) // fase 208: ocho apartados
+        for (n in 0..5) // fase 213: seis apartados
             assertTrue("apartado $n",
                 auto.contains("apartado52 == $n"))
         assertFalse(auto.contains(
@@ -54,7 +54,7 @@ class Fase206Test {
     }
 
     @Test fun buscadorSimboloYMenuSinCortar() {
-        assertTrue(auto.contains("BUSCAR SÍMBOLO"))
+        assertTrue(auto.contains("BUSCAR ACTIVO, EMPRESA, DIVISA"))
         assertTrue(auto.contains("buscarSimbolo206"))
         val senales = fuente(raiz +
             "senales/EnviarCopiarSenalesUi.kt")
@@ -72,8 +72,8 @@ class Fase206Test {
     }
 
     @Test fun version206() {
-        assertEquals(213, VersionActual.CODIGO)
-        assertEquals("1.11.6-fase212",
+        assertEquals(214, VersionActual.CODIGO)
+        assertEquals("1.11.7-fase213",
             VersionActual.NOMBRE)
     }
 }
