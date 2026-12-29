@@ -32,7 +32,9 @@ class Fase209Test {
             .forEach { assertTrue(it, n.contains(it)) }
         // Expandida borde a borde y una por una.
         assertTrue(n.contains("BigPictureStyle()"))
-        assertTrue(n.contains("setGroupSummary(false)"))
+        // Fase 216: sin grupo, que degradaba la
+        // multimedia a modo normal.
+        assertFalse(n.contains("setGroup("))
         assertTrue(n.contains("setCustomContentView"))
         assertTrue(n.contains("setCustomHeadsUpContentView"))
         assertTrue(n.contains("setColorized(true)"))
