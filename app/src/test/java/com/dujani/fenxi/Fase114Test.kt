@@ -77,9 +77,12 @@ class Fase114Test {
             "fenxi/alertas/Notificaciones111.kt").readText()
         for (pieza in listOf("setCustomContentView",
             "BigPictureStyle()",
-            "setCustomHeadsUpContentView", "fenxi212-",
+            "setCustomHeadsUpContentView",
             "notificacion_tarjeta131"))
             assertTrue(pieza, notif.contains(pieza))
+        // Fase 216: sin grupo; hijo sin resumen se
+        // agrupa y pierde el trato multimedia.
+        assertFalse(notif.contains("setGroup("))
         assertFalse(notif.contains("setCustomBigContentView"))
         assertTrue(File(raiz, "src/main/res/layout/" +
             "notificacion_tarjeta114.xml").exists())

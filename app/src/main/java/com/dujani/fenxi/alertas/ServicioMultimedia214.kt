@@ -55,6 +55,9 @@ class ServicioMultimedia214 : Service() {
         val titulo = Notificacion212.ultimoTitulo(formato)
         val texto = Notificacion212.ultimoTexto(formato)
         if (datos == null || titulo.isBlank()) {
+            Notificacion212.registrarDiagnostico216(this,
+                "MODO NORMAL · SIN DATOS DEL AVISO",
+                "el servicio arranco sin aviso vigente")
             stopSelf(); return START_NOT_STICKY
         }
         val notificacion = try {
@@ -64,7 +67,11 @@ class ServicioMultimedia214 : Service() {
                         NotificationCompat.PRIORITY_HIGH)
                     .setAutoCancel(true),
                 datos, titulo, texto).build()
-        } catch (_: Exception) {
+        } catch (e: Exception) {
+            Notificacion212.registrarDiagnostico216(this,
+                "MODO NORMAL · NO SE PUDO CONSTRUIR",
+                e.javaClass.simpleName + ": " +
+                    (e.message ?: "sin detalle"))
             stopSelf(); return START_NOT_STICKY
         }
         try {
@@ -76,9 +83,16 @@ class ServicioMultimedia214 : Service() {
                         .FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK)
             else startForeground(
                 Notificaciones111.id212(datos), notificacion)
-        } catch (_: Exception) {
+        } catch (e: Exception) {
+            Notificacion212.registrarDiagnostico216(this,
+                "MODO NORMAL · PRIMER PLANO RECHAZADO",
+                e.javaClass.simpleName + ": " +
+                    (e.message ?: "sin detalle"))
             stopSelf(); return START_NOT_STICKY
         }
+        Notificacion212.registrarDiagnostico216(this,
+            "MULTIMEDIA · " + formato.cabecera +
+                " · SERVICIO ACTIVO")
         arrancarSilencio()
         Notificacion212.marcarReproduciendo(this, formato)
         return START_STICKY

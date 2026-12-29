@@ -997,8 +997,11 @@ object Notificaciones111 {
         // Cabecera dentro del mismo fondo.
         p.color = d.formato.color
         c.drawCircle(76f, 72f, 17f, p)
-        textoAjustado(c, p, "FĒNXĪ · ahora", 116f, 92f,
-            760f, AMBAR, 58f)
+        // Fase 216: sin cabecera repetida dentro; la
+        // del sistema ya dice FĒNXĪ · ahora. Dentro va
+        // el formato del aviso.
+        textoAjustado(c, p, d.formato.cabecera, 116f, 92f,
+            1100f, AMBAR, 58f)
         textoAjustado(c, p, d.hora.ifBlank { horaCdmx() },
             w - 64f, 92f, 480f, GRIS, 50f,
             Paint.Align.RIGHT)
@@ -1272,14 +1275,46 @@ object Notificaciones111 {
      * como resumen y sin grupo, una por una.
      */
     fun aplicarDatos(ctx: Context,
-        b: NotificationCompat.Builder, d: Datos112,
-        titulo: String, texto: String):
+        b: NotificationCompat.Builder, d0: Datos112,
+        titulo0: String, texto0: String):
         NotificationCompat.Builder {
+        // Fase 216: todo porcentaje de notificacion a
+        // dos decimales tambien cuando los datos vienen
+        // armados directo (MotoresVigilancia), no solo
+        // desde datosDesdeTexto: la captura de Dujani
+        // mostraba -2.4496699921981564 % colapsado.
+        val d = d0.copy(
+            titular = limpiarPorcentajes212(d0.titular),
+            descripcion = limpiarPorcentajes212(
+                d0.descripcion),
+            tonoLinea = limpiarPorcentajes212(
+                d0.tonoLinea),
+            tambienAfecta = limpiarPorcentajes212(
+                d0.tambienAfecta),
+            oficial = limpiarPorcentajes212(d0.oficial),
+            correlacion = limpiarPorcentajes212(
+                d0.correlacion),
+            entrada = limpiarPorcentajes212(d0.entrada),
+            objetivo = limpiarPorcentajes212(d0.objetivo),
+            stop = limpiarPorcentajes212(d0.stop),
+            variacion = limpiarPorcentajes212(
+                d0.variacion),
+            mercados = d0.mercados.map { m ->
+                m.copy(variacion =
+                    limpiarPorcentajes212(m.variacion)) })
+        val titulo = limpiarPorcentajes212(titulo0)
+        val texto = limpiarPorcentajes212(texto0)
         // Fase 212: via multimedia como YouTube; si la
         // sesion falla, respaldo expandida fase 209.
+        // Fase 216: la caida ya no es silenciosa, deja
+        // el motivo exacto en el diagnostico visible.
         return try {
             Notificacion212.aplicar(ctx, b, d, titulo, texto)
-        } catch (_: Exception) {
+        } catch (e: Exception) {
+            Notificacion212.registrarDiagnostico216(ctx,
+                "MODO NORMAL · " + d.formato.cabecera,
+                e.javaClass.simpleName + ": " +
+                    (e.message ?: "sin detalle"))
             aplicarRespaldo209(ctx, b, d, titulo, texto)
         }
     }
@@ -1307,9 +1342,9 @@ object Notificaciones111 {
             .setColor(FONDO)
             .setContentTitle(titulo)
             .setContentText(texto)
-            .setGroup("fenxi212-" + d.formato.name)
+            // Fase 216: sin grupo tampoco en el respaldo;
+            // un hijo sin resumen se agrupa y se degrada.
             .setOnlyAlertOnce(true)
-            .setGroupSummary(false)
             .setCustomContentView(vista)
             .setCustomHeadsUpContentView(vistaFlotante)
             // Fase 143: la expandida ya no va como vista

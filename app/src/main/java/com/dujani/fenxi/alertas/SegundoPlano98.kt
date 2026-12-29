@@ -307,6 +307,14 @@ fun PanelSegundoPlano98() {
                 " · " + SegundoPlano98.ultimoDetalle(ctx).uppercase(),
             color = Suave43, fontSize = 12.sp)
         Spacer(Modifier.height(8.dp))
+        // Fase 216: diagnostico del ultimo intento
+        // multimedia, para ver en el telefono si salio
+        // multimedia o cayo a modo normal y por que.
+        Text("ÚLTIMA NOTIFICACIÓN MULTIMEDIA: " +
+            Notificacion212.diagnostico216(ctx).uppercase(),
+            color = Suave43, fontSize = 12.sp,
+            fontWeight = FontWeight.Bold)
+        Spacer(Modifier.height(8.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text("EXCEPCIÓN DE BATERÍA", color = Crema42,

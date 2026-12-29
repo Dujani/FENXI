@@ -113,9 +113,10 @@ class Fase112Test {
             "IA UNIVERSAL · 50 ALGORITMOS",
             "CORRELACIÓN NOTICIA-PRECIO", "PUBLICÓ:",
             "TAMBIÉN AFECTA", "IMPACTO ALTO", "ENTRADA",
-            "OBJETIVO", "STOP", "NEGATIVO", "POSITIVO",
-            "fenxi212-"))
+            "OBJETIVO", "STOP", "NEGATIVO", "POSITIVO"))
             assertTrue(pieza, notif.contains(pieza))
+        // Fase 216: sin grupo en multimedia ni respaldo.
+        assertFalse(notif.contains("setGroup("))
         // Ningun archivo escapa del Text central.
         val escapes = File(raiz, "src/main/java")
             .walkTopDown().filter { it.extension == "kt" }

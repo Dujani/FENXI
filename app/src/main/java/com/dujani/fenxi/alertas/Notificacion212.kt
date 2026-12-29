@@ -40,6 +40,43 @@ object Notificacion212 {
     const val EXTRA_FORMATO212 = "formato212"
     const val EXTRA_CANAL214 = "canal214"
 
+    // Fase 216: diagnostico visible del ultimo intento
+    // multimedia. La captura de Dujani del 2026-12-29
+    // 11:05 mostro la vista de respaldo 209 (tarjeta
+    // personalizada colapsada + imagen grande expandida
+    // con cabecera repetida dentro), no la multimedia:
+    // el catch de aplicarDatos caia en silencio y no
+    // quedaba ningun motivo visible. Ahora cada intento
+    // deja resultado y motivo exacto, sin claves ni
+    // datos privados, para verlo en el panel de
+    // notificaciones de la propia aplicacion.
+    private const val PREFS_DIAG216 = "diag_multimedia216"
+    fun registrarDiagnostico216(ctx: Context,
+        resultado: String, motivo: String = "") {
+        try {
+            ctx.getSharedPreferences(PREFS_DIAG216,
+                Context.MODE_PRIVATE).edit()
+                .putString("resultado216", resultado)
+                .putString("motivo216", motivo.take(240))
+                .putLong("en216", System.currentTimeMillis())
+                .apply()
+        } catch (_: Exception) { }
+    }
+    fun diagnostico216(ctx: Context): String {
+        val prefs = ctx.getSharedPreferences(
+            PREFS_DIAG216, Context.MODE_PRIVATE)
+        val resultado = prefs.getString(
+            "resultado216", "") ?: ""
+        if (resultado.isBlank())
+            return "SIN INTENTOS MULTIMEDIA TODAVÍA"
+        val motivo = prefs.getString("motivo216", "") ?: ""
+        val en = prefs.getLong("en216", 0L)
+        val hora = if (en > 0)
+            " · " + Notificaciones111.horaCdmx(en) else ""
+        return resultado + hora +
+            if (motivo.isBlank()) "" else " · " + motivo
+    }
+
     // Fase 214: ultimo aviso por tipo para que el
     // servicio multimedia reconstruya la misma
     // notificacion como notificacion en primer plano.
@@ -174,7 +211,20 @@ object Notificacion212 {
                 Intent(ctx, ServicioMultimedia214::class.java)
                     .putExtra(EXTRA_FORMATO212, d.formato.name)
                     .putExtra(EXTRA_CANAL214, canal))
-        } catch (_: Exception) { }
+            registrarDiagnostico216(ctx,
+                "MULTIMEDIA · " + d.formato.cabecera +
+                    " · SERVICIO ARRANCANDO")
+        } catch (e: Exception) {
+            // Causa probable en segundo plano: Android
+            // no deja arrancar el servicio mediaPlayback
+            // desde segundo plano. Ya no se traga en
+            // silencio: queda el motivo exacto visible.
+            registrarDiagnostico216(ctx,
+                "MULTIMEDIA SIN SERVICIO · " +
+                    d.formato.cabecera,
+                e.javaClass.simpleName + ": " +
+                    (e.message ?: "sin detalle"))
+        }
         return construido
     }
 
@@ -183,7 +233,17 @@ object Notificacion212 {
         d: Notificaciones111.Datos112,
         titulo: String, texto: String):
         NotificationCompat.Builder {
-        val portada = Notificaciones111.placa212(d)
+        // Fase 216: la portada 1920x1080 en crudo son
+        // unos 8 MB de bitmap; metida tal cual como
+        // icono grande y arte de la sesion, el parcel de
+        // la notificacion puede pasar el limite del
+        // sistema y el aviso cae o se degrada. Se entrega
+        // la misma portada a 1280x720, suficiente para
+        // cubrir la tarjeta multimedia.
+        val portadaCompleta = Notificaciones111.placa212(d)
+        val portada = android.graphics.Bitmap
+            .createScaledBitmap(portadaCompleta, 1280, 720,
+                true)
         val sesion = sesion(ctx, d.formato)
         val subtitulo = texto.lines()
             .firstOrNull { it.isNotBlank() } ?: titulo
@@ -206,6 +266,9 @@ object Notificacion212 {
             .putBitmap(
                 MediaMetadataCompat.METADATA_KEY_ART,
                 portada)
+            .putLong(
+                MediaMetadataCompat.METADATA_KEY_DURATION,
+                3_600_000L)
             .build())
         estadoReproduciendo(sesion)
         sesion.isActive = true
@@ -230,8 +293,18 @@ object Notificacion212 {
             .setContentText(subtitulo)
             .setSubText("FĒNXĪ · " + d.formato.cabecera)
             .setOnlyAlertOnce(true)
-            .setGroup("fenxi212-" + d.formato.name)
-            .setGroupSummary(false)
+            // Fase 216: sin grupo. Antes cada aviso iba
+            // como hijo de un grupo sin notificacion
+            // resumen jamas publicada; el sistema agrupa
+            // esos hijos y les quita el trato multimedia,
+            // viendose en modo normal como en la captura
+            // de Dujani. Categoria transporte, no alarma:
+            // los llamadores ponian CATEGORY_ALARM y eso
+            // tambien rebaja la plantilla multimedia.
+            .setCategory(
+                NotificationCompat.CATEGORY_TRANSPORT)
+            .setVisibility(
+                NotificationCompat.VISIBILITY_PUBLIC)
             .setDeleteIntent(accion(ACCION_CERRAR, id + 2))
             .addAction(android.R.drawable.ic_menu_view,
                 "ABRIR", accion(ACCION_ABRIR, id))
