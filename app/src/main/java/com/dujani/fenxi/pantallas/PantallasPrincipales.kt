@@ -98,16 +98,25 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
             prefs120.getString("historial", "") ?: "")) }
     var resultadoPropio120 by remember {
         mutableStateOf<MiedoPropio120.Resultado?>(null) }
-    // Fase 145: el calculo propio se analiza con la
-    // misma temporalidad que se le puso a las graficas
-    // (eleccion unica y persistente de la fase 143, se
-    // elige aqui o en la grafica y manda en los dos),
-    // ya no fijo cada hora. Se recalcula al entrar en
-    // cada cubeta de esa temporalidad; la primera vez
-    // tambien al llegar las primeras cotizaciones y
-    // expedientes reales, sin inventar.
-    val temporalidad145 =
-        TemporalidadPersistente143.actual
+    // Fase 219: la temporalidad de miedo/codicia es
+    // APARTE de la de las graficas (antes era la misma
+    // TemporalidadPersistente143: tocar aqui cambiaba
+    // las graficas y el valor casi no cambiaba porque
+    // solo volatilidad y volumen usan la ventana y
+    // cada cambio redesargaba dominancia y tendencias
+    // de CoinGecko antes de recalcular). Ahora se
+    // guarda en su propia clave, no toca graficas,
+    // Auto Trading ni simulador, y viceversa.
+    var temporalidad145 by remember { mutableStateOf(
+        prefs120.getString("temporalidad_miedo219", "4H")
+            ?.takeIf { it in GraficosVelas.temporalidades }
+            ?: "4H") }
+    var antes219 by remember { mutableStateOf<Int?>(null) }
+    var cacheDom219 by remember {
+        mutableStateOf<Pair<Long, Map<String, Double>?>?>(
+            null) }
+    var cacheTend219 by remember {
+        mutableStateOf<Pair<Long, Int?>?>(null) }
     var ahora145 by remember {
         mutableLongStateOf(System.currentTimeMillis()) }
     LaunchedEffect(temporalidad145) {
@@ -125,10 +134,21 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
         if (state.quotes.isEmpty()) return@LaunchedEffect
         val pesos = MiedoPropio120.decodificarPesos(
             prefs120.getString("pesos", "") ?: "")
-        val dominancia = withContext(Dispatchers.IO) {
-            MiedoPropio120.descargarDominanciaTodo147() }
-        val tendencias = withContext(Dispatchers.IO) {
-            MiedoPropio120.descargarTendencias() }
+        // Fase 219: dominancia y tendencias se
+        // descargan como mucho cada 10 minutos; cambiar
+        // de temporalidad recalcula al momento con la
+        // ventana elegida, sin esperar a CoinGecko.
+        val ahoraCache219 = System.currentTimeMillis()
+        val dominancia = cacheDom219?.takeIf {
+            ahoraCache219 - it.first < 600_000L }?.second
+            ?: withContext(Dispatchers.IO) {
+                MiedoPropio120.descargarDominanciaTodo147() }
+                .also { cacheDom219 = ahoraCache219 to it }
+        val tendencias = cacheTend219?.takeIf {
+            ahoraCache219 - it.first < 600_000L }?.second
+            ?: withContext(Dispatchers.IO) {
+                MiedoPropio120.descargarTendencias() }
+                .also { cacheTend219 = ahoraCache219 to it }
         val resultado = withContext(Dispatchers.Default) {
             MiedoPropio120.calcular(state, null,
                 tendencias, pesos,
@@ -136,6 +156,18 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
                 dominanciaTodo = dominancia) }
         resultadoPropio120 = resultado
         val valor = resultado.valor
+        // Fase 219: ANTES es el ultimo valor de ESTA
+        // temporalidad, no el de otra ventana.
+        val hist219 = MiedoPropio120.decodificarHistorial(
+            prefs120.getString(
+                "historial219_" + temporalidad145, "") ?: "")
+        antes219 = hist219.lastOrNull()?.second
+        if (valor != null && hist219.lastOrNull()?.second != valor)
+            prefs120.edit().putString(
+                "historial219_" + temporalidad145,
+                MiedoPropio120.codificarHistorial(
+                    (hist219 + (resultado.calculadoEn to valor))
+                        .takeLast(500))).apply()
         if (valor != null) {
             val anteriorCubeta = prefs120.getString(
                 "cubeta145", "") ?: ""
@@ -220,7 +252,10 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
                 Row(horizontalArrangement =
                     Arrangement.spacedBy(2.dp),
                     modifier = Modifier.fillMaxWidth()) {
-                    GraficosVelas.temporalidades.reversed()
+                    // Fase 219: orden invertido pedido:
+                    // 15S a la izquierda y sucesivamente
+                    // hasta 1MES a la derecha.
+                    GraficosVelas.temporalidades
                         .forEach { t ->
                             Chip43(t,
                                 elegido =
@@ -228,8 +263,10 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
                                 modifier = Modifier.weight(1f),
                                 tamanoSp = 10,
                                 altoDp147 = 28f) {
-                                TemporalidadPersistente143
-                                    .elegir(contexto120, t) }
+                                temporalidad145 = t
+                                prefs120.edit().putString(
+                                    "temporalidad_miedo219", t)
+                                    .apply() }
                         }
                 }
             }
@@ -293,7 +330,8 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
                 val propio = resultadoPropio120
                 if (verGraficoMiedo) GraficoMiedoPropio120(
                     historialPropio120, temporalidadMiedo, 158)
-                else Medidor43(propio?.valor ?: 50,
+                else Medidor43(propio?.valor
+                        ?: antes219 ?: 50,
                     propio?.clasificacion
                         ?: "CALCULANDO PROPIO…", alto = 158)
                 if (verGraficoMiedo) Row(
@@ -321,9 +359,8 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
                     Text(CalculoPropio145.etiqueta(temporalidad145),
                         color = Suave43, fontSize = 11.sp)
                     Spacer(Modifier.weight(1f))
-                    Text(historialPropio120.getOrNull(
-                        historialPropio120.size - 2)?.let {
-                            "ANTES ${it.second}" } ?: "",
+                    Text(antes219?.let {
+                            "ANTES $it" } ?: "",
                         color = Ambar41, fontSize = 11.sp,
                         fontWeight = FontWeight.Bold) }
                 // Fase 147: el selector de temporalidad

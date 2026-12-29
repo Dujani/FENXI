@@ -296,7 +296,16 @@ object AdministradoresIa {
         prefs(ctx).getString("sel.$conexionId", "") ?: ""
 
     fun seleccionar(ctx: Context, conexionId: String, modelo: String) {
-        prefs(ctx).edit().putString("sel.$conexionId", modelo).apply()
+        // Fase 219: una sola fuente de verdad. Elegir un
+        // modelo en Ajustes (ELEGIDO) tambien lo deja como
+        // principal; antes ELEGIDO vivia en sel.<repo> y
+        // Auto Trading leia otra clave, principal, vacia,
+        // y decia SIN MODELO PRINCIPAL ELEGIDO aunque
+        // Ajustes mostrara ELEGIDO: AGNES-2.5-FLASH.
+        prefs(ctx).edit().putString("sel.$conexionId", modelo)
+            .putString("principal",
+                if (modelo.isBlank()) "" else "$conexionId|$modelo")
+            .apply()
     }
 
     // Fase 103: ELEGIR TODOS los modelos del repositorio;
@@ -308,6 +317,11 @@ object AdministradoresIa {
                 modelos.joinToString("\n") { it.id })
             .putString("sel.$conexionId",
                 modelos.firstOrNull()?.id ?: "")
+            // Fase 219: ELEGIR TODOS tambien deja el
+            // primero como principal (misma fuente).
+            .putString("principal",
+                modelos.firstOrNull()?.let {
+                    "$conexionId|${it.id}" } ?: "")
             .apply()
         return modelos.size
     }
@@ -316,8 +330,29 @@ object AdministradoresIa {
         (prefs(ctx).getString("selTodos.$conexionId", "") ?: "")
             .lines().filter { it.isNotBlank() }.toSet()
 
-    fun principal(ctx: Context): String =
-        prefs(ctx).getString("principal", "") ?: ""
+    fun principal(ctx: Context): String {
+        val guardado = prefs(ctx).getString("principal", "") ?: ""
+        if (guardado.isNotBlank()) return guardado
+        // Fase 219: si principal quedo vacio de antes pero
+        // Ajustes ya tiene un modelo ELEGIDO (sel.<repo>),
+        // ese elegido ES el principal: se detecta al leer,
+        // empezando por el motor integrado FreeLLMAPI 3002,
+        // y se guarda para que todo lea lo mismo.
+        val repos = repositorios(ctx)
+        val ordenados = repos.sortedByDescending {
+            it.tipo == "FREELLMAPI" || "3002" in it.urlBase ||
+                "FREELLMAPI" in it.nombre.uppercase() }
+        for (repo in ordenados) {
+            val sel = seleccionado(ctx, repo.id)
+            if (sel.isNotBlank()) {
+                val valor = "${repo.id}|$sel"
+                prefs(ctx).edit().putString("principal", valor)
+                    .apply()
+                return valor
+            }
+        }
+        return ""
+    }
 
     fun respaldo(ctx: Context): String =
         prefs(ctx).getString("respaldo", "") ?: ""

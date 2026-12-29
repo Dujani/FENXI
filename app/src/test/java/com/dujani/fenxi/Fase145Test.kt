@@ -41,12 +41,13 @@ class Fase145Test {
     @Test fun calculoPropioUsaTemporalidadGrafica145() {
         val ui = leer("src/main/java/com/dujani/fenxi/" +
             "pantallas/PantallasPrincipales.kt")
-        assertTrue(ui.contains(
-            "TemporalidadPersistente143.actual"))
+        // Fase 219: temporalidad de miedo/codicia
+        // aparte de las graficas, orden 15S..1MES.
+        assertTrue(ui.contains("temporalidad_miedo219"))
         assertTrue(ui.contains("CalculoPropio145.claveCubeta"))
-        assertTrue(ui.contains(
+        assertFalse(ui.contains(
             "GraficosVelas.temporalidades.reversed()"))
-        assertTrue(ui.contains(".elegir(contexto120, t)"))
+        assertFalse(ui.contains(".elegir(contexto120, t)"))
         assertFalse(ui.contains("\"CADA HORA\""))
         assertFalse(ui.contains("hora120"))
         val gradle = leer("build.gradle.kts")

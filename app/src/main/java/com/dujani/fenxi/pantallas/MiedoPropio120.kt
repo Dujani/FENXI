@@ -123,12 +123,15 @@ object MiedoPropio120 {
     fun volatilidad(state: UiState,
                     temporalidad: String = "1H"): Componente {
         val ventana = CalculoPropio145.intervaloMs(temporalidad)
+        // Fase 219: sin velas que cubran la ventana
+        // elegida no se cae a la variacion de 1 h (eso
+        // hacia que 15S..30M dieran lo mismo que 1H):
+        // el componente queda sin dato declarado.
         val vars = state.quotes.values.mapNotNull {
             variacionVentana147(it, ventana) }
-            .ifEmpty { state.quotes.values
-                .mapNotNull { it.variacion1h } }
         if (vars.isEmpty()) return Componente("VOLATILIDAD", null,
-            "SIN VARIACION REAL EN LAS FUENTES")
+            "SIN VELAS QUE CUBRAN LA VENTANA " +
+                temporalidad.uppercase())
         val media = vars.average()
         val dispersion = vars.map { abs(it - media) }.average()
         val valor = lim(50 + media * 9 - dispersion * 4)
@@ -150,10 +153,9 @@ object MiedoPropio120 {
         val direccion = conVol.mapNotNull {
             variacionVentana147(it, ventana) }
             .averageOrNull()
-            ?: conVol.mapNotNull { it.variacion1h }
-                .averageOrNull()
-            ?: conVol.map { it.variacion24h }
-                .averageOrNull() ?: 0.0
+            ?: return Componente("VOLUMEN", null,
+                "SIN VELAS QUE CUBRAN LA VENTANA " +
+                    temporalidad.uppercase())
         val fuerza = ((ratio - 1.0) * 22).coerceIn(-28.0, 28.0)
         val valor = lim(50 + if (direccion >= 0) fuerza else -fuerza)
         return Componente("VOLUMEN", valor,

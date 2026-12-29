@@ -1521,7 +1521,7 @@ class CryptoViewModel(app: Application) : AndroidViewModel(app) {
                 .alternativo(appRef) }
         if (elegido216.isBlank()) {
             fuentes += EstadoFuente216(
-                "FREELLMAPI / REPOSITORIO PRINCIPAL",
+                "FREELLMAPI",
                 false,
                 "SIN MODELO PRINCIPAL ELEGIDO EN " +
                     "AJUSTES > ADMINISTRADOR DE IA " +
@@ -1530,7 +1530,7 @@ class CryptoViewModel(app: Application) : AndroidViewModel(app) {
             val esLocal216 = principalEsLocal216()
             val nombre216 = if (esLocal216)
                 "MODELO LOCAL ELEGIDO"
-            else "FREELLMAPI / REPOSITORIO PRINCIPAL"
+            else "FREELLMAPI"
             val texto216 = withContext(Dispatchers.IO) {
                 runCatching {
                     MarketAlertsAIProvider.inferir(
@@ -1564,7 +1564,7 @@ class CryptoViewModel(app: Application) : AndroidViewModel(app) {
         val mlc216 = mlcListo216()
         if (mlc216 == null) {
             fuentes += EstadoFuente216(
-                "MODELO LOCAL MLC DESCARGADO", false,
+                "MODELO LOCAL", false,
                 "NINGÚN MODELO MLC DESCARGADO Y LISTO " +
                     "EN AJUSTES > ADMINISTRADOR DE IA " +
                     "LOCAL; DESCARGA UNO PARA QUE " +
@@ -1591,7 +1591,7 @@ class CryptoViewModel(app: Application) : AndroidViewModel(app) {
             }
             if (Fase216Core.esError216(textoMlc216)) {
                 fuentes += EstadoFuente216(
-                    "MODELO LOCAL MLC · " + mlc216.nombre,
+                    MODELO LOCAL · " + mlc216.nombre,
                     false, textoMlc216.take(220))
             } else {
                 val voto216 = Fase216Core
@@ -1599,10 +1599,10 @@ class CryptoViewModel(app: Application) : AndroidViewModel(app) {
                 voto216?.let { votos += it }
                 resultado = Fase216Core.fusionarVoto216(
                     resultado, textoMlc216,
-                    "MODELO LOCAL MLC", mlc216.nombre,
+                    "MODELO LOCAL", mlc216.nombre,
                     System.currentTimeMillis())
                 fuentes += EstadoFuente216(
-                    "MODELO LOCAL MLC · " + mlc216.nombre,
+                    MODELO LOCAL · " + mlc216.nombre,
                     true, "Inferencia real en tu chip",
                     System.currentTimeMillis(), voto216)
             }
@@ -1620,7 +1620,7 @@ class CryptoViewModel(app: Application) : AndroidViewModel(app) {
             prep.modoResuelto == ModoIA.ONLINE &&
                 !permitirRemoto217 ->
                 fuentes += EstadoFuente216(
-                    "IA ONLINE · " + proveedor216.nombre,
+                    ONLINE · " + proveedor216.nombre,
                     false,
                     "NO USADA AHORA: NECESITA TU " +
                         "CONFIRMACIÓN DE ENVÍO; " +
@@ -1629,7 +1629,7 @@ class CryptoViewModel(app: Application) : AndroidViewModel(app) {
             prep.modoResuelto == ModoIA.ONLINE -> {
                 if (modeloOnline216.isBlank()) {
                     fuentes += EstadoFuente216(
-                        "IA ONLINE · " + proveedor216.nombre,
+                        ONLINE · " + proveedor216.nombre,
                         false,
                         "FALTA EL MODELO DEL PROVEEDOR " +
                             "COMPATIBLE EN AJUSTES")
@@ -1637,7 +1637,7 @@ class CryptoViewModel(app: Application) : AndroidViewModel(app) {
                     ProveedorIA.COMPATIBLE &&
                     ajustes.endpointCompatible.isBlank()) {
                     fuentes += EstadoFuente216(
-                        "IA ONLINE · " + proveedor216.nombre,
+                        ONLINE · " + proveedor216.nombre,
                         false,
                         "FALTA EL ENDPOINT DEL " +
                             "PROVEEDOR COMPATIBLE EN AJUSTES")
@@ -1649,7 +1649,7 @@ class CryptoViewModel(app: Application) : AndroidViewModel(app) {
                     when {
                         clave216 == null ->
                             fuentes += EstadoFuente216(
-                                "IA ONLINE · " +
+                                ONLINE · " +
                                     proveedor216.nombre,
                                 false,
                                 "SIN CLAVE GUARDADA EN " +
@@ -1659,7 +1659,7 @@ class CryptoViewModel(app: Application) : AndroidViewModel(app) {
                             ajustes.limiteGastoIAUsd,
                             prep.costeEstimado) ->
                             fuentes += EstadoFuente216(
-                                "IA ONLINE · " +
+                                ONLINE · " +
                                     proveedor216.nombre,
                                 false,
                                 "EL COSTE ESTIMADO SUPERA " +
@@ -1687,7 +1687,7 @@ class CryptoViewModel(app: Application) : AndroidViewModel(app) {
                             resultado = Fase216Core
                                 .fusionarVoto216(resultado,
                                     respuesta216.texto,
-                                    "IA ONLINE · " +
+                                    ONLINE · " +
                                         proveedor216.nombre,
                                     modeloOnline216, ahora)
                                 .copy(costeUsd = coste216,
@@ -1698,7 +1698,7 @@ class CryptoViewModel(app: Application) : AndroidViewModel(app) {
                                         respuesta216
                                             .tokensSalida)
                             fuentes += EstadoFuente216(
-                                "IA ONLINE · " +
+                                ONLINE · " +
                                     proveedor216.nombre,
                                 true,
                                 "Llamada real con tu " +
@@ -1711,19 +1711,19 @@ class CryptoViewModel(app: Application) : AndroidViewModel(app) {
             }
             modoElegido == ModoIA.LOCAL ->
                 fuentes += EstadoFuente216(
-                    "IA ONLINE · " + proveedor216.nombre,
+                    ONLINE · " + proveedor216.nombre,
                     false,
                     "MODO LOCAL ELEGIDO EN AJUSTES; " +
                         "ELIGE ONLINE O AUTOMÁTICO " +
                         "PARA QUE ANALICE")
             !_state.value.iaHayClave ->
                 fuentes += EstadoFuente216(
-                    "IA ONLINE · " + proveedor216.nombre,
+                    ONLINE · " + proveedor216.nombre,
                     false,
                     "SIN CLAVE GUARDADA EN AJUSTES")
             else ->
                 fuentes += EstadoFuente216(
-                    "IA ONLINE · " + proveedor216.nombre,
+                    ONLINE · " + proveedor216.nombre,
                     false,
                     "AUTOMÁTICO RESOLVIÓ A OTRA FUENTE " +
                         "EN ESTE ANÁLISIS")
@@ -1736,7 +1736,7 @@ class CryptoViewModel(app: Application) : AndroidViewModel(app) {
             prep.modoResuelto == ModoIA.NUBE &&
                 !permitirRemoto217 ->
                 fuentes += EstadoFuente216(
-                    "IA NUBE · SERVIDOR PROPIO", false,
+                    "NUBE · SERVIDOR PROPIO", false,
                     "NO USADA AHORA: NECESITA TU " +
                         "CONFIRMACIÓN DE ENVÍO; " +
                         "FREELLMAPI Y LOCAL SÍ " +
@@ -1744,7 +1744,7 @@ class CryptoViewModel(app: Application) : AndroidViewModel(app) {
             prep.modoResuelto == ModoIA.NUBE -> {
                 if (ajustes.endpointNube.isBlank()) {
                     fuentes += EstadoFuente216(
-                        "IA NUBE · SERVIDOR PROPIO", false,
+                        "NUBE · SERVIDOR PROPIO", false,
                         "FALTA EL ENDPOINT DE TU " +
                             "SERVIDOR CASA/RENTADO EN AJUSTES")
                 } else {
@@ -1763,14 +1763,14 @@ class CryptoViewModel(app: Application) : AndroidViewModel(app) {
                     voto216?.let { votos += it }
                     resultado = Fase216Core.fusionarVoto216(
                         resultado, respuesta216.texto,
-                        "IA NUBE · SERVIDOR PROPIO",
+                        "NUBE · SERVIDOR PROPIO",
                         modeloNube216, ahora)
                         .copy(tokensEntrada =
                             respuesta216.tokensEntrada,
                             tokensSalida =
                                 respuesta216.tokensSalida)
                     fuentes += EstadoFuente216(
-                        "IA NUBE · SERVIDOR PROPIO", true,
+                        "NUBE · SERVIDOR PROPIO", true,
                         "Llamada real a tu servidor con " +
                             "tu confirmación de envío",
                         System.currentTimeMillis(), voto216)
@@ -1778,18 +1778,18 @@ class CryptoViewModel(app: Application) : AndroidViewModel(app) {
             }
             ajustes.endpointNube.isBlank() ->
                 fuentes += EstadoFuente216(
-                    "IA NUBE · SERVIDOR PROPIO", false,
+                    "NUBE · SERVIDOR PROPIO", false,
                     "SIN SERVIDOR CASA/RENTADO " +
                         "CONFIGURADO EN AJUSTES")
             modoElegido == ModoIA.LOCAL ->
                 fuentes += EstadoFuente216(
-                    "IA NUBE · SERVIDOR PROPIO", false,
+                    "NUBE · SERVIDOR PROPIO", false,
                     "MODO LOCAL ELEGIDO EN AJUSTES; " +
                         "ELIGE NUBE O AUTOMÁTICO PARA " +
                         "QUE ANALICE")
             else ->
                 fuentes += EstadoFuente216(
-                    "IA NUBE · SERVIDOR PROPIO", false,
+                    "NUBE · SERVIDOR PROPIO", false,
                     "AUTOMÁTICO RESOLVIÓ A OTRA FUENTE " +
                         "EN ESTE ANÁLISIS")
         }

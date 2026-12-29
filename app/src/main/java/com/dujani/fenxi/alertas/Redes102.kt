@@ -245,9 +245,11 @@ fun PanelRedes102() {
                     fontSize = 11.sp, fontWeight = FontWeight.Bold)
             }
             if (configurar) {
+                // Fase 219: el motivo PRÓXIMAMENTE va
+                // una sola vez, en la linea roja de
+                // arriba; aqui no se repite.
                 Text(if (red.motivo.isNotEmpty())
-                        "PRÓXIMAMENTE EN ROJO: " + red.motivo +
-                            ". SIN ESE ACCESO NO SE LEE NI SE FINGE."
+                        "SIN ESE ACCESO NO SE LEE NI SE FINGE."
                     else "SE LEE DE SU FUENTE PÚBLICA REAL SIN " +
                         "CLAVE; TODO AVISO VA NO VERIFICADA " +
                         "HASTA CONFIRMAR EN LA PÁGINA OFICIAL.",

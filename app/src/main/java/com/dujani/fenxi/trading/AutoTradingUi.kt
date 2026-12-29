@@ -304,25 +304,6 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43,
         // Fase 217: guia y ayuda en desplegable cerrado
         // en el panel; una sola decision y las cuatro
         // acciones primero, sin pared de texto.
-        var verGuia217 by remember {
-            mutableStateOf(false) }
-        if (apartado52 == 0) Chip43(
-            if (verGuia217) "GUÍA Y AYUDA · CERRAR"
-            else "GUÍA Y AYUDA · ABRIR",
-            modifier = Modifier.fillMaxWidth()) {
-            verGuia217 = !verGuia217 }
-        if (apartado52 != 0 || verGuia217) {
-        Pasos215(Fase215Core.pasoActual215(apartado52,
-            senal != null)) { paso215 ->
-            when (paso215) {
-                1 -> { apartado52 = 0
-                    verSimbolos88 = true }
-                2 -> apartado52 = 0
-                else -> apartado52 = 2
-            }
-        }
-        Ayuda215(apartado52)
-        }
         if (apartado52 != 0)
             MenuApartados215(apartado52) {
                 apartado52 = it }
@@ -348,182 +329,14 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43,
                     "ACTIVO" else "PAUSADO", elegido = e.corriendo && !e.killSwitch)
             }
         } }
-        // Fase 216: un solo selector simulador o
-        // dinero real bloqueado, cuatro acciones
-        // principales y el mismo camino corto en
-        // ambos modos; nada se quita.
+        // Fase 219: orden simple del panel: buscar
+        // activo, temporalidad, grafica, decision y
+        // ticket unidos, accion, modos y mercado,
+        // posiciones, IA y fuentes cerrado, control y
+        // ajustes y ayuda cerrado. Fuera SIGUE ESTOS
+        // TRES PASOS, sus cinco botones y EL MISMO
+        // CAMINO SIEMPRE; la ayuda vive en ajustes.
         if (apartado52 == 0) {
-            Row(horizontalArrangement =
-                Arrangement.spacedBy(7.dp)) {
-                Chip43("SIMULADOR · SIN DINERO REAL",
-                    elegido = !verReal216, color = Verde43,
-                    modifier = Modifier.weight(1f)) {
-                    // Fase 217: activar el simulador lo
-                    // abre visible de inmediato, no se
-                    // queda en la grafica sin nada.
-                    verReal216 = false; apartado52 = 2 }
-                Chip43("DINERO REAL · BLOQUEADO",
-                    elegido = verReal216, color = Rojo43,
-                    modifier = Modifier.weight(1f)) {
-                    verReal216 = true }
-            }
-            if (verReal216) Text(
-                Fase216Core.MOTIVO_REAL_BLOQUEADO216,
-                color = Rojo43, fontSize = 12.sp,
-                fontWeight = FontWeight.Bold)
-            Etiqueta43("¿QUÉ QUIERES HACER?", Ambar41, 13)
-            Fase216Core.acciones216
-                .forEachIndexed { i, accion ->
-                Placa43(Modifier.fillMaxWidth(),
-                    acento = Verde43,
-                    alTocar = { apartado52 =
-                        Fase216Core
-                            .apartadoDeAccion216(i) }) {
-                    Column {
-                        Text(accion.first, color = Crema42,
-                            fontSize = 18.sp,
-                            fontWeight =
-                                FontWeight.ExtraBold)
-                        Text(accion.second,
-                            color = Suave43,
-                            fontSize = 11.sp)
-                    }
-                }
-            }
-            var verCamino217 by remember {
-                mutableStateOf(false) }
-            Chip43(if (verCamino217)
-                "EL MISMO CAMINO SIEMPRE · CERRAR"
-                else "EL MISMO CAMINO SIEMPRE · ABRIR",
-                modifier = Modifier.fillMaxWidth()) {
-                verCamino217 = !verCamino217 }
-            if (verCamino217)
-                Fase216Core.pasos216.forEach { paso ->
-                Text(paso, color = Suave43,
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.Bold)
-            }
-            // Temporalidad persistente global: misma
-            // fuente guardada que grafica, Detalle,
-            // ANACRONIA, Simulador y Enviar senales.
-            Etiqueta43("TEMPORALIDAD · " +
-                TemporalidadPersistente143.actual +
-                " · SE GUARDA Y SIGUE AL REABRIR",
-                Ambar41, 13)
-            listOf("1M", "5M", "15M", "30M", "1H",
-                "4H", "1D", "1S").chunked(4)
-                .forEach { fila ->
-                Row(horizontalArrangement =
-                    Arrangement.spacedBy(7.dp)) {
-                    fila.forEach { t ->
-                        Chip43(t,
-                            elegido =
-                                TemporalidadPersistente143
-                                    .actual == t,
-                            modifier =
-                                Modifier.weight(1f)) {
-                            TemporalidadPersistente143
-                                .elegir(ctx, t) }
-                    }
-                }
-            }
-            // Panel de IA usadas en el ultimo analisis.
-            state.iaAnalisis?.takeIf {
-                it.assetId == defActual.id }?.let {
-                PanelFuentesIa216(it.fuentesIa216) {
-                    nav.ir("038") }
-            }
-            PanelPersistencia216()
-            PanelInventario216(state, defActual,
-                state.iaAnalisis?.takeIf {
-                    it.assetId == defActual.id }) { nombre ->
-                when {
-                    nombre.startsWith("IA") &&
-                        state.iaAnalisis == null ->
-                        nav.ir("038")
-                    nombre.startsWith("NOTICIAS") ->
-                        nav.ir("010")
-                    else -> {
-                        vm?.cargarAutoTrading217(defActual)
-                        mensaje = "CARGANDO Y CALCULANDO " +
-                            "AHORA: " + nombre } } }
-        }
-        // Fase 208: en el sitio de las seis tarjetas,
-        // pestanas Posiciones/Activos con datos paper.
-        if (apartado52 == 0) Posiciones208Ui(e, precios())
-        mensaje?.let { Text(it.uppercase(), color = Ambar41,
-            fontWeight = FontWeight.Bold, fontSize = 13.sp) }
-
-        // Fase 183: habilidades de operacion adaptadas de
-        // tradermonty (MIT) y SKE-Labs (Apache 2.0), con
-        // datos reales ya cargados, sin ordenes reales y
-        // sin votar en el consenso.
-        // Fase 187: solo disciplina queda en Auto
-        // Trading; lo demas complementa su seccion.
-        if (apartado52 == 3) Disciplina187(state, e)
-
-        // Controles principales: solo PANEL GENERAL.
-        if (apartado52 == 0) {
-        Etiqueta43("CONTROL PRINCIPAL", Ambar41, 13)
-        Botones52(listOf(
-            "INICIAR TRADING" to { actualizar {
-                e.corriendo = true; e.pausado = false; e.killSwitch = false
-                e.registrar("INICIO", "Paper ${e.modo.name}") }
-                mensaje = "Paper iniciado en modo ${e.modo.name}" },
-            "PAUSAR" to { actualizar { e.pausado = true
-                e.registrar("PAUSA", "Trading pausado") } },
-            "REANUDAR" to { actualizar { e.corriendo = true; e.pausado = false
-                e.killSwitch = false; e.registrar("REANUDAR", "Paper") } },
-            "DETENER" to { actualizar { e.corriendo = false; e.pausado = true
-                e.registrar("DETENER", "Sin nuevas operaciones") } }
-        ))
-        Placa43(Modifier.fillMaxWidth(), acento = Rojo43) { Column {
-            Text("KILL SWITCH · DETENER TODO", color = Rojo43, fontSize = 18.sp,
-                fontWeight = FontWeight.ExtraBold)
-            Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                PoliticaKill52.entries.forEach { p ->
-                    Chip43(p.name, elegido = e.politicaKill == p,
-                        modifier = Modifier.weight(1f)) {
-                        actualizar { e.politicaKill = p } }
-                }
-            }
-            Chip43("DETENER TODO AHORA", color = Rojo43, modifier = Modifier.fillMaxWidth()) {
-                confirmacion = "Se detendrá todo ahora (KILL SWITCH): " +
-                    "no se abrirán operaciones nuevas, se cancelarán " +
-                    "las pendientes y se aplicará ${e.politicaKill.name} " +
-                    "a tus posiciones en papel. Nada es dinero real." to {
-                    actualizar { Motor52.killSwitch(e, precios()) }
-                    mensaje = "Kill Switch activo"
-                }
-            }
-        } }
-
-        // Fase 213: modos de operacion en el control
-        // del Panel (antes apartado Configuracion).
-        Etiqueta43("MODOS DE OPERACIÓN", Ambar41, 13)
-        Botones52(listOf(
-            "MODO MANUAL" to { actualizar { e.modo = Modo52.MANUAL } },
-            "SEMIAUTOMÁTICO" to { actualizar { e.modo = Modo52.SEMIAUTOMATICO } },
-            "AUTOMÁTICO" to { actualizar { e.modo = Modo52.AUTOMATICO
-                e.registrar("MODO", "Automático solo Paper en esta fase") }
-                mensaje = "Automático Paper: el riesgo puede rechazar todo" },
-            "PAPER TRADING" to { actualizar { e.paperActivo = true }
-                mensaje = "Paper activo con precios reales" }
-        ))
-        Text("MODO ACTUAL: " + e.modo.name + " · PAPER " +
-            if (e.paperActivo) "ACTIVO" else "INACTIVO",
-            color = Ambar41, fontSize = 12.sp,
-            fontWeight = FontWeight.Bold)
-
-        // Mercados y señal: sigue en PANEL GENERAL.
-        Etiqueta43("MERCADO Y SEÑAL IA", Ambar41, 13)
-        Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-            Mercado52.entries.forEach { m ->
-                Chip43(m.name, elegido = e.mercado == m,
-                    modifier = Modifier.weight(1f)) {
-                    actualizar { e.mercado = m } }
-            }
-        }
         // Fase 211: BUSCAR SIMBOLO con el mismo diseno y
         // la misma funcion que el boton de mercado de la
         // tercera imagen (SOL/USDT, nombre, precio, TOCA
@@ -649,6 +462,39 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43,
                     fontWeight = FontWeight.Bold)
             }
         }
+            // Temporalidad persistente global: misma
+            // fuente guardada que grafica, Detalle,
+            // ANACRONIA, Simulador y Enviar senales.
+            Etiqueta43("TEMPORALIDAD · " +
+                TemporalidadPersistente143.actual +
+                " · SE GUARDA Y SIGUE AL REABRIR",
+                Ambar41, 13)
+            listOf("1M", "5M", "15M", "30M", "1H",
+                "4H", "1D", "1S").chunked(4)
+                .forEach { fila ->
+                Row(horizontalArrangement =
+                    Arrangement.spacedBy(7.dp)) {
+                    fila.forEach { t ->
+                        Chip43(t,
+                            elegido =
+                                TemporalidadPersistente143
+                                    .actual == t,
+                            modifier =
+                                Modifier.weight(1f)) {
+                            TemporalidadPersistente143
+                                .elegir(ctx, t) }
+                    }
+                }
+            }
+            // Fase 219: grafica del activo arriba, tras
+            // buscar y temporalidad; no se quita.
+            if (serie.size >= 2) Grafico43(serie,
+                velas = true, def = defActual,
+                precioActual = precioActual, estado = state)
+            else Text("PRÓXIMAMENTE · SIN VELAS CARGADAS " +
+                "TODAVÍA PARA LA GRÁFICA DE " + e.simbolo,
+                color = Rojo43, fontSize = 12.sp,
+                fontWeight = FontWeight.Bold)
         // Fase 215: decision en palabras claras,
         // direccion, cuanto falta para confirmar y un
         // solo boton principal en el Panel.
@@ -694,16 +540,8 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43,
                         dinero52(posicion215.pnl(it)) }
                         ?: "SIN PRECIO"),
                 color = Suave43, fontSize = 12.sp)
-            Chip43(if (posicion215 == null)
-                "SIMULAR ESTA OPERACIÓN"
-                else "VER MI POSICIÓN",
-                color = Verde43,
-                modifier = Modifier.fillMaxWidth()) {
-                apartado52 = 2 }
-        } }
-        Placa43(Modifier.fillMaxWidth()) { Column {
-            Text("${e.simbolo} · ${precioActual?.let { dinero52(it) } ?: "SIN DATO"}",
-                color = Crema42, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
+            // Fase 219: decision y ticket en UNA sola
+            // tarjeta, sin repetir activo ni precio.
             if (senal == null) Text("SIN SERIE SUFICIENTE PARA SEÑAL",
                 color = Rojo43, fontWeight = FontWeight.Bold)
             else {
@@ -741,22 +579,161 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43,
                         Lado52.LONG else Lado52.SHORT)
                 }
             ))
-        } }
+        // dinero real bloqueado, cuatro acciones
+        // principales y el mismo camino corto en
+        // ambos modos; nada se quita.
+        if (apartado52 == 0) {
+            Row(horizontalArrangement =
+                Arrangement.spacedBy(7.dp)) {
+                Chip43("SIMULADOR · SIN DINERO REAL",
+                    elegido = !verReal216, color = Verde43,
+                    modifier = Modifier.weight(1f)) {
+                    // Fase 217: activar el simulador lo
+                    // abre visible de inmediato, no se
+                    // queda en la grafica sin nada.
+                    verReal216 = false; apartado52 = 2 }
+                Chip43("DINERO REAL · BLOQUEADO",
+                    elegido = verReal216, color = Rojo43,
+                    modifier = Modifier.weight(1f)) {
+                    verReal216 = true }
+            }
+            if (verReal216) Text(
+                Fase216Core.MOTIVO_REAL_BLOQUEADO216,
+                color = Rojo43, fontSize = 12.sp,
+                fontWeight = FontWeight.Bold)
+            Etiqueta43("¿QUÉ QUIERES HACER?", Ambar41, 13)
+            Fase216Core.acciones216
+                .forEachIndexed { i, accion ->
+                Placa43(Modifier.fillMaxWidth(),
+                    acento = Verde43,
+                    alTocar = { apartado52 =
+                        Fase216Core
+                            .apartadoDeAccion216(i) }) {
+                    Column {
+                        Text(accion.first, color = Crema42,
+                            fontSize = 18.sp,
+                            fontWeight =
+                                FontWeight.ExtraBold)
+                        Text(accion.second,
+                            color = Suave43,
+                            fontSize = 11.sp)
+                    }
+                }
+            }
+        Etiqueta43("MODOS DE OPERACIÓN", Ambar41, 13)
+        Botones52(listOf(
+            "MODO MANUAL" to { actualizar { e.modo = Modo52.MANUAL } },
+            "SEMIAUTOMÁTICO" to { actualizar { e.modo = Modo52.SEMIAUTOMATICO } },
+            "AUTOMÁTICO" to { actualizar { e.modo = Modo52.AUTOMATICO
+                e.registrar("MODO", "Automático solo Paper en esta fase") }
+                mensaje = "Automático Paper: el riesgo puede rechazar todo" },
+            "PAPER TRADING" to { actualizar { e.paperActivo = true }
+                mensaje = "Paper activo con precios reales" }
+        ))
+        Text("MODO ACTUAL: " + e.modo.name + " · PAPER " +
+            if (e.paperActivo) "ACTIVO" else "INACTIVO",
+            color = Ambar41, fontSize = 12.sp,
+            fontWeight = FontWeight.Bold)
 
-        // Fase 216: riesgo, conexiones, glosario,
-        // ayuda y los seis apartados quedan en el
-        // desplegable cerrado de ajustes y ayuda,
-        // sin quitar ninguna funcion.
+        // Mercados y señal: sigue en PANEL GENERAL.
+        Etiqueta43("MERCADO Y SEÑAL IA", Ambar41, 13)
+        Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+            Mercado52.entries.forEach { m ->
+                Chip43(m.name, elegido = e.mercado == m,
+                    modifier = Modifier.weight(1f)) {
+                    actualizar { e.mercado = m } }
+            }
+        }
+        }
+        // Fase 208: en el sitio de las seis tarjetas,
+        // pestanas Posiciones/Activos con datos paper.
+        if (apartado52 == 0) Posiciones208Ui(e, precios())
+        mensaje?.let { Text(it.uppercase(), color = Ambar41,
+            fontWeight = FontWeight.Bold, fontSize = 13.sp) }
+        // Fase 183: habilidades de operacion adaptadas de
+        // tradermonty (MIT) y SKE-Labs (Apache 2.0), con
+        // datos reales ya cargados, sin ordenes reales y
+        // sin votar en el consenso.
+        // Fase 187: solo disciplina queda en Auto
+        // Trading; lo demas complementa su seccion.
+        if (apartado52 == 3) Disciplina187(state, e)
+
+        if (apartado52 == 0) {
+            // Fase 219: IA usadas, persistentes e
+            // inventario en UNA linea cerrada; detalle
+            // una sola vez al abrir, sin repetir NO USADO.
+            PanelIaFuentes219(state, defActual,
+                state.iaAnalisis?.takeIf {
+                    it.assetId == defActual.id },
+                alResolver219 = { nav.ir("038") },
+                alRecargar219 = { nombre ->
+                    when {
+                        nombre.startsWith("NOTICIAS") ->
+                            nav.ir("010")
+                        else -> {
+                            vm?.cargarAutoTrading217(defActual)
+                            mensaje = "CARGANDO Y CALCULANDO " +
+                                "AHORA: " + nombre } } })
+        Etiqueta43("CONTROL PRINCIPAL", Ambar41, 13)
+        // Fase 219: un boton segun estado (iniciar
+        // reanuda) mas DETENER; fuera PAUSAR/REANUDAR
+        // repetidos. KILL SWITCH cerrado, se abre al
+        // tocar, con su confirmacion exacta.
+        Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+            Chip43(if (e.corriendo && !e.pausado && !e.killSwitch)
+                    "PAUSAR" else "INICIAR TRADING",
+                elegido = e.corriendo && !e.pausado,
+                modifier = Modifier.weight(1f)) {
+                if (e.corriendo && !e.pausado)
+                    actualizar { e.pausado = true
+                        e.registrar("PAUSA", "Trading pausado") }
+                else { actualizar {
+                    e.corriendo = true; e.pausado = false
+                    e.killSwitch = false
+                    e.registrar("INICIO", "Paper ${e.modo.name}") }
+                    mensaje = "Paper iniciado en modo ${e.modo.name}" } }
+            Chip43("DETENER", modifier = Modifier.weight(1f)) {
+                actualizar { e.corriendo = false; e.pausado = true
+                    e.registrar("DETENER", "Sin nuevas operaciones") } }
+        }
+        var verKill219 by remember { mutableStateOf(false) }
+        Chip43(if (verKill219) "KILL SWITCH · DETENER TODO · CERRAR"
+                else "KILL SWITCH · DETENER TODO · ABRIR",
+            color = Rojo43, modifier = Modifier.fillMaxWidth()) {
+            verKill219 = !verKill219 }
+        if (verKill219) Placa43(Modifier.fillMaxWidth(), acento = Rojo43) { Column {
+            Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                PoliticaKill52.entries.forEach { p ->
+                    Chip43(p.name, elegido = e.politicaKill == p,
+                        modifier = Modifier.weight(1f)) {
+                        actualizar { e.politicaKill = p } }
+                }
+            }
+            Chip43("DETENER TODO AHORA", color = Rojo43, modifier = Modifier.fillMaxWidth()) {
+                confirmacion = "Se detendrá todo ahora (KILL SWITCH): " +
+                    "no se abrirán operaciones nuevas, se cancelarán " +
+                    "las pendientes y se aplicará ${e.politicaKill.name} " +
+                    "a tus posiciones en papel. Nada es dinero real." to {
+                    actualizar { Motor52.killSwitch(e, precios()) }
+                    mensaje = "Kill Switch activo"
+                }
+            }
+        } }
+        // Fase 219: ayuda, palabras y apartados en el
+        // desplegable cerrado de ajustes y ayuda.
         Chip43(if (verAjustes216)
             "AJUSTES Y AYUDA DE AUTO TRADING · CERRAR"
             else
             "AJUSTES Y AYUDA DE AUTO TRADING · ABRIR",
             modifier = Modifier.fillMaxWidth()) {
             verAjustes216 = !verAjustes216 }
-        if (verAjustes216)
+        if (verAjustes216) {
             MenuApartados215(apartado52) {
                 apartado52 = it }
+            Ayuda215(apartado52)
         }
+        }
+
         // Exchanges: solo CONEXIONES DE EXCHANGES.
         if (apartado52 == 4) {
         Etiqueta43("EXCHANGES CONECTADOS", Ambar41, 13)

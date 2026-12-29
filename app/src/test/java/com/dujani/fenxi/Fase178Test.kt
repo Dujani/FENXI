@@ -27,16 +27,19 @@ class Fase178Test {
         assertEquals(listOf("15S", "30S", "1M", "5M",
             "15M", "30M", "1H", "4H", "12H", "1D", "1S",
             "1MES"), GraficosVelas.temporalidades)
-        assertEquals("1MES",
-            GraficosVelas.temporalidades.reversed().first())
+        // Fase 219: orden invertido pedido por Dujani,
+        // 15S izquierda hasta 1MES derecha, aparte de
+        // la temporalidad de las graficas.
         assertEquals("15S",
-            GraficosVelas.temporalidades.reversed().last())
+            GraficosVelas.temporalidades.first())
+        assertEquals("1MES",
+            GraficosVelas.temporalidades.last())
         val ui = leer("pantallas/PantallasPrincipales.kt")
-        assertTrue(ui.contains(
+        assertFalse(ui.contains(
             "GraficosVelas.temporalidades.reversed()"))
         assertFalse(ui.contains(
             "GraficosVelas.temporalidades.chunked(6)"))
-        assertTrue(ui.contains(".elegir(contexto120, t)"))
+        assertTrue(ui.contains("temporalidad_miedo219"))
     }
 
     @Test fun mesesQuedanYVersion178() {

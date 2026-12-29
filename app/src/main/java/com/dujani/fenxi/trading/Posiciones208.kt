@@ -73,14 +73,12 @@ fun Posiciones208Ui(e: EstadoTrading52,
         }
         Spacer(Modifier.height(10.dp))
         if (e.posiciones.isEmpty()) {
-            Text("SIN POSICIONES PAPER ABIERTAS",
-                color = Ambar41, fontSize = 16.sp,
+            // Fase 219: sin posiciones, una sola linea;
+            // el detalle completo sale al abrir una.
+            Text("POSICIONES PAPER · NINGUNA ABIERTA · " +
+                "DINERO REAL BLOQUEADO",
+                color = Ambar41, fontSize = 13.sp,
                 fontWeight = FontWeight.ExtraBold)
-            Text("Cuando abras una operación Paper aparecerá " +
-                "aquí con su PNL, ROI, tamaño, margen, tasa " +
-                "de margen, entrada, marca y liquidación. " +
-                "Dinero real bloqueado.",
-                color = Suave43, fontSize = 12.sp)
         } else {
             e.posiciones.forEach { p ->
                 TarjetaPosicion208(p, precios[p.simbolo], e.margenTipo)

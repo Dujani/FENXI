@@ -198,11 +198,23 @@ object Fase216Core {
         else SimpleDateFormat("HH:mm",
             Locale("es", "MX")).format(Date(ms))
 
+    /** Fase 219: configurada y lista pero aun no
+     *  llamada en este analisis = DISPONIBLE, no
+     *  NO USADA como si faltara configurarla. */
+    fun disponible219(motivo: String): Boolean {
+        val m = motivo.uppercase()
+        return "CONFIRMACIÓN DE ENVÍO" in m ||
+            "AUTOMÁTICO RESOLVIÓ A OTRA FUENTE" in m ||
+            "MODO LOCAL ELEGIDO" in m
+    }
+
     fun textoEstado216(e: EstadoFuente216): String =
         if (e.usada) "USADA AHORA · " + hora216(e.horaMs) +
             (e.voto?.let {
                 " · VOTO " + (if (it >= 0) "+" else "") + it
             } ?: " · SIN VOTO DECLARADO")
+        else if (disponible219(e.motivo))
+            "DISPONIBLE · " + e.motivo
         else "NO USADA · " + e.motivo
 
     /** Motivo corto y exacto cuando falta un dato del
@@ -302,7 +314,7 @@ object InventarioAutomatico216 {
             else "SEÑAL AÚN SIN CALCULAR PARA ESTE " +
                 "ACTIVO · PULSA CALCULAR AHORA")
         (ia?.fuentesIa216 ?: emptyList()).forEach { f ->
-            lista += Recurso216("IA · " + f.nombre,
+            lista += Recurso216(f.nombre,
                 f.usada, f.motivo)
         }
         if (ia == null || ia.fuentesIa216.isEmpty())
@@ -445,6 +457,65 @@ fun PanelInventario216(state: UiState, def: AssetDef?,
                 color = Ambar41,
                 modifier = Modifier.fillMaxWidth()) {
                 alResolver217(r.nombre) }
+        }
+        Text("UN VOTO POR GRUPO/FAMILIA, SIN DOBLE " +
+            "VOTO · CORRELACIÓN NO ES CAUSALIDAD · " +
+            "NINGÚN DATO AUSENTE SE INVENTA",
+            color = Suave43, fontSize = 12.sp)
+    } }
+}
+
+/** Fase 219: IA usadas, IA y algoritmos persistentes
+ *  e inventario automatico en UNA sola linea cerrada
+ *  IA Y FUENTES; al abrir, el detalle completo una
+ *  sola vez, sin repetir el mismo NO USADO en tres
+ *  bloques ni cuatro botones iguales. Las fuentes IA
+ *  no se repiten en el inventario de abajo. */
+@Composable
+fun PanelIaFuentes219(state: UiState, def: AssetDef?,
+                      ia: AnalisisIA?,
+                      alResolver219: () -> Unit = {},
+                      alRecargar219: (String) -> Unit = {}) {
+    val ctx = androidx.compose.ui.platform
+        .LocalContext.current
+    InventarioAutomatico216.contexto216Inventario = ctx
+    val recursos = InventarioAutomatico216
+        .inventario216(state, def, ia)
+    val usados = recursos.count { it.usado }
+    var abierto219 by remember { mutableStateOf(false) }
+    Chip43((if (abierto219) "IA Y FUENTES · CERRAR · "
+            else "IA Y FUENTES · ABRIR · ") +
+        "$usados DE ${recursos.size} EN USO",
+        elegido = abierto219,
+        color = if (usados == recursos.size) Verde43
+            else Ambar41,
+        modifier = Modifier.fillMaxWidth()) {
+        abierto219 = !abierto219 }
+    if (!abierto219) return
+    ia?.fuentesIa216?.takeIf { it.isNotEmpty() }?.let {
+        PanelFuentesIa216(it, alResolver219) }
+    PanelPersistencia216()
+    Placa43(Modifier.fillMaxWidth()) { Column(
+        verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Etiqueta43("AUTOMÁTICO · TODO LO DETECTADO " +
+            "($usados DE ${recursos.size} EN USO)",
+            Ambar41, 13)
+        recursos.filter {
+            !it.nombre.startsWith("IA ·") &&
+                it.nombre != "IA DISPONIBLE" }
+            .forEach { r ->
+            Text((if (r.usado) "USADO ✓ " else
+                "NO USADO · ") + r.nombre,
+                color = if (r.usado) Verde43 else Rojo43,
+                fontSize = 12.sp,
+                fontWeight = FontWeight.Bold)
+            Text(r.motivo, color = Suave43,
+                fontSize = 12.sp)
+            if (!r.usado) Chip43(
+                Fase217Core.accionResolver217(r.nombre),
+                color = Ambar41,
+                modifier = Modifier.fillMaxWidth()) {
+                alRecargar219(r.nombre) }
         }
         Text("UN VOTO POR GRUPO/FAMILIA, SIN DOBLE " +
             "VOTO · CORRELACIÓN NO ES CAUSALIDAD · " +

@@ -61,7 +61,7 @@ class Fase208Test {
             "Margen (USD)", "Tasa de margen",
             "Precio de entrada (USD)", "Precio de marca",
             "Precio liq. (USD)",
-            "SIN POSICIONES PAPER ABIERTAS")
+            "POSICIONES PAPER · NINGUNA ABIERTA")
             .forEach { assertTrue(it, pos.contains(it)) }
     }
 
