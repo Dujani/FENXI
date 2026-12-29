@@ -131,15 +131,6 @@ object Notificaciones {
                             "${alerta.puntuacion}/100"
                     )
                     .setContentText(alerta.descripcion)
-                    .setStyle(
-                        NotificationCompat.BigTextStyle().bigText(
-                            alerta.descripcion + "\nPrecio " +
-                                formatoPrecio(alerta.precio, def?.decimales ?: 2) + " " +
-                                (def?.let { codigoActivo(it.unidad) } ?: "") + " · 24 h " +
-                                formatoVariacion(alerta.variacion24h) +
-                                "\nToca para ver evidencias y desglose."
-                        )
-                    )
                     .setPriority(
                         when (nivel) {
                             NivelAlerta.CRITICO, NivelAlerta.ALTO ->
@@ -703,14 +694,6 @@ object MotorIntermercado {
                 "De ${formatoCoef(anterior)} a ${formatoCoef(ruptura.coeficiente)} " +
                     "en 30 días (${ruptura.muestras} muestras)"
             )
-            .setStyle(
-                NotificationCompat.BigTextStyle().bigText(
-                    "La correlación de 30 días entre $nombreA y $nombreB pasó de " +
-                        "${formatoCoef(anterior)} a ${formatoCoef(ruptura.coeficiente)} " +
-                        "(${ruptura.muestras} rendimientos diarios). Correlación no " +
-                        "es causalidad: toca para ver el grafo y las evidencias."
-                )
-            )
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
             .setAutoCancel(true)
             .setContentIntent(pendiente)
@@ -756,13 +739,6 @@ object MotorBallenas {
             .setContentText(
                 "${formatoNumero(m.cantidad, 4)} ${m.simbolo} · " +
                     formatoUsdGrande(m.valorUsd)
-            )
-            .setStyle(
-                NotificationCompat.BigTextStyle().bigText(
-                    "${formatoNumero(m.cantidad, 4)} ${m.simbolo} · " +
-                        formatoUsdGrande(m.valorUsd) + "\n" + m.interpretacion +
-                        "\nFuente: ${m.fuente}"
-                )
             )
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
             .setAutoCancel(true)
@@ -818,7 +794,6 @@ object MotorFase5 {
                 "${formatoVariacion(a.variacion24h)} en 24 h" +
                     if (a.sinNoticia) " · sin noticia localizada" else ""
             )
-            .setStyle(NotificationCompat.BigTextStyle().bigText(a.explicacion))
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
             .setAutoCancel(true)
             .setContentIntent(pendiente(context, Seccion.RIESGOS, 77_501))
@@ -843,13 +818,6 @@ object MotorFase5 {
             .setSmallIcon(android.R.drawable.ic_dialog_info)
             .setContentTitle("${e.organismo} · ${e.titulo}")
             .setContentText("$cuando hora de México · impacto ${e.impacto.etiqueta}")
-            .setStyle(
-                NotificationCompat.BigTextStyle().bigText(
-                    "${e.detalle}\n$cuando hora de México " +
-                        "(${cuentaAtras(e.instanteEn, System.currentTimeMillis())}).\n" +
-                        "Fuente: ${e.fuente}"
-                )
-            )
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
             .setAutoCancel(true)
             .setContentIntent(pendiente(context, Seccion.CALENDARIO, 77_502))

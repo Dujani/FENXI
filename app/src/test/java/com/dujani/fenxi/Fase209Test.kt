@@ -31,12 +31,12 @@ class Fase209Test {
             "CALCULANDO EN SEGUNDO PLANO CON DATOS REALES")
             .forEach { assertTrue(it, n.contains(it)) }
         // Expandida borde a borde y una por una.
-        assertTrue(n.contains("BigPictureStyle()"))
+        assertFalse(n.contains("BigPictureStyle()"))
         // Fase 216: sin grupo, que degradaba la
         // multimedia a modo normal.
         assertFalse(n.contains("setGroup("))
-        assertTrue(n.contains("setCustomContentView"))
-        assertTrue(n.contains("setCustomHeadsUpContentView"))
+        assertFalse(n.contains("setCustomContentView"))
+        assertFalse(n.contains("setCustomHeadsUpContentView"))
         assertTrue(n.contains("setColorized(true)"))
         // Limite del sistema declarado en el codigo.
         assertTrue(n.contains("Limite"))
@@ -44,7 +44,7 @@ class Fase209Test {
     }
 
     @Test fun version209() {
-        assertEquals(218, VersionActual.CODIGO)
-        assertEquals("1.12.1-fase217", VersionActual.NOMBRE)
+        assertEquals(219, VersionActual.CODIGO)
+        assertEquals("1.12.2-fase218", VersionActual.NOMBRE)
     }
 }

@@ -19,17 +19,10 @@ class Fase143Test {
         // del sistema: borde a borde a todo ancho y
         // todo largo, sin margenes grises de la vista
         // personalizada de Android 12+.
-        assertTrue(d.contains("BigPictureStyle()"))
-        assertTrue(d.contains(".bigPicture(tarjeta)"))
-        assertTrue(d.contains("bigLargeIcon(null as Bitmap?)"))
-        assertTrue(d.contains("setBigContentTitle(\"\")"))
+        // Fase 218: imagen grande y vista anterior
+        // borradas; solo queda la multimedia.
+        assertFalse(d.contains("BigPictureStyle()"))
         assertTrue(!d.contains("setCustomBigContentView"))
-        // Cerrada y flotante en su alto real de 48dp.
-        assertTrue(d.contains("val w = 1440; val h = 192"))
-        val cerrada = leer(
-            "src/main/res/layout/notificacion_tarjeta131.xml")
-        assertTrue(cerrada.contains("48dp"))
-        assertTrue(cerrada.contains("fitXY"))
     }
 
     @Test fun temporalidadPersistente143() {

@@ -23,15 +23,7 @@ class Fase137Test {
         assertTrue(d.contains("setColorized(true)"))
         assertTrue(!d.contains("marcoDe"))
         assertTrue(!d.contains("setLargeIcon"))
-        val abierta = leer(
-            "src/main/res/layout/notificacion_tarjeta114.xml")
-        val cerrada = leer(
-            "src/main/res/layout/notificacion_tarjeta131.xml")
-        assertTrue(abierta.contains("256dp"))
-        assertTrue(cerrada.contains("48dp"))
-        assertTrue(abierta.contains("#17202A"))
-        assertTrue(cerrada.contains("#17202A"))
-        assertTrue(abierta.contains("fitXY"))
+        // Fase 218: layouts anteriores borrados.
     }
 
     @Test fun informacionAdaptadaSinEncimarse() {

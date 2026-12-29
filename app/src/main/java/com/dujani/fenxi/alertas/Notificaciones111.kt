@@ -11,7 +11,6 @@ import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.RectF
 import android.graphics.Shader
-import android.widget.RemoteViews
 import androidx.core.app.NotificationCompat
 import com.dujani.fenxi.R
 import java.text.SimpleDateFormat
@@ -42,7 +41,7 @@ import kotlin.math.min
  *    de cálculo en segundo plano.
  * Android no permite Compose dentro de una notificación:
  * la tarjeta se dibuja como imagen con los datos reales
- * del aviso y se adjunta expandida (BigPictureStyle); el
+ * del aviso y va como portada multimedia (fase 218); el
  * texto completo queda en título, cuerpo y resumen, sin
  * quitar información. Sin dato real se declara SIN DATO,
  * nunca se inventa. Cada aviso va solo, sin grupo ni
@@ -915,38 +914,6 @@ object Notificaciones111 {
         return bmp
     }
 
-    /** Vista cerrada y flotante con el mismo diseno
-     *  industrial en su alto real. Fase 143: Android 12
-     *  o superior recorta el contenido personalizado
-     *  cerrado a 48dp; con 64dp la parte de abajo se
-     *  cortaba y quedaban zonas grises. Lienzo
-     *  1440x192 (360x48dp), misma proporcion real. */
-    fun placaResumen133(d: Datos112): Bitmap {
-        val w = 1440; val h = 192
-        val bmp = Bitmap.createBitmap(w, h,
-            Bitmap.Config.ARGB_8888)
-        val c = Canvas(bmp)
-        val p = Paint(Paint.ANTI_ALIAS_FLAG)
-        placaBase(c, w, h, d.formato.color)
-        val acento = d.formato.color
-        p.color = acento
-        c.drawCircle(70f, 56f, 15f, p)
-        textoAjustado(c, p, "FĒNXĪ · ahora · " +
-            d.formato.cabecera +
-            if (d.simbolo.isNotBlank())
-                " · " + d.simbolo.uppercase() else "",
-            104f, 70f, w - 104f - 330f, acento, 44f)
-        if (d.variacion.isNotBlank())
-            textoAjustado(c, p, d.variacion, w - 60f, 70f,
-                300f, if (d.variacionPositiva) VERDE
-                else ROJO, 44f, Paint.Align.RIGHT)
-        bloque(c, p,
-            d.titular.ifBlank { d.tonoLinea }.uppercase(),
-            64f, 128f, w - 128f, CREMA, 40f,
-            maxLineas = 1, salto = 46f)
-        return bmp
-    }
-
     fun placa(ctx: Context, d: Datos112): Bitmap {
         val completa = when (d.formato) {
             Formato.SENTIMIENTO -> placaSentimiento(d)
@@ -1189,6 +1156,15 @@ object Notificaciones111 {
         p.strokeWidth = 3f
         c.drawRect(14f, 14f, w - 14f, h - 14f, p)
         p.alpha = 255; p.style = Paint.Style.FILL
+        // Fase 218: transparencia oscura sobre toda la
+        // portada, como la imagen de Dujani, para que
+        // el titulo grande y el subtitulo que pone el
+        // sistema encima se lean sobre el fondo.
+        p.shader = LinearGradient(0f, 0f, 0f, h.toFloat(),
+            intArrayOf(0x66000000, 0x33000000,
+                0x59000000), null, Shader.TileMode.CLAMP)
+        c.drawRect(0f, 0f, w.toFloat(), h.toFloat(), p)
+        p.shader = null
         return bmp
     }
 
@@ -1304,73 +1280,25 @@ object Notificaciones111 {
                     limpiarPorcentajes212(m.variacion)) })
         val titulo = limpiarPorcentajes212(titulo0)
         val texto = limpiarPorcentajes212(texto0)
-        // Fase 212: via multimedia como YouTube; si la
-        // sesion falla, respaldo expandida fase 209.
-        // Fase 216: la caida ya no es silenciosa, deja
-        // el motivo exacto en el diagnostico visible.
+        // Fase 218: una sola via, la multimedia como
+        // la imagen de Dujani. Borrado el respaldo
+        // expandida fase 209 (vista personalizada +
+        // imagen grande): era el tipo anterior que
+        // seguia saliendo sin estilo ni transparencia.
+        // Si la multimedia falla se reintenta la
+        // multimedia minima y queda el motivo exacto
+        // en el diagnostico; nunca sale la anterior.
         return try {
             Notificacion212.aplicar(ctx, b, d, titulo, texto)
         } catch (e: Exception) {
             Notificacion212.registrarDiagnostico216(ctx,
-                "MODO NORMAL · " + d.formato.cabecera,
+                "MULTIMEDIA REINTENTADA · " +
+                    d.formato.cabecera,
                 e.javaClass.simpleName + ": " +
                     (e.message ?: "sin detalle"))
-            aplicarRespaldo209(ctx, b, d, titulo, texto)
+            Notificacion212.aplicarMinima218(ctx, b, d,
+                titulo, texto)
         }
-    }
-
-    fun aplicarRespaldo209(ctx: Context,
-        b: NotificationCompat.Builder, d: Datos112,
-        titulo: String, texto: String):
-        NotificationCompat.Builder {
-        val tarjeta = placa(ctx, d)
-        val resumen = placaResumen133(d)
-        val vista = RemoteViews(ctx.packageName,
-            R.layout.notificacion_tarjeta131)
-        vista.setImageViewBitmap(R.id.tarjeta114, resumen)
-        val vistaFlotante = RemoteViews(ctx.packageName,
-            R.layout.notificacion_tarjeta131)
-        vistaFlotante.setImageViewBitmap(R.id.tarjeta114,
-            resumen)
-        b.setSmallIcon(R.drawable.icono_zorro85)
-            // Fase 139: fondo industrial grafito en toda
-            // el area que Android permite colorear, sin
-            // fondo negro ni zonas grises fuera de la
-            // tarjeta; donde el sistema no honre el
-            // coloreado queda su marco, declarado.
-            .setColorized(true)
-            .setColor(FONDO)
-            .setContentTitle(titulo)
-            .setContentText(texto)
-            // Fase 216: sin grupo tampoco en el respaldo;
-            // un hijo sin resumen se agrupa y se degrada.
-            .setOnlyAlertOnce(true)
-            .setCustomContentView(vista)
-            .setCustomHeadsUpContentView(vistaFlotante)
-            // Fase 143: la expandida ya no va como vista
-            // personalizada. Desde Android 12 el sistema
-            // mete esa vista en su plantilla estandar con
-            // margenes grises a los lados y abajo y menos
-            // largo del pedido (captura de Dujani: la
-            // informacion estaba bien pero la tarjeta no
-            // ocupaba todo el ancho ni todo el largo).
-            // Como imagen grande de la plantilla del
-            // sistema, igual que la miniatura de YouTube,
-            // la tarjeta va de borde a borde a todo el
-            // ancho y con todo su largo (256dp), sin
-            // zonas grises a los lados. Titulo y resumen
-            // expandidos vacios para que no ocupen largo
-            // encima de la tarjeta; el texto completo
-            // sigue en titulo/cuerpo para accesibilidad.
-            // Queda solo la cabecera del sistema con
-            // icono pequeno, nombre y hora, que ninguna
-            // aplicacion puede quitar.
-            .setStyle(NotificationCompat.BigPictureStyle()
-                .bigPicture(tarjeta)
-                .bigLargeIcon(null as Bitmap?)
-                .setBigContentTitle("")
-                .setSummaryText(""))
-        return b
     }
 
     fun aplicar(ctx: Context,

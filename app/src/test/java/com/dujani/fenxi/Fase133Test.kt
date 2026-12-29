@@ -42,16 +42,9 @@ class Fase133Test {
             "alertas/Notificaciones111.kt")
         // Cerrada/flotante con diseno propio de su alto
         // real y abierta completa todo ancho y largo.
-        assertTrue(d.contains("fun placaResumen133"))
-        assertTrue(d.contains("val resumen = placaResumen133(d)"))
-        val abierta = leer(
-            "src/main/res/layout/notificacion_tarjeta114.xml")
-        val cerrada = leer(
-            "src/main/res/layout/notificacion_tarjeta131.xml")
-        assertTrue(abierta.contains("256dp"))
-        assertTrue(cerrada.contains("48dp"))
-        assertTrue(abierta.contains("fitXY"))
-        assertTrue(cerrada.contains("fitXY"))
+        // Fase 218: resumen y layouts anteriores
+        // borrados; solo queda la multimedia.
+        assertFalse(d.contains("fun placaResumen133"))
     }
 
     @Test fun version133() {

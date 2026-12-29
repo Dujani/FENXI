@@ -38,17 +38,13 @@ class Fase131Test {
         assertTrue(diseno.contains(
             "val h = 1024"))
         assertTrue(diseno.contains("maxColumna"))
-        val abierta = leer(
+        // Fase 218: layouts de tarjeta anterior
+        // borrados; solo queda la multimedia.
+        assertFalse(java.io.File(
             "src/main/res/layout/notificacion_tarjeta114.xml")
-        val cerrada = leer(
-            "src/main/res/layout/notificacion_tarjeta131.xml")
-        // Completa todo el ancho y largo, sin recorte.
-        assertTrue(abierta.contains("256dp"))
-        assertTrue(cerrada.contains("48dp"))
-        assertTrue(abierta.contains("fitXY"))
-        assertTrue(cerrada.contains("fitXY"))
-        assertTrue(abierta.contains("#17202A"))
-        assertTrue(cerrada.contains("#17202A"))
+            .exists() && java.io.File(
+            "app/src/main/res/layout/notificacion_tarjeta114.xml")
+            .exists())
     }
 
     @Test fun version131() {

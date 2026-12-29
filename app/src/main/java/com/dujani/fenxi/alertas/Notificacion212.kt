@@ -123,13 +123,20 @@ object Notificacion212 {
      *  pausa el sistema no daba trato multimedia. */
     fun estadoReproduciendo(sesion: MediaSessionCompat) {
         sesion.setPlaybackState(
+            // Fase 218: como la imagen de Dujani pero
+            // sin barra de progreso y sin botones de
+            // reproducir, pausar, detener ni siguiente:
+            // sin acciones de reproduccion y posicion
+            // desconocida, el sistema no pinta ni la
+            // barra ni los controles. Sigue en
+            // reproduccion (silencio volumen cero) para
+            // que Android de el trato multimedia.
             PlaybackStateCompat.Builder()
                 .setState(PlaybackStateCompat.STATE_PLAYING,
-                    0L, 1f, SystemClock.elapsedRealtime())
-                .setActions(
-                    PlaybackStateCompat.ACTION_PLAY or
-                    PlaybackStateCompat.ACTION_PAUSE or
-                    PlaybackStateCompat.ACTION_STOP)
+                    PlaybackStateCompat
+                        .PLAYBACK_POSITION_UNKNOWN,
+                    1f, SystemClock.elapsedRealtime())
+                .setActions(0L)
                 .build())
     }
 
@@ -266,9 +273,9 @@ object Notificacion212 {
             .putBitmap(
                 MediaMetadataCompat.METADATA_KEY_ART,
                 portada)
-            .putLong(
-                MediaMetadataCompat.METADATA_KEY_DURATION,
-                3_600_000L)
+            // Fase 218: sin METADATA_KEY_DURATION; con
+            // duracion el sistema pintaba la barra de
+            // progreso de izquierda a derecha.
             .build())
         estadoReproduciendo(sesion)
         sesion.isActive = true
@@ -284,6 +291,20 @@ object Notificacion212 {
                 PendingIntent.FLAG_UPDATE_CURRENT or
                     PendingIntent.FLAG_IMMUTABLE)
         val id = Notificaciones111.id212(d)
+        if (b.build().contentIntent == null) {
+            b.setContentIntent(PendingIntent.getActivity(
+                ctx, id + 4,
+                Intent(ctx, MainActivity::class.java)
+                    .apply {
+                        flags =
+                            Intent.FLAG_ACTIVITY_NEW_TASK or
+                                Intent.FLAG_ACTIVITY_SINGLE_TOP
+                        putExtra(EXTRA_FORMATO212,
+                            d.formato.name)
+                    },
+                PendingIntent.FLAG_UPDATE_CURRENT or
+                    PendingIntent.FLAG_IMMUTABLE))
+        }
         return b
             .setSmallIcon(R.drawable.icono_zorro85)
             .setLargeIcon(portada)
@@ -305,17 +326,113 @@ object Notificacion212 {
                 NotificationCompat.CATEGORY_TRANSPORT)
             .setVisibility(
                 NotificationCompat.VISIBILITY_PUBLIC)
+            // Fase 218: sin botones ABRIR/CERRAR ni de
+            // reproducir encima de la portada, como la
+            // imagen de Dujani: tocando se abre la
+            // aplicacion (contentIntent del llamador o
+            // el de aqui) y deslizando se cierra
+            // (deleteIntent).
             .setDeleteIntent(accion(ACCION_CERRAR, id + 2))
-            .addAction(android.R.drawable.ic_menu_view,
-                "ABRIR", accion(ACCION_ABRIR, id))
-            .addAction(android.R.drawable.ic_menu_close_clear_cancel,
-                "CERRAR", accion(ACCION_CERRAR, id + 1))
             .setStyle(MediaNotificationCompat.MediaStyle()
                 .setMediaSession(sesion.sessionToken)
-                .setShowActionsInCompactView(0, 1)
-                .setShowCancelButton(true)
-                .setCancelButtonIntent(
-                    accion(ACCION_CERRAR, id + 3)))
+                .setShowCancelButton(false))
+    }
+    /** Fase 218: reintento multimedia minimo si la
+     *  portada completa falla. Sigue siendo el mismo
+     *  tipo multimedia, nunca el tipo anterior. */
+    fun aplicarMinima218(ctx: Context,
+        b: NotificationCompat.Builder,
+        d: Notificaciones111.Datos112,
+        titulo: String, texto: String):
+        NotificationCompat.Builder {
+        val sesion = sesion(ctx, d.formato)
+        val subtitulo = texto.lines()
+            .firstOrNull { it.isNotBlank() } ?: titulo
+        sesion.setMetadata(MediaMetadataCompat.Builder()
+            .putString(MediaMetadataCompat.METADATA_KEY_TITLE,
+                titulo)
+            .putString(MediaMetadataCompat.METADATA_KEY_ARTIST,
+                subtitulo)
+            .build())
+        estadoReproduciendo(sesion)
+        sesion.isActive = true
+        val id = Notificaciones111.id212(d)
+        fun accion(nombre: String, codigo: Int):
+            PendingIntent = PendingIntent.getBroadcast(
+                ctx, codigo,
+                Intent(ctx, Notificacion212Receiver::class.java)
+                    .apply {
+                        action = nombre
+                        putExtra(EXTRA_TITULO212, titulo)
+                        putExtra(EXTRA_FORMATO212, d.formato.name)
+                    },
+                PendingIntent.FLAG_UPDATE_CURRENT or
+                    PendingIntent.FLAG_IMMUTABLE)
+        if (b.build().contentIntent == null) {
+            b.setContentIntent(PendingIntent.getActivity(
+                ctx, id + 4,
+                Intent(ctx, MainActivity::class.java)
+                    .apply {
+                        flags =
+                            Intent.FLAG_ACTIVITY_NEW_TASK or
+                                Intent.FLAG_ACTIVITY_SINGLE_TOP
+                        putExtra(EXTRA_FORMATO212,
+                            d.formato.name)
+                    },
+                PendingIntent.FLAG_UPDATE_CURRENT or
+                    PendingIntent.FLAG_IMMUTABLE))
+        }
+        return b
+            .setSmallIcon(R.drawable.icono_zorro85)
+            .setColorized(true)
+            .setColor(0xFF17202A.toInt())
+            .setContentTitle(titulo)
+            .setContentText(subtitulo)
+            .setSubText("FĒNXĪ · " + d.formato.cabecera)
+            .setOnlyAlertOnce(true)
+            .setCategory(
+                NotificationCompat.CATEGORY_TRANSPORT)
+            .setVisibility(
+                NotificationCompat.VISIBILITY_PUBLIC)
+            .setDeleteIntent(accion(ACCION_CERRAR, id + 2))
+            .setStyle(MediaNotificationCompat.MediaStyle()
+                .setMediaSession(sesion.sessionToken)
+                .setShowCancelButton(false))
+    }
+
+    /** Fase 218: al abrir la aplicacion actualizada se
+     *  cancelan las notificaciones del tipo anterior
+     *  que sigan vivas en la cortina (toda la que no
+     *  sea multimedia ni de servicio en primer plano)
+     *  y se borran los canales viejos ya sin uso, para
+     *  que no quede ninguna tarjeta anterior mezclada
+     *  con la multimedia nueva. */
+    fun limpieza218(ctx: Context) {
+        try {
+            val manager = ctx.getSystemService(
+                NotificationManager::class.java) ?: return
+            manager.activeNotifications
+                .filter { sbn ->
+                    sbn.packageName == ctx.packageName &&
+                        sbn.notification.flags and
+                            android.app.Notification
+                                .FLAG_FOREGROUND_SERVICE == 0 &&
+                        !(sbn.notification.extras
+                            .getString(
+                                android.app.Notification
+                                    .EXTRA_TEMPLATE)
+                            ?.contains("MediaStyle") == true)
+                }
+                .forEach { manager.cancel(it.id) }
+            listOf("alertas101", "alertas111",
+                "alertas112", "alertas114",
+                "vigilancia_segundo_plano",
+                "fenxi212-SENTIMIENTO",
+                "fenxi212-IMPACTO", "fenxi212-NOTICIA",
+                "fenxi212-PERSISTENTE")
+                .forEach {
+                    manager.deleteNotificationChannel(it) }
+        } catch (_: Exception) { }
     }
 }
 

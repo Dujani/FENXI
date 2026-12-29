@@ -25,17 +25,10 @@ class Fase127Test {
         assertTrue(!diseno.contains(
             "DecoratedCustomViewStyle()"))
         // Abierta, cerrada y flotante con la misma tarjeta.
-        assertTrue(diseno.contains("setCustomContentView"))
-        assertTrue(diseno.contains(
+        // Fase 218: tipos anteriores borrados.
+        assertFalse(diseno.contains("setCustomContentView"))
+        assertFalse(diseno.contains(
             "BigPictureStyle()"))
-        assertTrue(diseno.contains(
-            "setCustomHeadsUpContentView"))
-        val layout = leer(
-            "src/main/res/layout/notificacion_tarjeta114.xml")
-        // Todo el largo, sin fondo ni margenes.
-        assertTrue(layout.contains("fitXY"))
-        assertTrue(layout.contains("#17202A"))
-        assertTrue(!layout.contains("fitCenter"))
     }
 
     @Test fun version127() {

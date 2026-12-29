@@ -29,13 +29,13 @@ class Fase212Test {
         assertTrue(m.contains("MediaSessionCompat"))
         assertTrue(m.contains("MediaStyle()"))
         assertTrue(m.contains("METADATA_KEY_ALBUM_ART"))
-        assertTrue(m.contains("setShowActionsInCompactView"))
-        assertTrue(m.contains("\"ABRIR\""))
-        assertTrue(m.contains("\"CERRAR\""))
+        // Fase 218: sin botones encima de la portada.
+        assertFalse(m.contains("setShowActionsInCompactView"))
+        assertFalse(m.contains("addAction("))
         assertTrue(m.contains("Notificacion212Receiver"))
-        // Respaldo expandida si la sesion falla.
-        assertTrue(n.contains("aplicarRespaldo209"))
-        assertTrue(n.contains("BigPictureStyle()"))
+        // Fase 218: respaldo anterior borrado.
+        assertFalse(n.contains("aplicarRespaldo209"))
+        assertFalse(n.contains("BigPictureStyle()"))
         // Una vigente por tipo, sin repetidas.
         assertTrue(n.contains("fun id212"))
         assertTrue(m.contains("setOnlyAlertOnce(true)"))
@@ -57,7 +57,7 @@ class Fase212Test {
     }
 
     @Test fun version212() {
-        assertEquals(218, VersionActual.CODIGO)
-        assertEquals("1.12.1-fase217", VersionActual.NOMBRE)
+        assertEquals(219, VersionActual.CODIGO)
+        assertEquals("1.12.2-fase218", VersionActual.NOMBRE)
     }
 }

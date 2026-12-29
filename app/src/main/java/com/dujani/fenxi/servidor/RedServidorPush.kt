@@ -297,7 +297,6 @@ class ServicioPushFcm : FirebaseMessagingService() {
             .setSmallIcon(android.R.drawable.ic_dialog_alert)
             .setContentTitle(titulo)
             .setContentText(cuerpo)
-            .setStyle(NotificationCompat.BigTextStyle().bigText(cuerpo))
             .setContentIntent(pendiente)
             .setAutoCancel(true)).build()
         try {

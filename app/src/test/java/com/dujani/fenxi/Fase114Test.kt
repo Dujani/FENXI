@@ -75,16 +75,18 @@ class Fase114Test {
             raiz = File(raiz, "app")
         val notif = File(raiz, "src/main/java/com/dujani/" +
             "fenxi/alertas/Notificaciones111.kt").readText()
+        // Fase 218: tipos anteriores borrados, solo
+        // queda la multimedia.
         for (pieza in listOf("setCustomContentView",
             "BigPictureStyle()",
             "setCustomHeadsUpContentView",
             "notificacion_tarjeta131"))
-            assertTrue(pieza, notif.contains(pieza))
+            assertFalse(pieza, notif.contains(pieza))
         // Fase 216: sin grupo; hijo sin resumen se
         // agrupa y pierde el trato multimedia.
         assertFalse(notif.contains("setGroup("))
         assertFalse(notif.contains("setCustomBigContentView"))
-        assertTrue(File(raiz, "src/main/res/layout/" +
+        assertFalse(File(raiz, "src/main/res/layout/" +
             "notificacion_tarjeta114.xml").exists())
         val gradle = File(raiz, "build.gradle.kts")
             .readText()
