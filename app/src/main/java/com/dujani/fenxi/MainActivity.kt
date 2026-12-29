@@ -1591,7 +1591,7 @@ class CryptoViewModel(app: Application) : AndroidViewModel(app) {
             }
             if (Fase216Core.esError216(textoMlc216)) {
                 fuentes += EstadoFuente216(
-                    MODELO LOCAL · " + mlc216.nombre,
+                    "MODELO LOCAL · " + mlc216.nombre,
                     false, textoMlc216.take(220))
             } else {
                 val voto216 = Fase216Core
@@ -1602,7 +1602,7 @@ class CryptoViewModel(app: Application) : AndroidViewModel(app) {
                     "MODELO LOCAL", mlc216.nombre,
                     System.currentTimeMillis())
                 fuentes += EstadoFuente216(
-                    MODELO LOCAL · " + mlc216.nombre,
+                    "MODELO LOCAL · " + mlc216.nombre,
                     true, "Inferencia real en tu chip",
                     System.currentTimeMillis(), voto216)
             }
@@ -1620,7 +1620,7 @@ class CryptoViewModel(app: Application) : AndroidViewModel(app) {
             prep.modoResuelto == ModoIA.ONLINE &&
                 !permitirRemoto217 ->
                 fuentes += EstadoFuente216(
-                    ONLINE · " + proveedor216.nombre,
+                    "ONLINE · " + proveedor216.nombre,
                     false,
                     "NO USADA AHORA: NECESITA TU " +
                         "CONFIRMACIÓN DE ENVÍO; " +
@@ -1629,7 +1629,7 @@ class CryptoViewModel(app: Application) : AndroidViewModel(app) {
             prep.modoResuelto == ModoIA.ONLINE -> {
                 if (modeloOnline216.isBlank()) {
                     fuentes += EstadoFuente216(
-                        ONLINE · " + proveedor216.nombre,
+                        "ONLINE · " + proveedor216.nombre,
                         false,
                         "FALTA EL MODELO DEL PROVEEDOR " +
                             "COMPATIBLE EN AJUSTES")
@@ -1637,7 +1637,7 @@ class CryptoViewModel(app: Application) : AndroidViewModel(app) {
                     ProveedorIA.COMPATIBLE &&
                     ajustes.endpointCompatible.isBlank()) {
                     fuentes += EstadoFuente216(
-                        ONLINE · " + proveedor216.nombre,
+                        "ONLINE · " + proveedor216.nombre,
                         false,
                         "FALTA EL ENDPOINT DEL " +
                             "PROVEEDOR COMPATIBLE EN AJUSTES")
@@ -1649,7 +1649,7 @@ class CryptoViewModel(app: Application) : AndroidViewModel(app) {
                     when {
                         clave216 == null ->
                             fuentes += EstadoFuente216(
-                                ONLINE · " +
+                                "ONLINE · " +
                                     proveedor216.nombre,
                                 false,
                                 "SIN CLAVE GUARDADA EN " +
@@ -1659,7 +1659,7 @@ class CryptoViewModel(app: Application) : AndroidViewModel(app) {
                             ajustes.limiteGastoIAUsd,
                             prep.costeEstimado) ->
                             fuentes += EstadoFuente216(
-                                ONLINE · " +
+                                "ONLINE · " +
                                     proveedor216.nombre,
                                 false,
                                 "EL COSTE ESTIMADO SUPERA " +
@@ -1687,7 +1687,7 @@ class CryptoViewModel(app: Application) : AndroidViewModel(app) {
                             resultado = Fase216Core
                                 .fusionarVoto216(resultado,
                                     respuesta216.texto,
-                                    ONLINE · " +
+                                    "ONLINE · " +
                                         proveedor216.nombre,
                                     modeloOnline216, ahora)
                                 .copy(costeUsd = coste216,
@@ -1698,7 +1698,7 @@ class CryptoViewModel(app: Application) : AndroidViewModel(app) {
                                         respuesta216
                                             .tokensSalida)
                             fuentes += EstadoFuente216(
-                                ONLINE · " +
+                                "ONLINE · " +
                                     proveedor216.nombre,
                                 true,
                                 "Llamada real con tu " +
@@ -1711,19 +1711,19 @@ class CryptoViewModel(app: Application) : AndroidViewModel(app) {
             }
             modoElegido == ModoIA.LOCAL ->
                 fuentes += EstadoFuente216(
-                    ONLINE · " + proveedor216.nombre,
+                    "ONLINE · " + proveedor216.nombre,
                     false,
                     "MODO LOCAL ELEGIDO EN AJUSTES; " +
                         "ELIGE ONLINE O AUTOMÁTICO " +
                         "PARA QUE ANALICE")
             !_state.value.iaHayClave ->
                 fuentes += EstadoFuente216(
-                    ONLINE · " + proveedor216.nombre,
+                    "ONLINE · " + proveedor216.nombre,
                     false,
                     "SIN CLAVE GUARDADA EN AJUSTES")
             else ->
                 fuentes += EstadoFuente216(
-                    ONLINE · " + proveedor216.nombre,
+                    "ONLINE · " + proveedor216.nombre,
                     false,
                     "AUTOMÁTICO RESOLVIÓ A OTRA FUENTE " +
                         "EN ESTE ANÁLISIS")
