@@ -15,3 +15,11 @@ Autorizada por Dujani el 2026-12-29 con ocho capturas de Auto Trading, dos de Fr
 - Alertas redes: PRÓXIMAMENTE una sola línea roja por red.
 - Miedo/codicia: temporalidad propia guardada aparte (`temporalidad_miedo219`), no toca gráficas/Auto Trading/simulador ni viceversa; orden 15S, 30S, 1M, 5M, 15M, 30M, 1H, 4H, 12H, 1D, 1S, 1MES; dominancia/tendencias con caché de 10 minutos; sin velas de la ventana el componente queda sin dato declarado, sin caer a 1 h; ANTES es el último valor de esa temporalidad. alternative.me tal cual, sin mezclar.
 - Dinero real bloqueado, paper primero. Nada instalado en el RedMagic por Muse; su captura manda, clase E sin medición.
+
+## Agregado donaciones y PRÓXIMAMENTE
+- Conversión: espejo público de datos Binance, Kraken y Coinbase de respaldo con fuente y hora; último precio real guardado por moneda con antigüedad declarada; reintentos acotados y botón REINTENTAR PRECIO, sin REINTENTANDO eterno.
+- Binance Pay no fija moneda ni monto y así se declara en todos los textos; en cadena sí fija moneda, red, memo y monto cuando el formato lo lleva.
+- Enlace Binance Pay no se muestra en claro; copiar lleva el destino exacto. Solo dominios Binance/PayPal esperados; un enlace de otro dominio no sustituye el destino.
+- QR verificado decodificando y comprobando destino y, según vía, dominio Binance Pay o dirección/red/memo/monto.
+- Botón PayPal limpio y centrado, declara que fija el monto en MXN. Monto solo numérico mayor que cero.
+- PRÓXIMAMENTE auditado: quedan solo con motivo exacto cuando falta clave/sesión/token/servidor o dato real; lo cargado e implementable se detecta y se usa.

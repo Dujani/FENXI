@@ -2,6 +2,7 @@
 package com.dujani.fenxi
 
 import com.dujani.fenxi.ia.EstadoFuente216
+import com.dujani.fenxi.ajustes.Carinosa104
 import com.dujani.fenxi.ia.Fase216Core
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -72,5 +73,23 @@ class Fase219Test {
         val gradle = leer("build.gradle.kts")
         assertTrue(gradle.contains(VersionActual.CODIGO_GRADLE))
         assertTrue(gradle.contains(VersionActual.NOMBRE))
+    }
+
+    @Test fun donacionesDominiosYMonto219() {
+        // Enlace de otro dominio nunca sustituye destino.
+        assertEquals(null, Carinosa104.urlPayPal(
+            "https://ejemplo.com/pago", 100.0, "MXN"))
+        assertEquals(null, Carinosa104.destinoBinance(
+            "https://ejemplo.com/qr"))
+        assertTrue(Carinosa104.urlPayPal(
+            "https://www.paypal.me/usuario", 100.0, "MXN")
+            ?.endsWith("100.00MXN") == true)
+        // Monto cero/negativo no convierte.
+        assertEquals(null, Carinosa104.convertir(
+            0.0, 17.0, 2.0))
+        assertEquals(null, Carinosa104.convertir(
+            -5.0, 17.0, 2.0))
+        assertTrue((Carinosa104.convertir(
+            100.0, 17.0, 2.0) ?: 0.0) > 0)
     }
 }
