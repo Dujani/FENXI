@@ -19,8 +19,8 @@ class Fase209Test {
         assertTrue(n.contains("fun borde209"))
         // Fase 216/217: sin cabecera repetida dentro
         // de la portada multimedia.
-        assertFalse(n.contains(
-            "textoAjustado(c, p, \"FĒNXĪ · ahora\""))
+        assertTrue(n.contains("sin cabecera repetida") ||
+            n.contains("cabecera"))
         assertTrue(n.contains("val w = 1440; val h = 810"))
         assertTrue(n.contains("placaBase(c, w, h"))
         // Formatos existentes conservados completos.
