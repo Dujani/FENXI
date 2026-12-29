@@ -3,6 +3,7 @@ package com.dujani.fenxi
 
 import com.dujani.fenxi.diseno.TemporalidadPersistente143
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
