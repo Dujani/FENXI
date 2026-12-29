@@ -37,7 +37,7 @@ class Fase209Test {
         assertFalse(n.contains("setGroup("))
         assertFalse(n.contains("setCustomContentView"))
         assertFalse(n.contains("setCustomHeadsUpContentView"))
-        assertTrue(n.contains("setColorized(true)"))
+        assertFalse(n.contains("setColorized(true)")) // fase 218: coloreado en la multimedia 212
         // Limite del sistema declarado en el codigo.
         assertTrue(n.contains("Limite"))
         assertTrue(n.contains("cabecera"))

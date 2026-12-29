@@ -1,6 +1,7 @@
 // © 2026 Dujani. Todos los derechos reservados.
 package com.dujani.fenxi
 
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
@@ -34,7 +35,7 @@ class Fase135Test {
         // (360x48dp desde fase 143): fitXY no estira.
         assertTrue(d.contains("val w = 1440"))
         assertTrue(d.contains("val h = 1024"))
-        assertTrue(d.contains("val h = 192"))
+        assertFalse(d.contains("val h = 192")) // fase 218: resumen anterior borrado
         assertTrue(!d.contains("val w = 1080"))
     }
 

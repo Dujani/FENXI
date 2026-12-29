@@ -34,7 +34,7 @@ class Fase216MultimediaBotonesTest {
             "fenxi/alertas/Notificaciones111.kt")
         assertFalse(n111.contains("setGroup("))
         // La caida a respaldo deja motivo, no silencio.
-        assertTrue(n111.contains("MODO NORMAL"))
+        assertTrue(n111.contains("MULTIMEDIA REINTENTADA")) // fase 218: sin modo normal
         // Porcentajes a dos decimales tambien con datos
         // armados directo, no solo desde texto.
         assertTrue(n111.contains(

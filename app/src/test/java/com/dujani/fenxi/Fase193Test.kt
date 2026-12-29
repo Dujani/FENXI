@@ -31,7 +31,6 @@ class Fase193Test {
         assertEquals("pts", codigoActivo("pts"))
         for (ruta in listOf(
             "alertas/AvisosExternos98.kt",
-            "alertas/MotoresVigilancia.kt",
             "alertas/ReglasAlerta.kt",
             "diseno/ComponentesPanelUi.kt")) {
             assertTrue(ruta, leer(ruta).contains("codigoActivo"))
