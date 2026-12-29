@@ -28,7 +28,8 @@ object Fase217NoticiasCore {
         "coinbase", "kraken", "bybit", "okx", "banco",
         "bank", "bolsa", "acciones", "cotiza",
         "empresa", "company", "mercado", "market",
-        "stablecoin", "usdt", "usdc", "solana", "xrp")
+        "stablecoin", "usdt", "usdc", "solana", "xrp",
+        "mt. gox", "mt gox", "arkham", "lookonchain")
 
     fun esDelito217(texto: String): Boolean {
         val t = norm(texto)

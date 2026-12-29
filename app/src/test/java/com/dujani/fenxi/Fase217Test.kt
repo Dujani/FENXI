@@ -80,6 +80,22 @@ class Fase217Test {
         assertTrue(at.contains("claveScroll217"))
     }
 
+    @Test fun mtGoxCasoReal() {
+        // Titular real equivalente, 2026-12-28:
+        // carteras de Mt. Gox movieron 34.358 BTC.
+        val titular = "Carteras vinculadas a Mt. Gox " +
+            "movieron 34.358 BTC, unos 1.660 millones " +
+            "de dolares, a direcciones nuevas"
+        assertTrue(Fase217NoticiasCore
+            .esHackRoboMercado217(
+                "Hackeo historico de Mt. Gox: " +
+                    titular))
+        val red = fuente("src/main/java/com/dujani/" +
+            "fenxi/datos/RedDescargas.kt")
+        assertTrue(red.contains("CriptoNoticias"))
+        assertTrue(red.contains("The Block"))
+    }
+
     @Test fun version217() {
         assertEquals(218, VersionActual.CODIGO)
         assertEquals("1.12.1-fase217",

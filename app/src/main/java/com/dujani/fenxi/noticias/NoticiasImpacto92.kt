@@ -66,6 +66,7 @@ object NoticiasImpacto92 {
             "millones", "million", "billion", "mil millones"),
         // Seguridad / hack / quiebra
         listOf("hack", "hackeo", "exploit", "robo", "stolen",
+            "mt. gox", "mt gox", "arkham", "lookonchain",
             "vulneracion", "breach", "quiebra", "bankruptcy",
             "fraude", "fraud", "ataque", "attack"),
         // Empresas grandes / tecnologia que afecta al activo

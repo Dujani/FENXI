@@ -66,6 +66,7 @@ object RelevanciaNoticias114 {
         "microsoft", "google", "amazon", "tesla", "meta",
         "netflix", "openai", "anthropic", "coinbase",
         "binance", "blackrock", "hack", "hackeo",
+        "mt. gox", "mt gox", "arkham", "lookonchain",
         "ballena", "whale", "flujos", "inflows", "outflows"
     )
 

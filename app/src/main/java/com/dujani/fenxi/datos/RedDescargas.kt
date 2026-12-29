@@ -163,6 +163,12 @@ object Red {
     // públicos gratuitos sin clave; el contenido es de cada medio.
     private val feeds = listOf(
         Feed("Cointelegraph", "https://cointelegraph.com/rss", "EN", "Cripto"),
+        // Fase 217: CriptoNoticias en espanol, RSS
+        // verificado en vivo el 2026-12-29; por aqui
+        // entra, por ejemplo, Mt. Gox en espanol.
+        Feed("CriptoNoticias",
+            "https://www.criptonoticias.com/feed/",
+            "ES", "Cripto"),
         Feed("Decrypt", "https://decrypt.co/feed", "EN", "Cripto"),
         Feed("The Block", "https://www.theblock.co/rss.xml", "EN", "Cripto"),
         Feed("CoinDesk", "https://www.coindesk.com/arc/outboundfeeds/rss/", "EN", "Cripto"),
