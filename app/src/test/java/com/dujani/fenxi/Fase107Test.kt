@@ -15,7 +15,7 @@ class Fase107Test {
         val panel = File(raiz, "src/main/java/com/dujani/" +
             "fenxi/ajustes/Carinosa104.kt").readText()
         listOf("INVÍTAME", "UNA CARIÑOSA", "icono_zorro85",
-            "MONTO SUGERIDO", "MONTO LIBRE", "CONVERSIÓN",
+            "TOCA PARA ELEGIR MONEDA", "BUSCAR MONEDA",
             "ESCANEA PARA DONAR CON", "QR generado automáticamente",
             "Pago seguro vía PayPal",
             "El QR de Binance Pay no fija moneda ni monto").forEach {

@@ -125,8 +125,8 @@ class Fase117Test {
         assertTrue(c.contains("0xFF003087"))
         assertTrue(c.contains("0xFF009CDE"))
         // Letras dentro: etiquetas en sus contornos.
-        assertTrue(c.contains("MONTO SUGERIDO"))
-        assertTrue(c.contains("MONTO LIBRE"))
+        assertFalse(c.contains("MONTO SUGERIDO"))
+        assertFalse(c.contains("MONTO LIBRE"))
     }
 
     @Test fun noticiasIdiomaElegidoYRegulatorioSinMercado() {

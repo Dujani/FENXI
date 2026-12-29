@@ -12,7 +12,7 @@ class Fase163Test {
         assertTrue(c.contains("qrVerificado163"))
         assertTrue(c.contains("QR VERIFICADO"))
         assertTrue(c.contains("REINTENTAR PRECIO"))
-        assertTrue(c.contains("MONTO SUGERIDO"))
+        assertFalse(c.contains("MONTO SUGERIDO"))
     }
 
     @Test fun version163() {

@@ -48,8 +48,7 @@ class Fase104Test {
         val panel = leer("src/main/java/com/dujani/fenxi/" +
             "ajustes/Carinosa104.kt")
         listOf("INVÍTAME", "UNA CARIÑOSA", "icono_zorro85",
-            "Tu apoyo alimenta al zorro", "MONTO SUGERIDO",
-            "MONTO LIBRE", "MONEDA", "CONVERSIÓN", "Tasa MXN",
+            "Tu apoyo alimenta al zorro", "TOCA PARA ELEGIR MONEDA", "BUSCAR MONEDA",
             "ESCANEA PARA DONAR CON", "QR generado automáticamente",
             "Dirección", "DONAR CON", "PAYPAL",
             "Pago seguro vía PayPal", "PRÓXIMAMENTE",

@@ -37,6 +37,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
@@ -321,6 +322,71 @@ object Carinosa104 {
                 c.removePrefix("@").trim('/') + "/" + m +
                 divisa.uppercase()
         }
+    }
+
+    /** Fase 220: enlace PayPal SIN monto: el monto se
+     *  elige dentro de PayPal. Solo dominios PayPal
+     *  esperados; un enlace de otro dominio nunca
+     *  sustituye el destino. Sin mostrar valores. */
+    fun urlPayPalSinMonto220(configurado: String): String? {
+        val c = configurado.trim()
+        if (c.isBlank()) return null
+        if (!c.startsWith("http")) return
+            "https://www.paypal.me/" +
+                c.removePrefix("@").trim('/').substringBefore('/')
+        val uri = runCatching { java.net.URI(c) }.getOrNull()
+            ?: return null
+        val host = uri.host?.lowercase(Locale.US) ?: return null
+        if (host !in setOf("paypal.me", "www.paypal.me",
+                "paypal.com", "www.paypal.com")) return null
+        if (host.endsWith("paypal.me")) {
+            val usuario = uri.path.trim('/').substringBefore('/')
+            if (usuario.isBlank()) return null
+            return "https://www.paypal.me/" + usuario
+        }
+        return c
+    }
+
+    /** Fase 220: solo monedas/redes que Binance permite
+     *  recibir segun la informacion ya subida: catalogo
+     *  Binance con deposito activo Y destino ya dentro
+     *  de la app o guardado en el telefono. Ninguna
+     *  moneda ni red inventada ni sin destino. */
+    fun redesConDestino220(catalogo: List<RedDonacion>,
+            direcciones: Map<String, String>): List<RedDonacion> =
+        catalogo.filter { !esRedRetirada117(it.red, it.red) &&
+            destinoRed(direcciones, it) != null }
+            .distinctBy { it.clave }
+
+    /** Fase 220: precio real en placa, sin inventar. */
+    fun precioTexto220(precioUsd: Double?): String =
+        if (precioUsd == null || precioUsd <= 0) "SIN PRECIO"
+        else "$ " + when {
+            precioUsd >= 1000 -> "%,.2f".format(Locale.US, precioUsd)
+            precioUsd >= 1 -> "%.2f".format(Locale.US, precioUsd)
+            precioUsd >= 0.01 -> "%.4f".format(Locale.US, precioUsd)
+            else -> "%.8f".format(Locale.US, precioUsd)
+                .trimEnd('0').trimEnd('.')
+        } + " USD"
+
+    /** Fase 220: QR verificado SIN monto: decodificado,
+     *  destino comprobado y ningun parametro de monto. */
+    fun qrVerificado220(texto: String, viaPay: Boolean,
+                        direccion: String?,
+                        memo: String?): Boolean {
+        if (!qrVerificado163(texto)) return false
+        val t = texto.lowercase(Locale.US)
+        if (t.contains("amount=") || t.contains("value="))
+            return false
+        return if (viaPay) {
+            val host = runCatching {
+                java.net.URI(texto).host
+                    ?.lowercase(Locale.US) }.getOrNull()
+            host == "binance.com" ||
+                host?.endsWith(".binance.com") == true
+        } else direccion != null && texto.contains(direccion) &&
+            (memo == null || texto.contains(memo) ||
+                texto.contains(URLEncoder.encode(memo, "UTF-8")))
     }
 
     /** Destino cripto: enlace Binance Pay tal cual, o la
@@ -628,9 +694,13 @@ object Carinosa104 {
      *  "Escanea para pagar" de Binance Pay: ese escanner
      *  solo acepta Binance Pay/Sobre Rojo/Web3. */
     fun qrDonacion(red: RedDonacion, direccion: String,
-                   cantidad: Double?, memo: String?): String {
+                   cantidad: Double?, memo: String?,
+                   sinMonto220: Boolean = false): String {
         val dir = direccion.trim()
-        val monto = cantidad?.takeIf { it > 0 }
+        // Fase 220: sin monto en el QR; se elige en la
+        // billetera o exchange de quien envia.
+        val monto = (if (sinMonto220) null else cantidad)
+            ?.takeIf { it > 0 }
             ?.let { formatoCantidad141(it) }
             ?.takeIf { it != "0" }
         val s = red.simbolo.uppercase(Locale.US)
@@ -664,7 +734,7 @@ object Carinosa104 {
                 conParams("solana:" + dir,
                     listOfNotNull(monto?.let { "amount=" + it }))
             s == "TON" && r.contains("TON") -> {
-                val nano = cantidad?.takeIf { it > 0 }?.let {
+                val nano = (if (sinMonto220) null else cantidad)?.takeIf { it > 0 }?.let {
                     java.math.BigDecimal.valueOf(it)
                         .movePointRight(9)
                         .setScale(0,
@@ -679,7 +749,7 @@ object Carinosa104 {
             esNativaEvm141(red) -> {
                 val chainId = cadenaIdEvm141(red)
                 if (chainId == null) dir else {
-                    val wei = cantidad?.takeIf { it > 0 }
+                    val wei = (if (sinMonto220) null else cantidad)?.takeIf { it > 0 }
                         ?.let { java.math.BigDecimal.valueOf(it)
                             .movePointRight(18)
                             .setScale(0,
@@ -953,7 +1023,7 @@ object Carinosa104 {
 fun PanelCarinosa104(state: UiState) {
     // Fase 107: interfaz de la imagen de Dujani pixel por
     // pixel; SOLO las funciones que se ven en la imagen:
-    // monto rapido, monto libre, moneda, conversion, QR
+    // tarjeta de moneda con precio real, QR sin monto
     // automatico, red/moneda/monto, direccion con copiar y
     // PayPal. Fuera la otra interfaz (meta, muro, mensaje,
     // recurrente, historial, configuracion, compartir).
@@ -988,15 +1058,18 @@ fun PanelCarinosa104(state: UiState) {
             .associate { it.key.removePrefix("memo_") to
                 Proteccion106.descifrar(it.value as? String ?: "") } }
     var redClave by remember { mutableStateOf(
-        prefs.getString("red", "doge-dogecoin") ?: "doge-dogecoin") }
-    var catalogoRedes by remember { mutableStateOf(Carinosa104.redes) }
+        prefs.getString("red", "xrp-ripple") ?: "xrp-ripple") }
+    var catalogoRedes by remember { mutableStateOf(
+        Carinosa104.redesConDestino220(
+            Carinosa104.redes, direcciones)) }
     var buscaMoneda by remember { mutableStateOf("") }
     var verMonedas by remember { mutableStateOf(false) }
-    var montoTexto by remember { mutableStateOf("100") }
     var cripto by remember { mutableStateOf(
-        Carinosa104.Cripto("DOGE", "Dogecoin",
-            state.quotes["doge"]?.precio ?: 0.0,
+        Carinosa104.Cripto("XRP", "Ripple",
+            state.quotes["xrp"]?.precio ?: 0.0,
             "cotización de la app")) }
+    var precios220 by remember {
+        mutableStateOf<Map<String, Double>>(emptyMap()) }
     var aviso by remember { mutableStateOf<String?>(null) }
     // Fase 141: dos caminos separados y declarados.
     // Binance Pay primero: es el QR que si acepta la
@@ -1045,15 +1118,8 @@ fun PanelCarinosa104(state: UiState) {
     LaunchedEffect(Unit) {
         val catalogo = withContext(Dispatchers.IO) {
             Carinosa104.cargarRedesBinance() }
-        if (catalogo.isNotEmpty()) catalogoRedes = catalogo
-        Moneda56.aplicarCache(ctx, state.ajustes.moneda)
-        // Fase 141: la tasa MXN se refresca si tiene mas
-        // de una hora, no se afirma "actual" con cache de
-        // hasta doce horas; su hora se muestra en pantalla.
-        if (Moneda56.necesitaDescarga() ||
-            System.currentTimeMillis() - Moneda56.actualizadoEn >
-                3600_000L) withContext(Dispatchers.IO) {
-            Moneda56.descargar(ctx, state.ajustes.moneda) }
+        if (catalogo.isNotEmpty()) catalogoRedes =
+            Carinosa104.redesConDestino220(catalogo, direcciones)
         val redActual = Carinosa104.red(redClave)
         withContext(Dispatchers.IO) {
             Carinosa104.precioReal(redActual.simbolo,
@@ -1075,10 +1141,6 @@ fun PanelCarinosa104(state: UiState) {
                 Carinosa104.precioReal(r.simbolo, r.nombre) }
                 ?.let { cripto = it; guardarPrecio219(it)
                     horaPrecio141 = System.currentTimeMillis() }
-            if (Moneda56.tasas["MXN"] == null)
-                withContext(Dispatchers.IO) {
-                    Moneda56.descargar(ctx,
-                        state.ajustes.moneda) }
         }
         // Sin precio nuevo tras los reintentos: ultimo
         // precio real guardado de esa moneda, declarado.
@@ -1088,12 +1150,11 @@ fun PanelCarinosa104(state: UiState) {
             precioGuardado219(r219.simbolo, r219.nombre)
                 ?.let { cripto = it }
     }
-    val monto = montoTexto.replace(",", ".").toDoubleOrNull() ?: 0.0
+    // Fase 220: sin monto ni conversion de monto; el
+    // precio real de la moneda se ve en su tarjeta.
     val red = catalogoRedes.firstOrNull { it.clave == redClave }
+        ?: catalogoRedes.firstOrNull()
         ?: Carinosa104.red(redClave)
-    val cantidad = if (cripto.simbolo == red.simbolo)
-        Carinosa104.convertir(monto, Moneda56.tasas["MXN"],
-            cripto.precioUsd.takeIf { it > 0 }) else null
     val direccionRed = Carinosa104.destinoRed(direcciones, red)
     val memoRed = (memos[red.clave]
         ?: Carinosa104.alias105[red.clave]?.let { memos[it] })
@@ -1134,8 +1195,6 @@ fun PanelCarinosa104(state: UiState) {
     // Fase 141: el monto en MXN con sus centavos si los
     // tiene, y la cantidad con la misma precision que
     // lleva el QR, para que lo visto sea lo que se pide.
-    fun fmtMxn141(v: Double): String =
-        if (v % 1.0 == 0.0) fmt(v, 0) else fmt(v, 2)
     fun hora141(ms: Long): String = if (ms <= 0) "sin hora"
         else SimpleDateFormat("HH:mm", Locale.US)
             .format(Date(ms))
@@ -1183,193 +1242,83 @@ fun PanelCarinosa104(state: UiState) {
                     modifier = Modifier.weight(1f).height(178.dp))
             }
         }
-        // Fase 117: solo contornos industriales y letras
-        // dentro del contorno, sin etiquetas fuera.
-        Box(Modifier.fillMaxWidth().clip(forma42Chica)
-            .background(Color.Black)
+        // Fase 220: tarjeta de moneda de ancho completo
+        // como la tarjeta XRP de Detalle: icono oficial,
+        // simbolo, nombre, red de recepcion, precio real
+        // en placa a la derecha y TOCA PARA ELEGIR
+        // MONEDA. Mismo diseno industrial y personalizacion
+        // de la aplicacion, sin excepcion.
+        Box(Modifier.fillMaxWidth().heightIn(min = 92.dp)
+            .clip(forma42Chica).background(placa)
             .border(bordeTema116, brochaTema116, forma42Chica)
-            .padding(horizontal = 12.dp, vertical = 8.dp)) {
+            .clickable { verMonedas = !verMonedas }
+            .padding(horizontal = 14.dp, vertical = 12.dp)) {
             TexturaMetal44(.65f); MarcoMetal44(forma42Chica)
             Row(verticalAlignment = Alignment.CenterVertically) {
-                IconoOficial50("MXN", 34)
-                Spacer(Modifier.width(8.dp))
-                Text(tr("MONTO SUGERIDO"), color = Color.White,
-                    fontSize = 15.sp, fontWeight = FontWeight.Bold,
-                    modifier = Modifier.weight(1f))
-                Text("MXN", color = Suave43, fontSize = 12.sp)
-            }
-        }
-        Row(Modifier.height(androidx.compose.foundation.layout.IntrinsicSize.Max),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Carinosa104.montosRapidos.forEach { m ->
-                val elegido = monto == m.toDouble()
-                Box(Modifier.weight(1f).fillMaxHeight().heightIn(min = 72.dp).clip(forma42Chica)
+                IconoOficial50(red.simbolo, 56)
+                Spacer(Modifier.width(12.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(red.simbolo + " · " + red.nombre.uppercase(),
+                        color = Color.White, fontSize = 20.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                        maxLines = 1)
+                    Text(tr("RED") + ": " + red.red +
+                        if (red.etiqueta) " · " +
+                            tr("MEMO OBLIGATORIO") else "",
+                        color = Suave43, fontSize = 12.sp,
+                        maxLines = 2)
+                    Text(tr("TOCA PARA ELEGIR MONEDA"),
+                        color = turquesa, fontSize = 12.sp,
+                        fontWeight = FontWeight.Bold, maxLines = 1)
+                    Text(if (cripto.simbolo == red.simbolo &&
+                            cripto.precioUsd > 0)
+                        tr("Precio") + ": " + cripto.fuente +
+                            " · " + hora141(horaPrecio141)
+                        else if (intentosPrecio219 < 4)
+                            "BUSCANDO PRECIO REAL DE " +
+                                red.simbolo + "…"
+                        else "SIN PRECIO DE " + red.simbolo +
+                            ": FUENTES SIN RESPUESTA",
+                        color = if (cripto.simbolo == red.simbolo &&
+                            cripto.precioUsd > 0) Suave43 else Rojo43,
+                        fontSize = 11.sp, maxLines = 2)
+                }
+                Spacer(Modifier.width(10.dp))
+                Box(Modifier.clip(forma42Chica)
                     .background(Color.Black)
-                    .border(bordeTema116,
-                        if (elegido)
-                            androidx.compose.ui.graphics.SolidColor(naranja)
-                        else brochaTema116,
+                    .border(bordeTema116, brochaTema116,
                         forma42Chica)
-                    .clickable { montoTexto = m.toString() },
+                    .padding(horizontal = 12.dp, vertical = 10.dp),
                     contentAlignment = Alignment.Center) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(m.toString(),
-                            color = if (elegido) Color.White else Color(0xFF9FB0B8),
-                            fontSize = 30.sp, fontWeight = FontWeight.ExtraBold)
-                        Text("MXN",
-                            color = if (elegido) Color.White else Suave43,
-                            fontSize = 12.sp)
-                    }
-                }
-            }
-        }
-        // MONTO LIBRE: letras dentro del contorno.
-        // Fase 141: sin textos encimados ni recortados:
-        // titulo, campo con su etiqueta dentro del
-        // contorno con aire arriba y MXN a su lado sin
-        // pisar el borde del campo.
-        Box(Modifier.fillMaxWidth().clip(forma42Chica)
-            .background(placa).border(bordeTema116, brochaTema116, forma42Chica)
-            .padding(horizontal = 16.dp, vertical = 12.dp)) {
-            TexturaMetal44(.65f); MarcoMetal44(forma42Chica)
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text(tr("MONTO LIBRE"), color = Color.White,
-                    fontSize = 15.sp, fontWeight = FontWeight.Bold,
-                    maxLines = 1)
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.weight(1f)) {
-                        Campo52(montoTexto, { nuevo ->
-                            // Solo numero con un punto:
-                            // cero/negativo/texto no
-                            // convierte ni promete monto.
-                            val limpio = nuevo.filter {
-                                it.isDigit() || it == '.' }
-                            if (limpio.count { it == '.' } <= 1)
-                                montoTexto = limpio },
-                            tr("Escribe el monto")) }
-                    Spacer(Modifier.width(10.dp))
-                    Text("MXN", color = turquesa, fontSize = 20.sp,
-                        fontWeight = FontWeight.ExtraBold, maxLines = 1)
-                    Spacer(Modifier.width(10.dp))
-                    // Peso oficial: icono MXN oficial, sin $.
-                    IconoOficial50("MXN", 42)
-                }
-            }
-        }
-        // MONEDA + CONVERSIÓN.
-        Row(Modifier.height(androidx.compose.foundation.layout.IntrinsicSize.Max),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Column(Modifier.weight(1f).fillMaxHeight(),
-                verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Box(Modifier.fillMaxWidth().weight(1f).heightIn(min = 78.dp).clip(forma42Chica)
-                    .background(placa)
-                    .border(bordeTema116, brochaTema116, forma42Chica)
-                    .clickable { verMonedas = !verMonedas }
-                    .padding(horizontal = 12.dp),
-                    contentAlignment = Alignment.CenterStart) {
-                    TexturaMetal44(.65f); MarcoMetal44(forma42Chica)
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        // Icono oficial de la moneda, no letra.
-                        IconoOficial50(red.simbolo, 48)
-                        Spacer(Modifier.width(10.dp))
-                        Column(Modifier.weight(1f)) {
-                            Text(tr("MONEDA"), color = Color.White,
-                                fontSize = 15.sp,
-                                fontWeight = FontWeight.Bold, maxLines = 1)
-                            Text(red.simbolo, color = Color.White,
-                                fontSize = 20.sp,
-                                fontWeight = FontWeight.ExtraBold, maxLines = 1)
-                            Text(red.nombre, color = Suave43, fontSize = 13.sp,
-                                maxLines = 1)
-                        }
-                        Text("⌄", color = turquesa, fontSize = 26.sp,
-                            fontWeight = FontWeight.ExtraBold)
-                    }
-                }
-            }
-            Column(Modifier.weight(1.15f).fillMaxHeight(),
-                verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Box(Modifier.fillMaxWidth().weight(1f).heightIn(min = 78.dp).clip(forma42Chica)
-                    .background(placa).border(bordeTema116, brochaTema116, forma42Chica)
-                    .padding(horizontal = 12.dp, vertical = 10.dp)) {
-                    TexturaMetal44(.65f); MarcoMetal44(forma42Chica)
-                    Column(Modifier.fillMaxSize(),
-                        verticalArrangement = Arrangement.SpaceBetween) {
-                        Text(tr("CONVERSIÓN"), color = Color.White,
-                            fontSize = 15.sp,
-                            fontWeight = FontWeight.Bold, maxLines = 1)
-                        if (cantidad != null) {
-                            // Fase 141: renglones que se
-                            // adaptan dentro del contorno,
-                            // sin salirse ni recortarse, con
-                            // la misma cantidad que el QR.
-                            Text("${fmtMxn141(monto)} MXN → ≈ " +
-                                Carinosa104.formatoCantidad141(cantidad) +
-                                " " + red.simbolo,
-                                color = Color.White, fontSize = 16.sp,
-                                fontWeight = FontWeight.ExtraBold)
-                            Text("1 MXN ≈ " +
-                                Carinosa104.formatoCantidad141(
-                                    if (monto > 0) cantidad / monto
-                                    else 0.0) + " " + red.simbolo,
-                                color = Suave43, fontSize = 12.sp)
-                            Text(tr("Precio") + ": " + cripto.fuente +
-                                " · " + hora141(horaPrecio141) +
-                                " · " + tr("Tasa MXN") + " " +
-                                antiguedad141(Moneda56.actualizadoEn),
-                                color = Suave43, fontSize = 11.sp)
-                        } else Column {
-                            Text(
-                                if (monto <= 0)
-                                    "ESCRIBE UN MONTO MAYOR QUE CERO"
-                                else if (intentosPrecio219 < 4)
-                                    "BUSCANDO PRECIO REAL DE " +
-                                        red.simbolo + "…"
-                                else "SIN PRECIO DE " +
-                                    red.simbolo +
-                                    ": FUENTES SIN RESPUESTA",
-                                color = Rojo43, fontSize = 13.sp,
-                                fontWeight = FontWeight.ExtraBold)
-                            if (monto > 0 &&
-                                intentosPrecio219 >= 4) Text(
-                                "REINTENTAR PRECIO",
-                                color = turquesa,
-                                fontSize = 13.sp,
-                                fontWeight = FontWeight.ExtraBold,
-                                modifier = Modifier.clickable {
-                                    intentosPrecio219 = 0
-                                    alcance.launch {
-                                        withContext(
-                                            Dispatchers.IO) {
-                                            Carinosa104
-                                                .precioReal(
-                                                    red.simbolo,
-                                                    red.nombre) }
-                                            ?.let { cripto = it
-                                                guardarPrecio219(it)
-                                                horaPrecio141 =
-                                                    System
-                                                        .currentTimeMillis() }
-                                    }
-                                })
-                        }
-                    }
+                    Text(Carinosa104.precioTexto220(
+                        if (cripto.simbolo == red.simbolo)
+                            cripto.precioUsd.takeIf { it > 0 }
+                        else precios220[red.simbolo]
+                            ?: state.quotes[red.simbolo
+                                .lowercase()]?.precio),
+                        color = Ambar41, fontSize = 16.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                        maxLines = 1)
                 }
             }
         }
         if (verMonedas) {
             Campo52(buscaMoneda, { buscaMoneda = it },
-                tr("BUSCAR MONEDA O RED · TODAS LAS DE BINANCE"))
+                tr("BUSCAR MONEDA"))
             // Fase 108: solo buscador, sin lista larga; las
             // monedas aparecen como resultados al escribir.
-            val filtradas = if (buscaMoneda.isBlank()) emptyList()
-                else Carinosa104.filtrarRedes(
-                    catalogoRedes, buscaMoneda)
-            if (buscaMoneda.isBlank()) Text(
-                tr("ESCRIBE PARA BUSCAR TU MONEDA O CADENA"),
-                color = Suave43, fontSize = 12.sp,
+            // Fase 220: solo criptomonedas que Binance
+            // permite recibir segun la informacion ya
+            // subida (catalogo con deposito activo y
+            // destino ya dentro o guardado); sin diez
+            // botoncitos de categorias ni todo el mercado.
+            val filtradas = Carinosa104.filtrarRedes(
+                catalogoRedes, buscaMoneda)
+            Text(filtradas.size.toString() + " " +
+                tr("MONEDAS Y REDES DE BINANCE CON DESTINO"),
+                color = Suave43, fontSize = 11.sp,
                 fontWeight = FontWeight.Bold)
-            else if (filtradas.isEmpty()) Text(
+            if (filtradas.isEmpty()) Text(
                 tr("SIN RESULTADOS EN BINANCE PARA ESA BÚSQUEDA"),
                 color = Rojo43, fontSize = 12.sp,
                 fontWeight = FontWeight.Bold)
@@ -1377,6 +1326,22 @@ fun PanelCarinosa104(state: UiState) {
             // moneda a la izquierda y, a la derecha, solo el
             // nombre oficial de la cadena tal cual lo publica
             // Binance (r.red), sin texto extra.
+            LaunchedEffect(filtradas.take(20)
+                    .map { it.clave }) {
+                val faltan = filtradas.take(20)
+                    .map { it.simbolo }.distinct()
+                    .filter { precios220[it] == null &&
+                        state.quotes[it.lowercase()] == null }
+                if (faltan.isNotEmpty()) {
+                    val nuevos = withContext(Dispatchers.IO) {
+                        faltan.mapNotNull { sim ->
+                            Carinosa104.precioReal(sim, sim)
+                                ?.let { sim to it.precioUsd } }
+                            .toMap() }
+                    if (nuevos.isNotEmpty())
+                        precios220 = precios220 + nuevos
+                }
+            }
             filtradas.take(40).forEach { r ->
                 val elegido = red.clave == r.clave
                 Box(Modifier.fillMaxWidth().clip(forma42Chica)
@@ -1392,17 +1357,25 @@ fun PanelCarinosa104(state: UiState) {
                         IconoOficial50(r.simbolo, 48)
                         Spacer(Modifier.width(12.dp))
                         Column(Modifier.weight(1f)) {
-                            Text(r.simbolo, color = Color.White,
-                                fontSize = 17.sp,
+                            Text(r.simbolo + " · " +
+                                r.nombre.uppercase(),
+                                color = Color.White,
+                                fontSize = 16.sp,
                                 fontWeight = FontWeight.ExtraBold,
                                 maxLines = 1)
-                            Text(r.nombre, color = Suave43,
-                                fontSize = 12.sp, maxLines = 1)
+                            Text(r.red + if (r.etiqueta)
+                                " · MEMO" else "",
+                                color = turquesa, fontSize = 12.sp,
+                                fontWeight = FontWeight.Bold,
+                                maxLines = 2)
                         }
-                        Text(r.red, color = turquesa,
-                            fontSize = 14.sp,
-                            fontWeight = FontWeight.Bold,
-                            textAlign = TextAlign.End, maxLines = 2)
+                        Text(Carinosa104.precioTexto220(
+                            precios220[r.simbolo]
+                                ?: state.quotes[r.simbolo
+                                    .lowercase()]?.precio),
+                            color = Ambar41, fontSize = 14.sp,
+                            fontWeight = FontWeight.ExtraBold,
+                            textAlign = TextAlign.End, maxLines = 1)
                     }
                 }
             }
@@ -1506,7 +1479,8 @@ fun PanelCarinosa104(state: UiState) {
                     viaBinancePay -> enlaceBinancePay
                     else -> direccionRed?.let {
                         Carinosa104.qrDonacion(
-                            red, it, cantidad, memoRed) }
+                            red, it, null, memoRed,
+                            sinMonto220 = true) }
                 }
                 val bmp = remember(qrTexto) {
                     qrTexto?.let { Carinosa104.qr(it) } }
@@ -1558,32 +1532,8 @@ fun PanelCarinosa104(state: UiState) {
                         color = Rojo43, fontSize = 12.sp,
                         fontWeight = FontWeight.ExtraBold,
                         textAlign = TextAlign.Center)
-                    if (cantidad == null && monto > 0) Text(
-                        tr("QR SIN MONTO: esperando precio " +
-                            "real de") + " " + red.simbolo +
-                            "; " + tr("teclea la cantidad " +
-                            "a mano o espera el precio"),
-                        color = Rojo43, fontSize = 12.sp,
-                        fontWeight = FontWeight.ExtraBold,
-                        textAlign = TextAlign.Center)
-                    else if (cantidad != null &&
-                        Carinosa104.formatoCantidad141(cantidad) ==
-                            "0") Text(
-                        tr("Cantidad menor que 0.00000001: " +
-                            "el QR va sin monto, sube el " +
-                            "monto en MXN"),
-                        color = Rojo43, fontSize = 12.sp,
-                        fontWeight = FontWeight.ExtraBold,
-                        textAlign = TextAlign.Center)
-                    else if (cantidad != null &&
-                        !Carinosa104.qrLlevaMonto141(red)) Text(
-                        tr("Este QR lleva solo la dirección; " +
-                            "teclea la cantidad") + " ≈ " +
-                            Carinosa104.formatoCantidad141(
-                                cantidad) + " " + red.simbolo +
-                            if (red.etiqueta) " " + tr(
-                                "y la etiqueta obligatoria")
-                                else "",
+                    Text(tr("QR SIN MONTO: eliges el monto " +
+                        "en tu billetera o exchange al enviar"),
                         color = Ambar41, fontSize = 12.sp,
                         fontWeight = FontWeight.Bold,
                         textAlign = TextAlign.Center)
@@ -1623,35 +1573,25 @@ fun PanelCarinosa104(state: UiState) {
                             maxLines = 2)
                     }
                     Column(Modifier.weight(1.2f)) {
+                        Text(tr("Monto"), color = Suave43,
+                            fontSize = 11.sp)
                         Text(tr(if (viaBinancePay)
-                            "Monto sugerido" else "Monto"),
-                            color = Suave43, fontSize = 11.sp)
-                        Text("${fmtMxn141(monto)} MXN",
-                            color = Color.White, fontSize = 15.sp,
+                            "EN BINANCE" else "EN TU BILLETERA"),
+                            color = Color.White, fontSize = 14.sp,
                             fontWeight = FontWeight.Bold,
-                            maxLines = 1)
-                        if (cantidad != null) Text(
-                            "≈ " + Carinosa104
-                                .formatoCantidad141(cantidad) +
-                                " " + red.simbolo,
-                            color = turquesa, fontSize = 12.sp,
-                            maxLines = 1)
+                            maxLines = 2)
                     }
                 }
                 if (qrTexto != null) Text(
                     if (remember(qrTexto, viaBinancePay) {
-                            Carinosa104
-                                .qrLlevaMonto141Cache219 =
-                                Carinosa104.qrLlevaMonto141(red)
-                            Carinosa104.qrVerificado219(
+                            Carinosa104.qrVerificado220(
                                 qrTexto, viaBinancePay,
-                                direccionRed, memoRed,
-                                cantidad) })
+                                direccionRed, memoRed) })
                         tr(if (viaBinancePay)
                             "QR VERIFICADO · DESTINO BINANCE " +
                                 "PAY, SIN MONEDA NI MONTO FIJOS"
                             else "QR VERIFICADO · DIRECCIÓN, " +
-                                "RED Y MEMO COMPROBADOS")
+                                "RED Y MEMO SIN MONTO")
                     else tr("QR NO VERIFICADO · NO ESCANEES"),
                     color = Ambar41, fontSize = 12.sp,
                     fontWeight = FontWeight.Bold,
@@ -1755,11 +1695,13 @@ fun PanelCarinosa104(state: UiState) {
             fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth()) }
         // DONAR CON PAYPAL.
-        Box(Modifier.fillMaxWidth().heightIn(min = 76.dp).clip(forma42Chica)
-            .background(Color.Black)
+        Box(Modifier.fillMaxWidth().heightIn(min = 96.dp).clip(forma42Chica)
+            .background(Brush.horizontalGradient(listOf(
+                Color(0xFF003087), Color(0xFF0070BA),
+                Color(0xFF009CDE))))
             .border(bordeTema116, brochaTema116, forma42Chica)
             .clickable {
-                val url = Carinosa104.urlPayPal(paypal, monto, "MXN")
+                val url = Carinosa104.urlPayPalSinMonto220(paypal)
                 if (url == null) aviso =
                     "PRÓXIMAMENTE · FALTA TU ENLACE DE PAYPAL"
                 else runCatching { ctx.startActivity(
@@ -1776,17 +1718,17 @@ fun PanelCarinosa104(state: UiState) {
                 // placa clara con el nombre completo.
                 Box(Modifier.clip(forma42Chica)
                     .background(Color.White)
-                    .padding(horizontal = 14.dp,
-                        vertical = 8.dp),
+                    .padding(horizontal = 18.dp,
+                        vertical = 12.dp),
                     contentAlignment = Alignment.Center) {
                     Row {
                         Text("Pay", color = Color(0xFF003087),
-                            fontSize = 26.sp,
+                            fontSize = 32.sp,
                             fontWeight = FontWeight.ExtraBold,
                             fontStyle = androidx.compose.ui
                                 .text.font.FontStyle.Italic)
                         Text("Pal", color = Color(0xFF009CDE),
-                            fontSize = 26.sp,
+                            fontSize = 32.sp,
                             fontWeight = FontWeight.ExtraBold,
                             fontStyle = androidx.compose.ui
                                 .text.font.FontStyle.Italic)
@@ -1794,19 +1736,21 @@ fun PanelCarinosa104(state: UiState) {
                 }
                 Spacer(Modifier.width(14.dp))
                 Column {
-                    Text(tr("DONAR CON"), color = Color.White,
-                        fontSize = 15.sp,
-                        fontWeight = FontWeight.ExtraBold)
-                    Text(tr("FIJA EL MONTO EN MXN"),
-                        color = Suave43, fontSize = 12.sp,
-                        fontWeight = FontWeight.Bold)
+                    Text(tr("DONAR CON PAYPAL"),
+                        color = Color.White, fontSize = 19.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                        maxLines = 1)
+                    Text(tr("ELIGES EL MONTO DENTRO DE PAYPAL"),
+                        color = Color(0xFFD6F0FF),
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Bold, maxLines = 2)
                 }
                 Spacer(Modifier.weight(1f))
-                Box(Modifier.size(46.dp).clip(forma42Chica)
-                    .background(Color.Black)
+                Box(Modifier.size(54.dp).clip(forma42Chica)
+                    .background(Color.White)
                     .border(bordeTema116, brochaTema116, forma42Chica),
                     contentAlignment = Alignment.Center) {
-                    Text("→", color = Color.White, fontSize = 26.sp,
+                    Text("→", color = Color(0xFF003087), fontSize = 30.sp,
                         fontWeight = FontWeight.ExtraBold) }
             }
         }
@@ -1816,8 +1760,8 @@ fun PanelCarinosa104(state: UiState) {
         Text(tr(if (viaBinancePay)
             "El QR de Binance Pay no fija moneda ni monto: " +
                 "los eliges dentro de Binance."
-            else "El QR en cadena se genera con la moneda, " +
-                "la red, el memo y el monto seleccionados."),
+            else "El QR en cadena lleva moneda, red y memo " +
+                "sin monto: lo eliges en tu billetera."),
             color = Suave43, fontSize = 12.sp,
             textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth())
