@@ -41,7 +41,9 @@ class Fase215Test {
         val ui = fuente("src/main/java/com/dujani/" +
             "fenxi/trading/AutoTradingUi.kt")
         assertTrue(ui.contains("BarraEstado215(e)"))
-        assertTrue(ui.contains("Pasos215("))
+        // Fase 219: los tres pasos salieron de la pantalla
+        // por orden de Dujani; la logica queda sin pintar.
+        assertFalse(ui.contains("Pasos215("))
         assertTrue(ui.contains("MODO: PAPEL") ||
             fuente("src/main/java/com/dujani/fenxi/" +
                 "trading/Fase215Ui.kt")
