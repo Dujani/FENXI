@@ -275,7 +275,7 @@ object InventarioAutomatico216 {
         val velas = serie?.puntos?.size ?: 0
         val iaReciente = ia != null && def != null &&
             ia.assetId == def.id &&
-            ahora - ia.creadoEn < 2 * 60 * 60 * 1000L
+            ahora - ia.generadoEn < 2 * 60 * 60 * 1000L
         val lista = mutableListOf<Recurso216>()
         lista += Recurso216(
             "ALGORITMOS Y FAMILIAS (68)",
