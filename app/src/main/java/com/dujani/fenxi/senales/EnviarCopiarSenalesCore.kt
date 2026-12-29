@@ -198,11 +198,16 @@ data class Estadisticas70(
 object Motor70 {
     val temporalidades = listOf("5m", "15m", "30m", "1h", "4h",
         "1d", "1s", "1mes")
+    // Fase 213: seis apartados reales. Fuera
+    // CONFIGURACIÓN (modos en Panel, seguridad en
+    // Ajustes) y ENVIAR Y COPIAR SEÑALES como apartado
+    // (copiar/proveedores dentro de Ejecución, canales
+    // en Alertas), sin perder ninguna función.
     val apartadosAutoTrading = listOf("PANEL GENERAL",
         "ESTRATEGIAS IA", "EJECUCIÓN AUTOMÁTICA",
-        "ENVIAR Y COPIAR SEÑALES", "ADMINISTRADOR DE RIESGO",
+        "ADMINISTRADOR DE RIESGO",
         "CONEXIONES DE EXCHANGES",
-        "HISTORIAL DE OPERACIONES", "CONFIGURACIÓN")
+        "HISTORIAL DE OPERACIONES")
     val subapartados = listOf("PANEL DE SEÑALES", "ENVIAR SEÑALES",
         "COPIAR SEÑALES", "SEÑALES RECIBIDAS",
         "PROVEEDORES DE SEÑALES", "RENDIMIENTO DE SEÑALES",

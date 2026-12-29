@@ -78,8 +78,10 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43,
     var verAvanzadas206 by remember { mutableStateOf(false) }
     var verDineroReal206 by remember { mutableStateOf(false) }
     var buscarSimbolo206 by remember { mutableStateOf("") }
-    // Fase 208: pestanas Posiciones/Activos del panel.
-    var pestana208 by remember { mutableStateOf("POSICIONES") }
+    // Fase 213: categoria del menu de activo y
+    // desplegable de copiar senal en Ejecucion.
+    var categoria213 by remember { mutableStateOf("") }
+    var verSenales213 by remember { mutableStateOf(false) }
     // Fase 211: activo elegido en el buscador universal.
     var defElegido211 by remember { mutableStateOf<AssetDef?>(null) }
     var universales211 by remember {
@@ -278,20 +280,6 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43,
         }
     }
 
-    // Fase 70: ENVIAR Y COPIAR SEÑALES, apartado independiente
-    // al mismo nivel que Panel general, Estrategias IA,
-    // Ejecución automática y Administrador de riesgo.
-    if (apartado52 == 3) {
-        Column(Modifier.fillMaxSize().padding(horizontal = 10.dp, vertical = 6.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            MenuApartadosAutoTrading70(apartado52) { apartado52 = it }
-            Box(Modifier.weight(1f)) {
-                PantallaSenales70(state, e) { AlmacenTrading.guardar(ctx, e) }
-            }
-        }
-        return
-    }
-
     Cuerpo43 {
         key(tick) {
         MenuApartadosAutoTrading70(apartado52) { apartado52 = it }
@@ -319,8 +307,7 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43,
         } }
         // Fase 208: en el sitio de las seis tarjetas,
         // pestanas Posiciones/Activos con datos paper.
-        if (apartado52 == 0) PosicionesActivos208(
-            e, precios(), pestana208) { pestana208 = it }
+        if (apartado52 == 0) Posiciones208Ui(e, precios())
         mensaje?.let { Text(it.uppercase(), color = Ambar41,
             fontWeight = FontWeight.Bold, fontSize = 13.sp) }
 
@@ -330,7 +317,7 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43,
         // sin votar en el consenso.
         // Fase 187: solo disciplina queda en Auto
         // Trading; lo demas complementa su seccion.
-        if (apartado52 == 4) Disciplina187(state, e)
+        if (apartado52 == 3) Disciplina187(state, e)
 
         // Controles principales: solo PANEL GENERAL.
         if (apartado52 == 0) {
@@ -366,6 +353,23 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43,
             }
         } }
 
+        // Fase 213: modos de operacion en el control
+        // del Panel (antes apartado Configuracion).
+        Etiqueta43("MODOS DE OPERACIÓN", Ambar41, 13)
+        Botones52(listOf(
+            "MODO MANUAL" to { actualizar { e.modo = Modo52.MANUAL } },
+            "SEMIAUTOMÁTICO" to { actualizar { e.modo = Modo52.SEMIAUTOMATICO } },
+            "AUTOMÁTICO" to { actualizar { e.modo = Modo52.AUTOMATICO
+                e.registrar("MODO", "Automático solo Paper en esta fase") }
+                mensaje = "Automático Paper: el riesgo puede rechazar todo" },
+            "PAPER TRADING" to { actualizar { e.paperActivo = true }
+                mensaje = "Paper activo con precios reales" }
+        ))
+        Text("MODO ACTUAL: " + e.modo.name + " · PAPER " +
+            if (e.paperActivo) "ACTIVO" else "INACTIVO",
+            color = Ambar41, fontSize = 12.sp,
+            fontWeight = FontWeight.Bold)
+
         // Mercados y señal: sigue en PANEL GENERAL.
         Etiqueta43("MERCADO Y SEÑAL IA", Ambar41, 13)
         Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
@@ -400,7 +404,7 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43,
                         color = Suave43, fontSize = 12.sp,
                         maxLines = 1)
                     Text((precioActual?.let {
-                            dinero52(it) + " USD" }
+                            dinero52(it) }
                             ?: "SIN PRECIO · PRÓXIMAMENTE") +
                         " · TOCA PARA ELEGIR MERCADO",
                         color = if (precioActual == null)
@@ -408,7 +412,7 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43,
                         fontSize = 12.sp, maxLines = 1)
                 }
                 Chip43(precioActual?.let {
-                        dinero52(it) + " USD" }
+                        dinero52(it) }
                         ?: "SIN PRECIO",
                     elegido = precioActual != null,
                     color = if (precioActual == null)
@@ -416,81 +420,89 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43,
                     modifier = Modifier.widthIn(max = 148.dp))
             }
         }
-        if (verSimbolos88) androidx.compose.ui.window.Dialog(
-            onDismissRequest = { verSimbolos88 = false }) {
-            Placa43(Modifier.fillMaxWidth()) { Column {
-                Etiqueta43("BUSCAR SÍMBOLO · TODO EL MERCADO",
-                    Ambar41, 13)
-                Spacer(Modifier.height(8.dp))
-                Campo52(buscarSimbolo206,
-                    { buscarSimbolo206 = it },
-                    "ESCRIBE SÍMBOLO O NOMBRE")
-                Spacer(Modifier.height(8.dp))
-                if (buscarSimbolo206.isBlank()) Text(
-                    "ESCRIBE PARA BUSCAR EN TODO EL " +
-                    "MERCADO: CRIPTO, ACCIONES, ÍNDICES, " +
-                    "MATERIAS, FOREX Y DEMÁS. SIN LISTA FIJA.",
-                    color = Suave43, fontSize = 12.sp,
-                    fontWeight = FontWeight.Bold)
-                if (buscando211) Text(
-                    "BUSCANDO EN YAHOO FINANCE Y COINGECKO…",
-                    color = Ambar41, fontSize = 11.sp,
-                    fontWeight = FontWeight.Bold)
-                Column(Modifier.heightIn(max = 430.dp)
-                    .verticalScroll(rememberScrollState()),
-                    verticalArrangement =
-                        Arrangement.spacedBy(7.dp)) {
-                    val locales211 = if (
-                        buscarSimbolo206.isBlank())
-                        emptyList()
-                    else SelectorMercadoCore.filtrar71(
-                        SelectorMercadoCore.universo71(),
-                        "", buscarSimbolo206.trim())
-                        .take(30)
-                    locales211.forEach { (mercado, d) ->
-                        FilaResultado211(d,
-                            precio43(d, state.quotes[d.id]),
-                            mercado) {
-                            defElegido211 = d
-                            actualizar { e.simbolo = d.simbolo }
-                            vm?.cargarMercado54(listOf(d))
-                            verSimbolos88 = false
-                        }
+        // Fase 213: al presionar la tarjeta se abre el
+        // mismo menu completo de Detalle de Activo:
+        // buscador, categorias completas sin cortarse,
+        // conteo real y lista con precio real, mas el
+        // buscador universal de la fase 211.
+        if (verSimbolos88) {
+            Buscador43(buscarSimbolo206,
+                "BUSCAR ACTIVO, EMPRESA, DIVISA…") {
+                buscarSimbolo206 = it }
+            Mercados54.lista.map { it.titulo }
+                .chunked(2).forEach { fila ->
+                Row(horizontalArrangement =
+                    Arrangement.spacedBy(6.dp)) {
+                    fila.forEach { titulo ->
+                        Chip43(titulo,
+                            elegido = categoria213 == titulo,
+                            tamanoSp = 11,
+                            modifier = Modifier.weight(1f)) {
+                            categoria213 =
+                                if (categoria213 == titulo)
+                                    "" else titulo }
                     }
-                    val idsLocales211 = locales211
-                        .map { it.second.claveFuente }.toSet()
-                    universales211.filter {
-                        it.claveFuente !in idsLocales211 }
-                        .take(30).forEach { item ->
-                        val d = item.aDef()
-                        FilaResultado211(d,
-                            state.quotes[d.id]?.let {
-                                precio43(d, it) }
-                                ?: item.precio?.let {
-                                    formatoPrecio(it,
-                                        d.decimales) }
-                                ?: "SIN PRECIO · " +
-                                    "PRÓXIMAMENTE",
-                            item.fuente.uppercase() + " · " +
-                                item.categoria.etiqueta
-                                    .uppercase()) {
-                            defElegido211 = d
-                            actualizar { e.simbolo = d.simbolo }
-                            vm?.cargarMercado54(listOf(d))
-                            verSimbolos88 = false
-                        }
-                    }
-                    if (buscarSimbolo206.isNotBlank() &&
-                        locales211.isEmpty() &&
-                        universales211.isEmpty() &&
-                        !buscando211) Text(
-                        "SIN RESULTADOS REALES PARA " +
-                        buscarSimbolo206.trim().uppercase() +
-                        " · PRÓXIMAMENTE",
-                        color = Rojo43, fontSize = 12.sp,
-                        fontWeight = FontWeight.Bold)
+                    repeat(2 - fila.size) {
+                        Spacer(Modifier.weight(1f)) }
                 }
-            } }
+            }
+            val filtrados213 = SelectorMercadoCore
+                .filtrar71(SelectorMercadoCore.universo71(),
+                    categoria213, buscarSimbolo206.trim())
+            Text("${filtrados213.size} ACTIVOS DE TODOS " +
+                "LOS MERCADOS · LA IA ANALIZA EL ELEGIDO " +
+                "AUTOMÁTICAMENTE",
+                color = Suave43, fontSize = 11.sp)
+            if (buscando211) Text(
+                "BUSCANDO EN YAHOO FINANCE Y COINGECKO…",
+                color = Ambar41, fontSize = 11.sp,
+                fontWeight = FontWeight.Bold)
+            Column(Modifier.heightIn(max = 430.dp)
+                .verticalScroll(rememberScrollState()),
+                verticalArrangement =
+                    Arrangement.spacedBy(7.dp)) {
+                filtrados213.forEach { (mercado, d) ->
+                    FilaResultado211(d,
+                        precio43(d, state.quotes[d.id]),
+                        mercado) {
+                        defElegido211 = d
+                        actualizar { e.simbolo = d.simbolo }
+                        vm?.cargarMercado54(listOf(d))
+                        verSimbolos88 = false
+                    }
+                }
+                val ids213 = filtrados213
+                    .map { it.second.claveFuente }.toSet()
+                universales211.filter {
+                    it.claveFuente !in ids213 }
+                    .take(30).forEach { item ->
+                    val d = item.aDef()
+                    FilaResultado211(d,
+                        state.quotes[d.id]?.let {
+                            precio43(d, it) }
+                            ?: item.precio?.let {
+                                formatoPrecio(it,
+                                    d.decimales) }
+                            ?: "SIN PRECIO · PRÓXIMAMENTE",
+                        item.fuente.uppercase() + " · " +
+                            item.categoria.etiqueta
+                                .uppercase()) {
+                        defElegido211 = d
+                        actualizar { e.simbolo = d.simbolo }
+                        vm?.cargarMercado54(listOf(d))
+                        verSimbolos88 = false
+                    }
+                }
+                if (buscarSimbolo206.isNotBlank() &&
+                    filtrados213.isEmpty() &&
+                    universales211.isEmpty() &&
+                    !buscando211) Text(
+                    "SIN RESULTADOS REALES PARA " +
+                    buscarSimbolo206.trim().uppercase() +
+                    " · PRÓXIMAMENTE",
+                    color = Rojo43, fontSize = 12.sp,
+                    fontWeight = FontWeight.Bold)
+            }
         }
         Placa43(Modifier.fillMaxWidth()) { Column {
             Text("${e.simbolo} · ${precioActual?.let { dinero52(it) } ?: "SIN DATO"}",
@@ -536,7 +548,7 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43,
 
         }
         // Exchanges: solo CONEXIONES DE EXCHANGES.
-        if (apartado52 == 5) {
+        if (apartado52 == 4) {
         Etiqueta43("EXCHANGES CONECTADOS", Ambar41, 13)
         Exchange52.entries.forEach { ex ->
             Placa43(Modifier.fillMaxWidth(),
@@ -613,9 +625,52 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43,
             ))
         } }
 
+        // Fase 213: dinero real bloqueado una vez,
+        // en Conexiones; seguridad en Ajustes.
+        Chip43(if (verDineroReal206)
+            "DINERO REAL BLOQUEADO · CERRAR"
+            else "DINERO REAL BLOQUEADO · ABRIR",
+            color = Rojo43,
+            modifier = Modifier.fillMaxWidth()) {
+            verDineroReal206 = !verDineroReal206 }
+        if (verDineroReal206)
+            Placa43(Modifier.fillMaxWidth(),
+            acento = Rojo43) { Column {
+            Proximamente43("DINERO REAL BLOQUEADO")
+            Text("Infraestructura ${if (e.infraReal) "activada" else "desactivada"} · " +
+                "autorización ${if (e.realAutorizado) "registrada" else "no dada"}. " +
+                "Aun así no se ejecuta real sin backend desplegado, claves " +
+                "validadas sin retiro y pruebas críticas aprobadas.",
+                color = Suave43, fontSize = 12.sp)
+            Botones52(listOf(
+                "ACTIVAR INFRA REAL" to { actualizar { e.infraReal = true
+                    e.registrar("REAL", "Infraestructura marcada; ejecución bloqueada") } },
+                "AUTORIZAR REAL" to { confirmacion =
+                    "Registrar autorización expresa. La ejecución seguirá " +
+                    "bloqueada hasta backend + claves + pruebas." to {
+                        actualizar { e.realAutorizado = true
+                            e.registrar("REAL", "Autorización registrada; bloqueado") } } },
+                "REVOCAR AUTORIZACIÓN" to { actualizar {
+                    e.realAutorizado = false; e.infraReal = false
+                    e.registrar("REAL", "Autorización revocada") } }
+            ))
+        } }
         }
         // Operaciones Paper: solo EJECUCIÓN AUTOMÁTICA.
         if (apartado52 == 2) {
+        // Fase 213: copiar senal y proveedores viven
+        // aqui, en Ejecucion; los canales de envio en
+        // Alertas. Sin apartado repetido.
+        Chip43(if (verSenales213)
+            "COPIAR SEÑAL Y PROVEEDORES · CERRAR"
+            else "COPIAR SEÑAL Y PROVEEDORES · ABRIR",
+            modifier = Modifier.fillMaxWidth()) {
+            verSenales213 = !verSenales213 }
+        if (verSenales213) Box(
+            Modifier.heightIn(max = 640.dp)) {
+            PantallaSenales70(state, e) {
+                AlmacenTrading.guardar(ctx, e) }
+        }
         Etiqueta43("OPERACIONES PAPER", Ambar41, 13)
         Placa43(Modifier.fillMaxWidth()) { Column {
             Campo52(monto, { monto = it },
@@ -752,7 +807,7 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43,
             } }
         }
         }
-        if (apartado52 == 6) {
+        if (apartado52 == 5) {
         // Fase 208: el resumen de Estadisticas vive
         // aqui, en Historial, sin apartado repetido.
         Etiqueta43("ESTADÍSTICAS Y RENDIMIENTO", Ambar41, 13)
@@ -938,7 +993,7 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43,
         }
         // Capital, riesgo y apalancamiento: solo
         // ADMINISTRADOR DE RIESGO, una sola fuente.
-        if (apartado52 == 4) {
+        if (apartado52 == 3) {
         Etiqueta43("CAPITAL, RIESGO Y APALANCAMIENTO", Ambar41, 13)
         Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
             listOf("CONSERVADOR", "MODERADO", "AGRESIVO", "PERSONALIZADO")
@@ -1016,56 +1071,7 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43,
                 datosTicket150(ladoTicket150)) {
                 actualizar { } }
         }
-        // Configuración: modos, dinero real bloqueado
-        // en desplegable y seguridad.
-        if (apartado52 == 7) {
-        Etiqueta43("MODOS DE OPERACIÓN", Ambar41, 13)
-        Botones52(listOf(
-            "MODO MANUAL" to { actualizar { e.modo = Modo52.MANUAL } },
-            "SEMIAUTOMÁTICO" to { actualizar { e.modo = Modo52.SEMIAUTOMATICO } },
-            "AUTOMÁTICO" to { actualizar { e.modo = Modo52.AUTOMATICO
-                e.registrar("MODO", "Automático solo Paper en esta fase") }
-                mensaje = "Automático Paper: el riesgo puede rechazar todo" },
-            "PAPER TRADING" to { actualizar { e.paperActivo = true }
-                mensaje = "Paper activo con precios reales" }
-        ))
-        Text("MODO ACTUAL: " + e.modo.name +
-            " · PAPER " + if (e.paperActivo)
-                "ACTIVO" else "INACTIVO",
-            color = Ambar41, fontSize = 12.sp,
-            fontWeight = FontWeight.Bold)
-        Chip43(if (verDineroReal206)
-            "DINERO REAL BLOQUEADO · CERRAR"
-            else "DINERO REAL BLOQUEADO · ABRIR",
-            color = Rojo43,
-            modifier = Modifier.fillMaxWidth()) {
-            verDineroReal206 = !verDineroReal206 }
-        if (verDineroReal206)
-            Placa43(Modifier.fillMaxWidth(),
-            acento = Rojo43) { Column {
-            Proximamente43("DINERO REAL BLOQUEADO")
-            Text("Infraestructura ${if (e.infraReal) "activada" else "desactivada"} · " +
-                "autorización ${if (e.realAutorizado) "registrada" else "no dada"}. " +
-                "Aun así no se ejecuta real sin backend desplegado, claves " +
-                "validadas sin retiro y pruebas críticas aprobadas.",
-                color = Suave43, fontSize = 12.sp)
-            Botones52(listOf(
-                "ACTIVAR INFRA REAL" to { actualizar { e.infraReal = true
-                    e.registrar("REAL", "Infraestructura marcada; ejecución bloqueada") } },
-                "AUTORIZAR REAL" to { confirmacion =
-                    "Registrar autorización expresa. La ejecución seguirá " +
-                    "bloqueada hasta backend + claves + pruebas." to {
-                        actualizar { e.realAutorizado = true
-                            e.registrar("REAL", "Autorización registrada; bloqueado") } } },
-                "REVOCAR AUTORIZACIÓN" to { actualizar {
-                    e.realAutorizado = false; e.infraReal = false
-                    e.registrar("REAL", "Autorización revocada") } }
-            ))
-        } }
-
-        Boton43("SEGURIDAD · HUELLA / PIN / COPIA") { nav.ir("040") }
-        }
-        if (apartado52 == 6) {
+        if (apartado52 == 5) {
         Etiqueta43("REGISTRO DE ACTIVIDAD", Ambar41, 13)
         if (e.auditoria.isEmpty()) SinDato43("SIN ACTIVIDAD REGISTRADA")
         e.auditoria.take(25).forEach { a ->

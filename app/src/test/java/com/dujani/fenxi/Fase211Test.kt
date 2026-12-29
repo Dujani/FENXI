@@ -33,7 +33,7 @@ class Fase211Test {
             "Chip43(\"BUSCAR SÍMBOLO: \""))
         // Resto de Auto Trading intacto.
         listOf("INICIAR TRADING", "DETENER TODO AHORA",
-            "PosicionesActivos208(", "ESTRATEGIAS IA")
+            "Posiciones208Ui(", "ESTRATEGIAS IA")
             .forEach { assertTrue(it, auto.contains(it)) }
     }
 

@@ -57,42 +57,22 @@ object Posiciones208 {
         if (tipo == "CROSS") "Cruzado" else "Aislado"
 }
 
+// Fase 213: borrada la pestaña de saldos completa,
+// sin esconderla ni moverla; queda solo Posiciones y
+// la lógica interna de saldos paper se conserva.
 @Composable
-fun PosicionesActivos208(e: EstadoTrading52,
-                         precios: Map<String, Double>,
-                         pestana: String,
-                         alElegir: (String) -> Unit) {
+fun Posiciones208Ui(e: EstadoTrading52,
+                    precios: Map<String, Double>) {
     Placa43(Modifier.fillMaxWidth()) { Column {
-        Row(horizontalArrangement = Arrangement.spacedBy(18.dp)) {
-            listOf("POSICIONES", "ACTIVOS").forEach { nombre ->
-                val activa = pestana == nombre
-                Column(Modifier.clickable { alElegir(nombre) }) {
-                    Text(nombre, color = if (activa) Crema42 else Suave43,
-                        fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)
-                    Spacer(Modifier.height(3.dp))
-                    Box(Modifier.width(86.dp).height(3.dp)
-                        .background(if (activa) Ambar41
-                            else Suave43.copy(alpha = 0.25f)))
-                }
-            }
+        Column {
+            Text("POSICIONES", color = Crema42,
+                fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)
+            Spacer(Modifier.height(3.dp))
+            Box(Modifier.width(86.dp).height(3.dp)
+                .background(Ambar41))
         }
         Spacer(Modifier.height(10.dp))
-        if (pestana == "ACTIVOS") {
-            // Saldos paper de la misma fuente unica, sin
-            // repetir las seis tarjetas ni dinero real.
-            FilaSaldo208("USD · DISPONIBLE PAPER",
-                dinero52(e.disponible) + " USD")
-            FilaSaldo208("USD · MARGEN USADO PAPER",
-                dinero52(e.margenUsado()) + " USD")
-            e.posiciones.forEach { p ->
-                FilaSaldo208(p.simbolo + " · EN POSICIÓN PAPER",
-                    formatoNumero(p.cantidad, 6) + " " + p.simbolo)
-            }
-            if (e.posiciones.isEmpty()) Text(
-                "SIN POSICIONES PAPER: SOLO SALDO USD PAPER.",
-                color = Suave43, fontSize = 12.sp,
-                fontWeight = FontWeight.Bold)
-        } else if (e.posiciones.isEmpty()) {
+        if (e.posiciones.isEmpty()) {
             Text("SIN POSICIONES PAPER ABIERTAS",
                 color = Ambar41, fontSize = 16.sp,
                 fontWeight = FontWeight.ExtraBold)
@@ -108,17 +88,6 @@ fun PosicionesActivos208(e: EstadoTrading52,
             }
         }
     } }
-}
-
-@Composable
-private fun FilaSaldo208(etiqueta: String, valor: String) {
-    Row(Modifier.fillMaxWidth().padding(vertical = 4.dp),
-        verticalAlignment = Alignment.CenterVertically) {
-        Text(etiqueta, color = Suave43, fontSize = 12.sp,
-            fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-        Text(valor, color = Crema42, fontSize = 15.sp,
-            fontWeight = FontWeight.ExtraBold)
-    }
 }
 
 @Composable

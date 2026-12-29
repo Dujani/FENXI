@@ -51,36 +51,38 @@ class Fase208Test {
         assertFalse(auto.contains("Dato52(\"P/L REALIZADO\""))
         assertFalse(auto.contains("Dato52(\"P/L ABIERTO\""))
         assertFalse(auto.contains("Dato52(\"COMISIONES\""))
-        assertTrue(auto.contains("PosicionesActivos208("))
+        assertTrue(auto.contains("Posiciones208Ui("))
         // Control y kill switch se quedan.
         assertTrue(auto.contains("INICIAR TRADING"))
         assertTrue(auto.contains("DETENER TODO AHORA"))
         val pos = fuente(raiz + "trading/Posiciones208.kt")
-        listOf("POSICIONES", "ACTIVOS",
+        listOf("POSICIONES",
             "PNL no realizado (USD)", "ROI", "Tamaño (",
             "Margen (USD)", "Tasa de margen",
             "Precio de entrada (USD)", "Precio de marca",
             "Precio liq. (USD)",
-            "SIN POSICIONES PAPER ABIERTAS",
-            "DISPONIBLE PAPER", "MARGEN USADO PAPER")
+            "SIN POSICIONES PAPER ABIERTAS")
             .forEach { assertTrue(it, pos.contains(it)) }
     }
 
     @Test fun estadisticasFusionadaEnHistorial() {
-        assertEquals(8, Motor70.apartadosAutoTrading.size)
+        assertEquals(6, Motor70.apartadosAutoTrading.size)
         assertFalse(Motor70.apartadosAutoTrading
             .contains("ESTADÍSTICAS Y RENDIMIENTO"))
         assertEquals("HISTORIAL DE OPERACIONES",
-            Motor70.apartadosAutoTrading[6])
-        assertEquals("CONFIGURACIÓN",
-            Motor70.apartadosAutoTrading[7])
+            Motor70.apartadosAutoTrading[5])
+        // Fase 213: fuera Configuracion y Enviar/copiar.
+        assertFalse(Motor70.apartadosAutoTrading
+            .contains("CONFIGURACIÓN"))
+        assertFalse(Motor70.apartadosAutoTrading
+            .contains("ENVIAR Y COPIAR SEÑALES"))
         val auto = fuente(raiz + "trading/AutoTradingUi.kt")
         // El resumen sigue existiendo dentro de Historial.
         assertTrue(auto.contains("ESTADÍSTICAS Y RENDIMIENTO"))
         assertTrue(auto.contains("WIN RATE"))
         // Apartados con funcion real conservados.
         listOf("PANEL GENERAL", "ESTRATEGIAS IA",
-            "EJECUCIÓN AUTOMÁTICA", "ENVIAR Y COPIAR SEÑALES",
+            "EJECUCIÓN AUTOMÁTICA",
             "ADMINISTRADOR DE RIESGO",
             "CONEXIONES DE EXCHANGES")
             .forEach { assertTrue(it,
@@ -88,7 +90,7 @@ class Fase208Test {
     }
 
     @Test fun version208() {
-        assertEquals(213, VersionActual.CODIGO)
-        assertEquals("1.11.6-fase212", VersionActual.NOMBRE)
+        assertEquals(214, VersionActual.CODIGO)
+        assertEquals("1.11.7-fase213", VersionActual.NOMBRE)
     }
 }
