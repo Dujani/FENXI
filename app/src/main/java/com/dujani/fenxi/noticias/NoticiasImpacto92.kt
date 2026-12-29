@@ -204,7 +204,20 @@ object NoticiasImpacto92 {
             base += (minOf(abs(variacionConfirmacion), 25.0) /
                 25.0 * 10).toInt()
         }
-        return (base.coerceIn(5, 100) / 10.0)
+        // Fase 217: decaimiento duro por antiguedad.
+        // Una noticia vieja baja sola aunque sea
+        // oficial o seguida: mas de 3 dias no pasa de
+        // 2.0, mas de 7 dias de 1.0 y mas de 30 dias
+        // queda en 0.5, sin borrarse. Asi una NVDA del
+        // 22 con 0.5 nunca queda arriba de una de hoy
+        // con 6.3.
+        val tope217 = when {
+            edadMs > 30L * 24 * 3_600_000L -> 5
+            edadMs > 7L * 24 * 3_600_000L -> 10
+            edadMs > 72 * 3_600_000L -> 20
+            else -> 100
+        }
+        return (base.coerceIn(5, tope217) / 10.0)
     }
 
     fun textoImpacto(e: Expediente,
@@ -359,6 +372,11 @@ fun TarjetaNoticiaImpacto92(e: Expediente, state: UiState,
     val correlacion = NoticiasImpacto92.correlacion(
         reaccion, quote?.variacion24h)
     val hora = hora43(e.ultimaPublicacionEn) + " CDMX"
+    // Fase 217: fecha arriba junto al activo y hora
+    // abajo, sin repetir la hora dos veces.
+    val fecha217 = java.text.SimpleDateFormat(
+        "dd/MM/yyyy", Locale.getDefault())
+        .format(java.util.Date(e.ultimaPublicacionEn))
     Placa43(Modifier.fillMaxWidth(), acento = color,
         alTocar = alTocar) { Column {
         // Arriba: punto, activo y hora; derecha impacto.
@@ -366,7 +384,7 @@ fun TarjetaNoticiaImpacto92(e: Expediente, state: UiState,
             Box(Modifier.size(10.dp).clip(CircleShape)
                 .background(color))
             Spacer(Modifier.width(6.dp))
-            Text("$simbolo · $hora", color = color,
+            Text("$simbolo · $fecha217", color = color,
                 fontSize = 12.sp, fontWeight = FontWeight.ExtraBold,
                 maxLines = 1, softWrap = false,
                 overflow = TextOverflow.Ellipsis,

@@ -96,6 +96,19 @@ class Fase217Test {
         assertTrue(red.contains("The Block"))
     }
 
+    @Test fun viejaBajaYFechaArriba() {
+        val orden = com.dujani.fenxi.noticias
+            .NoticiasImpacto92.ordenarPorImpacto186(
+                listOf("NVDA 22/12" to 0.5,
+                    "S&P 500 hoy" to 6.3),
+                { it.second }, { 0L })
+        assertEquals("S&P 500 hoy", orden.first().first)
+        val ni = fuente("src/main/java/com/dujani/" +
+            "fenxi/noticias/NoticiasImpacto92.kt")
+        assertTrue(ni.contains("fecha217"))
+        assertTrue(ni.contains("decaimiento duro"))
+    }
+
     @Test fun version217() {
         assertEquals(218, VersionActual.CODIGO)
         assertEquals("1.12.1-fase217",

@@ -1621,10 +1621,15 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
                     if (def160 != null)
                         nav.abrirActivo(def160)
                     else nav.verExpediente(e.id) } } }
+        // Fase 217: una sola lista mezclada por fecha,
+        // hora e impacto vivo con decaimiento; sin
+        // duplicadas por varias vias y sin bloques
+        // fijados de Congreso/SEC/seguidas.
         val mezcladas186 =
             NoticiasImpacto92.ordenarPorImpacto186(
-                itemsNoticias186 +
-                    oficiales186.values.flatten(),
+                (itemsNoticias186 +
+                    oficiales186.values.flatten())
+                    .distinctBy { it.clave },
                 { it.impacto }, { it.fechaMs })
         mezcladas186.forEach { tarjeta186 ->
             key(tarjeta186.clave) { tarjeta186.contenido() } }

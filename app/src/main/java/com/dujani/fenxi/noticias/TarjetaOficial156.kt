@@ -73,7 +73,12 @@ fun TarjetaOficial156(
                 Box(Modifier.size(10.dp).clip(CircleShape)
                     .background(color))
                 Spacer(Modifier.width(6.dp))
-                Text(encabezado.uppercase(), color = color,
+                // Fase 217: abajo no se repite la fecha
+                // de arriba; Congreso/SEC dan fecha sin
+                // hora exacta y se declara, sin 00:00 falso.
+                Text((simbolo + " · SIN HORA EXACTA " +
+                    "DE LA FUENTE").uppercase(),
+                    color = color,
                     fontSize = 12.sp,
                     fontWeight = FontWeight.ExtraBold,
                     maxLines = 1, softWrap = false,
@@ -233,9 +238,20 @@ fun impactoVivo172(base: Double, fechaMs: Long?,
     val edadH = if (fechaMs == null || fechaMs <= 0)
         Double.NaN
         else maxOf(0.0, (ahoraMs - fechaMs) / 3600000.0)
-    return com.dujani.fenxi.nucleo.MotorRust115
+    val vivo = com.dujani.fenxi.nucleo.MotorRust115
         .impactoVivo182(base, edadH, variacion24h ?: 0.0,
             volumenRatio ?: 1.0)
+    // Fase 217: mismo decaimiento duro que titulares.
+    // Congreso/SEC viejos bajan solos aunque sean
+    // oficiales o seguidos, sin borrarse.
+    val tope217 = when {
+        edadH.isNaN() -> 2.0
+        edadH > 30 * 24 -> 0.5
+        edadH > 7 * 24 -> 1.0
+        edadH > 72 -> 2.0
+        else -> 10.0
+    }
+    return minOf(vivo, tope217)
 }
 
 fun fechaMs172(texto: String): Long? {
