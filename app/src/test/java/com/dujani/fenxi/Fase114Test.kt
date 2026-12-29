@@ -77,7 +77,7 @@ class Fase114Test {
             "fenxi/alertas/Notificaciones111.kt").readText()
         for (pieza in listOf("setCustomContentView",
             "BigPictureStyle()",
-            "setCustomHeadsUpContentView", "fenxi114-",
+            "setCustomHeadsUpContentView", "fenxi212-",
             "notificacion_tarjeta131"))
             assertTrue(pieza, notif.contains(pieza))
         assertFalse(notif.contains("setCustomBigContentView"))

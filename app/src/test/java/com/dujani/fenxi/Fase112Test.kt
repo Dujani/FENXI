@@ -114,7 +114,7 @@ class Fase112Test {
             "CORRELACIÓN NOTICIA-PRECIO", "PUBLICÓ:",
             "TAMBIÉN AFECTA", "IMPACTO ALTO", "ENTRADA",
             "OBJETIVO", "STOP", "NEGATIVO", "POSITIVO",
-            "fenxi114-"))
+            "fenxi212-"))
             assertTrue(pieza, notif.contains(pieza))
         // Ningun archivo escapa del Text central.
         val escapes = File(raiz, "src/main/java")
