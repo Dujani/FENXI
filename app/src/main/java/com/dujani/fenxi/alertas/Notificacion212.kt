@@ -11,6 +11,7 @@ import android.support.v4.media.MediaMetadataCompat
 import android.support.v4.media.session.MediaSessionCompat
 import android.support.v4.media.session.PlaybackStateCompat
 import androidx.core.app.NotificationCompat
+import androidx.core.content.ContextCompat
 import androidx.media.app.NotificationCompat as MediaNotificationCompat
 import com.dujani.fenxi.MainActivity
 import com.dujani.fenxi.R
@@ -26,9 +27,9 @@ import com.dujani.fenxi.R
  * que sigue mandando Android: esquinas redondeadas,
  * margenes externos entre notificaciones, alto de la
  * tarjeta multimedia y su presencia en los controles
- * multimedia del sistema. Sin fingir reproduccion de
- * audio: la sesion es del aviso, en pausa, y sus
- * controles abren o cierran el aviso de verdad.
+ * multimedia del sistema. Fase 214: reproduccion real de silencio a volumen
+ * cero con servicio mediaPlayback (en pausa no salia
+ * multimedia en el RedMagic); controles reales.
  */
 object Notificacion212 {
     const val ACCION_ABRIR =
@@ -37,6 +38,25 @@ object Notificacion212 {
         "com.dujani.fenxi.NOTIFICACION212_CERRAR"
     const val EXTRA_TITULO212 = "titulo212"
     const val EXTRA_FORMATO212 = "formato212"
+    const val EXTRA_CANAL214 = "canal214"
+
+    // Fase 214: ultimo aviso por tipo para que el
+    // servicio multimedia reconstruya la misma
+    // notificacion como notificacion en primer plano.
+    private val ultimos =
+        HashMap<Notificaciones111.Formato,
+            Triple<Notificaciones111.Datos112,
+                String, String>>()
+
+    @Synchronized
+    fun ultimosDatos(f: Notificaciones111.Formato) =
+        ultimos[f]?.first
+    @Synchronized
+    fun ultimoTitulo(f: Notificaciones111.Formato) =
+        ultimos[f]?.second ?: ""
+    @Synchronized
+    fun ultimoTexto(f: Notificaciones111.Formato) =
+        ultimos[f]?.third ?: ""
 
     private val sesiones =
         HashMap<Notificaciones111.Formato, MediaSessionCompat>()
@@ -55,18 +75,32 @@ object Notificacion212 {
             override fun onPause() = cerrar(app, formato)
             override fun onStop() = cerrar(app, formato)
         })
+        estadoReproduciendo(sesion)
+        sesion.isActive = true
+        sesiones[formato] = sesion
+        return sesion
+    }
+
+    /** Fase 214: reproduciendo de verdad (silencio a
+     *  volumen cero del servicio), no en pausa: en
+     *  pausa el sistema no daba trato multimedia. */
+    fun estadoReproduciendo(sesion: MediaSessionCompat) {
         sesion.setPlaybackState(
             PlaybackStateCompat.Builder()
-                .setState(PlaybackStateCompat.STATE_PAUSED,
-                    0L, 0f, SystemClock.elapsedRealtime())
+                .setState(PlaybackStateCompat.STATE_PLAYING,
+                    0L, 1f, SystemClock.elapsedRealtime())
                 .setActions(
                     PlaybackStateCompat.ACTION_PLAY or
                     PlaybackStateCompat.ACTION_PAUSE or
                     PlaybackStateCompat.ACTION_STOP)
                 .build())
+    }
+
+    fun marcarReproduciendo(ctx: Context,
+        formato: Notificaciones111.Formato) {
+        val sesion = sesion(ctx, formato)
+        estadoReproduciendo(sesion)
         sesion.isActive = true
-        sesiones[formato] = sesion
-        return sesion
     }
 
     fun abrir(ctx: Context,
@@ -105,6 +139,11 @@ object Notificacion212 {
             manager.cancel(Notificaciones111.id212(
                 Notificaciones111.Datos112(formato)))
         }
+        ultimos.remove(formato)
+        try {
+            ctx.stopService(Intent(ctx,
+                ServicioMultimedia214::class.java))
+        } catch (_: Exception) { }
         sesiones.remove(formato)?.apply {
             isActive = false
             release()
@@ -112,6 +151,34 @@ object Notificacion212 {
     }
 
     fun aplicar(ctx: Context,
+        b: NotificationCompat.Builder,
+        d: Notificaciones111.Datos112,
+        titulo: String, texto: String):
+        NotificationCompat.Builder {
+        synchronized(this) {
+            ultimos[d.formato] = Triple(d, titulo, texto)
+        }
+        val construido = aplicarSinServicio(ctx, b, d,
+            titulo, texto)
+        // Fase 214: servicio en primer plano
+        // mediaPlayback con silencio a volumen cero;
+        // si el sistema no deja arrancarlo desde
+        // segundo plano, la notificacion multimedia
+        // ya va construida y se declara en el informe,
+        // sin caer en silencio al respaldo 209.
+        try {
+            val canal = try {
+                construido.build().channelId ?: "alertas124"
+            } catch (_: Exception) { "alertas124" }
+            ContextCompat.startForegroundService(ctx,
+                Intent(ctx, ServicioMultimedia214::class.java)
+                    .putExtra(EXTRA_FORMATO212, d.formato.name)
+                    .putExtra(EXTRA_CANAL214, canal))
+        } catch (_: Exception) { }
+        return construido
+    }
+
+    fun aplicarSinServicio(ctx: Context,
         b: NotificationCompat.Builder,
         d: Notificaciones111.Datos112,
         titulo: String, texto: String):
@@ -140,15 +207,7 @@ object Notificacion212 {
                 MediaMetadataCompat.METADATA_KEY_ART,
                 portada)
             .build())
-        sesion.setPlaybackState(
-            PlaybackStateCompat.Builder()
-                .setState(PlaybackStateCompat.STATE_PAUSED,
-                    0L, 0f, SystemClock.elapsedRealtime())
-                .setActions(
-                    PlaybackStateCompat.ACTION_PLAY or
-                    PlaybackStateCompat.ACTION_PAUSE or
-                    PlaybackStateCompat.ACTION_STOP)
-                .build())
+        estadoReproduciendo(sesion)
         sesion.isActive = true
         fun accion(nombre: String, codigo: Int):
             PendingIntent = PendingIntent.getBroadcast(

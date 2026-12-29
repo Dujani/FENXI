@@ -388,6 +388,53 @@ object Notificaciones111 {
             alineacion = alineacion)
     }
 
+
+    /** Fase 214: tamano que cabe en el ancho dado. */
+    private fun tamQueCabe214(p: Paint, s: String,
+        anchoMax: Float, tam: Float): Float {
+        fuente(p); p.textSize = tam; p.isFakeBoldText = true
+        val ancho = p.measureText(s)
+        return if (ancho > anchoMax && ancho > 0f)
+            max(24f, tam * anchoMax / ancho) else tam
+    }
+
+    /** Fase 214: letras y numeros adaptativos al
+     *  tamano de la notificacion, jerarquia uniforme:
+     *  el bloque reduce su letra hasta caber en las
+     *  lineas y el alto dados, sin encimarse ni
+     *  amontonarse; si ni asi cabe, ultima linea con
+     *  puntos suspensivos, nunca encima de otro texto. */
+    private fun bloqueAdaptativo214(c: Canvas, p: Paint,
+        s: String, x: Float, y: Float, ancho: Float,
+        color: Int, tam: Float, maxLineas: Int,
+        negrita: Boolean = true): Float {
+        if (s.isBlank()) return y
+        var t = tam
+        var lineas: List<String>
+        while (true) {
+            fuente(p); p.textSize = t
+            p.isFakeBoldText = negrita
+            lineas = envolver(s, p, ancho)
+            if (lineas.size <= maxLineas || t <= 26f) break
+            t -= 4f
+        }
+        val salto = t * 1.28f
+        var yy = y
+        lineas.take(maxLineas).forEachIndexed { i, linea ->
+            var visible = linea
+            if (i == maxLineas - 1 &&
+                lineas.size > maxLineas) {
+                while (visible.isNotEmpty() &&
+                    p.measureText(visible + "…") > ancho)
+                    visible = visible.dropLast(1).trimEnd()
+                visible += "…"
+            }
+            texto(c, p, visible, x, yy, color, t, negrita)
+            yy += salto
+        }
+        return yy
+    }
+
     private fun barras(c: Canvas, x: Float, y: Float,
         ancho: Float, fraccion: Float, color: Int,
         alto: Float = 30f) {
@@ -431,8 +478,8 @@ object Notificaciones111 {
         fuente(p)
         p.color = color; p.isFakeBoldText = true
         p.textAlign = Paint.Align.CENTER
-        p.textSize = if (glifo.length > 2) r * 0.62f
-            else r * 1.05f
+        p.textSize = tamQueCabe214(p, glifo, r * 1.45f,
+            if (glifo.length > 2) r * 0.62f else r * 1.05f)
         c.drawText(glifo, cx,
             cy + p.textSize * 0.36f, p)
         p.textAlign = Paint.Align.LEFT
@@ -502,15 +549,12 @@ object Notificaciones111 {
             textoAjustado(c, p, etiqueta, cx, y,
                 w / 3f - 64f, GRIS, tamEtiqueta,
                 Paint.Align.CENTER)
-            fuente(p)
-            p.textSize = tamValor; p.isFakeBoldText = true
-            val anchoValor = p.measureText(valor)
-            // Margen de seguridad: el valor entra dentro
-            // de su columna sin salirse por los lados.
+            // Fase 214: mismo tamano en las tres
+            // columnas, el que cabe en la mas larga,
+            // ningun numero mas grande que otro.
             val maxColumna = (w / 3f - 64f) * 0.94f
-            val tamFinal = if (anchoValor > maxColumna)
-                tamValor * maxColumna / anchoValor
-                else tamValor
+            val tamFinal = cols.minOf { (_, v, _) ->
+                tamQueCabe214(p, v, maxColumna, tamValor) }
             texto(c, p, valor, cx, y + saltoValor, color,
                 tamFinal, alineacion = Paint.Align.CENTER)
         }
@@ -584,13 +628,14 @@ object Notificaciones111 {
         y = 130f
         iconoActivo(c, d.simbolo.ifBlank { "FĒNXĪ" },
             150f, y + 92f, 92f)
-        var ty = bloque(c, p, d.titular.uppercase(), 286f,
-            y + 58f, w - 286f - 56f, CREMA, 52f,
-            maxLineas = 3, salto = 64f)
+        var ty = bloqueAdaptativo214(c, p,
+            d.titular.uppercase(), 286f, y + 58f,
+            w - 286f - 56f, CREMA, 52f, maxLineas = 3)
         if (impactoAlto && d.descripcion.isNotBlank())
-            ty = bloque(c, p, d.descripcion.uppercase(),
-                286f, ty + 8f, w - 286f - 56f, GRIS, 38f,
-                negrita = false, maxLineas = 2, salto = 50f)
+            ty = bloqueAdaptativo214(c, p,
+                d.descripcion.uppercase(), 286f, ty + 8f,
+                w - 286f - 56f, GRIS, 38f, maxLineas = 2,
+                negrita = false)
         if (d.tambienAfecta.isNotBlank())
             ty = bloque(c, p, "TAMBIÉN AFECTA: " +
                 d.tambienAfecta.uppercase(), 286f, ty + 6f,
@@ -633,17 +678,19 @@ object Notificaciones111 {
                 d.correlacionFraccion,
                 if (d.correlacion.isBlank()) ROJO else VERDE)
         }
+        // Fase 214: PUBLICO y DECLARA en su propio
+        // bloque bajo la correlacion, nunca encima de
+        // la descripcion ni del impacto (captura 10:06).
         if (d.publico.isNotBlank()) {
-            texto(c, p, "PUBLICÓ:", w - 60f, filaY - 96f,
-                AMBAR, 36f, alineacion = Paint.Align.RIGHT)
-            bloqueDerecha(c, p, d.publico.uppercase(),
-                w - 60f, filaY - 44f, 440f, AMBAR, 40f)
+            textoAjustado(c, p,
+                "PUBLICÓ: " + d.publico.uppercase(),
+                980f, filaY + 150f, 404f, AMBAR, 36f)
         }
         if (d.declara.isNotBlank())
-            bloqueDerecha(c, p,
+            textoAjustado(c, p,
                 "DECLARA: " + d.declara.uppercase(),
-                w - 60f, filaY + 128f, 440f,
-                0xFF5B8DEF.toInt(), 38f)
+                980f, filaY + 200f, 404f,
+                0xFF5B8DEF.toInt(), 36f)
         var yy = filaY + 250f
         if (!impactoAlto) {
             textoAjustado(c, p,
@@ -1007,6 +1054,14 @@ object Notificaciones111 {
                     d.simbolo.ifBlank { "FĒNXĪ" }, d.titular))
             }.take(3)
             val anchoCol = (w - 112f) / mercados.size
+            // Fase 214: un solo tamano para todos los
+            // niveles de todos los mercados.
+            val tamNiveles214 = mercados.flatMap {
+                listOf("ENTRADA " + it.entrada,
+                    "OBJETIVO " + it.objetivo,
+                    "STOP " + it.stop)
+            }.minOf { tamQueCabe214(p, it,
+                anchoCol - 36f, 44f) }
             mercados.forEachIndexed { i, m ->
                 val x = 56f + anchoCol * i
                 if (i > 0) {
@@ -1029,12 +1084,12 @@ object Notificaciones111 {
                         else ROJO, 62f)
                 textoAjustado(c, p,
                     "ENTRADA " + m.entrada, x, 792f,
-                    anchoCol - 36f, CREMA, 44f)
+                    anchoCol - 36f, CREMA, tamNiveles214)
                 textoAjustado(c, p,
                     "OBJETIVO " + m.objetivo, x, 848f,
-                    anchoCol - 36f, VERDE, 44f)
+                    anchoCol - 36f, VERDE, tamNiveles214)
                 textoAjustado(c, p, "STOP " + m.stop, x,
-                    904f, anchoCol - 36f, ROJO, 44f)
+                    904f, anchoCol - 36f, ROJO, tamNiveles214)
             }
             textoAjustado(c, p,
                 "IA UNIVERSAL · 50 ALGORITMOS · " +
@@ -1047,54 +1102,75 @@ object Notificaciones111 {
             barras(c, 56f, 992f, w - 112f, 0.45f, AMBAR,
                 alto = 26f)
         } else {
+            // Fase 214: rejilla adaptativa, cada dato en
+            // su bloque, jerarquia uniforme (etiqueta
+            // 40, valor 56, titular adaptativo), nada
+            // encima de nada.
             val acento = d.formato.color
             iconoActivo(c, d.simbolo.ifBlank { "FĒNXĪ" },
                 170f, 300f, 112f)
-            bloque(c, p, d.formato.cabecera, 330f, 216f,
-                w - 400f, acento, 52f, maxLineas = 1)
-            bloque(c, p, d.titular.uppercase(), 330f,
-                300f, w - 400f, CREMA, 62f, maxLineas = 2,
-                salto = 74f)
+            bloqueAdaptativo214(c, p, d.formato.cabecera,
+                330f, 200f, w - 400f, acento, 48f,
+                maxLineas = 1)
+            var ty214 = bloqueAdaptativo214(c, p,
+                d.titular.uppercase(), 330f, 278f,
+                w - 400f, CREMA, 58f, maxLineas = 2)
+            if (d.descripcion.isNotBlank())
+                ty214 = bloqueAdaptativo214(c, p,
+                    d.descripcion.uppercase(), 330f,
+                    ty214 + 10f, w - 400f, GRIS, 40f,
+                    maxLineas = 2, negrita = false)
+            val fila214 = max(560f, ty214 + 56f)
             val colorVar = if (d.variacionPositiva) VERDE
                 else ROJO
+            texto(c, p, "VARIACIÓN", 64f, fila214, GRIS, 40f)
             textoAjustado(c, p,
                 d.variacion.ifBlank { "SIN DATO" }, 64f,
-                560f, 560f,
+                fila214 + 84f, 560f,
                 if (d.variacion.isBlank()) ROJO
-                else colorVar, 92f)
-            spark(c, d.serie, 64f, 596f, 520f, 130f,
-                d.variacionPositiva)
+                else colorVar, 76f)
+            spark(c, d.serie, 64f, fila214 + 112f, 520f,
+                92f, d.variacionPositiva)
             textoAjustado(c, p, d.par.ifBlank {
-                "${d.simbolo} / USD · 24H" }, 64f, 786f,
-                560f, GRIS, 42f)
-            if (d.publico.isNotBlank()) {
-                texto(c, p, "PUBLICÓ:", w - 64f, 500f,
-                    AMBAR, 42f, alineacion = Paint.Align.RIGHT)
-                bloqueDerecha(c, p, d.publico.uppercase(),
-                    w - 64f, 562f, 560f, AMBAR, 48f)
-            }
-            if (d.impacto != null) {
-                texto(c, p, "IMPACTO", 700f, 500f, GRIS, 42f)
-                texto(c, p, String.format(Locale.US,
-                    "%.1f / 10", d.impacto), 700f, 574f,
-                    acento, 68f)
-                barras(c, 700f, 604f, 460f,
-                    (d.impacto / 10).toFloat(), acento)
-            }
+                "${d.simbolo} / USD · 24H" }, 64f,
+                fila214 + 252f, 560f, GRIS, 38f)
+            texto(c, p, "IMPACTO", 700f, fila214, GRIS, 40f)
+            textoAjustado(c, p, d.impacto?.let {
+                String.format(Locale.US, "%.1f / 10", it)
+            } ?: "SIN DATO", 700f, fila214 + 84f, 520f,
+                if (d.impacto == null) ROJO else acento, 64f)
+            barras(c, 700f, fila214 + 112f, 460f,
+                ((d.impacto ?: 0.0) / 10).toFloat(), acento)
             textoAjustado(c, p,
-                "CORRELACIÓN NOTICIA-PRECIO: " +
-                    d.correlacion.ifBlank { "SIN DATO REAL" },
-                700f, 786f, w - 764f, GRIS, 44f)
+                "CORRELACIÓN NOTICIA-PRECIO", 700f,
+                fila214 + 196f, 520f, GRIS, 38f)
+            textoAjustado(c, p, d.correlacion.ifBlank {
+                "SIN DATO REAL" }, 700f, fila214 + 252f,
+                520f, if (d.correlacion.isBlank()) ROJO
+                else VERDE, 44f)
+            if (d.publico.isNotBlank()) {
+                texto(c, p, "PUBLICÓ:", 1300f, fila214,
+                    AMBAR, 40f)
+                bloqueAdaptativo214(c, p,
+                    d.publico.uppercase(), 1300f,
+                    fila214 + 62f, w - 1364f, AMBAR, 46f,
+                    maxLineas = 2)
+            }
+            if (d.declara.isNotBlank())
+                bloqueAdaptativo214(c, p,
+                    "DECLARA: " + d.declara.uppercase(),
+                    1300f, fila214 + 196f, w - 1364f,
+                    0xFF5B8DEF.toInt(), 40f, maxLineas = 2)
             niveles(c, p, w, 900f, d.entrada, d.objetivo,
-                d.stop, tamEtiqueta = 44f, tamValor = 58f,
-                saltoValor = 72f)
+                d.stop, tamEtiqueta = 42f, tamValor = 56f,
+                saltoValor = 70f)
             if (d.estado.isNotBlank())
                 textoAjustado(c, p,
                     d.estado.uppercase() + "  ›", w - 64f,
                     1040f, 760f,
                     if (d.estado.uppercase()
                             .contains("NO VERIFICADA")) ROJO
-                    else VERDE, 42f, Paint.Align.RIGHT)
+                    else VERDE, 40f, Paint.Align.RIGHT)
         }
         // Franja inferior oscura para controles del
         // sistema encima de la portada multimedia.
