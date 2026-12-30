@@ -2286,6 +2286,34 @@ class CryptoViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    /** Fase 226: catalogo de los siete exchanges con
+     *  precios reales aplicado a cotizaciones y estados
+     *  de fuente (cobertura por exchange declarada). */
+    fun cargarExchanges226() {
+        if (ModoCaptura.activo) return
+        viewModelScope.launch {
+            try {
+                val (items, estados) =
+                    Red.catalogoExchanges226()
+                val ahora = System.currentTimeMillis()
+                _state.update { st ->
+                    val mapa = st.quotes.toMutableMap()
+                    items.forEach { item ->
+                        val precio = item.precio
+                        if (precio != null) mapa[item.id] =
+                            Quote(item.id, precio,
+                                item.variacion24h ?: 0.0,
+                                item.serie, item.fuente, ahora)
+                    }
+                    val nombres = estados.map { it.nombre }
+                    st.copy(quotes = mapa,
+                        estados = st.estados.filter {
+                            it.nombre !in nombres } + estados)
+                }
+            } catch (_: Exception) { }
+        }
+    }
+
     private val mutexAjustes54 = kotlinx.coroutines.sync.Mutex()
     @Volatile private var ajustesPorGuardar56: Ajustes? = null
     fun guardarAjustes(a: Ajustes) {

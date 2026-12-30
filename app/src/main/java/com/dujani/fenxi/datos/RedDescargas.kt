@@ -1287,15 +1287,60 @@ object Red {
             indices.map { items[it] } else items
     }
 
+    /** Fase 226: catalogo completo de los siete
+     *  exchanges (Binance, Bybit, Bitget, BingX, Bitso,
+     *  OKX, MEXC), una llamada publica sin clave por
+     *  exchange en paralelo, cache 5 minutos. Cobertura
+     *  real por exchange con conteo y hora, o motivo. */
+    suspend fun catalogoExchanges226():
+            Pair<List<ItemCatalogo>, List<ProviderStatus>> =
+        withContext(Dispatchers.IO) {
+            val ahora = System.currentTimeMillis()
+            if (Exchanges226.vigente(ahora))
+                return@withContext Exchanges226.items to
+                    Exchanges226.estados
+            val resultados = Exchanges226.EXCHANGES.map { ex ->
+                async {
+                    try {
+                        val (json, ms) = get(Exchanges226.url(ex))
+                        val items = Exchanges226.parsear(ex, json)
+                        items to ProviderStatus(ex,
+                            items.isNotEmpty(), ms,
+                            "Criptomonedas listadas en $ex " +
+                                "(fuente publica sin clave)",
+                            ahora, "${items.size} criptomonedas")
+                    } catch (e: Exception) {
+                        emptyList<ItemCatalogo>() to
+                            ProviderStatus(ex, false, 0,
+                                "Error: ${e.message}", ahora,
+                                "sin datos")
+                    }
+                }
+            }.awaitAll()
+            val items = resultados.flatMap { it.first }
+            val estados = resultados.map { it.second }
+            Exchanges226.guardar(items, estados, ahora)
+            items to estados
+        }
+
     suspend fun buscarCripto(texto: String): List<ItemCatalogo> =
         withContext(Dispatchers.IO) {
-            try {
+            // Fase 226: primero el catalogo de los siete
+            // exchanges (ZEN/DASH listadas ahi aunque
+            // CoinGecko no las devuelva al buscar).
+            val deExchanges = try {
+                Exchanges226.buscar(texto,
+                    catalogoExchanges226().first)
+            } catch (_: Exception) { emptyList() }
+            val deCoinGecko = try {
                 val q = URLEncoder.encode(texto, "UTF-8")
                 val (json, _) = get(
                     "https://api.coingecko.com/api/v3/search?query=$q"
                 )
                 ordenarBusqueda224(parseCoinGeckoSearch(json), texto)
             } catch (_: Exception) { emptyList() }
+            (deExchanges + deCoinGecko).distinctBy {
+                it.simbolo.uppercase() + "|" + it.fuente }
         }
 
     suspend fun mercadoTradicional(

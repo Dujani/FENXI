@@ -62,15 +62,22 @@ object Listas88 {
             .map { it.first }
     }
 
+    // Fase 226: alcistas/bajistas de TODO el mercado
+    // (cripto de los siete exchanges, acciones, ETF,
+    // divisas, materias primas, indices, bonos...),
+    // intercalados por tipo de mercado para que la
+    // rotacion 5+5 recorra todos y no solo materias.
     fun alcistas(defs: List<AssetDef>,
                  quotes: Map<String, Quote>): List<AssetDef> =
-        ordenadas224(conSenal(defs, quotes)
-            .filter { it.second.alcista })
+        Exchanges226.intercalarPorMercado(
+            ordenadas224(conSenal(defs, quotes)
+                .filter { it.second.alcista }))
 
     fun bajistas(defs: List<AssetDef>,
                  quotes: Map<String, Quote>): List<AssetDef> =
-        ordenadas224(conSenal(defs, quotes)
-            .filter { !it.second.alcista })
+        Exchanges226.intercalarPorMercado(
+            ordenadas224(conSenal(defs, quotes)
+                .filter { !it.second.alcista }))
 
     /** Pagina rotando: recorre todos, sin importar el %. */
     fun pagina(lista: List<AssetDef>, paso: Int): List<AssetDef> {

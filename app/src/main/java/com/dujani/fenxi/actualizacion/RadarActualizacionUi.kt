@@ -47,14 +47,22 @@ import androidx.compose.ui.unit.sp
 @Composable
 fun PanelRadar51(state: UiState, etiqueta: String, derecha: String,
                  colorDerecha: Color = Ambar41,
-                 vm: CryptoViewModel? = null) {
+                 vm: CryptoViewModel? = null,
+                 completo226: Boolean = false) {
     // Fase 54: todos los radares 30 % menos ancho y alto,
     // centrados en su apartado.
+    // Fase 226: radar en vivo completo hasta arriba de
+    // la barra inferior, ocupando movimientos y botones.
+    val alto226 = (androidx.compose.ui.platform
+        .LocalConfiguration.current.screenHeightDp - 215)
+        .coerceAtLeast(420)
     Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-    Box(Modifier.fillMaxWidth(RadarAjustesCore.escalaRadar)
-        // Fase 68: ALTURA DE CONTORNOS tambien en el radar.
-        .height(AlturaContornosCore.altura68(RadarAjustesCore.altoRadarDp.toFloat(),
-            LocalTema48.current.alturaContornos).dp)
+    Box(Modifier.fillMaxWidth(
+            if (completo226) 1f else RadarAjustesCore.escalaRadar)
+        .height(if (completo226) alto226.dp else
+            AlturaContornosCore.altura68(
+                RadarAjustesCore.altoRadarDp.toFloat(),
+                LocalTema48.current.alturaContornos).dp)
         .clip(forma42)
         .background(Brush.radialGradient(listOf(
             Color(0xFF0B120B), Color(0xFF050805), Color(0xFF020302))))

@@ -560,6 +560,12 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
                             fontSize = 20.sp,
                             fontWeight = FontWeight.ExtraBold)
                         Text("CONFIANZA", color = Suave43, fontSize = 11.sp)
+                        // Fase 226: tipo de mercado debajo
+                        // de confianza en Senal Destacada.
+                        Text(Exchanges226.tipoMercado(defSenal),
+                            color = Ambar41, fontSize = 10.sp,
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 1, softWrap = false)
                     }
                 }
                 Spacer(Modifier.height(7.dp))
@@ -644,67 +650,24 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
                 "${a.puntuacion}/100", if (a.puntuacion >= 75) Rojo43 else Ambar41,
                 alTocar = { nav.verAlerta(a.id) })
         }
-        Boton43("VER RADAR") { nav.ir("002") }
+        // Fase 226: fuera el boton VER RADAR de Inicio
+        // (de mas; queda RADAR EN VIVO en Funciones).
             Submenu46("001", nav)
     }
 }
 
 @Composable fun P002(state: UiState, nav: Nav43, vm: CryptoViewModel? = null) {
-    val conDato = activos43(state).mapNotNull { state.quotes[it.id] }
-    val verdes = conDato.count { it.variacion24h >= 0 }
     Cuerpo43 {
-        // Fase 53: mismo diseno de radar que Contagio.
+        // Fase 226: radar en vivo completo desde debajo
+        // de ESCANEO DEL MERCADO EN TIEMPO REAL hasta
+        // arriba de la barra inferior. Fuera los botones
+        // 10, 8/14 y 174 % y fuera MOVIMIENTOS
+        // DETECTADOS: 100 mercados en movimiento con
+        // iconos 30 % mas pequenos, punto verde/rojo.
         PanelRadar51(state, "RADAR EN VIVO",
             if (state.wsConectado) "● EN VIVO" else "○ SONDEO",
-            if (state.wsConectado) Verde43 else Ambar41, vm = vm)
-        // Fase 85 tarjetas radar: titulo en tamano de letra
-        // principal y numero como descripcion debajo. Miedo en
-        // rojo con cuantas en rojo arriba; Codicia solo cuantas
-        // en verde. Volumen medio en porcentaje: poca fuerza en
-        // rojo diagonal y fuerza arriba en verde.
-        val rojos85 = conDato.count { it.variacion24h < 0 }
-        val miedo85 = state.miedoCodicia?.valor
-        val vol85 = conDato.mapNotNull { it.volumenRatio }
-            .takeIf { it.isNotEmpty() }?.average()
-        // Fase 93: tarjetas del radar solo con el numero:
-        // sin MIEDO ni EN ROJO, sin EN VERDE (solo 11/14),
-        // sin VOLUMEN MEDIO (solo SIN DATO o el porcentaje).
-        Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-            Placa43(Modifier.weight(1f)) { Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                modifier = Modifier.fillMaxWidth()) {
-                val esMiedo = (miedo85 ?: 50) < 50
-                val esCodicia = (miedo85 ?: 50) > 50
-                Text(miedo85?.toString() ?: "SIN DATO",
-                    color = when { esMiedo -> Rojo43
-                        esCodicia -> Verde43; else -> Crema42 },
-                    fontSize = 20.sp, fontWeight = FontWeight.ExtraBold,
-                    maxLines = 1, softWrap = false)
-            } }
-            Placa43(Modifier.weight(1f)) { Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                modifier = Modifier.fillMaxWidth()) {
-                Text(if (conDato.isEmpty()) "SIN DATO"
-                    else "$verdes/${conDato.size}", color = Verde43,
-                    fontSize = 20.sp, fontWeight = FontWeight.ExtraBold,
-                    maxLines = 1, softWrap = false)
-            } }
-            Placa43(Modifier.weight(1f)) { Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                modifier = Modifier.fillMaxWidth()) {
-                Text(vol85?.let { "${(it * 100).toInt()}%" } ?: "SIN DATO",
-                    color = when { vol85 == null -> Crema42
-                        vol85 >= 1.0 -> Verde43; else -> Rojo43 },
-                    fontSize = 20.sp, fontWeight = FontWeight.ExtraBold,
-                    maxLines = 1, softWrap = false)
-            } }
-        }
-        Etiqueta43("MOVIMIENTOS DETECTADOS", Ambar41, 13)
-        val movs = activos43(state).filter { state.quotes[it.id] != null }
-            .sortedByDescending { kotlin.math.abs(state.quotes[it.id]!!.variacion24h) }.take(4)
-        if (movs.isEmpty()) SinDato43("SIN COTIZACIONES TODAVÍA: EL RADAR NO INVENTA MOVIMIENTOS.")
-        movs.forEach { def -> FilaActivo43(def, state.quotes[def.id]) { nav.abrirActivo(def) } }
-        Boton43("ACTIVAR RADAR") { nav.ir("020") }
+            if (state.wsConectado) Verde43 else Ambar41, vm = vm,
+            completo226 = true)
     }
 }
 
@@ -715,8 +678,15 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
     // del buscador, sin Todos/Favoritos/Ganadores/Perdedores.
     // Lista fija solo 5 alcistas + 5 bajistas; al buscar se
     // filtra todo el universo y VER TODOS despliega todo.
+    // Fase 226: universo de todo el mercado, incluida
+    // toda la cripto listada en Binance, Bybit, Bitget,
+    // BingX, Bitso, OKX y MEXC (catalogo en cache).
+    LaunchedEffect(Unit) { vm.cargarExchanges226() }
+    val versionEx226 = Exchanges226.version
     val universo = (SelectorMercadoCore.universo71()
-        .map { it.second } + activos43(state)).distinctBy { it.simbolo.uppercase() }
+        .map { it.second } + activos43(state) +
+        Exchanges226.items.map { it.aDef() })
+        .distinctBy { it.id }
     val resultados = remember(busqueda, universo.size) {
         if (busqueda.isBlank()) emptyList()
         else universo.filter { def ->
@@ -777,7 +747,7 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
         when {
             busqueda.isNotBlank() -> {
                 if (buscandoUniversal) Text(
-                    "BUSCANDO EN COINGECKO, YAHOO, BINANCE Y KRAKEN…",
+                    "BUSCANDO EN BINANCE, BYBIT, BITGET, BINGX, BITSO, OKX, MEXC, COINGECKO Y YAHOO…",
                     color = Ambar41, fontSize = 11.sp,
                     fontWeight = FontWeight.Bold)
                 if (resultados.isEmpty() && externos.isEmpty() &&
@@ -849,6 +819,17 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
             " O MARQUES); " + activos43(state).size +
             " SEGUIDOS DE CERCA EN PANTALLA",
             color = Suave43, fontSize = 11.sp,
+            fontWeight = FontWeight.Bold)
+        // Fase 226: cobertura real por exchange.
+        if (Exchanges226.estados.isNotEmpty()) Text(
+            "EXCHANGES: " + Exchanges226.estados
+                .joinToString(" · ") {
+                    it.nombre.uppercase() + " " +
+                    if (it.ok) it.cobertura.uppercase()
+                    else "SIN RESPUESTA (" +
+                        it.detalle.removePrefix("Error: ") + ")"
+                },
+            color = Suave43, fontSize = 10.sp,
             fontWeight = FontWeight.Bold)
         if (fuentesCaidas123.isNotEmpty()) Text(
             "SIN RESPUESTA: " + fuentesCaidas123.joinToString(

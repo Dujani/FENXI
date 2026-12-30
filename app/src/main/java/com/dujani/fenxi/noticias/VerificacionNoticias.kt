@@ -197,7 +197,25 @@ private val ALIAS_ACTIVOS: Map<String, List<String>> = mapOf(
     "sp500" to listOf("s&p 500", "s&p500", "sp500", "standard & poor"),
     "usd" to listOf("dolar", "dollar", "dxy", "billete verde"),
     "mxn" to listOf("peso mexicano", "mxn", "usd/mxn", "banxico", "superpeso"),
-    "nvda" to listOf("nvidia", "nvda", "jensen huang")
+    "nvda" to listOf("nvidia", "nvda", "jensen huang"),
+    // Fase 226: cripto de las capturas y de los siete
+    // exchanges detectadas en Noticias (ZEN y DASH no
+    // se detectaban porque no estaban en el diccionario).
+    "dash" to listOf("dash"),
+    "zen" to listOf("horizen", "zen"),
+    "axl" to listOf("axelar", "axl"),
+    "melania" to listOf("melania"),
+    "trump" to listOf("official trump", "trump coin"),
+    "hype" to listOf("hyperliquid", "hype"),
+    "gram" to listOf("gram"),
+    "xmr" to listOf("monero", "xmr"),
+    "fdusd" to listOf("fdusd", "first digital usd"),
+    "cro" to listOf("cronos", "cro"),
+    "tao" to listOf("bittensor", "tao"),
+    "kas" to listOf("kaspa", "kas"),
+    "etc" to listOf("ethereum classic", "etc"),
+    "vet" to listOf("vechain", "vet"),
+    "hbar2" to listOf("hedera hashgraph")
 )
 
 /** Entidades conocidas: empresas, organismos y países relevantes. */
@@ -205,6 +223,12 @@ private val ENTIDADES_CONOCIDAS: List<Pair<String, List<String>>> = listOf(
     "Kraken" to listOf("kraken", "payward"),
     "Coinbase" to listOf("coinbase"),
     "Binance" to listOf("binance"),
+    "Bybit" to listOf("bybit"),
+    "Bitget" to listOf("bitget"),
+    "BingX" to listOf("bingx"),
+    "Bitso" to listOf("bitso"),
+    "OKX" to listOf("okx"),
+    "MEXC" to listOf("mexc"),
     "BlackRock" to listOf("blackrock"),
     "Strategy" to listOf("microstrategy", "michael saylor"),
     "Tesla" to listOf("tesla", "elon musk"),

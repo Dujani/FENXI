@@ -1128,29 +1128,37 @@ fun Radar43(state: UiState, modifier: Modifier = Modifier,
     // los 50 botones (mismo mecanismo que Inteligencia IA).
     LaunchedEffect(vm) {
         vm?.cargarMercado54(Mercados54.lista.flatMap { it.activos })
+        // Fase 226: cripto de los siete exchanges al radar.
+        vm?.cargarExchanges226()
     }
     // Pool: todo el mercado con cotizacion real, sin repetir
     // simbolo ni clave de fuente; si hay menos de 50 se
     // muestran los que hay, sin inventar.
+    val versionEx226 = Exchanges226.version
     val pool73 = RadarPuntitosCore.poolRadar73(
         SelectorMercadoCore.universo71().map { it.second } +
-            activos43(state), state.quotes.keys)
+            activos43(state) +
+            Exchanges226.items
+                .sortedByDescending {
+                    kotlin.math.abs(it.variacion24h ?: 0.0) }
+                .take(300).map { it.aDef() },
+        state.quotes.keys)
         .ifEmpty { activos43(state) }
     var orden73 by remember(pool73.map { it.id }) {
         mutableStateOf(pool73.shuffled()) }
     var desplazamiento73 by remember { mutableIntStateOf(0) }
     LaunchedEffect(pool73.size) {
-        while (pool73.size > RadarPuntitosCore.botonesRadar73) {
+        while (pool73.size > Exchanges226.BOTONES_RADAR) {
             delay(RadarPuntitosCore.rotacionBotonesRadarMs73)
             val siguiente = RadarBotonesCore.siguienteDesplazamiento(
                 pool73.size, desplazamiento73,
-                RadarPuntitosCore.botonesRadar73)
+                Exchanges226.BOTONES_RADAR)
             if (siguiente == 0) orden73 = pool73.shuffled()
             desplazamiento73 = siguiente
         }
     }
     val botones73 = RadarBotonesCore.ventana(orden73, desplazamiento73,
-        RadarPuntitosCore.botonesRadar73)
+        Exchanges226.BOTONES_RADAR)
     // Fase 73: rebote en bucle sin detenerse, 50 % mas lento
     // que la fase 72. Reloj de fotogramas acumulando segundos
     // reales: sin el salto al reiniciar un ciclo fijo.
@@ -1250,9 +1258,12 @@ fun Radar43(state: UiState, modifier: Modifier = Modifier,
                     .border(1.2.dp, TemaAjustesCore.brochaContorno78(LocalTema48.current.colorContorno), forma42Chica)
                     .padding(horizontal = 4.dp, vertical = 3.dp),
                     verticalAlignment = Alignment.CenterVertically) {
-                    IconoActivo43(def.simbolo, 22)
-                    Spacer(Modifier.width(4.dp))
-                    Box(Modifier.size(9.dp).clip(CircleShape)
+                    // Fase 226: icono 30 % mas pequeno.
+                    IconoActivo43(def.simbolo,
+                        Exchanges226.ICONO_RADAR)
+                    Spacer(Modifier.width(3.dp))
+                    Box(Modifier.size(Exchanges226.PUNTO_RADAR.dp)
+                        .clip(CircleShape)
                         .background(when {
                             variacion == null -> Color(0xFF8A948A)
                             variacion >= 0 -> verde64
@@ -1353,6 +1364,12 @@ fun TarjetaMercado97(def: AssetDef, q: Quote?,
                         color = if (senal.alcista) Verde43 else Rojo43,
                         fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
                     Text("CONFIANZA", color = Suave43, fontSize = 10.sp)
+                    // Fase 226: tipo de mercado debajo de
+                    // confianza en cada tarjeta de Mercados.
+                    Text(Exchanges226.tipoMercado(def),
+                        color = Ambar41, fontSize = 9.sp,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1, softWrap = false)
                 }
             }
         }
