@@ -683,7 +683,7 @@ object Motor224 {
                 clamp(at(d, 3) - 1, 0.0, 2.0) / 4 else 0.0
         return doubleArrayOf(
             clamp(base * decaimiento + confirma * decaimiento,
-                0.01, 10.0))
+                0.001, 10.0))
     }
 
     private fun respaldoTexto(op: Int,

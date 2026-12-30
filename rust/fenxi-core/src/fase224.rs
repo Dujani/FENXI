@@ -740,7 +740,7 @@ fn impacto_continuo(d: &[f64]) -> Vec<f64> {
         clamp(at(d, 2).abs(), 0.0, 10.0) / 20.0
             + clamp(at(d, 3) - 1.0, 0.0, 2.0) / 4.0
     } else { 0.0 };
-    vec![clamp(base * decaimiento + confirma * decaimiento, 0.01, 10.0)]
+    vec![clamp(base * decaimiento + confirma * decaimiento, 0.001, 10.0)]
 }
 
 /// Texto en lote fase 224: op 16 buscador (consulta +
