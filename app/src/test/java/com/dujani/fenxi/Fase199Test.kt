@@ -61,8 +61,11 @@ class Fase199Test {
         assertTrue(mt.contains("complemento199"))
         assertFalse(mt.contains("SIN CALCULO TODAVIA"))
         // Confirmacion del mismo plan activo+temporalidad.
-        assertTrue(mt.contains(
+        // Fase 225: vive en la unica decision.
+        assertTrue(fuente("src/main/java/com/dujani/" +
+            "fenxi/analisis/Anacronia225.kt").contains(
             "textoConfirmacion204("))
+        assertTrue(mt.contains("unica225.confirmacion"))
         assertTrue(mt.contains(
             "def.id + \"|\" + temporalidad"))
     }
