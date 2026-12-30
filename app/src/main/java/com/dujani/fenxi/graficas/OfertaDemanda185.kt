@@ -85,12 +85,12 @@ object OfertaDemanda185 {
             oferta.cantidad > 0 &&
             oferta.precio >= demanda.precio)
             MapaCalor146.loteLibro224(libro) else null
+        // Precios exactos del mejor nivel real; el
+        // lote op1 valida medio/spread del mismo libro.
         val demandaPrecio224 = lote224?.let {
-            it[8] * (1 - it[7] / 200.0) }
-            ?.takeIf { it > 0 }
+            demanda?.precio }
         val ofertaPrecio224 = lote224?.let {
-            it[8] * (1 + it[7] / 200.0) }
-            ?.takeIf { it > 0 }
+            oferta?.precio }
         // Precio real vigente de la vela activa, solo si es
         // un numero real positivo; nunca se inventa.
         val vigente = precioVigente?.takeIf {

@@ -546,7 +546,7 @@ object Motor224 {
         }.sortedBy { it[0] }
         val ok = ArrayList<DoubleArray>(); var descartadas = 0.0
         for (fila in filas) {
-            val valida = fila[0] > 0 && fila[1] > 0 && fila[4] > 0 &&
+            val valida = fila[0] >= 0 && fila[1] > 0 && fila[4] > 0 &&
                 fila[2] >= max(fila[1], fila[4]) &&
                 fila[3] <= min(fila[1], fila[4]) &&
                 fila[3] > 0 && fila[5] >= 0

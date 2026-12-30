@@ -235,6 +235,8 @@ fun TarjetaOficial156(
  * 9.0 y tras meses cae a impacto bajo. Recalculado al
  * recomponer (clave 15 s en Noticias) y noticias 60 s.
  */
+// Antes impactoVivo182 (fase 182); fase 224
+// continuo op24 sin suelo fijo.
 fun impactoVivo172(base: Double, fechaMs: Long?,
         variacion24h: Double? = null,
         volumenRatio: Double? = null,

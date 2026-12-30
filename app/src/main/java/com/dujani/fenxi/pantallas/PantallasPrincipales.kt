@@ -1767,6 +1767,8 @@ fun LineaPrecioAfectado223(def: AssetDef?, q: Quote?) {
                     if (def160 != null)
                         nav.abrirActivo(def160)
                     else nav.verExpediente(e.id) } } }
+        // Fase 224: una sola lista mezclada con
+        // todas las cargadas antes de VER MÁS.
         val mezcladas186 = NoticiasImpacto92
             .deduplicarTarjetas224(
                 NoticiasImpacto92.ordenarPorImpacto186(

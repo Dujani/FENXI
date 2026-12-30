@@ -70,7 +70,7 @@ class Fase224Test {
         assertEquals(5, anom.size)
         val ba = lote(11, 3.0, 5e7, 2e7, 1e6, 1.0, -1.0,
             1.0, 1.0, 2.0, 3.0)
-        assertEquals(7.3e7, ba[0], 1.0)
+        assertEquals(7.1e7, ba[0], 1.0)
         assertTrue(ba[3] > 0)
     }
 

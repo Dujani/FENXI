@@ -192,6 +192,19 @@ object NoticiasImpacto92 {
         // sin suelo, y la reaccion del precio solo
         // confirma dentro del continuo.
         if (e.republicada) base -= 10
+        // Novedad reciente (fecha217): hecho de hoy
+        // sube; lo viejo no suma y el continuo op24
+        // lo baja de verdad (decaimiento duro sin
+        // suelo, impacto histórico no manda arriba).
+        val edadMs224 = System.currentTimeMillis() -
+            e.ultimaPublicacionEn
+        base += when {
+            e.republicada -> 0
+            edadMs224 in 0..(2 * 3_600_000L) -> 8
+            edadMs224 in 0..(6 * 3_600_000L) -> 5
+            edadMs224 in 0..(24 * 3_600_000L) -> 2
+            else -> 0
+        }
         return base.coerceIn(0, 100) / 10.0
     }
 

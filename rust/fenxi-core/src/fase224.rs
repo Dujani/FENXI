@@ -573,7 +573,7 @@ fn normalizar(d: &[f64]) -> Vec<f64> {
     let mut out_filas: Vec<[f64; 6]> = Vec::new();
     let mut descartadas = 0.0;
     for fila in filas {
-        let valida = fila[0] > 0.0 && fila[1] > 0.0 && fila[4] > 0.0
+        let valida = fila[0] >= 0.0 && fila[1] > 0.0 && fila[4] > 0.0
             && fila[2] >= fila[1].max(fila[4]) && fila[3] <= fila[1].min(fila[4])
             && fila[3] > 0.0 && fila[5] >= 0.0;
         if !valida { descartadas += 1.0; continue; }
