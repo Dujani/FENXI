@@ -14,8 +14,13 @@ class Fase168Test {
         val m = File("src/main/java/com/dujani/fenxi/" +
             "analisis/MaquinaTiempo149.kt").readText()
         assertTrue(m.contains("botones"))
-        assertTrue(m.contains("textoConfirmacion204"))
-        assertTrue(m.contains("textoDireccion207"))
+        // Fase 225: confirmacion y direccion
+        // predominante viven en la unica decision.
+        val u = File("src/main/java/com/dujani/fenxi/" +
+            "analisis/Anacronia225.kt").readText()
+        assertTrue(u.contains("textoConfirmacion204"))
+        assertTrue(u.contains("predominante207"))
+        assertTrue(m.contains("unica225"))
     }
 
     @Test fun version168() {

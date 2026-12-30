@@ -62,17 +62,22 @@ class Fase204Test {
     @Test fun filasEnSuSitioYColores() {
         val mt = fuente(raiz + "analisis/" +
             "MaquinaTiempo149.kt")
-        val ganadora = mt.indexOf("\"GANADORA\"")
-        val neutro = mt.indexOf("\"NEUTRO\"")
-        val perdedora = mt.indexOf("\"PERDEDORA\"")
+        val ganadora = mt.indexOf("\"GANADORA (HISTORIAL)\"")
+        val neutro = mt.indexOf("\"NEUTRO (HISTORIAL)\"")
+        val perdedora = mt.indexOf("\"PERDEDORA (HISTORIAL)\"")
         assertTrue(ganadora in 0 until neutro)
         assertTrue(neutro < perdedora)
         assertTrue(mt.contains("pctNeutro204"))
         assertTrue(mt.contains("fila159(\"TRADING\""))
-        assertTrue(mt.contains("textoTrading204"))
-        assertTrue(mt.contains("textoFalta204"))
-        assertTrue(mt.contains("textoConfirmacion204"))
-        assertTrue(mt.contains("textoDireccion207"))
+        // Fase 225: trading, falta, confirmacion y
+        // predominante salen de la unica decision.
+        val u225 = fuente(raiz + "analisis/" +
+            "Anacronia225.kt")
+        assertTrue(u225.contains("textoTrading204"))
+        assertTrue(u225.contains("textoFalta204"))
+        assertTrue(u225.contains("textoConfirmacion204"))
+        assertTrue(u225.contains("predominante207"))
+        assertTrue(mt.contains("unica225.trading"))
         assertFalse(mt.contains("CUANDO LA VELA LLEGUE"))
         assertFalse(mt.contains("SIN VENTAJA CLARA"))
     }
@@ -88,8 +93,8 @@ class Fase204Test {
     }
 
     @Test fun version204() {
-        assertEquals(225, VersionActual.CODIGO)
-        assertEquals("1.12.8-fase224",
+        assertEquals(226, VersionActual.CODIGO)
+        assertEquals("1.12.9-fase225",
             VersionActual.NOMBRE)
         val gradle = fuente("build.gradle.kts")
         assertTrue(gradle.contains(

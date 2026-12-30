@@ -44,18 +44,16 @@ class Fase198Test {
         // Ya no queda el orden anterior de la fase 189.
         assertFalse(rama.contains(
             "sesiones\n                    // muy a la izquierda"))
-        // Las dos placas historial usan esa fila con el
-        // numero real de sesiones calculado.
+        // Fase 225: una sola placa historial con el
+        // numero real de sesiones calculado, toco X
+        // de Y sesiones y las que no tocaron en la
+        // misma fila, sin repetir las sesiones.
         assertTrue(ui.contains(
-            "\"\" + r.disparos"))
-        assertTrue(ui.contains(
-            "\" VECES TOCÓ EL PRECIO PARA ENTRAR\""))
-        assertTrue(ui.contains(
-            "\"\" + r.noDispararon"))
-        assertTrue(ui.contains(
-            "\" VECES NO TOCÓ EL PRECIO PARA ENTRAR\""))
-        assertEquals(2, Regex(
-            "r\\.sesionesReales\\.toString\\(\\) \\+ \" SESIONES\"")
+            "\"TOCÓ EL PRECIO PARA ENTRAR\""))
+        assertTrue(ui.contains("textoToco225(r.disparos"))
+        assertTrue(ui.contains("r.sesionesReales"))
+        assertTrue(ui.contains("r.noDispararon"))
+        assertEquals(1, Regex("textoToco225")
             .findAll(ui).count())
         // Cobre41 es el azul tecnico actual.
         val acentos = fuente(

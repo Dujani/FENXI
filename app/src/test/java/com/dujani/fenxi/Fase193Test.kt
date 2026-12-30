@@ -14,7 +14,8 @@ class Fase193Test {
     @Test fun confirmacionSinUsdDuplicado() {
         val t = leer("analisis/MaquinaTiempo149.kt")
         assertTrue(t.contains("CONFIRMACIÓN DE ENTRADA:"))
-        assertTrue(t.contains("textoConfirmacion204"))
+        assertTrue(leer("analisis/Anacronia225.kt")
+            .contains("textoConfirmacion204"))
         assertTrue(t.contains("formatoPrecio(plan.entrada"))
         assertFalse(t.contains("plan.entrada)) + \" USD\""))
         // formatoPrecio ya trae simbolo, monto y moneda

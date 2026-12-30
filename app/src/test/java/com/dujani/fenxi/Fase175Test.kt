@@ -16,10 +16,11 @@ class Fase175Test {
         assertTrue(maq.contains("alturaMinimaBase177 = 28f"))
         assertTrue(maq.contains("\"GANAS\""))
         assertTrue(maq.contains("\"PIERDES\""))
-        assertTrue(maq.contains("VECES TOCÓ EL PRECIO"))
-        assertTrue(maq.contains("VECES NO TOCÓ EL PRECIO"))
+        // Fase 225: una sola fila toco de sesiones.
+        assertTrue(maq.contains("TOCÓ EL PRECIO PARA ENTRAR"))
+        assertTrue(maq.contains("textoToco225"))
         assertTrue(maq.contains("GANADORA"))
-        assertTrue(maq.contains("\"PERDEDORA\""))
+        assertTrue(maq.contains("\"PERDEDORA (HISTORIAL)\""))
         assertTrue(maq.contains("OPERACIÓN RECOMENDADA:"))
         assertTrue(maq.contains("CERRAR OPERACIÓN:"))
         assertTrue(maq.contains(
