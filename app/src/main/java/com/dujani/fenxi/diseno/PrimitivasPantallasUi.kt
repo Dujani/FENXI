@@ -170,6 +170,77 @@ fun Chip43(texto: String, elegido: Boolean = false, color: Color = Ambar41,
     }
 }
 
+/** Fase 221: direccion real del precio para el boton
+ *  de precio. Alcista si la variacion real de 24 h de
+ *  la fuente es positiva, bajista si es negativa y
+ *  neutro sin dato o en cero: nunca se inventa color. */
+object PrecioDireccion221 {
+    const val ALCISTA = 1
+    const val BAJISTA = -1
+    const val NEUTRO = 0
+    fun estado221(variacion24h: Double?): Int = when {
+        variacion24h == null || variacion24h == 0.0 ||
+            variacion24h.isNaN() -> NEUTRO
+        variacion24h > 0 -> ALCISTA
+        else -> BAJISTA
+    }
+}
+
+/** Fase 221: boton de precio de la tarjeta y de la
+ *  lista de buscar activo. Misma placa, relieve,
+ *  contorno de la personalizacion y letra que Chip43,
+ *  en verde si el precio esta alcista en ese momento
+ *  y en rojo si esta bajista, segun la variacion real
+ *  de 24 h de cada activo; sin dato, diseno normal. */
+@Composable
+fun BotonPrecio221(texto: String, variacion24h: Double?,
+                   modifier: Modifier = Modifier,
+                   tamanoSp: Int = 13,
+                   sinDato221: Boolean = false) {
+    val estado221 = PrecioDireccion221.estado221(variacion24h)
+    val color221 = when {
+        sinDato221 -> Rojo43
+        estado221 == PrecioDireccion221.ALCISTA -> Verde43
+        estado221 == PrecioDireccion221.BAJISTA -> Rojo43
+        else -> Ambar41
+    }
+    val fondo221 = when (estado221) {
+        PrecioDireccion221.ALCISTA -> Brush.verticalGradient(
+            listOf(Color(0xFF0B2E1A),
+                IndustrialRetrofuturistaCore.fondoSecundario))
+        PrecioDireccion221.BAJISTA -> Brush.verticalGradient(
+            listOf(Color(0xFF330D0D),
+                IndustrialRetrofuturistaCore.fondoSecundario))
+        else -> Brush.verticalGradient(
+            listOf(IndustrialRetrofuturistaCore.metalOscuro,
+                IndustrialRetrofuturistaCore.fondoSecundario))
+    }
+    val borde221 = if (estado221 == PrecioDireccion221.NEUTRO &&
+        !sinDato221)
+        TemaAjustesCore.brochaContorno78(
+            LocalTema48.current.colorContorno)
+    else androidx.compose.ui.graphics.SolidColor(color221)
+    Box(modifier.clip(forma42Chica).background(fondo221)
+        .border(TemaAjustesCore.bordeDp(
+            LocalTema48.current.contorno), borde221, forma42Chica)
+        .altoMinContorno69(40f),
+        contentAlignment = Alignment.Center) {
+        TexturaMetal44()
+        FondoShaderOmega(forma42Chica, color221)
+        MarcoMetal44(forma42Chica)
+        Text(Idioma57.t(texto).uppercase(), color = color221,
+            fontSize = tamanoSp.sp, fontWeight = FontWeight.Bold,
+            maxLines = 1, softWrap = false,
+            autoSize = androidx.compose.foundation.text
+                .TextAutoSize.StepBased(minFontSize = 7.sp,
+                    maxFontSize = tamanoSp.sp),
+            textAlign = androidx.compose.ui.text.style
+                .TextAlign.Center,
+            modifier = Modifier.padding(horizontal = 12.dp)
+                .rellenoContorno69(7f))
+    }
+}
+
 @Composable
 fun Proximamente43(texto: String = "PRÓXIMAMENTE") {
     Box(Modifier.fillMaxWidth().clip(forma42Chica)

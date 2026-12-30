@@ -369,13 +369,13 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43,
                             Rojo43 else Suave43,
                         fontSize = 12.sp, maxLines = 1)
                 }
-                Chip43(precioActual?.let {
-                        dinero52(it) }
-                        ?: "SIN PRECIO",
-                    elegido = precioActual != null,
-                    color = if (precioActual == null)
-                        Rojo43 else Ambar41,
-                    modifier = Modifier.widthIn(max = 148.dp))
+                // Fase 221: precio verde alcista o rojo
+                // bajista segun variacion real 24 h.
+                BotonPrecio221(precioActual?.let {
+                        dinero52(it) } ?: "SIN PRECIO",
+                    state.quotes[defActual.id]?.variacion24h,
+                    modifier = Modifier.widthIn(max = 148.dp),
+                    sinDato221 = precioActual == null)
             }
         }
         // Fase 213: al presionar la tarjeta se abre el
@@ -422,7 +422,8 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43,
                 filtrados213.forEach { (mercado, d) ->
                     FilaResultado211(d,
                         precio43(d, state.quotes[d.id]),
-                        mercado) {
+                        mercado,
+                        state.quotes[d.id]?.variacion24h) {
                         defElegido211 = d
                         actualizar { e.simbolo = d.simbolo }
                         vm?.cargarMercado54(listOf(d))
@@ -444,7 +445,8 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43,
                             ?: "SIN PRECIO · PRÓXIMAMENTE",
                         item.fuente.uppercase() + " · " +
                             item.categoria.etiqueta
-                                .uppercase()) {
+                                .uppercase(),
+                        state.quotes[d.id]?.variacion24h) {
                         defElegido211 = d
                         actualizar { e.simbolo = d.simbolo }
                         vm?.cargarMercado54(listOf(d))
@@ -488,8 +490,13 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43,
             }
             // Fase 219: grafica del activo arriba, tras
             // buscar y temporalidad; no se quita.
+            // Fase 221: sin fila de temporalidad de la
+            // grafica en Auto Trading; queda solo la
+            // temporalidad unica 1M-1S de arriba y los
+            // indicadores siguen dentro de la grafica.
             if (serie.size >= 2) Grafico43(serie,
-                velas = true, def = defActual,
+                velas = true, conTiempos = false,
+                def = defActual,
                 precioActual = precioActual, estado = state)
             else Text("PRÓXIMAMENTE · SIN VELAS CARGADAS " +
                 "TODAVÍA PARA LA GRÁFICA DE " + e.simbolo,
@@ -869,7 +876,8 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43,
                 color = Suave43, fontSize = 11.sp,
                 fontWeight = FontWeight.Bold)
             if (serie.size >= 2) Grafico43(serie,
-                velas = true, def = defActual,
+                velas = true, conTiempos = false,
+                def = defActual,
                 precioActual = precioActual,
                 estado = state)
             else Text("PRÓXIMAMENTE · SIN VELAS " +
@@ -1421,7 +1429,9 @@ fun si52(v: Boolean): String = if (v) "SÍ" else "NO"
  *  icono oficial o monograma, nombre y precio real. */
 @Composable
 fun FilaResultado211(d: AssetDef, precio: String,
-                     detalle: String, alTocar: () -> Unit) {
+                     detalle: String,
+                     variacion24h221: Double? = null,
+                     alTocar: () -> Unit) {
     Placa43(Modifier.fillMaxWidth(), alTocar = alTocar) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconoActivo43(d.simbolo, 42)
@@ -1433,9 +1443,8 @@ fun FilaResultado211(d: AssetDef, precio: String,
                 Text(detalle, color = Suave43, fontSize = 11.sp,
                     maxLines = 1)
             }
-            Text(precio, color = if (precio.contains("SIN"))
-                    Rojo43 else Crema42,
-                fontSize = 13.sp, fontWeight = FontWeight.Bold)
+            BotonPrecio221(precio, variacion24h221,
+                sinDato221 = precio.contains("SIN"))
         }
     }
 }

@@ -139,8 +139,13 @@ fun SelectorMercado71(state: UiState, vm: CryptoViewModel,
             // boton de arriba de la grafica conserva icono,
             // simbolo grande, nombre, precio y toca en
             // horizontal en todos los apartados.
-            Chip43(if (analizando) "ANALIZANDO…" else etiquetaDerecha,
-                elegido = true,
+            // Fase 221: placa de precio verde alcista o
+            // roja bajista segun la variacion real 24 h.
+            if (!analizando && q != null)
+                BotonPrecio221(etiquetaDerecha, q.variacion24h,
+                    modifier = Modifier.widthIn(max = 148.dp))
+            else Chip43(if (analizando) "ANALIZANDO…"
+                else etiquetaDerecha, elegido = true,
                 modifier = Modifier.widthIn(max = 148.dp))
         }
     }
@@ -202,15 +207,15 @@ fun SelectorMercado71(state: UiState, vm: CryptoViewModel,
                             color = Suave43, fontSize = 11.sp)
                     }
                     val q92 = state.quotes[d.id]
-                    Text(q92?.let {
+                    BotonPrecio221(q92?.let {
                         precio43(d, it) + " · " +
                             formatoVariacion(it.variacion24h) +
                             " · " + it.fuente.uppercase() }
                         ?: item.precio?.let {
                             formatoPrecio(it, d.decimales) }
                         ?: "CARGANDO PRECIO…",
-                        color = Crema42, fontSize = 13.sp,
-                        fontWeight = FontWeight.Bold)
+                        q92?.variacion24h, tamanoSp = 11,
+                        modifier = Modifier.widthIn(max = 190.dp))
                 }
             }
         }
@@ -231,9 +236,9 @@ fun SelectorMercado71(state: UiState, vm: CryptoViewModel,
                                 overflow = TextOverflow.Ellipsis)
                             Text(mercado, color = Suave43, fontSize = 11.sp)
                         }
-                        Text(precio43(d, state.quotes[d.id]),
-                            color = Crema42, fontSize = 13.sp,
-                            fontWeight = FontWeight.Bold)
+                        BotonPrecio221(
+                            precio43(d, state.quotes[d.id]),
+                            state.quotes[d.id]?.variacion24h)
                     }
                 }
             }
