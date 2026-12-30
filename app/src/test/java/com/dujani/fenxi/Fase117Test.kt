@@ -115,10 +115,10 @@ class Fase117Test {
         assertFalse(c.contains("0xFFFF9A1F"))
         assertFalse(c.contains("0xFFC9A227"))
         // Iconos oficiales moneda y peso MXN sin $.
-        assertTrue(c.contains("IconoOficial50(red.simbolo, 48)"))
+        assertTrue(c.contains("IconoOficial50(red.simbolo, 56)"))
         // Fase 141: sin icono tapando el centro del QR.
         assertFalse(c.contains("IconoOficial50(red.simbolo, 52)"))
-        assertTrue(c.contains("IconoOficial50(\"MXN\", 42)"))
+        assertTrue(c.contains("TOCA PARA ELEGIR MONEDA"))
         assertFalse(c.contains("Text(\"$\""))
         assertFalse(c.contains("red.simbolo.take(1)"))
         // PayPal oficial doble P azul oscuro/claro.

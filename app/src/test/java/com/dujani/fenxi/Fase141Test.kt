@@ -99,7 +99,7 @@ class Fase141Test {
             "COPIAR DIRECCIÓN + ETIQUETA",
             "FontFamily.Monospace", "formatoCantidad141",
             "antiguedad141", "QR SIN MONTO",
-            "Monto sugerido").forEach {
+            "ELIGES EL MONTO DENTRO DE PAYPAL").forEach {
             assertTrue(it, panel.contains(it)) }
         // Sin icono tapando el centro del QR y sin la
         // afirmacion de tasa actual sin hora.

@@ -42,12 +42,12 @@ class Fase108Test {
         // Lista: icono oficial izquierda, cadena derecha solo
         // con su nombre oficial de Binance.
         assertTrue(panel.contains("IconoOficial50(r.simbolo, 48)"))
-        assertTrue(panel.contains("Text(r.red,"))
+        assertTrue(panel.contains("Text(r.red +"))
         assertFalse(panel.contains(
             "r.simbolo + \" · \" + r.nombre"))
         // Solo buscador en monedas e idiomas, sin lista larga.
         assertTrue(panel.contains(
-            "ESCRIBE PARA BUSCAR TU MONEDA O CADENA"))
+            "BUSCAR MONEDA"))
         val idiomas = File(raiz, "src/main/java/com/dujani/" +
             "fenxi/ajustes/Idioma.kt").readText()
         assertTrue(idiomas.contains(

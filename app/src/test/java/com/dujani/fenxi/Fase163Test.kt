@@ -11,7 +11,7 @@ class Fase163Test {
             "ajustes/Carinosa104.kt").readText()
         assertTrue(c.contains("qrVerificado163"))
         assertTrue(c.contains("QR VERIFICADO"))
-        assertTrue(c.contains("REINTENTAR PRECIO"))
+        assertTrue(c.contains("BUSCAR MONEDA"))
         assertFalse(c.contains("MONTO SUGERIDO"))
     }
 

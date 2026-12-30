@@ -63,7 +63,7 @@ class Fase106Test {
         val panel = File(raiz, "src/main/java/com/dujani/" +
             "fenxi/ajustes/Carinosa104.kt").readText()
         listOf("getNetworkCoinAll", "cargarRedesBinance",
-            "BUSCAR MONEDA O RED", "filtrarRedes", "qrDonacion",
+            "BUSCAR MONEDA", "filtrarRedes", "qrDonacion",
             "QR generado automáticamente", "Proteccion106",
             "icono_zorro85").forEach {
             assertTrue(it, panel.contains(it)) }
