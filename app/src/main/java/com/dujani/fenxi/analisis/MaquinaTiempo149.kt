@@ -168,7 +168,15 @@ object MaquinaTiempo149 {
         val rPromedio: Double?,
         val rPromedioSimulado: Double?,
         val veredicto: String,
-        val calculadoEn: Long
+        val calculadoEn: Long,
+        /** Fase 224 grupo 8: proyeccion ANACRONIA
+         *  1/7/30 dias del lote Rust op 8 sobre las
+         *  velas reales y la ventaja de sesiones;
+         *  null sin rendimientos suficientes. Sin
+         *  pintar nuevo: queda en el resultado que
+         *  ya consumen tarjeta y notificacion. */
+        val proyeccion224: Anacronia202.Proyeccion224? =
+            null
     ) {
         /** Linea corta para tarjeta, grafica y notificacion. */
         fun linea149(): String =
@@ -476,6 +484,29 @@ object MaquinaTiempo149 {
         val pctN = noD / total * 100
         val rHist = historial.mapNotNull { it.r }
             .takeIf { it.isNotEmpty() }?.average()
+        // Fase 224 grupo 8: proyeccion ANACRONIA con
+        // los rendimientos reales de las velas
+        // usadas, escalados a dia por la resolucion
+        // real (mediana entre marcas de tiempo) y
+        // el impacto de la ventaja objetivo-stop
+        // con el signo del plan.
+        val velasOrdenadas224 = velas.filter {
+            it.cierre > 0 }.sortedBy { it.tiempoEn }
+        val rendimientos224 = velasOrdenadas224
+            .zipWithNext { a, b ->
+                (b.cierre - a.cierre) / a.cierre }
+        val deltas224 = velasOrdenadas224
+            .zipWithNext { a, b -> b.tiempoEn - a.tiempoEn }
+            .filter { it > 0 }.sorted()
+        val velasPorDia224 = if (deltas224.isEmpty())
+            1.0 else 86_400_000.0 /
+                deltas224[deltas224.size / 2].toDouble()
+        val proyeccion224 = Anacronia202.proyeccion224(
+            precio = plan.precioReferencia,
+            rendimientosPorVela = rendimientos224,
+            velasPorDia = velasPorDia224,
+            impacto = ((pctO - pctS) / 100.0) *
+                if (plan.alcista) 1.0 else -1.0)
         return Resultado149(
             simbolo = simbolo, alcista = plan.alcista,
             entrada = plan.entrada, objetivo = plan.objetivo,
@@ -500,7 +531,8 @@ object MaquinaTiempo149 {
                 sumaR / conR else null,
             veredicto = veredicto149(pctO, pctS, pctA,
                 rHist, historial.size),
-            calculadoEn = ahoraMs)
+            calculadoEn = ahoraMs,
+            proyeccion224 = proyeccion224)
     }
 
     /** Motivo honesto cuando no hay resultado. */

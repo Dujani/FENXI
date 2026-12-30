@@ -1,6 +1,7 @@
 // © 2026 Dujani. Todos los derechos reservados.
 package com.dujani.fenxi.analisis
 
+import com.dujani.fenxi.nucleo.Motor224
 import kotlin.math.*
 
 /**
@@ -81,6 +82,23 @@ object AprendizajeAvanzado91 {
     fun federadoLocal(puntuacionesPorActivo: List<Double>): Double? {
         if (puntuacionesPorActivo.size < 3) return null
         val pesos = puntuacionesPorActivo.map { 1.0 + abs(it) / 100 }
+        // Fase 224 grupo 15: FedAvg como consenso en
+        // lote Rust (op 15, voto = puntuacion/100,
+        // confianza 1, peso 1+|p|/100: score*100 es
+        // la misma media ponderada); fuera de
+        // -100..100 se conserva la formula anterior.
+        if (puntuacionesPorActivo.all { abs(it) <= 100.0 }) {
+            val datos = DoubleArray(
+                1 + 3 * puntuacionesPorActivo.size)
+            datos[0] = puntuacionesPorActivo.size.toDouble()
+            puntuacionesPorActivo.forEachIndexed { i, v ->
+                datos[1 + 3 * i] = v / 100.0
+                datos[2 + 3 * i] = 1.0
+                datos[3 + 3 * i] = pesos[i] }
+            Motor224.lote(15, datos)
+                .takeIf { it.size == 5 }?.get(4)
+                ?.times(100.0)?.let { return it }
+        }
         val total = pesos.sum()
         return puntuacionesPorActivo.zip(pesos)
             .sumOf { it.first * it.second } / total

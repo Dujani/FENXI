@@ -348,13 +348,20 @@ object PlanSalida152 {
             .takeIf { it > 0 }
     }
 
-    /** Diferencial real compra/venta del libro real. */
+    /** Diferencial real compra/venta del libro real.
+     *  Fase 224 grupos 1 y 7: sale del lote Motor224
+     *  op1 del libro (spread % indice 7 por el precio
+     *  medio indice 8), el mismo diferencial de antes. */
     fun diferencial152(
         libro: List<Indicadores121.NivelLibro>): Double? {
         val compra = libro.filter { it.compra }
             .maxOfOrNull { it.precio } ?: return null
         val venta = libro.filter { !it.compra }
             .minOfOrNull { it.precio } ?: return null
+        val lote224 = MapaCalor146.loteLibro224(libro)
+        if (lote224 != null)
+            return (lote224[7] / 100.0 * lote224[8])
+                .takeIf { it > 0 }
         return (venta - compra).takeIf { it > 0 }
     }
 
@@ -555,9 +562,23 @@ object PlanSalida152 {
                     null }
         }
         val r = if (objetivoR >= 1.5) 2.0 else 1.0
-        val objetivo = if (entrada != null && stop != null)
+        // Fase 224 grupo 7: el objetivo en uno o dos R
+        // exactos sale de los parciales del lote
+        // Motor224 op7 (parcial 1 indice 7 = entrada +
+        // direccion x R, parcial 2 indice 8 = entrada +
+        // direccion x 2R), el mismo objetivo de antes.
+        val objetivo = if (entrada != null && stop != null &&
+            entrada > 0 && abs(entrada - stop) > 0) {
+            val lote224 = Motor224.lote(7, doubleArrayOf(
+                100.0, 1.0, entrada, stop,
+                entrada + dir * abs(entrada - stop),
+                1.0, dir))
+            if (lote224.size >= 10)
+                if (r >= 1.5) lote224[8] else lote224[7]
+            else entrada + dir * r * abs(entrada - stop)
+        } else if (entrada != null && stop != null)
             entrada + dir * r * abs(entrada - stop)
-            else null
+        else null
         if (entrada != null && stop != null &&
             objetivo != null) {
             val (rec, adv) = validar152(alcista, entrada,

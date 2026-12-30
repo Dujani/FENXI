@@ -106,6 +106,63 @@ fun evaluarRegla(regla: Regla, quote: Quote?, ahoraMs: Long): ResultadoRegla {
     return ResultadoRegla(true, observado, "Umbral alcanzado")
 }
 
+/**
+ * Fase 224 grupo 20: evaluacion de todas las reglas
+ * en un solo lote Rust (Motor224.lote op 20, respaldo
+ * Kotlin), alineada con [reglas]. Solo entran al lote
+ * las reglas activas con cotizacion y valor observado;
+ * el resto conserva el motivo exacto de evaluarRegla.
+ * Tipo +1 = por encima, -1 = por debajo; el
+ * enfriamiento va como milisegundos restantes
+ * (<= 0 ya puede disparar, mismo limite que antes).
+ * Notificaciones y permisos quedan en Kotlin.
+ */
+fun evaluarReglasLote224(reglas: List<Regla>,
+        porActivo: Map<String, Quote>,
+        ahoraMs: Long): List<ResultadoRegla> {
+    val resultados = reglas.map {
+        evaluarRegla(it, porActivo[it.assetId], ahoraMs) }
+    val candidatas = reglas.indices.filter { i ->
+        val regla = reglas[i]
+        val quote = porActivo[regla.assetId]
+        regla.activa && quote != null &&
+            resultados[i].valorObservado != null
+    }
+    if (candidatas.isEmpty()) return resultados
+    val datos = DoubleArray(1 + 5 * candidatas.size)
+    datos[0] = candidatas.size.toDouble()
+    candidatas.forEachIndexed { j, i ->
+        val regla = reglas[i]
+        val b = 1 + 5 * j
+        datos[b] = if (regla.direccion == Direccion.ENCIMA)
+            1.0 else -1.0
+        datos[b + 1] = regla.umbral
+        datos[b + 2] = resultados[i].valorObservado ?: 0.0
+        datos[b + 3] = regla.ultimaDisparadaEn?.let {
+            (it + regla.enfriamientoMin * 60_000L - ahoraMs)
+                .toDouble() } ?: -1.0
+        datos[b + 4] = 0.0
+    }
+    val r = Motor224.lote(20, datos)
+    if (r.isEmpty()) return resultados
+    // Ultimo valor: prioridad maxima del lote (aqui 0,
+    // la prioridad real la da despues puntuarAlerta).
+    val disparadas = r.dropLast(1).map { it.toInt() }
+        .filter { it in candidatas.indices }.toSet()
+    return resultados.mapIndexed { i, resultado ->
+        val j = candidatas.indexOf(i)
+        when {
+            j < 0 -> resultado
+            j in disparadas -> ResultadoRegla(true,
+                resultado.valorObservado, "Umbral alcanzado")
+            resultado.dispara -> ResultadoRegla(false,
+                resultado.valorObservado,
+                "No alcanza el umbral")
+            else -> resultado
+        }
+    }
+}
+
 // ---------- Puntuación explicable 0–100 ----------
 
 enum class NivelAlerta(val etiqueta: String, val minimo: Int) {

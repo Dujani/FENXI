@@ -61,26 +61,30 @@ object GraficosVelas {
     fun velasDesdePuntos(puntos: List<PuntoGrafico>,
                          t: String): List<Vela> {
         val d = duracionMs(t)
-        return puntos.filter { it.precio > 0 }
+        // Fase 224 grupo 18: salida validada en lote
+        // (normalizarVelas224, op 18) sin cambiar velas.
+        return normalizarVelas224(puntos.filter { it.precio > 0 }
             .sortedBy { it.tiempoEn }
             .groupBy { it.tiempoEn - Math.floorMod(it.tiempoEn, d) }
             .toSortedMap().map { (inicio, ps) ->
                 Vela(inicio, ps.first().precio,
                     ps.maxOf { it.precio }, ps.minOf { it.precio },
                     ps.last().precio)
-            }
+            })
     }
 
     /** Reagrupa velas reales a una temporalidad mayor. */
     fun reagrupar(velas: List<Vela>, t: String): List<Vela> {
         val d = duracionMs(t)
-        return velas.sortedBy { it.tiempoEn }
+        // Fase 224 grupo 18: salida validada en lote
+        // (normalizarVelas224, op 18) sin cambiar velas.
+        return normalizarVelas224(velas.sortedBy { it.tiempoEn }
             .groupBy { it.tiempoEn - Math.floorMod(it.tiempoEn, d) }
             .toSortedMap().map { (inicio, vs) ->
                 Vela(inicio, vs.first().apertura,
                     vs.maxOf { it.maximo }, vs.minOf { it.minimo },
                     vs.last().cierre, vs.sumOf { it.volumen })
-            }
+            })
     }
 
     /** Vela en curso en tiempo real con un precio nuevo. */

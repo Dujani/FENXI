@@ -314,13 +314,36 @@ object TamanoTicket150 {
             entrada > 0) distancia / entrada * 100.0
             else 0.0
         val sinPlan = motivos.isNotEmpty()
+        // Fase 224 grupo 7: cantidad por perdida maxima,
+        // nocional y relacion recompensa/riesgo del lote
+        // Motor224 op7 (indices 0, 1 y 5), con el
+        // presupuesto y la perdida maxima ya existentes
+        // como capital y riesgo del lote; son los mismos
+        // numeros de antes. Los demas limites del ticket
+        // siguen mandando despues como hasta ahora.
+        val lote224 = if (!sinPlan && distancia > 0 &&
+            entrada != null && stop != null &&
+            objetivo != null &&
+            limites.presupuestoUsd > 0)
+            Motor224.lote(7, doubleArrayOf(
+                limites.presupuestoUsd,
+                limites.perdidaMaximaUsd /
+                    limites.presupuestoUsd * 100.0,
+                entrada, stop, objetivo,
+                limites.apalancamiento.toDouble(),
+                if (datos.lado == Lado52.LONG) 1.0
+                else -1.0))
+            else DoubleArray(0)
         // Cantidad exacta por perdida maxima y monto que
         // esa cantidad representa a la entrada del plan.
-        val cantidadPorPerdida = if (!sinPlan &&
-            distancia > 0)
-            limites.perdidaMaximaUsd / distancia else 0.0
-        val montoPorPerdida = cantidadPorPerdida *
-            (entrada ?: 0.0)
+        val cantidadPorPerdida = if (lote224.size >= 10)
+            lote224[0]
+            else if (!sinPlan && distancia > 0)
+                limites.perdidaMaximaUsd / distancia
+            else 0.0
+        val montoPorPerdida = if (lote224.size >= 10)
+            lote224[1]
+            else cantidadPorPerdida * (entrada ?: 0.0)
         val montoPorLimite = linkedMapOf(
             Limite150.PERDIDA_MAXIMA to montoPorPerdida,
             Limite150.TOPE_POSICION to
@@ -407,12 +430,22 @@ object TamanoTicket150 {
             cantidad * entrada else 0.0
         val perdidaSiStop = cantidad * distancia
         val comision = monto * Motor52.COMISION_PAPER * 2
-        val ganancia = if (objetivo != null &&
-            entrada != null)
-            cantidad * abs(objetivo - entrada) else null
-        val relacionR = if (perdidaSiStop > 0 &&
-            ganancia != null)
-            ganancia / perdidaSiStop else null
+        // La relacion R de op7 no depende de la
+        // cantidad final que dejen los limites, asi que
+        // la ganancia si objetivo es esa relacion por
+        // la perdida si stop de la cantidad final.
+        val relacionR = if (lote224.size >= 10 &&
+            perdidaSiStop > 0) lote224[5]
+            else if (perdidaSiStop > 0 &&
+                objetivo != null && entrada != null)
+                cantidad * abs(objetivo - entrada) /
+                    perdidaSiStop
+            else null
+        val ganancia = if (relacionR != null)
+            relacionR * perdidaSiStop
+            else if (objetivo != null && entrada != null)
+                cantidad * abs(objetivo - entrada)
+            else null
         motivos += motivosExtra
         val pasa = motivos.isEmpty() && cantidad > 0 &&
             monto > 0

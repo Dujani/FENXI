@@ -115,25 +115,58 @@ data class ResumenFlujo117(
     val salidasUsd: Double,
     val netoUsd: Double,
     val sinEtiquetarUsd: Double,
-    val movimientos: Int
+    val movimientos: Int,
+    /** Fase 224 grupo 11: total, concentracion,
+     *  repetidos, inusual, clasificacion y
+     *  puntuacion del mayor del lote Rust op 11
+     *  sobre los etiquetados. Sin pintar nuevo. */
+    val totalEtiquetado224: Double = 0.0,
+    val concentracion224: Double = 0.0,
+    val repetidos224: Double = 0.0,
+    val inusual224: Double = 0.0,
+    val clasificacion224: Double = 0.0,
+    val puntuacionMayor224: Double? = null
 )
 
 fun resumenFlujo117(movimientos: List<MovimientoGrande>): ResumenFlujo117 {
-    var entradas = 0.0
-    var salidas = 0.0
     var sinEtiquetar = 0.0
+    val montos = ArrayList<Double>()
+    val direcciones = ArrayList<Double>()
+    val horas = ArrayList<Double>()
+    val masReciente = movimientos.maxOfOrNull {
+        it.horaEn } ?: 0L
     for (m in movimientos) {
         val v = m.valorUsd ?: continue
         when (m.tipo) {
             TipoMovimiento.COMPRA_GRANDE,
-            TipoMovimiento.HACIA_EXCHANGE -> entradas += v
+            TipoMovimiento.HACIA_EXCHANGE -> {
+                montos += v; direcciones += 1.0
+                horas += maxOf(0L,
+                    masReciente - m.horaEn) / 3_600_000.0 }
             TipoMovimiento.VENTA_GRANDE,
-            TipoMovimiento.DESDE_EXCHANGE -> salidas += v
+            TipoMovimiento.DESDE_EXCHANGE -> {
+                montos += v; direcciones += -1.0
+                horas += maxOf(0L,
+                    masReciente - m.horaEn) / 3_600_000.0 }
             else -> sinEtiquetar += v
         }
     }
+    // Fase 224: entradas/salidas/neto salen del
+    // lote Rust op 11 (misma suma de antes); sin
+    // etiquetados quedan en cero como antes.
+    val lote224 = resumenBallenas224(
+        montos, direcciones, horas)
+    val entradas = lote224?.entradas ?: 0.0
+    val salidas = lote224?.salidas ?: 0.0
     return ResumenFlujo117(
-        entradas, salidas, entradas - salidas,
-        sinEtiquetar, movimientos.size
+        entradas, salidas,
+        lote224?.neto ?: (entradas - salidas),
+        sinEtiquetar, movimientos.size,
+        totalEtiquetado224 = lote224?.total ?: 0.0,
+        concentracion224 = lote224?.concentracion ?: 0.0,
+        repetidos224 = lote224?.repetidos ?: 0.0,
+        inusual224 = lote224?.inusual ?: 0.0,
+        clasificacion224 = lote224?.clasificacion ?: 0.0,
+        puntuacionMayor224 = lote224?.puntuacionMayor
     )
 }

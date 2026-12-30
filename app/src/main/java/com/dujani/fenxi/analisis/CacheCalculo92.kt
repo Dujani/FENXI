@@ -7,6 +7,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import com.dujani.fenxi.nucleo.MotorRust115
 import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -25,12 +26,22 @@ import kotlinx.coroutines.withContext
 object CacheCalculo92 {
     private val cache = ConcurrentHashMap<String, Any>()
 
+    // Fase 224 grupo 19: la clave interna lleva el
+    // hash FNV-1a en Rust (MotorRust115
+    // .claveCacheHash182, respaldo Kotlin) delante de
+    // la clave completa, sin riesgo de colision que
+    // devuelva el calculo de otro apartado.
+    private fun claveInterna224(clave: String): String =
+        MotorRust115.claveCacheHash182(clave).toLong()
+            .toString() + "|" + clave
+
     @Suppress("UNCHECKED_CAST")
-    fun <T> obtener(clave: String): T? = cache[clave] as T?
+    fun <T> obtener(clave: String): T? =
+        cache[claveInterna224(clave)] as T?
 
     fun guardar(clave: String, valor: Any) {
         if (cache.size > 120) cache.clear()
-        cache[clave] = valor
+        cache[claveInterna224(clave)] = valor
     }
 
     /**

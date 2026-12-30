@@ -58,7 +58,12 @@ fun TarjetaOficial156(
     detalle: @Composable ColumnScope.() -> Unit,
     consenso: (@Composable () -> Unit)? = null,
     abrirFicha: ((AssetDef) -> Unit)? = null,
-    botones: @Composable () -> Unit = {}
+    botones: @Composable () -> Unit = {},
+    /** Fase 224 agregado: fecha/hora reales de
+     *  presentacion si la fuente las da (ya
+     *  formateadas); null declara sin hora
+     *  exacta de la fuente, sin inventarla. */
+    fechaTexto224: String? = null
 ) {
     val quote = def?.let { state.quotes[it.id] }
     val correlacion = NoticiasImpacto92.correlacion(
@@ -76,8 +81,9 @@ fun TarjetaOficial156(
                 // Fase 217: abajo no se repite la fecha
                 // de arriba; Congreso/SEC dan fecha sin
                 // hora exacta y se declara, sin 00:00 falso.
-                Text((simbolo + " · SIN HORA EXACTA " +
-                    "DE LA FUENTE").uppercase(),
+                Text((simbolo + " · " +
+                    (fechaTexto224 ?: "SIN HORA EXACTA " +
+                        "DE LA FUENTE")).uppercase(),
                     color = color,
                     fontSize = 12.sp,
                     fontWeight = FontWeight.ExtraBold,
@@ -233,25 +239,35 @@ fun impactoVivo172(base: Double, fechaMs: Long?,
         variacion24h: Double? = null,
         volumenRatio: Double? = null,
         ahoraMs: Long = System.currentTimeMillis()): Double {
-    // Fase 182: misma formula en Rust con respaldo
-    // Kotlin en MotorRust115.impactoVivo182.
+    // Fase 224 agregado NVDA: impacto vivo continuo
+    // op 24 en lote Rust con respaldo Kotlin, sin
+    // suelo 0.5 ni topes por bandas: una noticia
+    // vieja sigue bajando por fecha y hora reales
+    // (30 dias ~0.45 de un 9.0, 90 dias ~0.01) y
+    // nunca se clava arriba. Lo pintado se
+    // redondea a un decimal como antes; el orden
+    // usa impactoContinuo224 sin redondear.
+    val continuo = impactoContinuo224(base, fechaMs,
+        variacion24h, volumenRatio, ahoraMs)
+    return kotlin.math.round(continuo * 10) / 10.0
+}
+
+/** Fase 224: impacto vivo continuo sin redondear
+ *  para ordenar (op 24). Sin fecha real de la
+ *  fuente la edad es un ano declarado en el
+ *  calculo: baja al fondo, no se inventa fecha. */
+fun impactoContinuo224(base: Double, fechaMs: Long?,
+        variacion24h: Double? = null,
+        volumenRatio: Double? = null,
+        ahoraMs: Long = System.currentTimeMillis()):
+        Double {
     val edadH = if (fechaMs == null || fechaMs <= 0)
-        Double.NaN
+        24.0 * 365
         else maxOf(0.0, (ahoraMs - fechaMs) / 3600000.0)
-    val vivo = com.dujani.fenxi.nucleo.MotorRust115
-        .impactoVivo182(base, edadH, variacion24h ?: 0.0,
-            volumenRatio ?: 1.0)
-    // Fase 217: mismo decaimiento duro que titulares.
-    // Congreso/SEC viejos bajan solos aunque sean
-    // oficiales o seguidos, sin borrarse.
-    val tope217 = when {
-        edadH.isNaN() -> 2.0
-        edadH > 30 * 24 -> 0.5
-        edadH > 7 * 24 -> 1.0
-        edadH > 72 -> 2.0
-        else -> 10.0
-    }
-    return minOf(vivo, tope217)
+    val r = com.dujani.fenxi.nucleo.Motor224.lote(24,
+        doubleArrayOf(base, edadH,
+            variacion24h ?: 0.0, volumenRatio ?: 1.0))
+    return r.firstOrNull() ?: 0.01
 }
 
 fun fechaMs172(texto: String): Long? {
@@ -283,13 +299,29 @@ fun impactoCongreso156(fila: FilaPtr155, seguido: Boolean,
         variacion24h: Double?): Double {
     var puntos = 20.0
     val importe = importeMaximo156(fila.rangoImporte)
-    puntos += when {
-        importe == null -> 0.0
-        importe >= 500_000 -> 30.0
-        importe >= 100_000 -> 24.0
-        importe >= 50_000 -> 18.0
-        importe >= 15_000 -> 12.0
-        else -> 6.0
+    // Fase 224 grupo 13: score SEC/Congreso en
+    // lote Rust op 13 (monto declarado, dias de
+    // atraso reales y tipo compra/venta); su
+    // magnitud 0..1 sustituye la tabla de
+    // importe por los mismos 30 puntos maximos.
+    // Sin importe legible no suma, como antes.
+    puntos += if (importe == null) 0.0 else {
+        val tipo224 = if (fila.compraVenta
+                .startsWith("VENTA")) -1.0 else 1.0
+        val r224 = com.dujani.fenxi.nucleo.Motor224
+            .lote(13, doubleArrayOf(1.0, importe,
+                (fila.diasAtraso ?: 45).toDouble(),
+                tipo224))
+        val magnitud224 = r224.firstOrNull()
+            ?.let { abs(it) }
+        if (magnitud224 != null) magnitud224 * 30.0
+        else when {
+            importe >= 500_000 -> 30.0
+            importe >= 100_000 -> 24.0
+            importe >= 50_000 -> 18.0
+            importe >= 15_000 -> 12.0
+            else -> 6.0
+        }
     }
     puntos += when {
         fila.diasAtraso == null -> 0.0

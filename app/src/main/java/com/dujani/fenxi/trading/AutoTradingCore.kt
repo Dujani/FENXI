@@ -113,6 +113,16 @@ data class Posicion52(
     }
     fun precioLiquidacion(): Double? {
         if (apalancamiento <= 1) return null
+        // Fase 224 grupo 7: liquidacion del lote
+        // Motor224 op7 (indice 6), misma formula de
+        // antes: entrada por (1 - direccion/apal x 0,9).
+        // Stop y objetivo proporcionales solo completan
+        // el lote; la liquidacion no depende de ellos.
+        val lote224 = Motor224.lote(7, doubleArrayOf(
+            100.0, 1.0, precioEntrada, precioEntrada / 2,
+            precioEntrada * 1.5, apalancamiento.toDouble(),
+            if (lado == Lado52.LONG) 1.0 else -1.0))
+        if (lote224.size >= 10) return lote224[6]
         val margen = 1.0 / apalancamiento
         return if (lado == Lado52.LONG) precioEntrada * (1 - margen * 0.9)
                else precioEntrada * (1 + margen * 0.9)
@@ -255,7 +265,24 @@ object Motor52 {
         if (e.exposicion() + montoUsd >
             e.riesgo.capitalTotal * e.riesgo.exposicionMaxPct / 100)
             m += "Supera la exposición máxima"
-        if (e.perdidaHoy >= e.riesgo.capitalTotal * e.riesgo.perdidaDiariaPct / 100)
+        // Fase 224 grupo 6: la decision de papel op6
+        // con la perdida del dia y su limite reales;
+        // motivo 3 es exactamente este bloqueo de
+        // antes (perdida de hoy mayor o igual que el
+        // limite), sin aplicar los demas umbrales de
+        // op6 que no tenian bloqueo equivalente aqui.
+        val limitePerdida224 = e.riesgo.capitalTotal *
+            e.riesgo.perdidaDiariaPct / 100
+        val decision224 = Motor224.lote(6, doubleArrayOf(
+            1.0, 1.0, 0.0, 0.0, 0.0, e.perdidaHoy,
+            limitePerdida224, 0.0, 0.0, 0.0))
+        // Con limite en cero op6 lo lee como apagado y
+        // antes bloqueaba siempre; se conserva eso.
+        val bloqueaPerdida224 = if (limitePerdida224 > 0)
+            decision224.size >= 3 &&
+                decision224[1] == 3.0
+            else e.perdidaHoy >= limitePerdida224
+        if (bloqueaPerdida224)
             m += "Límite de pérdida diaria alcanzado"
         val seguidas = e.resultados.takeLastWhile { it < 0 }.size
         if (seguidas >= e.riesgo.maxPerdedorasSeguidas)
@@ -497,6 +524,10 @@ object Motor52 {
         var equity = capital; var pico = capital; var dd = 0.0
         var dentro = false; var entrada = 0.0; var monto = 0.0
         val pnls = mutableListOf<Double>()
+        // Fase 224 grupo 5: retorno de cada operacion
+        // cerrada sobre el capital que habia antes de
+        // cerrarla, para el lote Motor224 op5.
+        val retornos224 = mutableListOf<Double>()
         for (i in 20 until s.size) {
             val corta = s.subList(i - 7, i).average()
             val larga = s.subList(i - 20, i).average()
@@ -508,19 +539,39 @@ object Motor52 {
                 val bruto = monto * (salida - entrada) / entrada
                 val costes = monto * (comisionPct * 2 + fundingPct) / 100
                 val pnl = bruto - costes
+                if (equity > 0) retornos224 += pnl / equity
                 pnls += pnl; equity += pnl; dentro = false
                 pico = max(pico, equity)
                 if (pico > 0) dd = max(dd, (pico - equity) / pico * 100)
             }
         }
         val ganancias = pnls.filter { it > 0 }; val perdidas = pnls.filter { it < 0 }
+        // Fase 224 grupo 5: beneficio neto y drawdown
+        // maximo ya mostrados salen del lote op5
+        // (total indice 0 por el capital inicial y
+        // drawdown indice 1 en porcentaje), que con
+        // retornos sobre el capital previo a cada cierre
+        // reproduce la misma curva de capital de antes.
+        // Los percentiles Monte Carlo de op5 no se
+        // muestran porque este apartado no los tenia.
+        val lote224 = if (retornos224.size >= 5 &&
+            retornos224.size == pnls.size && capital > 0)
+            Motor224.lote(5, doubleArrayOf(
+                retornos224.size.toDouble()) +
+                retornos224.toDoubleArray() +
+                doubleArrayOf(10.0, 224.0))
+            else DoubleArray(0)
+        val beneficio224 = if (lote224.size >= 11)
+            lote224[0] * capital else pnls.sum()
+        val drawdown224 = if (lote224.size >= 11)
+            lote224[1] * 100 else dd
         return Backtest52(
             pnls.size,
             if (pnls.isEmpty()) 0.0 else ganancias.size * 100.0 / pnls.size,
             if (perdidas.isEmpty()) if (ganancias.isEmpty()) 0.0 else 999.0
             else ganancias.sum() / abs(perdidas.sum()),
             if (pnls.isEmpty()) 0.0 else pnls.average(),
-            pnls.sum(), dd,
+            beneficio224, drawdown224,
             if (perdidas.isEmpty() || ganancias.isEmpty()) 0.0
             else ganancias.average() / abs(perdidas.average()),
             "Histórico con comisiones/deslizamiento/funding; no garantiza futuro")

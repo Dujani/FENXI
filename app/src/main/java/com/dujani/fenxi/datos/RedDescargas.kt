@@ -542,7 +542,10 @@ object Red {
                 }
             } catch (_: Exception) { emptyList() }
             val desde = System.currentTimeMillis() - ventanaMs
-            reducirPuntos(puntos.filter { it.tiempoEn >= desde })
+            // Fase 224 grupo 17: preparacion LTTB en
+            // lote (op 17) con el mismo objetivo 240.
+            GraficosVelasCore.prepararPuntosLttb224(
+                puntos.filter { it.tiempoEn >= desde }, 240)
         }
 
 
@@ -603,7 +606,8 @@ object Red {
                 }
             } catch (_: Exception) { emptyList() }
             val desde = System.currentTimeMillis() - ventanaMs
-            agregarVelas(velas.filter { it.tiempoEn >= desde }, 110)
+            normalizarVelas224(agregarVelas(
+                velas.filter { it.tiempoEn >= desde }, 110))
         }
 
     /**
@@ -708,7 +712,9 @@ object Red {
                     .escalaCompatible197(
                         it, precioReferencia)
             }
-            velas?.sortedBy { it.tiempoEn }
+            // Fase 224 grupo 18: validacion en lote
+            // (op 18) de la serie elegida, mismo limite.
+            velas?.let { normalizarVelas224(it) }
                 ?.takeLast(limite) ?: emptyList()
         }
 
@@ -743,8 +749,7 @@ object Red {
                                 parseYahooVelas(json), tiempo)
                     }.getOrDefault(emptyList())
                     if (velas.size >= 100)
-                        return@withContext velas
-                            .sortedBy { it.tiempoEn }
+                        return@withContext normalizarVelas224(velas)
                             .takeLast(4000)
                 }
             }
@@ -1262,6 +1267,26 @@ object Red {
             }
         }
 
+    /** Fase 224 grupo 16: los resultados reales del
+     *  buscador remoto se ordenan por puntuacion en
+     *  lote (Motor224.texto op 16 + ordenarIndices182),
+     *  sin quitar ni inventar ninguno; a igual
+     *  puntuacion manda el orden de la fuente. */
+    private fun ordenarBusqueda224(
+            items: List<ItemCatalogo>,
+            texto: String): List<ItemCatalogo> {
+        if (items.size < 2 || texto.isBlank()) return items
+        val puntos = Motor224.texto(16,
+            arrayOf(texto.trim()) + items.map {
+                it.simbolo + " " + it.nombre }.toTypedArray())
+        if (puntos.size != items.size) return items
+        val indices = MotorRust115.ordenarIndices182(
+            puntos.toList())
+        return if (indices.size == items.size &&
+            indices.all { it in items.indices })
+            indices.map { items[it] } else items
+    }
+
     suspend fun buscarCripto(texto: String): List<ItemCatalogo> =
         withContext(Dispatchers.IO) {
             try {
@@ -1269,7 +1294,7 @@ object Red {
                 val (json, _) = get(
                     "https://api.coingecko.com/api/v3/search?query=$q"
                 )
-                parseCoinGeckoSearch(json)
+                ordenarBusqueda224(parseCoinGeckoSearch(json), texto)
             } catch (_: Exception) { emptyList() }
         }
 
@@ -1300,7 +1325,7 @@ object Red {
                 val (json, _) = getYahoo(
                     "/v1/finance/search?q=$q&quotesCount=50&newsCount=0"
                 )
-                parseYahooSearch(json)
+                ordenarBusqueda224(parseYahooSearch(json), texto)
             } catch (_: Exception) { emptyList() }
         }
 

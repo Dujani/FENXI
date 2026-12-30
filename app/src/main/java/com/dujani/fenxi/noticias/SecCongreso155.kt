@@ -150,7 +150,11 @@ data class Filing8K155(
     val fecha: String, val items: List<String>,
     val accession: String, val documento: String,
     val enlace: String, val importancia: Int,
-    val nuevo: Boolean = false)
+    val nuevo: Boolean = false,
+    /** Fase 224 agregado: instante real de
+     *  aceptacion SEC (acceptanceDateTime) si la
+     *  fuente lo da; 0 sin hora, no se inventa. */
+    val aceptadoEn: Long = 0L)
 
 data class EmpresaSec155(val ticker: String,
     val cik: String, val nombre: String)
@@ -187,6 +191,8 @@ fun parseSubmissions8K155(json: String, ticker: String,
     val formas = recientes.optJSONArray("form")
         ?: return empresa to emptyList()
     val fechas = recientes.optJSONArray("filingDate")
+    val aceptados = recientes
+        .optJSONArray("acceptanceDateTime")
     val itemsArr = recientes.optJSONArray("items")
     val accesos = recientes.optJSONArray("accessionNumber")
     val documentos = recientes.optJSONArray("primaryDocument")
@@ -204,10 +210,25 @@ fun parseSubmissions8K155(json: String, ticker: String,
             accession.replace("-", "") + "/" +
             documento.ifBlank {
                 accession + "-index.htm" }
+        val aceptadoEn = aceptados?.optString(i)
+            ?.takeIf { it.isNotBlank() }?.let { texto ->
+                runCatching {
+                    java.time.OffsetDateTime.parse(texto)
+                        .toInstant().toEpochMilli()
+                }.getOrNull() ?: runCatching {
+                    java.text.SimpleDateFormat(
+                        "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'",
+                        Locale.US).apply {
+                        timeZone = TimeZone
+                            .getTimeZone("UTC")
+                        isLenient = false }
+                        .parse(texto)?.time
+                }.getOrNull() ?: 0L } ?: 0L
         salida += Filing8K155(ticker.uppercase(), empresa,
             fechas?.optString(i) ?: "", items, accession,
             documento, enlace,
-            SecCongreso155.importancia8K155(items))
+            SecCongreso155.importancia8K155(items),
+            aceptadoEn = aceptadoEn)
         if (salida.size >= maximo) break
     }
     return empresa to salida
@@ -276,7 +297,12 @@ data class FilaTrimestre155(
     val ingresos: Double?, val margenBruto: Double?,
     val margenOperativo: Double?, val margenNeto: Double?,
     val eps: Double?, val ingresosYoY: Double?,
-    val epsYoY: Double?, val accession: String)
+    val epsYoY: Double?, val accession: String,
+    /** Fase 224 agregado: fecha real de
+     *  presentacion SEC (filed del XBRL), no el
+     *  fin del trimestre; "" si la fuente no
+     *  la da, sin inventarla. */
+    val presentado: String = "")
 
 data class ResumenXbrl155(
     val filas: List<FilaTrimestre155>,
@@ -336,7 +362,8 @@ fun resumenXbrl155(cik: String,
             ingresosYoY = variacionYoY155(ingT, ing),
             epsYoY = epsActual?.let {
                 variacionYoY155(epsT, it) },
-            accession = ing.accession)
+            accession = ing.accession,
+            presentado = ing.presentado)
     }.reversed()
     fun ltm(puntos: List<PuntoXbrl155>): Double? {
         val ultimos = puntos.takeLast(4)
@@ -1258,8 +1285,14 @@ fun complemento155(state: UiState, def: AssetDef):
             ex.titulo.contains(def.nombre, true) }
     fun impacto(): Double? {
         if (noticiasActivo.isEmpty()) return null
-        var suma = 0.0; var peso = 0.0
-        noticiasActivo.forEach { ex ->
+        // Fase 224 grupo 15: consenso de noticias
+        // en lote Rust op 15 (voto = tono con el
+        // signo del peso, confianza = |peso|/2:
+        // score*100 es la misma media ponderada).
+        val datos = DoubleArray(
+            1 + 3 * noticiasActivo.size)
+        datos[0] = noticiasActivo.size.toDouble()
+        noticiasActivo.forEachIndexed { i, ex ->
             val tono = when (ex.tono) {
                 "Positivo" -> 1.0
                 "Negativo" -> -1.0
@@ -1269,8 +1302,13 @@ fun complemento155(state: UiState, def: AssetDef):
                 "PARCIAL" -> 1.0
                 "DESMENTIDA" -> -1.0
                 else -> 0.5 }
-            suma += tono * w; peso += abs(w) }
-        return if (peso == 0.0) null else suma / peso * 100
+            datos[1 + 3 * i] = tono *
+                if (w < 0) -1.0 else 1.0
+            datos[2 + 3 * i] = abs(w) / 2.0
+            datos[3 + 3 * i] = 1.0 }
+        return Motor224.lote(15, datos)
+            .takeIf { it.size == 5 }?.get(4)
+            ?.times(100.0)
     }
     val clave = "sec155|" + def.id + "|" + serie.size +
         "|" + velas.size + "|" +
@@ -1391,9 +1429,36 @@ private const val HONESTO_EDGAR155 =
  *  fecha para mezclarse en la unica lista de Noticias
  *  ordenada de mayor a menor impacto (sin bloques
  *  8-K/XBRL/Congreso separados: 2.2 arriba, 0.5 abajo). */
+/** Fase 224 agregado: un resultado XBRL solo
+ *  es noticia en Noticias si su presentacion
+ *  oficial real (filed) es de los ultimos 7
+ *  dias; los trimestres viejos quedan en el
+ *  historial del detalle, sin tarjeta fija. */
+const val UMBRAL_XBRL_NOTICIA224_MS =
+    7L * 24 * 3_600_000L
+
+/** Fecha y hora reales de presentacion en CDMX. */
+fun textoPresentado224(ms: Long): String {
+    val f = SimpleDateFormat("dd/MM/yyyy HH:mm",
+        Locale("es", "MX"))
+    f.timeZone = TimeZone.getTimeZone(
+        "America/Mexico_City")
+    return f.format(java.util.Date(ms)) + " CDMX"
+}
+
 data class TarjetaOficial186(
-    val clave: String, val impacto: Double,
+    val clave: String,
+    /** Impacto vivo CONTINUO op 24 sin redondear
+     *  para ordenar la lista mezclada. */
+    val impacto: Double,
+    /** Fecha/hora reales de publicacion o
+     *  presentacion; 0 sin fecha de la fuente. */
     val fechaMs: Long,
+    /** Fase 224 agregado: documento, titular y
+     *  activo para deduplicar sin repetidas. */
+    val documento224: String = "",
+    val titular224: String = "",
+    val activo224: String = "",
     val contenido: @Composable () -> Unit)
 
 /** Panel SEC 8-K en Noticias. Fase 156: cada 8-K como
@@ -1500,23 +1565,50 @@ fun PanelSecNoticias155(state: UiState,
     } }
     // Fase 156: una tarjeta clasificada por 8-K, mismo
     // formato que peso mexicano, China e impacto alto.
+    // Fase 224 agregado: fecha/hora reales de
+    // aceptacion SEC si la fuente las da; si no,
+    // la fecha de presentacion sin hora exacta.
+    // El orden usa el continuo op 24 calculado
+    // por minuto para no reordenar mientras lee.
+    val ahora224 = System.currentTimeMillis() /
+        60_000L * 60_000L
     val tarjetas8k186 = r?.filings?.map { filing ->
         val def172 = seguidas.firstOrNull {
             it.simbolo == filing.ticker }
-        filing to impactoVivo172(
+        val fechaReal224 = filing.aceptadoEn
+            .takeIf { it > 0 }
+            ?: fechaMs172(filing.fecha)
+        Triple(filing, impactoVivo172(
             filing.importancia.toDouble(),
-            fechaMs172(filing.fecha),
+            fechaReal224,
             def172?.let { state.quotes[it.id]?.variacion24h },
-            def172?.let { state.quotes[it.id]?.volumenRatio })
+            def172?.let { state.quotes[it.id]?.volumenRatio },
+            ahora224),
+            impactoContinuo224(
+                filing.importancia.toDouble(),
+                fechaReal224,
+                def172?.let {
+                    state.quotes[it.id]?.variacion24h },
+                def172?.let {
+                    state.quotes[it.id]?.volumenRatio },
+                ahora224))
     }?.filter { banda172 == null || it.second in banda172 }
-        ?.sortedByDescending { it.second }
-        ?.map { (filing, impacto172) ->
+        ?.sortedByDescending { it.third }
+        ?.map { (filing, impacto172, continuo224) ->
         TarjetaOficial186(
             clave = "8k186-" + filing.ticker + "-" +
                 filing.fecha + "-" +
                 filing.items.joinToString(","),
-            impacto = impacto172,
-            fechaMs = fechaMs172(filing.fecha) ?: 0L) {
+            impacto = continuo224,
+            fechaMs = filing.aceptadoEn
+                .takeIf { it > 0 }
+                ?: fechaMs172(filing.fecha) ?: 0L,
+            documento224 = filing.accession,
+            titular224 = filing.empresa + " " +
+                filing.items.joinToString(" ") {
+                    SecCongreso155.apartado155(it)
+                        .nombre },
+            activo224 = filing.ticker) {
         val def = seguidas.firstOrNull {
             it.simbolo == filing.ticker }
         val titular = r.titulares[filing.ticker]
@@ -1573,6 +1665,10 @@ fun PanelSecNoticias155(state: UiState,
                         Suave43)
                 }
             },
+            fechaTexto224 = filing.aceptadoEn
+                .takeIf { it > 0 }?.let {
+                    "PRESENTADO " +
+                        textoPresentado224(it) },
             botones = {
                 Row(horizontalArrangement =
                     Arrangement.spacedBy(7.dp)) {
@@ -1652,9 +1748,34 @@ fun ResumenSecBreve158(state: UiState, def: AssetDef) {
                     String.format(Locale.US, "%+.1f %%", it) }
                     ?: "SIN COMPARACION") + "). " +
                 reaccionTexto155(state, def) +
-                " EL 8-K Y LOS TRIMESTRES COMPLETOS " +
-                "ESTAN EN NOTICIAS COMO TARJETA " +
-                "CLASIFICADA OFICIAL.", Crema42)
+                // Fase 224 agregado: los trimestres
+                // viejos ya no son tarjeta fija en
+                // Noticias; su historial completo
+                // queda aqui en el detalle, con la
+                // fecha real de presentacion de
+                // cada uno. En Noticias solo entra
+                // el resultado recien presentado.
+                " HISTORIAL XBRL COMPLETO: " +
+                (r.resumen?.filas?.joinToString(" · ") {
+                    filaHist ->
+                    "TRIMESTRE HASTA " + filaHist.fin +
+                        " PRESENTADO " +
+                        filaHist.presentado.ifBlank {
+                            "SIN FECHA DE " +
+                                "PRESENTACION" } +
+                        " INGRESOS " +
+                        (filaHist.ingresos?.let {
+                            formatoUsdGrande(it) }
+                            ?: "SIN DATO") +
+                        " BENEFICIO POR ACCION " +
+                        (filaHist.eps?.let {
+                            String.format(Locale.US,
+                                "%.2f", it) }
+                            ?: "SIN DATO") }
+                    ?: "SIN TRIMESTRES") +
+                ". EN NOTICIAS SOLO EL RESULTADO " +
+                "RECIEN PRESENTADO, SIN TARJETAS " +
+                "HISTORICAS FIJAS.", Crema42)
         }
     }
 }
@@ -1744,17 +1865,51 @@ fun PanelSecFicha155(state: UiState, def: AssetDef,
         }
     } }
     val resumen = r?.resumen
-    val tarjetasXbrl186 = resumen?.filas?.map { fila -> fila to impactoVivo172(
-        9.0, fechaMs172(fila.fin),
-        state.quotes[def.id]?.variacion24h,
-        state.quotes[def.id]?.volumenRatio) }
+    // Fase 224 agregado NVDA: en Noticias solo el
+    // resultado oficial recien presentado (filed
+    // real de los ultimos 7 dias); los trimestres
+    // viejos no regeneran tarjeta fija aqui y
+    // quedan en el historial del detalle
+    // (ResumenSecBreve158). La fecha que manda
+    // es la de presentacion, nunca el fin del
+    // trimestre como si fuera publicacion.
+    val ahoraXbrl224 = System.currentTimeMillis()
+    val ahoraBucket224 = ahoraXbrl224 / 60_000L * 60_000L
+    val tarjetasXbrl186 = resumen?.filas
+        ?.filter { fila ->
+            val presentadoMs = fechaMs172(
+                fila.presentado)
+            presentadoMs != null &&
+                ahoraXbrl224 - presentadoMs <=
+                    UMBRAL_XBRL_NOTICIA224_MS &&
+                presentadoMs - ahoraXbrl224 <=
+                    24 * 3_600_000L }
+        ?.map { fila ->
+            val presentadoMs = fechaMs172(
+                fila.presentado)
+            Triple(fila, impactoVivo172(
+                9.0, presentadoMs,
+                state.quotes[def.id]?.variacion24h,
+                state.quotes[def.id]?.volumenRatio,
+                ahoraBucket224),
+                impactoContinuo224(
+                    9.0, presentadoMs,
+                    state.quotes[def.id]?.variacion24h,
+                    state.quotes[def.id]?.volumenRatio,
+                    ahoraBucket224)) }
         ?.filter { banda172 == null || it.second in banda172 }
-        ?.sortedByDescending { it.second }
-        ?.map { (fila, impacto172) ->
+        ?.sortedByDescending { it.third }
+        ?.map { (fila, impacto172, continuo224) ->
         TarjetaOficial186(
             clave = "xbrl186-" + def.simbolo + "-" + fila.fin,
-            impacto = impacto172,
-            fechaMs = fechaMs172(fila.fin) ?: 0L) {
+            impacto = continuo224,
+            fechaMs = fechaMs172(fila.presentado)
+                ?: 0L,
+            documento224 = fila.accession,
+            titular224 = (r.empresa ?: def.nombre) +
+                " resultados trimestre hasta " +
+                fila.fin + " " + fila.periodoFiscal,
+            activo224 = def.simbolo) {
         fun dinero(v: Double?): String =
             v?.let { formatoUsdGrande(it) } ?: "SIN DATO"
         fun pct(v: Double?): String = v?.let {
@@ -1768,7 +1923,10 @@ fun PanelSecFicha155(state: UiState, def: AssetDef,
             abrirFicha = abrirFicha,
             simbolo = def.simbolo,
             encabezado = def.simbolo + " · XBRL · " +
-                fila.fin,
+                "PRESENTADO " + fila.presentado
+                    .ifBlank {
+                        "SIN FECHA DE PRESENTACION" } +
+                " · TRIMESTRE HASTA " + fila.fin,
             titular = (r.empresa ?: def.nombre) +
                 " resultados trimestre hasta " + fila.fin +
                 " " + fila.periodoFiscal,
@@ -1827,6 +1985,11 @@ fun PanelSecFicha155(state: UiState, def: AssetDef,
                             "COTIZACION REAL") +
                     ".", Suave43)
             },
+            fechaTexto224 = fila.presentado
+                .takeIf { it.isNotBlank() }?.let {
+                    "PRESENTADO " + it +
+                        " · SIN HORA EXACTA " +
+                        "DE LA FUENTE" },
             botones = {
                 resumen.enlaceComunicado?.let { enlace ->
                     Chip43("ABRIR COMUNICADO OFICIAL SEC",
@@ -1910,25 +2073,46 @@ fun PanelCongreso155(state: UiState,
                 " LEIDOS); NO SE INVENTAN OPERACIONES.",
             Ambar41)
     } }
+    val ahoraCongreso224 = System.currentTimeMillis() /
+        60_000L * 60_000L
     val tarjetasCongreso186 = r?.filas?.map { fila ->
         val def172 = seguidas.firstOrNull {
             it.simbolo == fila.ticker }
-        fila to impactoVivo172(
-            impactoCongreso156(fila, def172 != null,
-                def172?.let {
-                    state.quotes[it.id]?.variacion24h }),
+        val base224 = impactoCongreso156(fila,
+            def172 != null,
+            def172?.let {
+                state.quotes[it.id]?.variacion24h })
+        Triple(fila, impactoVivo172(
+            base224,
             fechaMs172(fila.fechaPresentacion),
             def172?.let { state.quotes[it.id]?.variacion24h },
-            def172?.let { state.quotes[it.id]?.volumenRatio })
+            def172?.let { state.quotes[it.id]?.volumenRatio },
+            ahoraCongreso224),
+            impactoContinuo224(
+                base224,
+                fechaMs172(fila.fechaPresentacion),
+                def172?.let {
+                    state.quotes[it.id]?.variacion24h },
+                def172?.let {
+                    state.quotes[it.id]?.volumenRatio },
+                ahoraCongreso224))
     }?.filter { banda172 == null || it.second in banda172 }
-        ?.sortedByDescending { it.second }
-        ?.map { (fila, impacto172) ->
+        ?.sortedByDescending { it.third }
+        ?.map { (fila, impacto172, continuo224) ->
         TarjetaOficial186(
             clave = "congreso186-" + fila.docId + "-" +
                 fila.ticker + "-" + fila.fechaPresentacion,
-            impacto = impacto172,
+            impacto = continuo224,
             fechaMs = fechaMs172(fila.fechaPresentacion)
-                ?: 0L) {
+                ?: 0L,
+            documento224 = fila.docId + "-" +
+                fila.ticker + "-" +
+                fila.fechaOperacion + "-" +
+                fila.rangoImporte,
+            titular224 = fila.quien + " " +
+                fila.compraVenta + " " + fila.ticker +
+                " " + fila.rangoImporte,
+            activo224 = fila.ticker) {
         val def = seguidas.firstOrNull {
             it.simbolo == fila.ticker }
         val seguido = def != null
@@ -1977,6 +2161,11 @@ fun PanelCongreso155(state: UiState,
                         Suave43)
                 }
             },
+            fechaTexto224 = fila.fechaPresentacion
+                .takeIf { it.isNotBlank() }?.let {
+                    "PRESENTADO " + it +
+                        " · SIN HORA EXACTA " +
+                        "DE LA FUENTE" },
             botones = {
                 Chip43("ABRIR INFORME OFICIAL HOUSE CLERK",
                     modifier = Modifier.fillMaxWidth()) {

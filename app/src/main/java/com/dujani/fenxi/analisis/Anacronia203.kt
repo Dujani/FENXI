@@ -1,6 +1,7 @@
 // © 2026 Dujani. Todos los derechos reservados.
 package com.dujani.fenxi.analisis
 
+import com.dujani.fenxi.nucleo.Motor224
 import kotlin.math.abs
 
 /**
@@ -83,8 +84,28 @@ object Anacronia203 {
                 "; FALTAN FUENTES PARA DECIDIR CON TODO",
             emptyList(), faltantes)
         val pesos = conDato.sumOf { it.peso }
-        val consenso = (conDato.sumOf {
-            it.puntuacion!! * it.peso } / pesos)
+        // Fase 224 grupo 15: consenso en lote Rust
+        // (op 15) con respaldo Kotlin; voto =
+        // puntuacion/100, confianza 1 y peso del
+        // grupo, asi score*100 es la misma media
+        // ponderada de antes. Fuera de -100..100 o
+        // con pesos no positivos se conserva la
+        // formula anterior exacta.
+        val consenso224 = if (pesos > 0 &&
+            conDato.all { it.peso > 0 &&
+                abs(it.puntuacion!!) <= 100.0 }) {
+            val datos = DoubleArray(1 + 3 * conDato.size)
+            datos[0] = conDato.size.toDouble()
+            conDato.forEachIndexed { i, g ->
+                datos[1 + 3 * i] = g.puntuacion!! / 100.0
+                datos[2 + 3 * i] = 1.0
+                datos[3 + 3 * i] = g.peso }
+            Motor224.lote(15, datos)
+                .takeIf { it.size == 5 }?.get(4)
+                ?.times(100.0)
+        } else null
+        val consenso = (consenso224 ?: (conDato.sumOf {
+            it.puntuacion!! * it.peso } / pesos))
             .coerceIn(-100.0, 100.0)
         val aFavor = conDato.count { it.puntuacion!! > 10 }
         val enContra = conDato.count {

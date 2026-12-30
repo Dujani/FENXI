@@ -1,6 +1,7 @@
 // © 2026 Dujani. Todos los derechos reservados.
 package com.dujani.fenxi.graficas
 
+import com.dujani.fenxi.nucleo.Motor224
 import org.json.JSONObject
 import kotlin.math.abs
 import kotlin.math.sqrt
@@ -125,10 +126,45 @@ object Indicadores121 {
             }
         }
 
-    /** Fibonacci desde maximo/minimo reales del tramo visible. */
+    /**
+     * Fase 224 grupo 2: velas OHLC en un solo lote
+     * Motor224 op2 (Rust con respaldo Kotlin):
+     * [n, apertura, maximo, minimo, cierre...] y 29
+     * valores (ichimoku 5, fibonacci 7, pivotes 7,
+     * camarilla 4, soporte, resistencia, pendiente,
+     * canal superior/inferior, tendencia). Null con
+     * menos de diez velas, que es el minimo de op2.
+     */
+    internal fun loteNiveles224(
+        velas: List<VelaOHLCV>): DoubleArray? {
+        if (velas.size < 10) return null
+        val datos = DoubleArray(1 + 4 * velas.size)
+        datos[0] = velas.size.toDouble()
+        velas.forEachIndexed { i, vela ->
+            datos[1 + 4 * i] = vela.apertura
+            datos[2 + 4 * i] = vela.maximo
+            datos[3 + 4 * i] = vela.minimo
+            datos[4 + 4 * i] = vela.cierre
+        }
+        return Motor224.lote(2, datos)
+            .takeIf { it.size >= 29 }
+    }
+
+    /** Fibonacci desde maximo/minimo reales del tramo
+     *  visible. Fase 224: los niveles salen del lote
+     *  op2 (indices 5..11) conservando los seis niveles
+     *  ya mostrados; el 78,6 de op2 no se anade porque
+     *  no era informacion existente. */
     fun fibonacci(visibles: List<VelaOHLCV>):
             List<Pair<Double, Double>> {
         if (visibles.isEmpty()) return emptyList()
+        val lote224 = loteNiveles224(visibles)
+        if (lote224 != null) {
+            val indices = listOf(5, 6, 7, 8, 9, 11)
+            return nivelesFibonacci.mapIndexed { i, pct ->
+                pct to lote224[indices[i]]
+            }
+        }
         val maximo = visibles.maxOf { it.maximo }
         val minimo = visibles.minOf { it.minimo }
         val rango = maximo - minimo
@@ -216,7 +252,20 @@ object Indicadores121 {
         val votoVwap = if (vwapUltimo == null || precio == null ||
             vwapUltimo <= 0) null
             else (precio / vwapUltimo - 1) * 60
-        val nube = ichimoku(velas).lastOrNull()
+        // Fase 224 grupo 2: la nube que vota es la del
+        // origen desplazado 26 velas; ese punto exacto
+        // sale de un lote op2 sobre el prefijo hasta el
+        // origen (senkou A indice 2, senkou B indice 3),
+        // con el mismo minimo de 52 velas de historia
+        // que ya exigia la serie. La serie completa que
+        // se dibuja sigue en ichimoku(): op2 devuelve
+        // solo el ultimo punto y una llamada por vela
+        // seria lo contrario del lote.
+        val prefijoNube = velas.dropLast(26)
+        val nube = if (prefijoNube.size < 52) null
+            else loteNiveles224(prefijoNube)
+                ?.let { it[2] to it[3] }
+                ?: ichimoku(velas).lastOrNull()
         val votoIchimoku = if (nube == null || precio == null)
             null else when {
                 precio > maxOf(nube.first, nube.second) -> 0.8

@@ -247,6 +247,14 @@ object Riesgo154 {
             objetivo == null) return null
         val riesgo = abs(entrada - stop)
         if (riesgo <= 0 || entrada <= 0) return null
+        // Fase 224 grupo 7: recompensa/riesgo del lote
+        // Motor224 op7 (indice 5), misma relacion de
+        // antes; capital y riesgo de referencia solo
+        // completan el lote y no cambian la relacion.
+        val lote224 = Motor224.lote(7, doubleArrayOf(
+            100.0, 1.0, entrada, stop, objetivo, 1.0,
+            if (objetivo >= entrada) 1.0 else -1.0))
+        if (lote224.size >= 10) return lote224[5]
         return abs(objetivo - entrada) / riesgo
     }
 
@@ -319,7 +327,18 @@ object Riesgo154 {
         val maxDia = e.riesgo.maxOperacionesDia154
         if (maxDia > 0) {
             val hoy = operacionesHoy154(e, ahoraMs)
-            if (hoy >= maxDia) m +=
+            // Fase 224 grupo 6: decision de papel op6
+            // con las operaciones de hoy y su maximo
+            // reales; motivo 2 es exactamente este
+            // bloqueo de antes (hoy mayor o igual que
+            // el maximo), sin aplicar los demas
+            // umbrales de op6 sin bloqueo equivalente.
+            val decision224 = Motor224.lote(6,
+                doubleArrayOf(1.0, 1.0, 0.0,
+                    hoy.toDouble(), maxDia.toDouble(),
+                    0.0, 0.0, 0.0, 0.0, 0.0))
+            if (decision224.size >= 3 &&
+                decision224[1] == 2.0) m +=
                 "BLOQUEA · LIMITE DE OPERACIONES POR " +
                     "DIA ALCANZADO: YA COLOCASTE " + hoy +
                     " OPERACIONES EN PAPEL HOY Y TU " +

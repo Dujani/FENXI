@@ -108,4 +108,34 @@ object RelevanciaNoticias114 {
 
     fun filtrar(items: List<NewsItem>): List<NewsItem> =
         items.filter { afectaMercado(it) }
+
+    /** Fase 224 grupo 12: relevancia en lote Rust
+     *  (op 12) con respaldo Kotlin. Por noticia:
+     *  impacto base, edad en horas reales,
+     *  fuentes que la cuentan y activos
+     *  afectados; devuelve los scores en el
+     *  mismo orden de entrada (el lote tambien
+     *  devuelve los indices ordenados, que aqui
+     *  no mandan: el orden de Noticias es impacto
+     *  vivo continuo y fecha, esto desempata). */
+    fun puntuaciones224(
+        impactos: List<Double>,
+        edadesHoras: List<Double>,
+        fuentes: List<Int>,
+        afectados: List<Int>): List<Double> {
+        val n = minOf(impactos.size, edadesHoras.size,
+            fuentes.size, afectados.size)
+        if (n == 0) return emptyList()
+        val datos = DoubleArray(1 + 4 * n)
+        datos[0] = n.toDouble()
+        for (i in 0 until n) {
+            datos[1 + 4 * i] = impactos[i]
+            datos[2 + 4 * i] = edadesHoras[i]
+            datos[3 + 4 * i] = fuentes[i].toDouble()
+            datos[4 + 4 * i] = afectados[i].toDouble() }
+        val r = com.dujani.fenxi.nucleo.Motor224
+            .lote(12, datos)
+        return if (r.size == 2 * n)
+            r.drop(n) else List(n) { 0.0 }
+    }
 }

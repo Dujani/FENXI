@@ -1,6 +1,7 @@
 // © 2026 Dujani. Todos los derechos reservados.
 package com.dujani.fenxi.graficas
 
+import com.dujani.fenxi.nucleo.Motor224
 import kotlin.math.abs
 import kotlin.math.exp
 import kotlin.math.ln
@@ -65,8 +66,50 @@ object MapaCalor146 {
         val desequilibrioPonderado: Double?,
         val compraPctPonderado: Double?)
 
+    /**
+     * Fase 224 grupo 1: libro completo en un solo lote
+     * Motor224 op1 (Rust con respaldo Kotlin), compras
+     * de mayor a menor y ventas de menor a mayor para
+     * que el primer nivel de cada lado sea el mejor.
+     * Null si falta un lado: op1 exige ambos y sin un
+     * lado no se inventa medio ni spread.
+     */
+    internal fun loteLibro224(
+        libro: List<Indicadores121.NivelLibro>,
+        referencia: Double? = null): DoubleArray? {
+        val compras = libro.filter {
+            it.compra && it.precio > 0 && it.cantidad > 0 }
+            .sortedByDescending { it.precio }
+        val ventas = libro.filter {
+            !it.compra && it.precio > 0 && it.cantidad > 0 }
+            .sortedBy { it.precio }
+        if (compras.isEmpty() || ventas.isEmpty())
+            return null
+        val ref = referencia?.takeIf {
+            it > 0 && it.isFinite() }
+            ?: (compras.first().precio +
+                ventas.first().precio) / 2
+        val datos = DoubleArray(
+            3 + 2 * compras.size + 2 * ventas.size)
+        datos[0] = ref
+        datos[1] = compras.size.toDouble()
+        compras.forEachIndexed { i, nivel ->
+            datos[2 + 2 * i] = nivel.precio
+            datos[3 + 2 * i] = nivel.cantidad
+        }
+        val baseVentas = 2 + 2 * compras.size
+        datos[baseVentas] = ventas.size.toDouble()
+        ventas.forEachIndexed { i, nivel ->
+            datos[baseVentas + 1 + 2 * i] = nivel.precio
+            datos[baseVentas + 2 + 2 * i] = nivel.cantidad
+        }
+        return Motor224.lote(1, datos)
+            .takeIf { it.size >= 10 }
+    }
+
     /** Precio medio real del libro: mejor compra y mejor
-     *  venta; null si falta un lado o viene cruzado. */
+     *  venta; null si falta un lado o viene cruzado.
+     *  Fase 224: el medio sale del lote op1 (indice 8). */
     fun precioMedio(
         libro: List<Indicadores121.NivelLibro>): Double? {
         val mejorCompra = libro.filter { it.compra }
@@ -74,7 +117,9 @@ object MapaCalor146 {
         val mejorVenta = libro.filter { !it.compra }
             .minOfOrNull { it.precio } ?: return null
         if (mejorVenta < mejorCompra) return null
-        return (mejorCompra + mejorVenta) / 2
+        return loteLibro224(libro)?.get(8)
+            ?.takeIf { it > 0 }
+            ?: (mejorCompra + mejorVenta) / 2
     }
 
     /** Peso por cercania al precio: 1 pegado al precio y
@@ -147,14 +192,29 @@ object MapaCalor146 {
         anterior: List<Indicadores121.NivelLibro> =
             emptyList(),
         precioActual: Double? = null): Analisis {
-        val medio = precioMedio(libro)
+        // Fase 224 grupo 1: un solo lote op1 para el
+        // precio medio (8) y el spread % (7) que ya se
+        // mostraban; el desequilibrio ponderado por
+        // cercania conserva su formula declarada porque
+        // op1 devuelve el desequilibrio total sin
+        // ponderar y cambiarlo cambiaria la informacion.
+        val lote224 = loteLibro224(libro, precioActual)
         val mejorCompra = libro.filter { it.compra }
             .maxOfOrNull { it.precio }
         val mejorVenta = libro.filter { !it.compra }
             .minOfOrNull { it.precio }
-        val spread = if (medio != null && mejorCompra != null &&
-            mejorVenta != null && medio > 0)
-            (mejorVenta - mejorCompra) / medio * 100 else null
+        val cruzado = mejorCompra != null &&
+            mejorVenta != null && mejorVenta < mejorCompra
+        val medio = if (cruzado) null
+            else lote224?.get(8)?.takeIf { it > 0 }
+                ?: precioMedio(libro)
+        val spread = if (cruzado) null
+            else lote224?.get(7)
+                ?: if (medio != null &&
+                    mejorCompra != null &&
+                    mejorVenta != null && medio > 0)
+                    (mejorVenta - mejorCompra) / medio * 100
+                else null
         val deseq = desequilibrioPonderado(libro,
             precioActual, max - min)
         if (libro.isEmpty() || max <= min || filas <= 0)

@@ -148,19 +148,56 @@ object Alertas101 {
         sensibilidad: (String) -> Double = { 1.0 }):
         List<Pair<String, String>> {
         val avisos = ArrayList<Pair<String, String>>()
-        val fuertes = quotes.sortedByDescending { it.variacion24h }
+        // Fase 224 grupo 20: ordenacion fuertes/debiles
+        // en Rust (ordenarIndices182) y umbrales de
+        // volumen/volatilidad en un solo lote op 20,
+        // mismos textos y mismo orden de avisos.
+        val orden224 = MotorRust115.ordenarIndices182(
+            quotes.map { it.variacion24h })
+        val fuertes = (if (orden224.size == quotes.size)
+            orden224.map { quotes[it] }
+            else quotes.sortedByDescending { it.variacion24h })
             .take(5).map { it.assetId }.toSet()
-        val debiles = quotes.sortedBy { it.variacion24h }
+        val ordenAsc224 = MotorRust115.ordenarIndices182(
+            quotes.map { -it.variacion24h })
+        val debiles = (if (ordenAsc224.size == quotes.size)
+            ordenAsc224.map { quotes[it] }
+            else quotes.sortedBy { it.variacion24h })
             .take(5).map { it.assetId }.toSet()
+        val datos224 = DoubleArray(1 + 10 * quotes.size)
+        datos224[0] = (2 * quotes.size).toDouble()
+        quotes.forEachIndexed { i, q ->
+            val factor = sensibilidad(simboloDe(q))
+            var b = 1 + 10 * i
+            datos224[b] = 1.0
+            datos224[b + 1] = 2.5 * factor
+            datos224[b + 2] = q.volumenRatio ?: 0.0
+            datos224[b + 3] = 0.0
+            datos224[b + 4] = 0.0
+            b += 5
+            datos224[b] = 1.0
+            datos224[b + 1] = 15 * factor
+            datos224[b + 2] = abs(q.variacion24h)
+            datos224[b + 3] = 0.0
+            datos224[b + 4] = 0.0
+        }
+        val lote224 = if (quotes.isEmpty()) DoubleArray(0)
+            else Motor224.lote(20, datos224)
+        val disparadas224 = if (lote224.isEmpty())
+            emptySet() else lote224.dropLast(1)
+            .map { it.toInt() }.toSet()
         avisos += "oportunidad-cambio" to
             ("FUERTES " + fuertes.joinToString(",") +
              " · DÉBILES " + debiles.joinToString(","))
-        for (q in quotes) {
+        for ((indice224, q) in quotes.withIndex()) {
             val def = ACTIVOS.firstOrNull { it.id == q.assetId }
             val nombre = simboloDe(q)
             val factor = sensibilidad(nombre)
-            if ((q.volumenRatio ?: 0.0) >= 2.5 * factor ||
-                abs(q.variacion24h) >= 15 * factor)
+            if ((2 * indice224) in disparadas224 ||
+                (2 * indice224 + 1) in disparadas224 ||
+                (lote224.isEmpty() &&
+                    ((q.volumenRatio ?: 0.0) >= 2.5 * factor ||
+                        abs(q.variacion24h) >= 15 * factor)))
                 avisos += "volumen-volatilidad" to
                     "$nombre VOLUMEN/VARIACIÓN ANORMAL ${q.variacion24h}%"
             if (ahoraMs - q.actualizadoEn > 6 * 3600_000L)
@@ -234,11 +271,26 @@ object Alertas101 {
                 titular = texto,
                 tonoLinea = "FUERTES Y DÉBILES DEL MERCADO " +
                     "CON DATOS REALES DE ESTE CICLO.",
-                mercados = (quotes.sortedByDescending {
-                        it.variacion24h }.take(2) +
-                    quotes.sortedBy { it.variacion24h }
-                        .take(1)).distinctBy { it.assetId }
-                    .map { mercado(it) },
+                mercados = run {
+                    // Fase 224 grupo 20: mismo orden
+                    // fuertes/debiles con ordenarIndices182.
+                    val orden = MotorRust115
+                        .ordenarIndices182(
+                            quotes.map { it.variacion24h })
+                    val ordenadas = if (orden.size ==
+                        quotes.size) orden.map { quotes[it] }
+                        else quotes.sortedByDescending {
+                            it.variacion24h }
+                    val ordenAsc = MotorRust115
+                        .ordenarIndices182(
+                            quotes.map { -it.variacion24h })
+                    val debiles = if (ordenAsc.size ==
+                        quotes.size) ordenAsc.map { quotes[it] }
+                        else quotes.sortedBy { it.variacion24h }
+                    (ordenadas.take(2) + debiles.take(1))
+                        .distinctBy { it.assetId }
+                        .map { mercado(it) }
+                },
                 detalle = texto)
             "volumen-volatilidad", "rango-rompe",
             "divergencia", "fuente-caida",

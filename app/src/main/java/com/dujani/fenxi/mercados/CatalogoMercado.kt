@@ -64,8 +64,26 @@ enum class OrdenMercado(val etiqueta: String) {
     VOLUMEN("Volumen")
 }
 
-fun ordenarCatalogo(items: List<ItemCatalogo>, orden: OrdenMercado): List<ItemCatalogo> =
-    when (orden) {
+fun ordenarCatalogo(items: List<ItemCatalogo>, orden: OrdenMercado): List<ItemCatalogo> {
+    // Fase 224 grupo 16: ordenacion en Rust
+    // (MotorRust115.ordenarIndices182, respaldo Kotlin)
+    // con los mismos valores y el mismo criterio de
+    // sin dato al final que la ordenacion anterior.
+    val valores = when (orden) {
+        OrdenMercado.CAPITALIZACION ->
+            items.map { it.capitalizacion ?: -1.0 }
+        OrdenMercado.SUBIDAS ->
+            items.map { it.variacion24h ?: Double.NEGATIVE_INFINITY }
+        OrdenMercado.BAJADAS ->
+            items.map { -(it.variacion24h ?: Double.POSITIVE_INFINITY) }
+        OrdenMercado.VOLUMEN ->
+            items.map { it.volumen24h ?: -1.0 }
+    }
+    val indices = MotorRust115.ordenarIndices182(valores)
+    return if (indices.size == items.size &&
+        indices.all { it in items.indices })
+        indices.map { items[it] }
+    else when (orden) {
         OrdenMercado.CAPITALIZACION ->
             items.sortedByDescending { it.capitalizacion ?: -1.0 }
         OrdenMercado.SUBIDAS ->
@@ -75,6 +93,7 @@ fun ordenarCatalogo(items: List<ItemCatalogo>, orden: OrdenMercado): List<ItemCa
         OrdenMercado.VOLUMEN ->
             items.sortedByDescending { it.volumen24h ?: -1.0 }
     }
+}
 
 /** Página siguiente del catálogo (carga por lotes, sin duplicados). */
 fun fusionarPagina(
@@ -208,7 +227,27 @@ fun parseKrakenOhlcSerie93(json: String): List<Double> {
 fun velasDesdePrecios(puntos: List<PuntoGrafico>, maxVelas: Int = 90): List<Vela> {
     if (puntos.size < 2) return emptyList()
     val porVela = maxOf(1, (puntos.size + maxVelas - 1) / maxVelas)
-    return puntos.chunked(porVela).map { tramo ->
+    // Fase 224 grupo 17/19: agrupacion OHLC por tramo
+    // en Rust (MotorRust115.comprimirVelas182, respaldo
+    // Kotlin), misma apertura/maximo/minimo/cierre por
+    // tramo y misma hora de la primera del tramo; la
+    // normalizacion op 18 valida el resultado.
+    val precios = puntos.map { it.precio }
+    val planas = MotorRust115.comprimirVelas182(
+        precios, precios, precios, precios,
+        List(puntos.size) { 0.0 }, porVela)
+    val tramos = (puntos.size + porVela - 1) / porVela
+    val velas = if (planas.size == tramos * 5) {
+        (0 until tramos).map { i ->
+            Vela(
+                tiempoEn = puntos[i * porVela].tiempoEn,
+                apertura = planas[i * 5],
+                maximo = planas[i * 5 + 1],
+                minimo = planas[i * 5 + 2],
+                cierre = planas[i * 5 + 3]
+            )
+        }
+    } else puntos.chunked(porVela).map { tramo ->
         Vela(
             tiempoEn = tramo.first().tiempoEn,
             apertura = tramo.first().precio,
@@ -217,6 +256,7 @@ fun velasDesdePrecios(puntos: List<PuntoGrafico>, maxVelas: Int = 90): List<Vela
             cierre = tramo.last().precio
         )
     }
+    return normalizarVelas224(velas)
 }
 
 fun parseCoinGeckoChart(json: String): List<PuntoGrafico> {
@@ -318,9 +358,18 @@ fun universoSeguido(
 
 fun buscarEnUniverso(defs: List<AssetDef>, texto: String): List<AssetDef> {
     val t = sinAcentos(texto.trim())
-    if (t.isEmpty()) return defs
-    return defs.filter {
-        sinAcentos(it.simbolo).contains(t) || sinAcentos(it.nombre).contains(t)
+    if (t.isEmpty() || defs.isEmpty()) return defs
+    // Fase 224 grupo 16: buscador en lote Rust
+    // (Motor224.texto op 16) sobre simbolo + nombre,
+    // mismo orden; el contiene sin acentos anterior
+    // queda como respaldo de coincidencia.
+    val puntos = Motor224.texto(16,
+        arrayOf(texto.trim()) + defs.map {
+            it.simbolo + " " + it.nombre }.toTypedArray())
+    return defs.filterIndexed { i, def ->
+        (puntos.getOrElse(i) { 0.0 } > 0.0) ||
+            sinAcentos(def.simbolo).contains(t) ||
+            sinAcentos(def.nombre).contains(t)
     }
 }
 

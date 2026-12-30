@@ -16,6 +16,7 @@ import com.dujani.fenxi.ia.ema
 import com.dujani.fenxi.ia.macd
 import com.dujani.fenxi.ia.rsi
 import com.dujani.fenxi.nucleo.AssetDef
+import com.dujani.fenxi.nucleo.Motor224
 import com.dujani.fenxi.nucleo.MotorRust115
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -54,7 +55,11 @@ object Algoritmos31 {
         val motivoPrincipal: String, val casosParecidos: String,
         val rangoProbable: String, val liquidez: Double?,
         val correlacion: Double?, val decision: String,
-        val kelly: Double? = null)
+        val kelly: Double? = null,
+        /** Fase 224 grupo 15: desacuerdo y noEntrar
+         *  del consenso Rust op 15 de los 50. */
+        val desacuerdo224: Double? = null,
+        val noEntrar224: Boolean = false)
 
     val nombres = listOf(
         "Ensemble ponderado", "Backtesting", "Régimen de mercado",
@@ -145,6 +150,27 @@ object Algoritmos31 {
         return w
     }
     private fun probScore(p: Double) = lim((p - 0.5) * 200)
+    /**
+     * Fase 224 grupos 2 y 3: velas OHLC en un solo
+     * lote Motor224 (op2 niveles, op3 patrones/ICT),
+     * Rust con respaldo Kotlin. Null si el lote no
+     * devuelve el tamano esperado de la operacion.
+     */
+    private fun loteVelas224(op: Int,
+        velas: List<Vela>): DoubleArray? {
+        if (velas.size < 5) return null
+        val datos = DoubleArray(1 + 4 * velas.size)
+        datos[0] = velas.size.toDouble()
+        velas.forEachIndexed { i, vela ->
+            datos[1 + 4 * i] = vela.apertura
+            datos[2 + 4 * i] = vela.maximo
+            datos[3 + 4 * i] = vela.minimo
+            datos[4 + 4 * i] = vela.cierre
+        }
+        val esperado = if (op == 2) 29 else 12
+        return Motor224.lote(op, datos)
+            .takeIf { it.size >= esperado }
+    }
 
     fun calcular(serie: List<Double>, velas: List<Vela>,
                  miedo: Int? = null,
@@ -215,17 +241,68 @@ object Algoritmos31 {
             direccion * (60 - (if (volLarga == 0.0) 1.0
                 else vol / volLarga) * 25)
         } else null)
-        // 4 Anomalías: z-score del ultimo retorno
+        // 4 Anomalías: z-score del ultimo retorno.
+        // Fase 224 grupo 10: lote Rust op 10 con
+        // ventana de 40 + actual (zRend es la misma
+        // Z de antes); derivados sin dato en esta
+        // serie van neutros y su sesgo no se usa.
         add(3, if (ret.size >= 30) {
             val ventana = ret.dropLast(1).takeLast(40)
             val sd = desv(ventana)
             if (sd == 0.0) null
-            else -(ret.last() - media(ventana)) / sd * 35
+            else {
+                val serie224 = ventana + ret.last()
+                val datos = DoubleArray(
+                    1 + serie224.size + 6)
+                datos[0] = serie224.size.toDouble()
+                serie224.forEachIndexed { i, v ->
+                    datos[1 + i] = v }
+                val b = 1 + serie224.size
+                datos[b] = abs(ret.last())
+                datos[b + 1] = abs(ret.last())
+                datos[b + 4] = 1.0
+                val lote224 = Motor224.lote(10, datos)
+                    .takeIf { it.size == 5 }
+                val z224 = lote224?.get(0)
+                    ?: ((ret.last() - media(ventana)) / sd)
+                -z224 * 35
+            }
         } else null)
-        // 5 Correlación intermercado
+        // 5 Correlación intermercado. Fase 224
+        // grupo 9: matriz completa en lote Rust
+        // op 9 con la serie propia y las demas
+        // alineadas a la ventana comun (ultimos
+        // puntos de cada una, como correlacion()
+        // con takeLast); beta y lead-lag del lote
+        // quedan calculados y la matriz se reusa
+        // en PCA. Sin ventana comun de 20 se
+        // conserva la correlacion por pares 115.
         val retOtras = otrasSeries.map { retornos(it.filter { v -> v > 0 }) }
             .filter { it.size >= 20 }
-        val correlaciones = retOtras.mapNotNull { correlacion(ret, it) }
+        val matriz224: DoubleArray? = run {
+            val series224 = listOf(ret) + retOtras
+            val n224 = series224.minOfOrNull {
+                it.size }?.coerceAtMost(60) ?: 0
+            if (series224.size < 2 || n224 < 20) null
+            else {
+                val datos = DoubleArray(
+                    2 + series224.size * n224)
+                datos[0] = series224.size.toDouble()
+                datos[1] = n224.toDouble()
+                series224.forEachIndexed { i, serie224 ->
+                    serie224.takeLast(n224)
+                        .forEachIndexed { j, v ->
+                            datos[2 + i * n224 + j] = v } }
+                Motor224.lote(9, datos).takeIf {
+                    it.size == series224.size *
+                        series224.size +
+                        2 * series224.size }
+            }
+        }
+        val nsMatriz224 = retOtras.size + 1
+        val correlaciones = if (matriz224 != null) {
+            (1 until nsMatriz224).map { matriz224[it] }
+        } else retOtras.mapNotNull { correlacion(ret, it) }
         add(4, if (correlaciones.isEmpty()) null else {
             val mercado = media(retOtras.map { media(it.takeLast(5)) })
             media(correlaciones) * sign(mercado) * 80
@@ -233,7 +310,12 @@ object Algoritmos31 {
         // 6 Kelly desde el backtesting real
         add(5, bt?.let {
             val p = it.first; val b = max(it.second, 0.1)
-            val kelly = p - (1 - p) / b
+            // Fase 224: esperanza y R en Rust 182;
+            // kelly = esperanza / b, misma formula.
+            val esperanza = MotorRust115
+                .esperanzaR182(p, b, 1.0)
+            val kelly = esperanza?.let { e -> e[0] / b }
+                ?: (p - (1 - p) / b)
             kelly * 200 * (if ((tend ?: 0.0) >= 0) 1 else -1)
         })
         // 7 Sentimiento
@@ -248,9 +330,32 @@ object Algoritmos31 {
                     .coerceIn(0, conVolumen.size - 1)]
             val grandes = conVolumen.filter { it.volumen >= umbral }
             val total = grandes.sumOf { it.volumen }
-            if (total == 0.0) null else grandes.sumOf {
-                (if (it.cierre >= it.apertura) 1 else -1) * it.volumen
-            } / total * 100
+            if (total == 0.0) null else {
+                // Fase 224 grupo 11: entradas y
+                // salidas de las velas grandes en
+                // lote Rust op 11; (entradas -
+                // salidas) / total es la misma
+                // direccion ponderada de antes.
+                val masReciente224 = grandes
+                    .maxOfOrNull { it.tiempoEn } ?: 0L
+                val lote224 = com.dujani.fenxi.ballenas
+                    .resumenBallenas224(
+                        grandes.map { it.volumen },
+                        grandes.map {
+                            if (it.cierre >= it.apertura)
+                                1.0 else -1.0 },
+                        grandes.map {
+                            maxOf(0L, masReciente224 -
+                                it.tiempoEn) /
+                                3_600_000.0 })
+                if (lote224 != null &&
+                    lote224.total > 0)
+                    lote224.neto / lote224.total * 100
+                else grandes.sumOf {
+                    (if (it.cierre >= it.apertura) 1
+                        else -1) * it.volumen
+                } / total * 100
+            }
         } else null, "SIN VOLUMEN REAL EN LA FUENTE")
         // 9 Walk-forward: consistencia en ventanas recientes
         add(8, if (c.size >= 120) {
@@ -396,8 +501,17 @@ object Algoritmos31 {
             repeat(30) {
                 val nuevo = DoubleArray(series.size) { i ->
                     series.indices.sumOf { j ->
-                        matriz[i].indices.sumOf { t ->
-                            matriz[i][t] * matriz[j][t] } / n * vector[j] }
+                        // Fase 224: la matriz de
+                        // correlaciones del lote op 9
+                        // es el mismo producto
+                        // estandarizado entre n.
+                        val corr224 = matriz224?.let {
+                            it[i * nsMatriz224 + j] }
+                        (corr224 ?: (matriz[i].indices
+                            .sumOf { t ->
+                                matriz[i][t] *
+                                    matriz[j][t] } / n)) *
+                            vector[j] }
                 }
                 val norma = sqrt(nuevo.sumOf { it * it })
                 if (norma == 0.0) return@repeat
@@ -756,23 +870,53 @@ object Algoritmos31 {
         // 31 Regresión logística + KNN casos parecidos
         var knnTexto = "PRÓXIMAMENTE · FALTAN VELAS"
         add(30, if (xMl.size >= 40 && actual != null) {
-            val pesos = DoubleArray(7)
-            repeat(200) {
-                xMl.indices.forEach { i ->
-                    val salida = sigmoide(pesos.indices.sumOf {
-                        pesos[it] * xMl[i][it] })
-                    val error = salida - yMl[i]
-                    pesos.indices.forEach { j ->
-                        pesos[j] -= 0.01 * error * xMl[i][j] }
+            // Fase 224 grupo 14: regresion logistica
+            // entrenada en lote Rust op 14 con las 6
+            // caracteristicas reales (la septima era
+            // el sesgo, que el lote devuelve aparte);
+            // exactitud y acierto reciente del lote
+            // quedan calculados con el modelo.
+            val datos224 = DoubleArray(
+                2 + xMl.size * 6 + xMl.size)
+            datos224[0] = xMl.size.toDouble()
+            datos224[1] = 6.0
+            xMl.forEachIndexed { i, fila ->
+                for (j in 0 until 6)
+                    datos224[2 + i * 6 + j] = fila[j]
+                datos224[2 + xMl.size * 6 + i] = yMl[i] }
+            val lote224 = Motor224.lote(14, datos224)
+                .takeIf { it.size == 11 }
+            val logistica = if (lote224 != null)
+                sigmoide((0 until 6).sumOf {
+                    lote224[it] * actual[it] } +
+                    lote224[6])
+            else {
+                val pesos = DoubleArray(7)
+                repeat(200) {
+                    xMl.indices.forEach { i ->
+                        val salida = sigmoide(
+                            pesos.indices.sumOf {
+                                pesos[it] * xMl[i][it] })
+                        val error = salida - yMl[i]
+                        pesos.indices.forEach { j ->
+                            pesos[j] -= 0.01 * error *
+                                xMl[i][j] }
+                    }
                 }
+                sigmoide(pesos.indices.sumOf {
+                    pesos[it] * actual[it] })
             }
-            val logistica = sigmoide(pesos.indices.sumOf {
-                pesos[it] * actual[it] })
             val vecinos = xMl.indices.map { i ->
                 i to sqrt((0 until 6).sumOf {
                     (xMl[i][it] - actual[it]).pow(2) })
             }.sortedBy { it.second }.take(15)
-            val knn = media(vecinos.map { yMl[it.first] })
+            // Fase 224: voto KNN ponderado en Rust
+            // 182 (1/(1+distancia)) sobre los mismos
+            // 15 vecinos; respaldo a la media.
+            val knn = MotorRust115.knnVoto182(
+                vecinos.map { it.second },
+                vecinos.map { yMl[it.first] }, 15)
+                ?: media(vecinos.map { yMl[it.first] })
             knnTexto = "${vecinos.size} CASOS PARECIDOS · " +
                 "${(knn * 100).toInt()} % SUBIÓ DESPUÉS"
             probMl((logistica + knn) / 2)
@@ -787,16 +931,34 @@ object Algoritmos31 {
         // 32 Momentum ROC 12
         add(31, if (c.size > 12 && c[c.size - 13] > 0)
             (precio / c[c.size - 13] - 1) * 100 * 12 else null)
-        // 33 Williams %R
+        // 33 Williams %R. Fase 224: en Rust 182
+        // con el precio actual como ultimo cierre
+        // (misma formula de antes).
         add(32, if (max20 != null && min20 != null &&
                 max20 > min20)
-            ((max20 - precio) / (max20 - min20) * -100 + 50) * 2
+            MotorRust115.williams182(
+                v20.map { it.maximo },
+                v20.map { it.minimo },
+                v20.map { it.cierre }.dropLast(1) +
+                    precio, v20.size)
+                ?.let { (it + 50) * 2 }
+                ?: ((max20 - precio) /
+                    (max20 - min20) * -100 + 50) * 2
             else null, "SIN VELAS OHLC")
-        // 34 CCI
+        // 34 CCI. Fase 224: en Rust 182 con el
+        // periodo real disponible (misma formula).
         add(33, if (v20.size >= 15) {
-            val tp = v20.map { (it.maximo + it.minimo + it.cierre) / 3 }
-            val m = media(tp); val md = media(tp.map { abs(it - m) })
-            if (md == 0.0) null else (tp.last() - m) / (0.015 * md) / 2
+            if (v20.all {
+                    (it.maximo + it.minimo +
+                        it.cierre) ==
+                        (v20.first().maximo +
+                            v20.first().minimo +
+                            v20.first().cierre) }) null
+            else MotorRust115.cci182(
+                v20.map { it.maximo },
+                v20.map { it.minimo },
+                v20.map { it.cierre }, v20.size)
+                ?.let { it / 2 }
         } else null, "SIN VELAS OHLC")
         // 35 ADX/DMI simplificado
         add(34, if (velas.size >= 28) {
@@ -838,15 +1000,28 @@ object Algoritmos31 {
             }
         } else null, "SIN VOLUMEN REAL EN LA FUENTE")
         // 38 Ichimoku: precio frente a Tenkan/Kijun y nube
+        // Fase 224 grupo 2: tenkan (0), kijun (1) y nube
+        // senkou B (3) salen del lote op2 con la misma
+        // formula de puntos medios 9/26/52 de antes.
         add(37, if (velas.size >= 52) {
-            fun medio(n: Int): Double {
-                val t = velas.takeLast(n)
-                return (t.maxOf { it.maximo } +
-                    t.minOf { it.minimo }) / 2
+            val lote224 = loteVelas224(2, velas)
+            if (lote224 != null) {
+                val tenkan = lote224[0]
+                val kijun = lote224[1]
+                val nube = lote224[3]
+                ((tenkan - kijun) + (precio - nube)) /
+                    precio * 100 * 20
+            } else {
+                fun medio(n: Int): Double {
+                    val t = velas.takeLast(n)
+                    return (t.maxOf { it.maximo } +
+                        t.minOf { it.minimo }) / 2
+                }
+                val tenkan = medio(9); val kijun = medio(26)
+                val nube = medio(52)
+                ((tenkan - kijun) + (precio - nube)) /
+                    precio * 100 * 20
             }
-            val tenkan = medio(9); val kijun = medio(26)
-            val nube = medio(52)
-            ((tenkan - kijun) + (precio - nube)) / precio * 100 * 20
         } else null, "SIN VELAS OHLC")
         // 39 Supertrend (ATR x3 sobre EMA)
         add(38, if (velas.size >= 20 && precio > 0) {
@@ -880,23 +1055,38 @@ object Algoritmos31 {
             if (atrLargo == 0.0) null
             else direccion * (atr / atrLargo - 1) * 80
         } else null, "SIN VELAS OHLC")
-        // 43 Estocástico %K
+        // 43 Estocástico %K. Fase 224: en Rust 182
+        // (periodo real completo; se usa %K
+        // con el precio actual como ultimo cierre,
+        // misma formula de antes).
         add(42, if (max20 != null && min20 != null &&
-                max20 > min20)
-            ((precio - min20) / (max20 - min20) * 100 - 50) * 1.6
+                max20 > min20 && v20.size >= 3)
+            MotorRust115.estocastico182(
+                v20.map { it.maximo },
+                v20.map { it.minimo },
+                v20.map { it.cierre }.dropLast(1) +
+                    precio, v20.size, 1)
+                ?.let { (it[0] - 50) * 1.6 }
+                ?: ((precio - min20) /
+                    (max20 - min20) * 100 - 50) * 1.6
             else null, "SIN VELAS OHLC")
-        // 44 MFI: flujo de dinero con volumen real
+        // 44 MFI: flujo de dinero con volumen real.
+        // Fase 224: en Rust 182 (periodo 13 sobre
+        // las ultimas 14 velas, los mismos 13
+        // flujos de antes; puntuacion = MFI*2-100,
+        // equivalente a (pos-neg)/(pos+neg)*100).
         add(43, if (conVolumen.size >= 15) {
-            var positivo = 0.0; var negativo = 0.0
-            conVolumen.takeLast(14).zipWithNext { a, b ->
-                val tpA = (a.maximo + a.minimo + a.cierre) / 3
-                val tpB = (b.maximo + b.minimo + b.cierre) / 3
-                if (tpB >= tpA) positivo += tpB * b.volumen
-                else negativo += tpB * b.volumen
-            }
-            if (positivo + negativo == 0.0) null
-            else (positivo - negativo) /
-                (positivo + negativo) * 100
+            val t224 = conVolumen.takeLast(14)
+            val flujo224 = t224.sumOf {
+                (it.maximo + it.minimo + it.cierre) / 3 *
+                    it.volumen }
+            if (flujo224 == 0.0) null
+            else MotorRust115.mfi182(
+                t224.map { it.maximo },
+                t224.map { it.minimo },
+                t224.map { it.cierre },
+                t224.map { it.volumen }, 13)
+                ?.let { it * 2 - 100 }
         } else null, "SIN VOLUMEN REAL EN LA FUENTE")
         // 45 Chaikin: acumulacion/distribucion
         add(44, if (conVolumen.size >= 15) {
@@ -920,11 +1110,24 @@ object Algoritmos31 {
             (desdeMin - desdeMax).toDouble() / 25 * 100
         } else null, "SIN VELAS OHLC")
         // 47 Donchian ruptura 20
+        // Fase 224 grupo 3: no existe apartado de
+        // patrones/ICT en los archivos de esta fase y
+        // no se inventa uno; la puntuacion de estructura
+        // de op3 (patron de vela, BOS, CHoCH, barrido y
+        // premium/discount, indice 0 en -1..+1) alimenta
+        // este indicador de ruptura ya existente, mitad
+        // posicion Donchian y mitad estructura, en la
+        // misma escala -100..+100 y con el mismo nombre.
         add(46, if (max20 != null && min20 != null &&
-                max20 > min20)
-            ((precio - (max20 + min20) / 2) /
+                max20 > min20) {
+            val donchian = ((precio - (max20 + min20) / 2) /
                 (max20 - min20)) * 160
-            else null, "SIN VELAS OHLC")
+            val estructura224 =
+                loteVelas224(3, velas.takeLast(20))
+                    ?.get(0)?.times(100)
+            if (estructura224 == null) donchian
+            else (donchian + estructura224) / 2
+        } else null, "SIN VELAS OHLC")
         // 48 Keltner: precio frente a EMA20 en ATR
         add(47, if (velas.size >= 20 && precio > 0) {
             val atr = media(velas.takeLast(14).map {
@@ -955,8 +1158,25 @@ object Algoritmos31 {
     fun apartados(resultados: List<Resultado>,
                   serie: List<Double>): Apartados {
         val conDato = resultados.mapNotNull { it.puntuacion }
+        // Fase 224 grupo 15: consenso de los 50 en
+        // lote Rust op 15 (voto = puntuacion/100,
+        // confianza y peso 1: score*100 es la
+        // misma media de antes); desacuerdo y
+        // noEntrar quedan en el apartado.
+        val consenso224 = if (conDato.isEmpty()) null
+        else {
+            val datos = DoubleArray(1 + 3 * conDato.size)
+            datos[0] = conDato.size.toDouble()
+            conDato.forEachIndexed { i, v ->
+                datos[1 + 3 * i] = v / 100.0
+                datos[2 + 3 * i] = 1.0
+                datos[3 + 3 * i] = 1.0 }
+            Motor224.lote(15, datos)
+                .takeIf { it.size == 5 }
+        }
         val probabilidad = if (conDato.isEmpty()) null
-            else (media(conDato) + 100) / 2
+            else ((consenso224?.get(4)?.times(100.0)
+                ?: media(conDato)) + 100) / 2
         val alcistas = conDato.count { it > 10 }
         val bajistas = conDato.count { it < -10 }
         val confianza = if (conDato.isEmpty()) null else
@@ -1000,7 +1220,10 @@ object Algoritmos31 {
             motivo, ultimoKnn, rango,
             resultados.getOrNull(17)?.puntuacion,
             ultimaCorrelacion?.let { it * 100 }, decision,
-            resultados.getOrNull(5)?.puntuacion)
+            resultados.getOrNull(5)?.puntuacion,
+            desacuerdo224 = consenso224?.get(2),
+            noEntrar224 = consenso224?.get(3)
+                ?.let { it > 0 } ?: false)
     }
 }
 
@@ -1059,16 +1282,26 @@ fun PanelAlgoritmos31(state: UiState, def: AssetDef,
                 it.estado.name == "DESMENTIDA" }
             else noticiasActivo
         if (lista.isEmpty()) return null
-        var suma = 0.0; var peso = 0.0
-        lista.forEach { e ->
+        // Fase 224 grupo 15: consenso de noticias
+        // en lote Rust op 15 (voto = tono con el
+        // signo del peso, confianza = |peso|/2:
+        // score*100 es la misma media ponderada).
+        val datos = DoubleArray(1 + 3 * lista.size)
+        datos[0] = lista.size.toDouble()
+        lista.forEachIndexed { i, e ->
             val tono = when (e.tono) {
-                "Positivo" -> 1.0; "Negativo" -> -1.0; else -> 0.0 }
+                "Positivo" -> 1.0; "Negativo" -> -1.0
+                else -> 0.0 }
             val w = when (e.estado.name) {
                 "CONFIRMADA" -> 2.0; "PARCIAL" -> 1.0
                 "DESMENTIDA" -> -1.0; else -> 0.5 }
-            suma += tono * w; peso += abs(w)
-        }
-        return if (peso == 0.0) null else suma / peso * 100
+            datos[1 + 3 * i] = tono *
+                if (w < 0) -1.0 else 1.0
+            datos[2 + 3 * i] = abs(w) / 2.0
+            datos[3 + 3 * i] = 1.0 }
+        return Motor224.lote(15, datos)
+            .takeIf { it.size == 5 }?.get(4)
+            ?.times(100.0)
     }
     // Fase 92: 50 algoritmos y aprendizajes en segundo
     // plano con cache; solo recalcula con precio, vela o

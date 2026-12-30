@@ -258,8 +258,30 @@ object Familias157 {
             val conDato = detalle.mapNotNull { it.second }
             // Fase 182: promedio de familia en Rust
             // (pesos iguales = misma media) con respaldo.
+            // Fase 224 grupo 15: consenso de familia
+            // en lote Rust (op 15, voto = valor/100,
+            // confianza y peso 1: score*100 es la
+            // misma media de antes); si algun valor
+            // sale de -100..100 se conserva el
+            // promedio ponderado 182 exacto.
             val puntuacion = if (conDato.isEmpty()) null
-                else com.dujani.fenxi.nucleo.MotorRust115
+                else if (conDato.all { abs(it) <= 100.0 }) {
+                    val datos = DoubleArray(
+                        1 + 3 * conDato.size)
+                    datos[0] = conDato.size.toDouble()
+                    conDato.forEachIndexed { i, v ->
+                        datos[1 + 3 * i] = v / 100.0
+                        datos[2 + 3 * i] = 1.0
+                        datos[3 + 3 * i] = 1.0 }
+                    com.dujani.fenxi.nucleo.Motor224
+                        .lote(15, datos)
+                        .takeIf { it.size == 5 }
+                        ?.get(4)?.times(100.0)
+                        ?: com.dujani.fenxi.nucleo
+                            .MotorRust115
+                            .promedioPonderado182(conDato,
+                                List(conDato.size) { 1.0 })
+                } else com.dujani.fenxi.nucleo.MotorRust115
                     .promedioPonderado182(conDato,
                         List(conDato.size) { 1.0 })
             val principal = detalle

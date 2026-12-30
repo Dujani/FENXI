@@ -255,7 +255,8 @@ fun ModuloMercado54(state: UiState, vm: CryptoViewModel, nav: Nav43,
             Dato43("BAJAN", "${conDato.count { it.second.variacion24h < 0 }}",
                 Rojo43, Modifier.weight(1f))
             Dato43("MEDIA", if (conDato.isEmpty()) "SIN DATO" else
-                formatoVariacion(conDato.map { it.second.variacion24h }.average()),
+                formatoVariacion(MotorRust115.media(
+                    conDato.map { it.second.variacion24h })),
                 Modifier.weight(1f))
         }
         ListasAlcistasBajistas88(mercado.titulo, mercado.activos,
@@ -266,16 +267,43 @@ fun ModuloMercado54(state: UiState, vm: CryptoViewModel, nav: Nav43,
                 Chip43(o, elegido = orden == o, modifier = Modifier.weight(1f)) {
                     orden = o } }
         }
-        val filtrados = mercado.activos.filter {
-            busqueda.isBlank() || it.simbolo.contains(busqueda, true) ||
-                it.nombre.contains(busqueda, true) }
-            .sortedWith(when (orden) {
-                "PRECIO" -> compareByDescending {
-                    state.quotes[it.id]?.precio ?: -1.0 }
-                "NOMBRE" -> compareBy { it.nombre }
-                else -> compareByDescending {
-                    state.quotes[it.id]?.variacion24h ?: -999.0 }
-            })
+        // Fase 224 grupo 16: buscador en lote (texto
+        // op 16, con el contiene anterior de respaldo)
+        // y orden PRECIO/VARIACION en Rust
+        // (ordenarIndices182); NOMBRE y textos igual.
+        val puntos224 = if (busqueda.isBlank() ||
+            mercado.activos.isEmpty()) DoubleArray(0)
+            else Motor224.texto(16,
+                arrayOf(busqueda.trim()) +
+                    mercado.activos.map {
+                        it.simbolo + " " + it.nombre
+                    }.toTypedArray())
+        val filtradosBase = mercado.activos
+            .filterIndexed { i, def ->
+                busqueda.isBlank() ||
+                    (puntos224.getOrElse(i) { 0.0 } > 0.0) ||
+                    def.simbolo.contains(busqueda, true) ||
+                    def.nombre.contains(busqueda, true) }
+        val filtrados = when (orden) {
+            "NOMBRE" -> filtradosBase.sortedBy { it.nombre }
+            else -> {
+                val valores = filtradosBase.map {
+                    if (orden == "PRECIO")
+                        state.quotes[it.id]?.precio ?: -1.0
+                    else state.quotes[it.id]?.variacion24h
+                        ?: -999.0 }
+                val indices = MotorRust115
+                    .ordenarIndices182(valores)
+                if (indices.size == filtradosBase.size &&
+                    indices.all { it in filtradosBase.indices })
+                    indices.map { filtradosBase[it] }
+                else filtradosBase.sortedByDescending {
+                    if (orden == "PRECIO")
+                        state.quotes[it.id]?.precio ?: -1.0
+                    else state.quotes[it.id]?.variacion24h
+                        ?: -999.0 }
+            }
+        }
         if (conDato.isEmpty())
             SinDato43("CARGANDO PRECIOS REALES DE " + mercado.titulo +
                 " DESDE YAHOO FINANCE. SI NO RESPONDE SE DECLARA SIN DATO.")
@@ -353,10 +381,10 @@ fun ModuloMercado54(state: UiState, vm: CryptoViewModel, nav: Nav43,
 @Composable fun P050(state: UiState, nav: Nav43) {
     val quotes = state.quotes.values.toList()
     val variaciones = quotes.map { it.variacion24h }
-    val dispersion = if (variaciones.size > 1) {
-        val m = variaciones.average()
-        kotlin.math.sqrt(variaciones.sumOf { (it - m) * (it - m) } /
-            variaciones.size) } else 0.0
+    // Fase 224 grupo 21: dispersion (desviacion
+    // poblacional, misma formula) en Rust.
+    val dispersion = if (variaciones.size > 1)
+        MotorRust115.desviacion(variaciones) else 0.0
     val miedo = state.miedoCodicia?.valor ?: 50
     val bajistas = variaciones.count { it < 0 }
     val criticas = state.alertas.count { it.puntuacion >= 75 }
@@ -383,8 +411,16 @@ fun ModuloMercado54(state: UiState, vm: CryptoViewModel, nav: Nav43,
         Vul("LIQUIDEZ Y APALANCAMIENTO", 50,
             "Derivados y futuros amplifican movimientos",
             "Apalancamiento inicial 3x y Kill Switch en Auto Trading", "049")
-    ).sortedByDescending { it.nivel }
-    val global = if (vuls.isEmpty()) 0 else vuls.map { it.nivel }.average().toInt()
+    )
+    // Fase 224 grupo 21: orden y media en Rust
+    // (ordenarIndices182 / media), mismos niveles.
+    val vulsOrdenadas = MotorRust115.ordenarIndices182(
+        vuls.map { it.nivel.toDouble() })
+        .takeIf { it.size == vuls.size }
+        ?.map { vuls[it] }
+        ?: vuls.sortedByDescending { it.nivel }
+    val global = if (vuls.isEmpty()) 0 else MotorRust115
+        .media(vuls.map { it.nivel.toDouble() }).toInt()
     Cuerpo43 {
         Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
             Dato43("VULNERABILIDAD", "$global/100",
@@ -392,7 +428,7 @@ fun ModuloMercado54(state: UiState, vm: CryptoViewModel, nav: Nav43,
             Dato43("ACTIVOS MEDIDOS", "${quotes.size}", Modifier.weight(1f))
             Dato43("CRITICAS", "$criticas", Rojo43, Modifier.weight(1f))
         }
-        vuls.forEach { v ->
+        vulsOrdenadas.forEach { v ->
             Placa43(Modifier.fillMaxWidth(), alTocar = { nav.ir(v.destino) }) {
                 Column {
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -468,7 +504,49 @@ object Portafolio54 {
     val filas = posiciones.map { pos ->
         val def = Portafolio54.defDe(pos.simbolo)
         Triple(pos, def, state.quotes[def.id]?.precio) }
-    val valorTotal = filas.sumOf { Portafolio54.valor(it.first, it.third) ?: 0.0 }
+    // Fase 224 grupo 21: portafolio/riesgo en lote
+    // Rust (Motor224.lote op 21, respaldo Kotlin):
+    // valor y retorno real de cada posicion y serie
+    // total ponderada por cantidad alineada por el
+    // final; el total mostrado es el del lote y la
+    // exposicion/concentracion/Sharpe/Sortino/VaR/DD
+    // se calculan sin anadir apartados ni textos.
+    val resumen224 = remember(posiciones, state.quotes) {
+        if (posiciones.isEmpty()) DoubleArray(0) else {
+            val conSerie = posiciones.mapNotNull { pos ->
+                val serie = state.quotes[
+                    Portafolio54.defDe(pos.simbolo).id]
+                    ?.serie?.filter { it > 0 }.orEmpty()
+                if (serie.size >= 2) pos to serie else null }
+            val largo = conSerie.minOfOrNull {
+                it.second.size } ?: 0
+            val serieTotal = if (largo >= 2)
+                (0 until largo).map { i ->
+                    conSerie.sumOf { (pos, serie) ->
+                        pos.cantidad *
+                            serie[serie.size - largo + i] } }
+                else emptyList()
+            val datos = ArrayList<Double>()
+            datos += posiciones.size.toDouble()
+            posiciones.forEach { pos ->
+                val precio = state.quotes[
+                    Portafolio54.defDe(pos.simbolo).id]?.precio
+                datos += Portafolio54.valor(pos, precio) ?: 0.0
+                datos += if (precio != null &&
+                    pos.precioMedio > 0)
+                    precio / pos.precioMedio - 1 else 0.0
+            }
+            datos += serieTotal.size.toDouble()
+            datos += serieTotal
+            Motor224.lote(21, datos.toDoubleArray())
+        }
+    }
+    val valorTotal = if (resumen224.size >= 7 &&
+        filas.all {
+            (Portafolio54.valor(it.first, it.third) ?: 0.0) >= 0 })
+        resumen224[0]
+        else filas.sumOf {
+            Portafolio54.valor(it.first, it.third) ?: 0.0 }
     val costeTotal = posiciones.sumOf { it.cantidad * it.precioMedio }
     val pnlTotal = filas.sumOf { Portafolio54.pnl(it.first, it.third) ?: 0.0 }
     Cuerpo43 {

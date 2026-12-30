@@ -180,9 +180,14 @@ object MotorAlertas {
         val porActivo = cotizacionesFrescas.associateBy { it.assetId }
         val disparadas = ArrayList<AlertaEntity>()
 
-        for (regla in reglas) {
+        // Fase 224 grupo 20: todas las reglas se
+        // evaluan en un lote (op 20); guardar,
+        // notificar y permisos quedan en Kotlin.
+        val resultados224 = evaluarReglasLote224(
+            reglas, porActivo, ahora)
+        for ((indiceRegla, regla) in reglas.withIndex()) {
             val quote = porActivo[regla.assetId]
-            val resultado = evaluarRegla(regla, quote, ahora)
+            val resultado = resultados224[indiceRegla]
             if (!resultado.dispara || quote == null || resultado.valorObservado == null) continue
             val desglose = puntuarAlerta(regla, quote, resultado.valorObservado, porActivo, ahora)
             val nivel = NivelAlerta.de(desglose.total)

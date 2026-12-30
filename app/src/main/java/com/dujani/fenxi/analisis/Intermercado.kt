@@ -137,7 +137,14 @@ data class CorrelacionPar(
     val calculadaEn: Long,
     /** Coeficiente de la ventana anterior de igual longitud, si hay datos. */
     val coeficienteAnterior: Double? = null,
-    val muestrasAnterior: Int = 0
+    val muestrasAnterior: Int = 0,
+    /** Fase 224 grupo 9: beta de b frente a a y
+     *  lead-lag (a de ayer contra b de hoy) del
+     *  mismo lote Rust op 9; null si la ventana
+     *  no alcanzo para el lote. Sin pintar nuevo:
+     *  quedan en el dato del par. */
+    val beta224: Double? = null,
+    val leadLag224: Double? = null
 ) {
     val cambio: Double?
         get() = coeficienteAnterior?.let { coeficiente - it }
@@ -153,14 +160,35 @@ data class CorrelacionPar(
 private fun coeficienteEnVentana(
     ra: Map<Long, Double>, rb: Map<Long, Double>,
     desdeExclusivo: Long, hastaInclusivo: Long
-): Pair<Double, Int>? {
+): Triple<Double, Int, Pair<Double?, Double?>>? {
     val dias = (ra.keys intersect rb.keys)
         .filter { it > desdeExclusivo && it <= hastaInclusivo }
         .sorted()
     if (dias.size < 3) return null
-    val coef = pearson(dias.map { ra.getValue(it) }, dias.map { rb.getValue(it) })
-        ?: return null
-    return coef to dias.size
+    val xs = dias.map { ra.getValue(it) }
+    val ys = dias.map { rb.getValue(it) }
+    // Fase 224 grupo 9: intermercado en lote Rust
+    // (op 9) con las dos series alineadas por dia
+    // comun de esta ventana: matriz 2x2, beta de
+    // b frente a a y lead-lag a->b. Con menos de
+    // 5 muestras o serie sin variacion se
+    // conserva pearson exacto (null incluido).
+    if (dias.size >= 5 &&
+        xs.any { it != xs.first() } &&
+        ys.any { it != ys.first() }) {
+        val datos = DoubleArray(2 + 2 * dias.size)
+        datos[0] = 2.0
+        datos[1] = dias.size.toDouble()
+        xs.forEachIndexed { i, v -> datos[2 + i] = v }
+        ys.forEachIndexed { i, v ->
+            datos[2 + dias.size + i] = v }
+        val r = Motor224.lote(9, datos)
+        if (r.size == 8) return Triple(
+            r[1].coerceIn(-1.0, 1.0), dias.size,
+            r[5] to r[7])
+    }
+    val coef = pearson(xs, ys) ?: return null
+    return Triple(coef, dias.size, null to null)
 }
 
 /**
@@ -191,7 +219,9 @@ fun calcularCorrelaciones(
                 calculadaEn = ahoraMs,
                 coeficienteAnterior = anterior
                     ?.takeIf { it.second >= minimo }?.first,
-                muestrasAnterior = anterior?.second ?: 0
+                muestrasAnterior = anterior?.second ?: 0,
+                beta224 = actual.third.first,
+                leadLag224 = actual.third.second
             )
         }
     }

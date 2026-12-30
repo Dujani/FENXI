@@ -53,7 +53,21 @@ data class AprendizajeProgresivo56(
     val casosCerrados: Int,
     val correcciones: List<CorreccionTramo56>,
     val brierAntes: Double?,
-    val brierDespues: Double?
+    val brierDespues: Double?,
+    /** Fase 224 grupo 14: ECE en puntos (0..100)
+     *  de MotorRust115.calibracionEce182 y modelo
+     *  logistico del lote Rust op 14 entrenado
+     *  con los casos cerrados reales (confianza
+     *  y sesgo -> acierto): pesos, exactitud,
+     *  acierto reciente, cambio y muestra
+     *  suficiente. Null sin casos suficientes.
+     *  Sin pintar nuevo: quedan en el dato. */
+    val ece224: Double? = null,
+    val pesos224: List<Double> = emptyList(),
+    val exactitud224: Double? = null,
+    val aciertoReciente224: Double? = null,
+    val cambio224: Double? = null,
+    val muestraSuficiente224: Boolean = false
 ) {
     fun correccionPara(confianza: Int): Double =
         correcciones.firstOrNull { confianza in it.desde until it.hasta }
@@ -82,8 +96,42 @@ fun aprendizajeProgresivo56(casos: List<CasoEvaluado>): AprendizajeProgresivo56 
             (p - y) * (p - y)
         } / cerrados.size
     }
+    // Fase 224 grupo 14: calibracion ECE en Rust
+    // (182) y aprendizaje logistico en lote Rust
+    // (op 14) sobre los mismos casos cerrados.
+    val ece224 = if (cerrados.isEmpty()) null
+        else MotorRust115.calibracionEce182(
+            cerrados.map { it.confianza / 100.0 },
+            cerrados.map {
+                if (it.resultado == ResultadoCaso.ACIERTO)
+                    1.0 else 0.0 })?.times(100.0)
+    val lote224 = if (cerrados.size >= 10) {
+        val datos = DoubleArray(
+            2 + cerrados.size * 2 + cerrados.size)
+        datos[0] = cerrados.size.toDouble()
+        datos[1] = 2.0
+        cerrados.forEachIndexed { i, c ->
+            datos[2 + 2 * i] = c.confianza / 100.0
+            datos[3 + 2 * i] = when (
+                c.sesgo.uppercase()) {
+                "ALCISTA" -> 1.0
+                "BAJISTA" -> -1.0
+                else -> 0.0 }
+            datos[2 + cerrados.size * 2 + i] =
+                if (c.resultado == ResultadoCaso.ACIERTO)
+                    1.0 else 0.0 }
+        Motor224.lote(14, datos)
+            .takeIf { it.size == 7 }
+    } else null
     return AprendizajeProgresivo56(cerrados.size, correcciones,
-        brier(false), brier(true))
+        brier(false), brier(true),
+        ece224 = ece224,
+        pesos224 = lote224?.take(3) ?: emptyList(),
+        exactitud224 = lote224?.get(3),
+        aciertoReciente224 = lote224?.get(4),
+        cambio224 = lote224?.get(5),
+        muestraSuficiente224 =
+            lote224?.get(6)?.let { it > 0 } ?: false)
 }
 
 /** Confianza de la senal ya calibrada con el aprendizaje real. */

@@ -12,6 +12,8 @@ use jni::objects::{JClass, JDoubleArray, JObject, JString};
 use jni::sys::{jboolean, jdouble, jint, JNI_FALSE, JNI_TRUE};
 use jni::JNIEnv;
 
+pub mod fase224;
+
 // ---------- Matematica pura (probada con cargo test) ----------
 
 pub fn media(v: &[f64]) -> f64 {
@@ -670,6 +672,33 @@ pub extern "system" fn Java_com_dujani_fenxi_nucleo_MotorRust115_comprimirVelasR
 #[no_mangle]
 pub extern "system" fn Java_com_dujani_fenxi_nucleo_MotorRust115_claveCacheHashRust(mut env:JNIEnv,_c:JClass,texto:JString)->jdouble{
  let t:String=env.get_string(&texto).map(Into::into).unwrap_or_default(); clave_cache_hash(&t)}
+
+// Fase 224: entrada JNI en lote (arreglos) y texto en lote.
+#[no_mangle]
+pub extern "system" fn Java_com_dujani_fenxi_nucleo_Motor224_lote224Rust<'local>(
+    mut env: JNIEnv<'local>, _c: JClass<'local>, op: jint,
+    datos: JDoubleArray<'local>) -> JObject<'local> {
+    let entrada = leer(&env, &datos);
+    escribir(&mut env, &fase224::lote224(op, &entrada))
+}
+#[no_mangle]
+pub extern "system" fn Java_com_dujani_fenxi_nucleo_Motor224_texto224Rust<'local>(
+    mut env: JNIEnv<'local>, _c: JClass<'local>, op: jint,
+    textos: jni::objects::JObjectArray<'local>) -> JObject<'local> {
+    let n = env.get_array_length(&textos).unwrap_or(0).max(0);
+    let mut lista: Vec<String> = Vec::with_capacity(n as usize);
+    for i in 0..n {
+        match env.get_object_array_element(&textos, i) {
+            Ok(obj) => {
+                let s: String = env.get_string(&JString::from(obj))
+                    .map(Into::into).unwrap_or_default();
+                lista.push(s);
+            }
+            Err(_) => lista.push(String::new()),
+        }
+    }
+    escribir(&mut env, &fase224::texto224(op, &lista))
+}
 
 #[cfg(test)]
 mod pruebas {

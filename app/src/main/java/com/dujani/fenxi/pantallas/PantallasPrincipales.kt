@@ -1702,15 +1702,21 @@ fun LineaPrecioAfectado223(def: AssetDef?, q: Quote?) {
         } } }
         val principal = lista.firstOrNull()
         if (principal == null) SinDato43("SIN TITULARES DE ESTE MERCADO TODAVÍA: LAS NOTICIAS SON DE TODO EL MERCADO Y APARECEN AL LLEGAR DE LAS FUENTES REALES.")
-        val (noticiasParte, masNoticias) = listaPorPartes92(
-            lista.drop(1), "noticias|" + (filtro ?: "todo"), 12)
-        // Fase 186: una sola lista mezclada de todo
-        // Noticias (titulares, SEC 8-K, resultados XBRL
-        // y Congreso) ordenada de mayor a menor impacto
-        // vivo, sin bandas ni bloques por tipo: antes
-        // los 8-K iban antes que los XBRL y salia 0.5
-        // arriba y 2.2 abajo. Ahora 2.2 arriba y 0.5
-        // abajo siempre; a igual impacto, mas reciente.
+        // Fase 224 agregado NVDA: UNA sola lista
+        // mezclada con TODAS las noticias cargadas
+        // (titulares, SEC 8-K, resultado XBRL
+        // recien presentado y Congreso) ordenada
+        // global por impacto vivo continuo op 24
+        // sin clavarse en 0.5 y despues fecha/hora
+        // reales, deduplicada por documento,
+        // titular, activo y fecha; la tanda de
+        // VER MAS se corta DESPUES del orden
+        // global, nunca principal+12 primero con
+        // las oficiales detras. Se reordena al
+        // abrir, refrescar o llegar noticia nueva
+        // (clave de expedientes ya existente), sin
+        // temporizadores nuevos que muevan la
+        // pantalla mientras lee.
         var oficiales186 by remember {
             mutableStateOf<Map<String,
                 List<TarjetaOficial186>>>(emptyMap()) }
@@ -1718,9 +1724,13 @@ fun LineaPrecioAfectado223(def: AssetDef?, q: Quote?) {
             List<TarjetaOficial186>) -> Unit =
             { clave186, lista186 ->
                 val firma186 = lista186.map {
-                    it.clave to it.impacto }
+                    it.clave to
+                        kotlin.math.round(
+                            it.impacto * 1000) }
                 val firmaActual186 = oficiales186[clave186]
-                    ?.map { it.clave to it.impacto }
+                    ?.map { it.clave to
+                        kotlin.math.round(
+                            it.impacto * 1000) }
                 if (firma186 != firmaActual186)
                     oficiales186 = oficiales186 +
                         (clave186 to lista186) }
@@ -1728,15 +1738,28 @@ fun LineaPrecioAfectado223(def: AssetDef?, q: Quote?) {
             mezclado166 = true, registrar186 = registrar186)
         PanelCongreso155(state, { nav.abrirActivo(it) },
             mezclado166 = true, registrar186 = registrar186)
-        val itemsNoticias186 = (listOfNotNull(principal) +
-            noticiasParte).map { e ->
+        val ahoraNoticias224 = System.currentTimeMillis() /
+            60_000L * 60_000L
+        val itemsNoticias186 = lista.map { e ->
+            val afectado224 = NoticiasUniversalesCore
+                .afectados(e).firstOrNull()
+            val quote224 = afectado224?.def?.let {
+                state.quotes[it.id] }
             TarjetaOficial186(
                 clave = "noticia186-" + e.id,
-                impacto = NoticiasImpacto92.impacto10(e,
-                    NoticiasUniversalesCore.afectados(e)
-                        .firstOrNull()?.def?.let {
-                            state.quotes[it.id]?.variacion24h }),
-                fechaMs = e.ultimaPublicacionEn) {
+                impacto = NoticiasImpacto92
+                    .impactoContinuoExpediente224(e,
+                        variacionConfirmacion =
+                            quote224?.variacion24h,
+                        volumenRatio =
+                            quote224?.volumenRatio,
+                        ahoraMs = ahoraNoticias224),
+                fechaMs = e.ultimaPublicacionEn,
+                documento224 = e.items
+                    .firstOrNull { it.primaria }
+                    ?.enlace ?: "",
+                titular224 = e.titulo,
+                activo224 = afectado224?.simbolo ?: "") {
                 TarjetaNoticiaImpacto92(e, state,
                     destacada = e == principal) {
                     val def160 = NoticiasUniversalesCore
@@ -1744,19 +1767,20 @@ fun LineaPrecioAfectado223(def: AssetDef?, q: Quote?) {
                     if (def160 != null)
                         nav.abrirActivo(def160)
                     else nav.verExpediente(e.id) } } }
-        // Fase 217: una sola lista mezclada por fecha,
-        // hora e impacto vivo con decaimiento; sin
-        // duplicadas por varias vias y sin bloques
-        // fijados de Congreso/SEC/seguidas.
-        val mezcladas186 =
-            NoticiasImpacto92.ordenarPorImpacto186(
-                (itemsNoticias186 +
-                    oficiales186.values.flatten())
-                    .distinctBy { it.clave },
-                { it.impacto }, { it.fechaMs })
-        mezcladas186.forEach { tarjeta186 ->
+        val mezcladas186 = NoticiasImpacto92
+            .deduplicarTarjetas224(
+                NoticiasImpacto92.ordenarPorImpacto186(
+                    (itemsNoticias186 +
+                        oficiales186.values.flatten())
+                        .distinctBy { it.clave },
+                    { it.impacto }, { it.fechaMs }))
+        val (visibles224, masNoticias) = listaPorPartes92(
+            mezcladas186,
+            "noticias-mezcladas224|" + (filtro ?: "todo"),
+            13)
+        visibles224.forEach { tarjeta186 ->
             key(tarjeta186.clave) { tarjeta186.contenido() } }
-        if (noticiasParte.size < lista.drop(1).size)
+        if (visibles224.size < mezcladas186.size)
             Boton43("VER MÁS NOTICIAS POR IMPACTO") { masNoticias() }
             Submenu46("010", nav)
     }

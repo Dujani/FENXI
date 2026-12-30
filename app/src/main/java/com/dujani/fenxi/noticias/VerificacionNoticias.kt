@@ -136,6 +136,15 @@ fun similitudTitulos(a: String, b: String): Double {
     val ta = tokensSignificativos(a)
     val tb = tokensSignificativos(b)
     if (ta.isEmpty() || tb.isEmpty()) return 0.0
+    // Fase 224 grupo 12: similitud en lote Rust
+    // (texto op 12, primera contra el resto)
+    // sobre los mismos tokens significativos ya
+    // filtrados, asi el Jaccard es el mismo de
+    // antes; respaldo a la formula local.
+    val r = com.dujani.fenxi.nucleo.Motor224.texto(12,
+        arrayOf(ta.joinToString(" "),
+            tb.joinToString(" ")))
+    r.firstOrNull()?.let { return it }
     val union = (ta union tb).size
     return if (union == 0) 0.0 else (ta intersect tb).size.toDouble() / union
 }

@@ -134,9 +134,9 @@ object NoticiasImpacto92 {
         return resultado
     }
 
-    private fun impacto10SinCache116(
-        e: Expediente,
-        variacionConfirmacion: Double? = null): Double {
+    /** Fase 224: impacto base propio 0..10 sin
+     *  antiguedad ni confirmacion de precio. */
+    fun impactoBase224(e: Expediente): Double {
         val af = NoticiasUniversalesCore.afectados(e)
         val puntos = af.maxOfOrNull { it.puntos } ?: 0
         var base = minOf(puntos, 8) * 4
@@ -182,42 +182,42 @@ object NoticiasImpacto92 {
             EstadoVerificacion.NO_VERIFICADA -> 0
             EstadoVerificacion.DESMENTIDA -> -20
         }
-        // Novedad: hecho reciente y no republicado sube;
-        // republicada baja, sin esconderla.
-        val edadMs = System.currentTimeMillis() -
-            e.ultimaPublicacionEn
-        base += when {
-            e.republicada -> -10
-            edadMs in 0..(2 * 3_600_000L) -> 8
-            edadMs in 0..(6 * 3_600_000L) -> 5
-            edadMs in 0..(24 * 3_600_000L) -> 2
-            // Fase 166: trimestres y noticias viejas
-            // bajan por antigüedad, impacto histórico
-            // no manda arriba: 9.0 viejo cae abajo.
-            edadMs in 0..(72 * 3_600_000L) -> -12
-            edadMs in 0..(30L * 24 * 3_600_000L) -> -25
-            else -> -40
-        }
-        // Precio como confirmacion: solo suma (hasta +10),
-        // nunca resta ni es requisito para priorizar.
-        if (variacionConfirmacion != null) {
-            base += (minOf(abs(variacionConfirmacion), 25.0) /
-                25.0 * 10).toInt()
-        }
-        // Fase 217: decaimiento duro por antiguedad.
-        // Una noticia vieja baja sola aunque sea
-        // oficial o seguida: mas de 3 dias no pasa de
-        // 2.0, mas de 7 dias de 1.0 y mas de 30 dias
-        // queda en 0.5, sin borrarse. Asi una NVDA del
-        // 22 con 0.5 nunca queda arriba de una de hoy
-        // con 6.3.
-        val tope217 = when {
-            edadMs > 30L * 24 * 3_600_000L -> 5
-            edadMs > 7L * 24 * 3_600_000L -> 10
-            edadMs > 72 * 3_600_000L -> 20
-            else -> 100
-        }
-        return (base.coerceIn(5, tope217) / 10.0)
+        // Fase 224 agregado NVDA: fuera las bandas
+        // de antiguedad y el tope que clavaba lo
+        // viejo en 0.5. La base es el impacto
+        // propio sin edad (republicada sigue
+        // bajando) y el impacto vivo sale del
+        // continuo op 24 por fecha y hora reales:
+        // lo viejo de NVDA y demas baja de verdad
+        // sin suelo, y la reaccion del precio solo
+        // confirma dentro del continuo.
+        if (e.republicada) base -= 10
+        return base.coerceIn(0, 100) / 10.0
+    }
+
+    private fun impacto10SinCache116(
+        e: Expediente,
+        variacionConfirmacion: Double? = null): Double =
+        kotlin.math.round(
+            impactoContinuoExpediente224(
+                e, impactoBase224(e),
+                variacionConfirmacion) * 10) / 10.0
+
+    /** Fase 224: impacto vivo continuo sin
+     *  redondear de un expediente (op 24), para
+     *  ordenar la lista mezclada de Noticias. */
+    fun impactoContinuoExpediente224(
+        e: Expediente,
+        base10: Double? = null,
+        variacionConfirmacion: Double? = null,
+        volumenRatio: Double? = null,
+        ahoraMs: Long = System.currentTimeMillis()):
+        Double {
+        val base = base10 ?: impactoBase224(e)
+        return impactoContinuo224(base,
+            e.ultimaPublicacionEn.takeIf { it > 0 },
+            variacionConfirmacion, volumenRatio,
+            ahoraMs)
     }
 
     fun textoImpacto(e: Expediente,
@@ -275,17 +275,44 @@ object NoticiasImpacto92 {
         // 9.0 ya paso baja sola a su nuevo lugar sin
         // borrarse, y una nueva mayor sube. A igual
         // impacto, mas reciente primero.
-        return lista.map { e ->
+        // Fase 224 agregado: orden por impacto
+        // vivo CONTINUO op 24 sin redondear (lo
+        // viejo baja de verdad, sin clavarse en
+        // 0.5), despues fecha/hora reales de
+        // publicacion y despues relevancia op 12
+        // en lote (impacto base, edad, fuentes y
+        // afectados) como desempate final.
+        val ahora224 = System.currentTimeMillis()
+        val bases224 = lista.map { impactoBase224(it) }
+        val relevancia224 = RelevanciaNoticias114
+            .puntuaciones224(
+                bases224,
+                lista.map { e ->
+                    if (e.ultimaPublicacionEn > 0)
+                        maxOf(0.0, (ahora224 -
+                            e.ultimaPublicacionEn) /
+                            3_600_000.0)
+                    else 24.0 * 365 },
+                lista.map { it.fuentes.size },
+                lista.map {
+                    NoticiasUniversalesCore
+                        .afectados(it).size })
+        return lista.mapIndexed { i, e ->
             val principal = NoticiasUniversalesCore
                 .afectados(e).firstOrNull()
             val variacion = principal?.def?.id
                 ?.let { variaciones[it] }
-            e to impacto10(e, variacion)
+            Triple(e,
+                impactoContinuoExpediente224(
+                    e, bases224[i], variacion,
+                    ahoraMs = ahora224),
+                relevancia224.getOrNull(i) ?: 0.0)
         }.sortedWith(
-            compareByDescending<Pair<Expediente, Double>> {
-                it.second }
+            compareByDescending<Triple<Expediente,
+                Double, Double>> { it.second }
                 .thenByDescending {
-                    it.first.ultimaPublicacionEn })
+                    it.first.ultimaPublicacionEn }
+                .thenByDescending { it.third })
             .map { it.first }
     }
 
@@ -300,6 +327,69 @@ object NoticiasImpacto92 {
         items.sortedWith(
             compareByDescending<T> { impacto(it) }
                 .thenByDescending { fecha(it) })
+
+    /** Fase 224 agregado: sin tarjetas historicas
+     *  fijas ni repetidas en Noticias. Sobre la
+     *  lista YA ordenada global se deduplica por
+     *  documento oficial, por titular+activo+dia
+     *  y por similitud de titular (texto op 12 en
+     *  lote, primera contra las ya conservadas
+     *  del mismo activo dentro de 72 h, umbral
+     *  0.85), conservando la de mayor impacto y,
+     *  a igual hecho, la que trae documento
+     *  oficial. No se borra informacion: el
+     *  expediente ya agrupa sus fuentes y el
+     *  historial XBRL queda en el detalle. */
+    fun deduplicarTarjetas224(
+        tarjetas: List<TarjetaOficial186>):
+        List<TarjetaOficial186> {
+        val conservadas = ArrayList<TarjetaOficial186>()
+        val documentos = HashSet<String>()
+        val titulares = HashSet<String>()
+        for (t in tarjetas) {
+            val doc = t.documento224.trim().lowercase()
+            if (doc.isNotBlank() &&
+                !documentos.add(doc)) continue
+            val titularNorm = sinAcentos(t.titular224)
+                .replace(Regex("[^a-z0-9]+"), " ")
+                .trim()
+            val claveTitular = titularNorm + "|" +
+                t.activo224.uppercase() + "|" +
+                (t.fechaMs / 86_400_000L)
+            if (titularNorm.isNotBlank() &&
+                !titulares.add(claveTitular)) continue
+            val parecidas = conservadas.filter { c ->
+                c.activo224.equals(t.activo224, true) &&
+                    t.activo224.isNotBlank() &&
+                    c.titular224.isNotBlank() &&
+                    t.titular224.isNotBlank() &&
+                    kotlin.math.abs(c.fechaMs -
+                        t.fechaMs) <= 72 * 3_600_000L }
+            val esRepetida = if (parecidas.isEmpty())
+                false else {
+                val sims = com.dujani.fenxi.nucleo
+                    .Motor224.texto(12,
+                        (listOf(t.titular224) +
+                            parecidas.map {
+                                it.titular224 })
+                            .toTypedArray())
+                sims.any { it >= 0.85 } }
+            if (esRepetida) {
+                // Si la repetida trae documento y la
+                // conservada no, se queda la oficial
+                // en su lugar sin mover el orden.
+                if (doc.isNotBlank()) {
+                    val idx = conservadas.indexOfFirst {
+                        it in parecidas &&
+                            it.documento224.isBlank() }
+                    if (idx >= 0) conservadas[idx] = t
+                }
+                continue
+            }
+            conservadas += t
+        }
+        return conservadas
+    }
 }
 
 private fun colorSemaforo92(e: Expediente): Color =

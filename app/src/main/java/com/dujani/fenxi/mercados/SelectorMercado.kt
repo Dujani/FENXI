@@ -51,13 +51,30 @@ object SelectorMercadoCore {
             .distinctBy { it.second.id }
 
     fun filtrar71(universo: List<Pair<String, AssetDef>>,
-                  mercado: String, busqueda: String) =
-        universo.filter { (m, d) ->
-            (mercado.isEmpty() || m == mercado) &&
-            (busqueda.isBlank() || d.simbolo.contains(busqueda, true) ||
+                  mercado: String, busqueda: String):
+            List<Pair<String, AssetDef>> {
+        val delMercado = universo.filter {
+            mercado.isEmpty() || it.first == mercado }
+        if (busqueda.isBlank()) return delMercado
+        // Fase 224 grupo 16: buscador en lote Rust
+        // (Motor224.texto op 16, respaldo Kotlin) sobre
+        // simbolo + nombre + mercado de cada candidato;
+        // mismo orden y mismos textos, y se conserva el
+        // contiene anterior como respaldo para no perder
+        // ninguna coincidencia que ya salia.
+        val consulta = busqueda.trim()
+        val textos = arrayOf(consulta) + delMercado.map {
+            it.second.simbolo + " " + it.second.nombre +
+                " " + it.first }.toTypedArray()
+        val puntos = if (delMercado.isEmpty())
+            DoubleArray(0) else Motor224.texto(16, textos)
+        return delMercado.filterIndexed { i, (m, d) ->
+            (puntos.getOrElse(i) { 0.0 } > 0.0) ||
+                d.simbolo.contains(busqueda, true) ||
                 d.nombre.contains(busqueda, true) ||
-                m.contains(busqueda, true))
+                m.contains(busqueda, true)
         }
+    }
 }
 
 @Composable

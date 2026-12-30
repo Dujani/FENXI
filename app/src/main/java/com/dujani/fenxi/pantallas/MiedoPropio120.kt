@@ -14,6 +14,8 @@ import com.dujani.fenxi.graficas.VelaOHLCV
 import com.dujani.fenxi.graficas.clasificacionMiedoCodicia
 import com.dujani.fenxi.ia.senalIA39
 import com.dujani.fenxi.nucleo.ACTIVOS
+import com.dujani.fenxi.nucleo.Motor224
+import com.dujani.fenxi.nucleo.MotorRust115
 import com.dujani.fenxi.nucleo.Quote
 import com.dujani.fenxi.noticias.NoticiasImpacto92
 import androidx.compose.foundation.Canvas
@@ -132,8 +134,11 @@ object MiedoPropio120 {
         if (vars.isEmpty()) return Componente("VOLATILIDAD", null,
             "SIN VELAS QUE CUBRAN LA VENTANA " +
                 temporalidad.uppercase())
-        val media = vars.average()
-        val dispersion = vars.map { abs(it - media) }.average()
+        // Fase 224 grupo 22: medias en Rust
+        // (MotorRust115.media), misma formula.
+        val media = MotorRust115.media(vars)
+        val dispersion = MotorRust115.media(
+            vars.map { abs(it - media) })
         val valor = lim(50 + media * 9 - dispersion * 4)
         return Componente("VOLATILIDAD", valor,
             "${vars.size} ACTIVOS · MEDIA " +
@@ -148,14 +153,16 @@ object MiedoPropio120 {
             .filter { it.volumenRatio != null }
         if (conVol.isEmpty()) return Componente("VOLUMEN", null,
             "SIN VOLUMEN REAL EN LAS FUENTES")
-        val ratio = conVol.mapNotNull { it.volumenRatio }.average()
+        val ratio = MotorRust115.media(
+            conVol.mapNotNull { it.volumenRatio })
         val ventana = CalculoPropio145.intervaloMs(temporalidad)
-        val direccion = conVol.mapNotNull {
+        val direcciones = conVol.mapNotNull {
             variacionVentana147(it, ventana) }
-            .averageOrNull()
-            ?: return Componente("VOLUMEN", null,
+        if (direcciones.isEmpty())
+            return Componente("VOLUMEN", null,
                 "SIN VELAS QUE CUBRAN LA VENTANA " +
                     temporalidad.uppercase())
+        val direccion = MotorRust115.media(direcciones)
         val fuerza = ((ratio - 1.0) * 22).coerceIn(-28.0, 28.0)
         val valor = lim(50 + if (direccion >= 0) fuerza else -fuerza)
         return Componente("VOLUMEN", valor,
@@ -209,20 +216,24 @@ object MiedoPropio120 {
                 24L * 3600_000 }
         if (recientes.isEmpty()) return Componente("NOTICIAS", null,
             "SIN NOTICIAS RELEVANTES DE LAS ULTIMAS 24 H")
-        var suma = 0.0; var pesos = 0.0
+        val votos = ArrayList<Double>()
+        val impactos = ArrayList<Double>()
         recientes.forEach { e ->
-            val impacto = NoticiasImpacto92.impacto10(e)
+            impactos += NoticiasImpacto92.impacto10(e)
                 .coerceIn(0.0, 10.0)
-            val voto = when (e.tono) {
+            votos += when (e.tono) {
                 "Positivo" -> 82.0
                 "Negativo" -> 18.0
                 else -> 50.0
             }
-            suma += voto * impacto; pesos += impacto
         }
-        if (pesos <= 0) return Componente("NOTICIAS", null,
-            "NOTICIAS SIN IMPACTO MEDIBLE")
-        return Componente("NOTICIAS", lim(suma / pesos),
+        // Fase 224 grupo 22: promedio ponderado por
+        // impacto en Rust (promedioPonderado182).
+        val ponderado = MotorRust115
+            .promedioPonderado182(votos, impactos)
+            ?: return Componente("NOTICIAS", null,
+                "NOTICIAS SIN IMPACTO MEDIBLE")
+        return Componente("NOTICIAS", lim(ponderado),
             "${recientes.size} EXPEDIENTES 24H · IMPACTO Y TONO")
     }
 
@@ -237,7 +248,8 @@ object MiedoPropio120 {
                 "SIN SERIE REAL SUFICIENTE PARA ALGORITMOS")
         val impacto = state.expedientes.maxOfOrNull {
             NoticiasImpacto92.impacto10(it) }
-        var suma = 0.0; var votos = 0; var total = 0
+        val puntuaciones = ArrayList<Double>()
+        var total = 0
         conSerie.take(12).forEach { q ->
             val resultados = Algoritmos31.calcular(
                 q.serie, q.velas, state.miedoCodicia?.valor,
@@ -245,14 +257,15 @@ object MiedoPropio120 {
                     .map { it.serie }.take(6),
                 impacto, impacto)
             total += resultados.size
-            resultados.mapNotNull { it.puntuacion }
-                .forEach { suma += it; votos++ }
+            puntuaciones += resultados
+                .mapNotNull { it.puntuacion }
         }
-        if (votos == 0) return Componente("ALGORITMOS", null,
-            "ALGORITMOS SIN DATO REAL")
+        if (puntuaciones.isEmpty())
+            return Componente("ALGORITMOS", null,
+                "ALGORITMOS SIN DATO REAL")
         return Componente("ALGORITMOS",
-            lim(50 + (suma / votos) / 2),
-            "$votos/$total ALGORITMOS CON DATO REAL EN " +
+            lim(50 + MotorRust115.media(puntuaciones) / 2),
+            "${puntuaciones.size}/$total ALGORITMOS CON DATO REAL EN " +
                 "${conSerie.size} MERCADOS (31 DE MERCADO + " +
                 "INTERNOS Y DE NOTICIAS HASTA 50)")
     }
@@ -267,19 +280,21 @@ object MiedoPropio120 {
         if (conVelas.isEmpty())
             return Componente("INDICADORES 121", null,
                 "SIN VELAS REALES PARA INDICADORES 121")
-        var suma = 0.0; var votos = 0; var conDato = 0
+        val puntuaciones = ArrayList<Double>()
+        var conDato = 0
         conVelas.take(12).forEach { q ->
             val voto = Indicadores121.voto(
                 q.velas.map { VelaOHLCV(it.tiempoEn, it.apertura,
                     it.maximo, it.minimo, it.cierre,
                     if (it.volumen > 0) it.volumen else null) })
-            voto.puntuacion?.let { suma += it; votos++ }
+            voto.puntuacion?.let { puntuaciones += it }
             conDato += voto.conDato
         }
-        if (votos == 0) return Componente("INDICADORES 121",
-            null, "INDICADORES 121 SIN DATO REAL")
+        if (puntuaciones.isEmpty())
+            return Componente("INDICADORES 121",
+                null, "INDICADORES 121 SIN DATO REAL")
         return Componente("INDICADORES 121",
-            lim(50 + (suma / votos) * 50),
+            lim(50 + MotorRust115.media(puntuaciones) * 50),
             "$conDato INDICADORES CON DATO REAL EN " +
                 "${conVelas.size} MERCADOS (MAPA DE CALOR, " +
                 "BOLLINGER, VWAP, ICHIMOKU, FIBONACCI, " +
@@ -310,7 +325,7 @@ object MiedoPropio120 {
             "APRENDIZAJE", null,
             "APRENDIZAJE SIN DATO REAL")
         return Componente("APRENDIZAJE",
-            lim(50 + valores.average() / 2),
+            lim(50 + MotorRust115.media(valores) / 2),
             "${valores.size} VOTOS DE APRENDIZAJE CON DATO " +
                 "REAL EN ${conSerie.size} MERCADOS")
     }
@@ -332,9 +347,9 @@ object MiedoPropio120 {
         if (senales.isEmpty()) return Componente(
             "IA DISPONIBLE", null,
             "SIN COTIZACIONES REALES PARA IA LOCAL")
-        val voto = senales.map {
+        val voto = MotorRust115.media(senales.map {
             if (it.alcista) 50.0 + it.fuerza / 2.0
-            else 50.0 - it.fuerza / 2.0 }.average()
+            else 50.0 - it.fuerza / 2.0 })
         return Componente("IA DISPONIBLE", lim(voto),
             "IA LOCAL · ${senales.size} MERCADOS ANALIZADOS " +
                 "CON DATOS REALES")
@@ -361,9 +376,40 @@ object MiedoPropio120 {
                 .coerceIn(0.25, 2.5)) }
         val conDato = componentes.filter { it.valor != null }
         val valor = if (conDato.isEmpty()) null else {
-            val suma = conDato.sumOf { it.valor!! * it.peso }
-            val total = conDato.sumOf { it.peso }
-            (suma / total).toInt().coerceIn(0, 100)
+            // Fase 224 grupo 22: el indice propio se
+            // calcula en lote Rust (Motor224.lote op 22,
+            // respaldo Kotlin) por tramos de cinco
+            // componentes con dato. Cada componente ya
+            // viene en 0..100 con su formula de siempre,
+            // asi que se pasa a la entrada cruda que la
+            // op 22 transforma de vuelta al mismo valor
+            // (volatilidad/dominancia invertidas,
+            // momento centrado en 50, volumen/busquedas
+            // directos) con su peso aprendido; el total
+            // es la media ponderada de los tramos, el
+            // mismo valor que antes. alternative.me
+            // queda tal cual, separado, sin tocar.
+            var suma = 0.0; var totalPesos = 0.0
+            conDato.chunked(5).forEach { tramo ->
+                val datos = DoubleArray(10)
+                tramo.forEachIndexed { i, c ->
+                    val v = c.valor!!
+                    datos[i] = when (i) {
+                        0, 3 -> 100.0 - v
+                        1 -> (v - 50.0) / 5.0
+                        else -> v
+                    }
+                    datos[5 + i] = c.peso
+                }
+                val pesosTramo = tramo.sumOf { it.peso }
+                val r = Motor224.lote(22, datos)
+                val score = if (r.size >= 6) r[0] else
+                    tramo.sumOf { it.valor!! * it.peso } /
+                        pesosTramo
+                suma += score * pesosTramo
+                totalPesos += pesosTramo
+            }
+            (suma / totalPesos).toInt().coerceIn(0, 100)
         }
         return Resultado(valor,
             valor?.let { clasificacionMiedoCodicia(it) }

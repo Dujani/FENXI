@@ -665,10 +665,49 @@ object Escaner153 {
             }
         }
 
+        // Fase 224 grupo 4: todos los candidatos del
+        // activo en un solo lote Motor224 op4 (Rust con
+        // respaldo Kotlin), no una llamada por candidato.
+        // Los setups de esta fase son alcistas y su
+        // objetivo declarado es dos R exactos desde la
+        // entrada con el stop de su definicion cerrada;
+        // por eso el atr de op4 es la distancia de
+        // riesgo R (entrada menos stop) y la tendencia
+        // es la alcista del setup, de modo que entrada
+        // (1), objetivo 2R (2) y stop (3) que devuelve
+        // el lote son los mismos numeros ya mostrados.
+        // La puntuacion y la calidad de op4 no se
+        // muestran porque el candidato no tenia ese
+        // apartado y no se inventa informacion.
+        val candidatos224 = if (candidatos.isEmpty())
+            candidatos else {
+            val datos = DoubleArray(
+                1 + 7 * candidatos.size)
+            datos[0] = candidatos.size.toDouble()
+            candidatos.forEachIndexed { i, candidato ->
+                val base = 1 + 7 * i
+                datos[base] = 1.0
+                datos[base + 1] = 0.0
+                datos[base + 2] = 0.0
+                datos[base + 3] = 1.0
+                datos[base + 4] = 0.0
+                datos[base + 5] = candidato.entrada
+                datos[base + 6] = candidato.riesgoR
+            }
+            val lote224 = Motor224.lote(4, datos)
+            if (lote224.size < 5 * candidatos.size)
+                candidatos
+            else candidatos.mapIndexed { i, candidato ->
+                candidato.copy(
+                    entrada = lote224[5 * i + 1],
+                    objetivo = lote224[5 * i + 2],
+                    stop = lote224[5 * i + 3])
+            }
+        }
         return when {
-            candidatos.isNotEmpty() -> Deteccion153(
-                candidatos, "CANDIDATO",
-                candidatos.joinToString(" · ") {
+            candidatos224.isNotEmpty() -> Deteccion153(
+                candidatos224, "CANDIDATO",
+                candidatos224.joinToString(" · ") {
                     it.setup.nombre })
             faltantes.isNotEmpty() &&
                 cierres.size < 16 -> Deteccion153(

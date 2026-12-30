@@ -56,4 +56,43 @@ object GraficosVelasCore {
     /** Milisegundos para que la barra se complete y cambie. */
     fun restanteMs69(ahoraMs: Long, tiempo: String): Long =
         duracionMs69(tiempo) - Math.floorMod(ahoraMs, duracionMs69(tiempo))
+
+    /**
+     * Fase 224 grupo 17: preparacion de la grafica de
+     * linea en lote Rust (Motor224.lote op 17 LTTB,
+     * respaldo Kotlin): elige como mucho [objetivo]
+     * puntos reales conservando primero y ultimo y la
+     * forma de la serie; la escala min/max que devuelve
+     * el lote se contrasta con la de los puntos y, si
+     * algo no cuadra, se usa la reduccion anterior
+     * (reducirPuntos). El dibujo Compose y las
+     * etiquetas quedan tal cual.
+     */
+    fun prepararPuntosLttb224(puntos: List<PuntoGrafico>,
+                              objetivo: Int = 240):
+            List<PuntoGrafico> {
+        if (puntos.size <= objetivo || objetivo < 3)
+            return puntos
+        val datos = DoubleArray(1 + 2 * puntos.size + 1)
+        datos[0] = puntos.size.toDouble()
+        puntos.forEachIndexed { i, p ->
+            datos[1 + 2 * i] = p.tiempoEn.toDouble()
+            datos[2 + 2 * i] = p.precio
+        }
+        datos[1 + 2 * puntos.size] = objetivo.toDouble()
+        val r = Motor224.lote(17, datos)
+        if (r.size < 5) return reducirPuntos(puntos, objetivo)
+        val indices = r.dropLast(2).map { it.toInt() }
+        val minY = r[r.size - 2]; val maxY = r[r.size - 1]
+        val escalaOk = minY == puntos.minOf { it.precio } &&
+            maxY == puntos.maxOf { it.precio }
+        val indicesOk = indices.size in 3..objetivo &&
+            indices.first() == 0 &&
+            indices.last() == puntos.lastIndex &&
+            indices.zipWithNext().all { (a, b) -> b > a } &&
+            indices.all { it in puntos.indices }
+        return if (escalaOk && indicesOk)
+            indices.map { puntos[it] }
+        else reducirPuntos(puntos, objetivo)
+    }
 }

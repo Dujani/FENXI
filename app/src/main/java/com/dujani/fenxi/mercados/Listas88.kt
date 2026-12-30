@@ -40,21 +40,37 @@ object Listas88 {
                 com.dujani.fenxi.ia.senalIA39(def, quotes[def.id])
                     ?.let { def to it } }
 
-    fun alcistas(defs: List<AssetDef>,
-                 quotes: Map<String, Quote>): List<AssetDef> =
-        conSenal(defs, quotes).filter { it.second.alcista }
-            .sortedWith(compareByDescending<Pair<AssetDef,
+    // Fase 224 grupo 16: ordenacion en Rust
+    // (MotorRust115.ordenarIndices182); fuerza y
+    // confianza son enteros 0..100, asi que
+    // fuerza * 101 + confianza conserva exacto el
+    // orden anterior (fuerza y luego confianza).
+    private fun ordenadas224(
+            pares: List<Pair<AssetDef,
+                com.dujani.fenxi.ia.SenalIA39>>): List<AssetDef> {
+        val indices = MotorRust115.ordenarIndices182(
+            pares.map {
+                (it.second.fuerza * 101 + it.second.confianza)
+                    .toDouble() })
+        return if (indices.size == pares.size &&
+            indices.all { it in pares.indices })
+            indices.map { pares[it].first }
+        else pares.sortedWith(
+            compareByDescending<Pair<AssetDef,
                 com.dujani.fenxi.ia.SenalIA39>> { it.second.fuerza }
                 .thenByDescending { it.second.confianza })
             .map { it.first }
+    }
+
+    fun alcistas(defs: List<AssetDef>,
+                 quotes: Map<String, Quote>): List<AssetDef> =
+        ordenadas224(conSenal(defs, quotes)
+            .filter { it.second.alcista })
 
     fun bajistas(defs: List<AssetDef>,
                  quotes: Map<String, Quote>): List<AssetDef> =
-        conSenal(defs, quotes).filter { !it.second.alcista }
-            .sortedWith(compareByDescending<Pair<AssetDef,
-                com.dujani.fenxi.ia.SenalIA39>> { it.second.fuerza }
-                .thenByDescending { it.second.confianza })
-            .map { it.first }
+        ordenadas224(conSenal(defs, quotes)
+            .filter { !it.second.alcista })
 
     /** Pagina rotando: recorre todos, sin importar el %. */
     fun pagina(lista: List<AssetDef>, paso: Int): List<AssetDef> {

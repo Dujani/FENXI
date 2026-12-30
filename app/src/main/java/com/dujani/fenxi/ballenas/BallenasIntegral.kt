@@ -173,6 +173,45 @@ fun confianzaMovimiento(m: MovimientoGrande): Pair<Int, List<String>> {
     return puntos.coerceIn(0, 100) to evidencias
 }
 
+/** Fase 224 grupo 11: resumen de ballenas en lote
+ *  Rust (op 11) con respaldo Kotlin. Montos USD,
+ *  direcciones +1 entrada / -1 salida y horas de
+ *  antiguedad de cada movimiento etiquetado. */
+data class ResumenBallenas224(
+    val total: Double, val entradas: Double,
+    val salidas: Double, val neto: Double,
+    val concentracion: Double,
+    val repetidos: Double, val inusual: Double,
+    val clasificacion: Double,
+    /** Puntuacion logaritmica del mayor frente a
+     *  1 M USD (MotorRust115.ballenaPuntuacion182). */
+    val puntuacionMayor: Double?)
+
+fun resumenBallenas224(
+    montos: List<Double>,
+    direcciones: List<Double>,
+    horas: List<Double>): ResumenBallenas224? {
+    val n = minOf(montos.size, direcciones.size,
+        horas.size)
+    if (n == 0) return null
+    val datos = DoubleArray(1 + 3 * n)
+    datos[0] = n.toDouble()
+    for (i in 0 until n) {
+        datos[1 + i] = montos[i]
+        datos[1 + n + i] = direcciones[i]
+        datos[1 + 2 * n + i] = horas[i] }
+    val r = Motor224.lote(11, datos)
+    if (r.size != 8) return null
+    return ResumenBallenas224(
+        total = r[0], entradas = r[1], salidas = r[2],
+        neto = r[3], concentracion = r[4],
+        repetidos = r[5], inusual = r[6],
+        clasificacion = r[7],
+        puntuacionMayor = montos.take(n).maxOrNull()
+            ?.let { MotorRust115.ballenaPuntuacion182(
+                it, 1_000_000.0) })
+}
+
 fun MovimientoGrande.aUnificado(red: String = ""): MovimientoUnificado {
     val (confianza, evidencias) = confianzaMovimiento(this)
     return MovimientoUnificado(

@@ -1,8 +1,10 @@
 // © 2026 Dujani. Todos los derechos reservados.
 package com.dujani.fenxi.analisis
 
+import com.dujani.fenxi.nucleo.Motor224
 import kotlin.math.abs
 import kotlin.math.roundToLong
+import kotlin.math.sqrt
 
 /**
  * Fase 202 ANACRONIA, por orden de Dujani del
@@ -39,6 +41,63 @@ object Anacronia202 {
             pierdes = cantidad * abs(entrada - stop),
             margen = monto / apal, monto = monto,
             cantidad = cantidad, apalancamiento = apal)
+    }
+
+    /** Fase 224 grupo 8: proyeccion ANACRONIA por
+     *  horizonte en lote Rust (op 8) con respaldo
+     *  Kotlin. Deriva y volatilidad diarias salen
+     *  de los rendimientos reales de las velas
+     *  (escalados a dia segun su resolucion real)
+     *  y el impacto es la ventaja de sesiones con
+     *  signo del plan. Null honesto sin precio o
+     *  sin rendimientos suficientes. */
+    data class Horizonte224(
+        val dias: Double, val pSube: Double,
+        val esperado: Double, val p5: Double,
+        val p95: Double, val invalidacion: Double)
+
+    data class Proyeccion224(
+        val horizontes: List<Horizonte224>,
+        val sensibilidadPrecio: Double,
+        val sensibilidadVolatilidad: Double,
+        val sensibilidadImpacto: Double)
+
+    fun proyeccion224(
+        precio: Double,
+        rendimientosPorVela: List<Double>,
+        velasPorDia: Double,
+        impacto: Double,
+        horizontesDias: List<Double> =
+            listOf(1.0, 7.0, 30.0)): Proyeccion224? {
+        if (precio <= 0 ||
+            rendimientosPorVela.size < 10 ||
+            horizontesDias.isEmpty()) return null
+        val derivaVela = rendimientosPorVela.average()
+        val volVela = sqrt(rendimientosPorVela.sumOf {
+            (it - derivaVela) * (it - derivaVela) } /
+            rendimientosPorVela.size)
+        val porDia = if (velasPorDia > 0 &&
+            velasPorDia.isFinite()) velasPorDia else 1.0
+        val datos = DoubleArray(
+            5 + horizontesDias.size)
+        datos[0] = precio
+        datos[1] = volVela * sqrt(porDia)
+        datos[2] = derivaVela * porDia
+        datos[3] = impacto.coerceIn(-1.0, 1.0)
+        datos[4] = horizontesDias.size.toDouble()
+        horizontesDias.forEachIndexed { i, h ->
+            datos[5 + i] = h }
+        val r = Motor224.lote(8, datos)
+        if (r.size != 5 * horizontesDias.size + 3)
+            return null
+        val horizontes = horizontesDias.mapIndexed {
+                i, dias ->
+            val b = 5 * i
+            Horizonte224(dias, r[b], r[b + 1], r[b + 2],
+                r[b + 3], r[b + 4]) }
+        val s = 5 * horizontesDias.size
+        return Proyeccion224(horizontes, r[s],
+            r[s + 1], r[s + 2])
     }
 
     /** Texto del apalancamiento tal cual se lee:

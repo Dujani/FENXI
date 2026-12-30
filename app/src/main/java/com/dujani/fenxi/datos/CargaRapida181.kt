@@ -13,6 +13,10 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withTimeoutOrNull
+import com.dujani.fenxi.graficas.Vela
+import com.dujani.fenxi.nucleo.Motor224
+import com.dujani.fenxi.nucleo.MotorRust115
+import com.dujani.fenxi.nucleo.PuntoGrafico
 import java.util.concurrent.ConcurrentHashMap
 
 /**
@@ -50,9 +54,116 @@ object CargaRapida181 {
     private val permisoFondo181 = Semaphore(2)
     @Volatile private var trabajoPrecarga181: Job? = null
 
+    // Fase 224 grupo 19: clave interna con hash
+    // FNV-1a en Rust (claveCacheHash182) delante de
+    // la clave completa, sin colisiones entre claves.
+    private fun claveInterna224(clave: String): String =
+        MotorRust115.claveCacheHash182(clave).toLong()
+            .toString() + "|" + clave
+
+    /** Serie guardada comprimida en lote (op 19):
+     *  un campo por magnitud, bytes reales. */
+    private class SerieComprimida224(
+        val esVela: Boolean, val n: Int,
+        val campos: List<Pair<Double, ByteArray>>)
+
+    private fun comprimirCampo224(
+            valores: DoubleArray): Pair<Double, ByteArray>? {
+        val r = Motor224.lote(19,
+            doubleArrayOf(valores.size.toDouble()) + valores)
+        if (r.size < 2 || r[0].toInt() != valores.size)
+            return null
+        // Solo se guarda comprimido si la vuelta
+        // (op 23) reproduce el campo exacto; si la
+        // precision de 1e-6 cambiara un precio, se
+        // guarda el objeto tal cual, sin perder dato.
+        val vuelta = Motor224.lote(23, r)
+        if (!vuelta.contentEquals(valores)) return null
+        val bytes = ByteArray(r.size - 2) {
+            r[it + 2].toInt().toByte() }
+        return r[1] to bytes
+    }
+
+    private fun descomprimirCampo224(n: Int,
+            campo: Pair<Double, ByteArray>): DoubleArray? {
+        val datos = DoubleArray(2 + campo.second.size)
+        datos[0] = n.toDouble(); datos[1] = campo.first
+        campo.second.forEachIndexed { i, b ->
+            datos[2 + i] = (b.toInt() and 0xff).toDouble() }
+        val r = Motor224.lote(23, datos)
+        return if (r.size == n) r else null
+    }
+
+    private fun comprimirSerie224(valor: Any?):
+            SerieComprimida224? {
+        val lista = valor as? List<*> ?: return null
+        if (lista.isEmpty()) return null
+        val camposValores: List<DoubleArray>
+        val esVela: Boolean
+        when {
+            lista.all { it is PuntoGrafico } -> {
+                esVela = false
+                @Suppress("UNCHECKED_CAST")
+                val puntos = lista as List<PuntoGrafico>
+                camposValores = listOf(
+                    DoubleArray(puntos.size) {
+                        puntos[it].tiempoEn.toDouble() },
+                    DoubleArray(puntos.size) {
+                        puntos[it].precio })
+            }
+            lista.all { it is Vela } -> {
+                esVela = true
+                @Suppress("UNCHECKED_CAST")
+                val velas = lista as List<Vela>
+                camposValores = listOf(
+                    DoubleArray(velas.size) {
+                        velas[it].tiempoEn.toDouble() },
+                    DoubleArray(velas.size) {
+                        velas[it].apertura },
+                    DoubleArray(velas.size) {
+                        velas[it].maximo },
+                    DoubleArray(velas.size) {
+                        velas[it].minimo },
+                    DoubleArray(velas.size) {
+                        velas[it].cierre },
+                    DoubleArray(velas.size) {
+                        velas[it].volumen })
+            }
+            else -> return null
+        }
+        val campos = camposValores.map {
+            comprimirCampo224(it) ?: return null }
+        return SerieComprimida224(esVela, lista.size, campos)
+    }
+
+    private fun descomprimirSerie224(
+            serie: SerieComprimida224): Any? {
+        val campos = serie.campos.map {
+            descomprimirCampo224(serie.n, it) ?: return null }
+        return if (!serie.esVela) {
+            (0 until serie.n).map {
+                PuntoGrafico(campos[0][it].toLong(),
+                    campos[1][it]) }
+        } else {
+            (0 until serie.n).map {
+                Vela(campos[0][it].toLong(), campos[1][it],
+                    campos[2][it], campos[3][it],
+                    campos[4][it], campos[5][it]) }
+        }
+    }
+
     fun <T> enCache181(clave: String): Entrada181<T>? {
+        val entrada = cache181[claveInterna224(clave)]
+            ?: return null
+        val guardado = entrada.valor
+        if (guardado is SerieComprimida224) {
+            val valor = descomprimirSerie224(guardado)
+                ?: return null
+            @Suppress("UNCHECKED_CAST")
+            return Entrada181(valor as T, entrada.guardadoEn)
+        }
         @Suppress("UNCHECKED_CAST")
-        return cache181[clave] as Entrada181<T>?
+        return entrada as Entrada181<T>?
     }
 
     fun <T> guardar181(clave: String, valor: T,
@@ -63,7 +174,12 @@ object CargaRapida181 {
                 it.value.guardadoEn
             }?.let { cache181.remove(it.key) }
         }
-        cache181[clave] = Entrada181(valor, ahora)
+        // Fase 224 grupo 19: las series de puntos/velas
+        // se guardan comprimidas en lote (op 19) solo
+        // cuando la vuelta op 23 es exacta.
+        val aGuardar: Any? = comprimirSerie224(valor) ?: valor
+        cache181[claveInterna224(clave)] =
+            Entrada181(aGuardar, ahora)
     }
 
     /**

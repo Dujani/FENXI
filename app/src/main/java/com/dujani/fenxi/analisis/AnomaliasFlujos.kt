@@ -59,7 +59,14 @@ data class Anomalia(
     val fuente: String,
     val datoEn: Long,
     val explicacion: String,
-    val velas: List<Vela> = emptyList()
+    val velas: List<Vela> = emptyList(),
+    /** Fase 224 grupo 10: score 0..1 y Z de
+     *  volatilidad/rango del lote Rust op 10;
+     *  null en anomalias transversales de lote.
+     *  Sin pintar nuevo: quedan en el dato. */
+    val puntuacion224: Double? = null,
+    val zVolatilidad224: Double? = null,
+    val zRango224: Double? = null
 ) {
     val zAbs: Double get() = abs(zRendimiento ?: 0.0)
 }
@@ -111,7 +118,6 @@ fun calcularAnomalias(
         if (rend.size < 15) continue
         val actual = rend.last()
         val historial = rend.dropLast(1).takeLast(60)
-        val z = puntuacionZ(historial, actual)
         val volReciente = volatilidadRealizada(rend.takeLast(14))
         val volLarga = volatilidadRealizada(rend.takeLast(90).dropLast(14))
         val volDelta = if (volReciente != null && volLarga != null && volLarga > 0) {
@@ -119,13 +125,43 @@ fun calcularAnomalias(
         } else null
         // Rango inusual desde las velas reales guardadas, si las hay.
         val velas = quote?.velas ?: emptyList()
+        var rangoActual224: Double? = null
         val rangoDelta = if (velas.size >= 10) {
             val rangos = velas.map {
                 if (it.cierre > 0) (it.maximo - it.minimo) / it.cierre * 100.0 else 0.0
             }
+            rangoActual224 = rangos.last()
             val tipico = rangos.dropLast(1).average()
             if (tipico > 0) (rangos.last() / tipico - 1.0) * 100.0 else null
         } else null
+        // Fase 224 grupo 10: anomalias/derivados en
+        // lote Rust (op 10). Rendimientos = historial
+        // + actual, asi zRend es la misma Z de antes
+        // (desviacion poblacional del historial).
+        // Esta funcion no recibe derivados (OI,
+        // funding, long/short ni libro): van neutros
+        // declarados (0, 0, 1, 0) y el sesgo del
+        // lote no se usa; score y Z de volatilidad/
+        // rango quedan guardados en la anomalia.
+        val serie224 = historial + actual
+        val lote224 = if (serie224.size >= 5 &&
+            historial.any { it != historial.first() }) {
+            val datos = DoubleArray(1 + serie224.size + 6)
+            datos[0] = serie224.size.toDouble()
+            serie224.forEachIndexed { i, v ->
+                datos[1 + i] = v }
+            val b = 1 + serie224.size
+            datos[b] = volReciente ?: abs(actual)
+            datos[b + 1] = rangoActual224 ?: abs(actual)
+            datos[b + 2] = 0.0
+            datos[b + 3] = 0.0
+            datos[b + 4] = 1.0
+            datos[b + 5] = 0.0
+            Motor224.lote(10, datos)
+                .takeIf { it.size == 5 }
+        } else null
+        val z = lote224?.get(0)
+            ?: puntuacionZ(historial, actual)
         // Hueco: salto entre el cierre anterior y el actual muy superior
         // al movimiento diario típico de la propia serie.
         val hueco = if (z != null && abs(actual) >= 3.0 && abs(z) >= 2.0) actual else null
@@ -166,7 +202,10 @@ fun calcularAnomalias(
             fuente = serie.fuente,
             datoEn = quote?.actualizadoEn ?: serie.descargadaEn,
             explicacion = partes.joinToString("; ") + ".",
-            velas = velas
+            velas = velas,
+            puntuacion224 = lote224?.get(3),
+            zVolatilidad224 = lote224?.get(1),
+            zRango224 = lote224?.get(2)
         )
     }
     return salida.sortedByDescending { it.zAbs }

@@ -44,6 +44,41 @@ data class Vela(
     val alcista: Boolean get() = cierre >= apertura
 }
 
+/**
+ * Fase 224 grupo 18: normalizacion/validacion de velas
+ * en lote Rust (Motor224.lote op 18, respaldo Kotlin):
+ * ordena por hora, descarta duplicadas de la misma
+ * hora y velas invalidas (hora o precios no positivos,
+ * maximo menor que apertura/cierre, minimo mayor que
+ * apertura/cierre, volumen negativo). Sin velas o con
+ * resultado inconsistente devuelve la lista tal cual;
+ * no inventa ni repara precios. El indice
+ * miedo/codicia de alternative.me no pasa por aqui.
+ */
+fun normalizarVelas224(velas: List<Vela>): List<Vela> {
+    if (velas.isEmpty()) return velas
+    val datos = DoubleArray(1 + 6 * velas.size)
+    datos[0] = velas.size.toDouble()
+    velas.forEachIndexed { i, v ->
+        val b = 1 + 6 * i
+        datos[b] = v.tiempoEn.toDouble()
+        datos[b + 1] = v.apertura
+        datos[b + 2] = v.maximo
+        datos[b + 3] = v.minimo
+        datos[b + 4] = v.cierre
+        datos[b + 5] = v.volumen
+    }
+    val r = Motor224.lote(18, datos)
+    if (r.size < 3) return velas
+    val nOk = r[0].toInt()
+    if (nOk < 0 || r.size != 3 + 6 * nOk) return velas
+    return (0 until nOk).map { i ->
+        val b = 3 + 6 * i
+        Vela(r[b].toLong(), r[b + 1], r[b + 2], r[b + 3],
+            r[b + 4], r[b + 5])
+    }
+}
+
 /** Velas OHLC de Kraken (intervalo según rango), ordenadas, sin duplicados. */
 fun parseKrakenVelas(json: String): List<Vela> {
     val result = JSONObject(json).getJSONObject("result")
@@ -62,7 +97,8 @@ fun parseKrakenVelas(json: String): List<Vela> {
         porHora[hora] = Vela(hora, apertura, maximo, minimo, cierre,
             v.optString(6).toDoubleOrNull() ?: 0.0)
     }
-    return porHora.values.sortedBy { it.tiempoEn }
+    return normalizarVelas224(
+        porHora.values.sortedBy { it.tiempoEn })
 }
 
 /** Velas OHLC de Yahoo chart; descarta puntos con cualquier nulo. */
@@ -97,7 +133,8 @@ fun parseYahooVelas(json: String): List<Vela> {
                 !volumenes.isNull(i))
                 volumenes.optDouble(i, 0.0) else 0.0)
     }
-    return porHora.values.sortedBy { it.tiempoEn }
+    return normalizarVelas224(
+        porHora.values.sortedBy { it.tiempoEn })
 }
 
 /**
@@ -108,14 +145,34 @@ fun parseYahooVelas(json: String): List<Vela> {
 fun agregarVelas(velas: List<Vela>, maxVelas: Int = 90): List<Vela> {
     if (velas.size <= maxVelas || maxVelas < 2) return velas
     val porTramo = (velas.size + maxVelas - 1) / maxVelas
-    return velas.chunked(porTramo).map { tramo ->
+    // Fase 224 grupo 17/19: misma agregacion OHLCV por
+    // tramo en Rust (MotorRust115.comprimirVelas182,
+    // respaldo Kotlin), hora de la primera del tramo.
+    val planas = MotorRust115.comprimirVelas182(
+        velas.map { it.apertura }, velas.map { it.maximo },
+        velas.map { it.minimo }, velas.map { it.cierre },
+        velas.map { it.volumen }, porTramo)
+    val tramos = (velas.size + porTramo - 1) / porTramo
+    if (planas.size != tramos * 5) {
+        return velas.chunked(porTramo).map { tramo ->
+            Vela(
+                tiempoEn = tramo.first().tiempoEn,
+                apertura = tramo.first().apertura,
+                maximo = tramo.maxOf { it.maximo },
+                minimo = tramo.minOf { it.minimo },
+                cierre = tramo.last().cierre,
+                volumen = tramo.sumOf { it.volumen }
+            )
+        }
+    }
+    return (0 until tramos).map { i ->
         Vela(
-            tiempoEn = tramo.first().tiempoEn,
-            apertura = tramo.first().apertura,
-            maximo = tramo.maxOf { it.maximo },
-            minimo = tramo.minOf { it.minimo },
-            cierre = tramo.last().cierre,
-            volumen = tramo.sumOf { it.volumen }
+            tiempoEn = velas[i * porTramo].tiempoEn,
+            apertura = planas[i * 5],
+            maximo = planas[i * 5 + 1],
+            minimo = planas[i * 5 + 2],
+            cierre = planas[i * 5 + 3],
+            volumen = planas[i * 5 + 4]
         )
     }
 }
@@ -250,7 +307,9 @@ fun parseWsVela(json: String): Pair<String, Vela>? {
 /** Fusiona la vela WS en la lista: reemplaza la de su minuto o añade. */
 fun fusionarVelaWs(velas: List<Vela>, vela: Vela): List<Vela> {
     val sinEsa = velas.filter { it.tiempoEn != vela.tiempoEn }
-    return (sinEsa + vela).sortedBy { it.tiempoEn }.takeLast(240)
+    // Fase 224 grupo 18: la serie fusionada se valida
+    // en lote (op 18) antes de quedarse con 240.
+    return normalizarVelas224(sinEsa + vela).takeLast(240)
 }
 
 /** Variación % entre dos precios; null si la base no sirve. */
@@ -273,7 +332,8 @@ fun parseBinanceVelas99(json: String): List<Vela> {
         porHora[hora] = Vela(hora, a, mx, mn, c,
             v.optString(5).toDoubleOrNull() ?: 0.0)
     }
-    return porHora.values.sortedBy { it.tiempoEn }
+    return normalizarVelas224(
+        porHora.values.sortedBy { it.tiempoEn })
 }
 
 /** Fase 99: velas OHLC de CoinGecko /coins/{id}/ohlc
@@ -290,5 +350,6 @@ fun parseCoinGeckoVelas99(json: String): List<Vela> {
         val hora = v.optLong(0)
         porHora[hora] = Vela(hora, a, mx, mn, c)
     }
-    return porHora.values.sortedBy { it.tiempoEn }
+    return normalizarVelas224(
+        porHora.values.sortedBy { it.tiempoEn })
 }

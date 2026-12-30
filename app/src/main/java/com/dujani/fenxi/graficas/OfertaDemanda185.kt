@@ -73,14 +73,34 @@ object OfertaDemanda185 {
             .maxByOrNull { it.precio }
         val oferta = libro.filter { !it.compra && it.precio > 0 }
             .minByOrNull { it.precio }
+        // Fase 224 grupo 1: con ambos lados reales, los
+        // precios de la placa salen del lote Motor224
+        // op1: medio (8) y spread % (7) reconstruyen el
+        // mejor bid y el mejor ask exactos del libro
+        // (ask = medio x (1 + spread/200), bid espejo).
+        // Las cantidades siguen siendo las del nivel
+        // real, que op1 no devuelve por nivel mejor.
+        val lote224 = if (demanda != null &&
+            oferta != null && demanda.cantidad > 0 &&
+            oferta.cantidad > 0 &&
+            oferta.precio >= demanda.precio)
+            MapaCalor146.loteLibro224(libro) else null
+        val demandaPrecio224 = lote224?.let {
+            it[8] * (1 - it[7] / 200.0) }
+            ?.takeIf { it > 0 }
+        val ofertaPrecio224 = lote224?.let {
+            it[8] * (1 + it[7] / 200.0) }
+            ?.takeIf { it > 0 }
         // Precio real vigente de la vela activa, solo si es
         // un numero real positivo; nunca se inventa.
         val vigente = precioVigente?.takeIf {
             it > 0 && it.isFinite() }
         return Placa185(
-            demandaPrecio = demanda?.precio ?: vigente,
+            demandaPrecio = demandaPrecio224
+                ?: demanda?.precio ?: vigente,
             demandaCantidad = demanda?.cantidad,
-            ofertaPrecio = oferta?.precio ?: vigente,
+            ofertaPrecio = ofertaPrecio224
+                ?: oferta?.precio ?: vigente,
             ofertaCantidad = oferta?.cantidad,
             motivo = when {
                 demanda != null && oferta != null -> ""
