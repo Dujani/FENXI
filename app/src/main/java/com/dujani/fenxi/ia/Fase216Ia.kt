@@ -444,6 +444,7 @@ fun PanelInventario216(state: UiState, def: AssetDef?,
         Etiqueta43("AUTOMÁTICO · TODO LO DETECTADO " +
             "($usados DE ${recursos.size} EN USO)",
             Ambar41, 13)
+        val acciones223 = mutableSetOf<String>()
         recursos.forEach { r ->
             Text((if (r.usado) "USADO ✓ " else
                 "NO USADO · ") + r.nombre,
@@ -452,11 +453,14 @@ fun PanelInventario216(state: UiState, def: AssetDef?,
                 fontWeight = FontWeight.Bold)
             Text(r.motivo, color = Suave43,
                 fontSize = 12.sp)
-            if (!r.usado) Chip43(
-                Fase217Core.accionResolver217(r.nombre),
-                color = Ambar41,
-                modifier = Modifier.fillMaxWidth()) {
-                alResolver217(r.nombre) }
+            // Fase 223: sin botones repetidos; cada
+            // accion de resolucion sale una sola vez.
+            if (!r.usado && acciones223.add(
+                    Fase217Core.accionResolver217(r.nombre)))
+                Chip43(Fase217Core.accionResolver217(r.nombre),
+                    color = Ambar41,
+                    modifier = Modifier.fillMaxWidth()) {
+                    alResolver217(r.nombre) }
         }
         Text("UN VOTO POR GRUPO/FAMILIA, SIN DOBLE " +
             "VOTO · CORRELACIÓN NO ES CAUSALIDAD · " +
@@ -500,6 +504,7 @@ fun PanelIaFuentes219(state: UiState, def: AssetDef?,
         Etiqueta43("AUTOMÁTICO · TODO LO DETECTADO " +
             "($usados DE ${recursos.size} EN USO)",
             Ambar41, 13)
+        val acciones223b = mutableSetOf<String>()
         recursos.filter {
             !it.nombre.startsWith("IA ·") &&
                 it.nombre != "IA DISPONIBLE" }
@@ -511,11 +516,12 @@ fun PanelIaFuentes219(state: UiState, def: AssetDef?,
                 fontWeight = FontWeight.Bold)
             Text(r.motivo, color = Suave43,
                 fontSize = 12.sp)
-            if (!r.usado) Chip43(
-                Fase217Core.accionResolver217(r.nombre),
-                color = Ambar41,
-                modifier = Modifier.fillMaxWidth()) {
-                alRecargar219(r.nombre) }
+            if (!r.usado && acciones223b.add(
+                    Fase217Core.accionResolver217(r.nombre)))
+                Chip43(Fase217Core.accionResolver217(r.nombre),
+                    color = Ambar41,
+                    modifier = Modifier.fillMaxWidth()) {
+                    alRecargar219(r.nombre) }
         }
         Text("UN VOTO POR GRUPO/FAMILIA, SIN DOBLE " +
             "VOTO · CORRELACIÓN NO ES CAUSALIDAD · " +

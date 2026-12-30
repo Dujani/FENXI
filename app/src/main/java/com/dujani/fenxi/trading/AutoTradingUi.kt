@@ -309,7 +309,8 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43,
             MenuApartados215(apartado52) {
                 apartado52 = it }
         // Fase 206: cada apartado abre solo lo suyo.
-        if (apartado52 != 0) Etiqueta43(
+        // Fase 223: titulo del apartado en medio.
+        if (apartado52 != 0) EtiquetaCentrada223(
             Motor70.apartadosAutoTrading[apartado52],
             Ambar41, 15)
         // Resumen: solo PANEL GENERAL (fase 206).
@@ -500,7 +501,7 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43,
             // temporalidad unica 15S-1MES de arriba y los
             // indicadores siguen dentro de la grafica.
             if (serie.size >= 2) Grafico43(serie,
-                velas = true, conTiempos = false,
+                velas = true, conTiempos = true,
                 def = defActual,
                 precioActual = precioActual, estado = state)
             else Text("PRÓXIMAMENTE · SIN VELAS CARGADAS " +
@@ -519,6 +520,29 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43,
                 senal?.direccion),
                 color = Crema42, fontSize = 16.sp,
                 fontWeight = FontWeight.ExtraBold)
+            // Fase 223 agregado: Auto Trading lee la
+            // misma decision con todo de ANACRONIA
+            // (algoritmos, IA, aprendizaje, noticias,
+            // grafica, montos, precios e impacto).
+            MaquinaTiempo149.ultimaDecision207(e.simbolo)
+                ?.let { d223 ->
+                    Text("CON TODO · ANACRONÍA: " +
+                        Anacronia207.textoDireccion207(d223) +
+                        " · CONSENSO " +
+                        (d223.consenso?.let {
+                            "%+.0f".format(it) }
+                            ?: "SIN DATO") +
+                        " · " + d223.gruposAFavor +
+                        " GRUPOS A FAVOR · " +
+                        d223.gruposEnContra + " EN CONTRA",
+                        color = Ambar41, fontSize = 11.sp,
+                        fontWeight = FontWeight.Bold)
+                } ?: Text("CON TODO · ANACRONÍA: " +
+                    "CALCULANDO CON ALGORITMOS, IA, " +
+                    "APRENDIZAJE, NOTICIAS, GRÁFICA, " +
+                    "MONTOS, PRECIOS E IMPACTO",
+                    color = Suave43, fontSize = 11.sp,
+                    fontWeight = FontWeight.Bold)
             if (senal != null && precioActual != null) {
                 val falta215 = (senal.entrada -
                     precioActual) / precioActual * 100
@@ -881,7 +905,7 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43,
                 color = Suave43, fontSize = 11.sp,
                 fontWeight = FontWeight.Bold)
             if (serie.size >= 2) Grafico43(serie,
-                velas = true, conTiempos = false,
+                velas = true, conTiempos = true,
                 def = defActual,
                 precioActual = precioActual,
                 estado = state)

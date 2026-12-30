@@ -50,7 +50,7 @@ class Fase221Test {
     @Test fun sinTemporalidadRepetidaAutoTrading221() {
         val at = leer("src/main/java/com/dujani/fenxi/" +
             "trading/AutoTradingUi.kt")
-        assertEquals(2, at.split("conTiempos = false")
+        assertEquals(2, at.split("conTiempos = true")
             .size - 1)
         assertTrue(at.contains("TEMPORALIDAD · "))
         // Fase 222: la unica temporalidad paso a
@@ -66,7 +66,7 @@ class Fase221Test {
     }
 
     @Test fun version221() {
-        assertEquals(223, VersionActual.CODIGO)
-        assertEquals("1.12.6-fase222", VersionActual.NOMBRE)
+        assertEquals(224, VersionActual.CODIGO)
+        assertEquals("1.12.7-fase223", VersionActual.NOMBRE)
     }
 }

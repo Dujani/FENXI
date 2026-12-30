@@ -1141,6 +1141,68 @@ fun PanelMaquinaTiempo149(state: UiState, def: AssetDef,
                     "SIN DERIVADOS, LIBRO NI BALLENAS " +
                         "DE " + def.simbolo +
                         " CARGADOS TODAVIA" })
+        // Fase 223 agregado: ANACRONIA con TODOS los
+        // recursos disponibles sin excepcion: precios y
+        // montos reales (precio, variacion, entrada,
+        // objetivo, corte, ganas/pierdes) y aprendizaje
+        // y memoria medidos, cada uno un solo voto de
+        // grupo sin doble voto; sin dato, motivo exacto.
+        val precio223 = q?.precio
+        val montosVoto223 = if (precio223 != null &&
+                precio223 > 0) {
+            val var223 = (q?.variacion24h ?: 0.0)
+                .coerceIn(-10.0, 10.0) * 6
+            val rr223 = if (pierdes202 > 0)
+                ((ganas202 / pierdes202) - 1.0)
+                    .coerceIn(-1.0, 1.0) * 25 else 0.0
+            val dir223 = if (plan.alcista) 1.0 else -1.0
+            (var223 + rr223 * dir223).coerceIn(-100.0, 100.0)
+        } else null
+        grupos203 += Anacronia203.Grupo203(
+            "PRECIOS Y MONTOS", montosVoto223, 1.0,
+            if (precio223 != null)
+                "PRECIO REAL " + precio223 +
+                    " · VARIACION 24H " +
+                    (q?.variacion24h ?: 0.0) +
+                    " % · GANAS/PIERDES DEL PLAN " +
+                    "CON MONTOS REALES"
+            else "SIN PRECIO REAL DE " + def.simbolo +
+                " TODAVIA")
+        val memoria223 = state.ajustesAprendizaje.size +
+            state.memoriaFase8.size + state.evaluaciones.size
+        val sesgos223 = state.memoriaFase8
+            .filter { it.assetId == def.id }
+            .mapNotNull { m ->
+                when (m.sesgo.uppercase()) {
+                    "ALCISTA" -> m.probabilidad.toDouble()
+                    "BAJISTA" -> -m.probabilidad.toDouble()
+                    else -> null } }
+        val delta223 = state.ajustesAprendizaje
+            .filter { it.estado == "APLICADO" }
+            .map { it.deltaConfianza.toDouble() }
+        val aprendizajeVoto223 = (sesgos223 + delta223)
+            .takeIf { it.isNotEmpty() }?.average()
+            ?.coerceIn(-100.0, 100.0)
+        grupos203 += Anacronia203.Grupo203(
+            "APRENDIZAJE Y MEMORIA MEDIDOS",
+            aprendizajeVoto223, 0.9,
+            memoria223.toString() +
+                " REGISTROS · " + sesgos223.size +
+                " SESGOS GUARDADOS DEL ACTIVO · " +
+                delta223.size + " AJUSTES APLICADOS" +
+                if (aprendizajeVoto223 == null)
+                    " · SIN CASOS CERRADOS TODAVIA" else "")
+        // IA con todas sus fuentes declaradas en el
+        // detalle del grupo IA del complemento.
+        val iaFuentes223 = ia203?.fuentesIa216
+            ?.count { it.usada } ?: 0
+        if (ia203 != null) grupos203 +=
+            Anacronia203.Grupo203(
+                "IA · TODAS LAS FUENTES USADAS",
+                ia203.puntuacion.toDouble(), 1.1,
+                iaFuentes223.toString() +
+                    " FUENTE(S) IA USADAS DE VERDAD EN " +
+                    "ESTE ANALISIS · UN SOLO VOTO")
         val tendencia203 = complemento203?.grupos
             ?.firstOrNull {
                 it.nombre.startsWith("31 ALGORITMOS") }

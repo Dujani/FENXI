@@ -48,7 +48,8 @@ fun BarraEstado215(e: EstadoTrading52) {
         it.activa && !it.pausada }
     Placa43(Modifier.fillMaxWidth(),
         acento = if (e.killSwitch) Rojo43 else Verde43) {
-        Column {
+        Column(Modifier.fillMaxWidth(),
+            horizontalAlignment = Alignment.CenterHorizontally) {
             Text("MODO: PAPEL SIN DINERO REAL",
                 color = Verde43, fontSize = 14.sp,
                 fontWeight = FontWeight.ExtraBold)
@@ -95,7 +96,7 @@ fun Pasos215(pasoActual: Int, alTocarPaso: (Int) -> Unit) {
 @Composable
 fun MenuApartados215(seleccionado: Int,
                      alElegir: (Int) -> Unit) {
-    Etiqueta43("APARTADOS DE AUTO TRADING", Ambar41, 13)
+    EtiquetaCentrada223("APARTADOS DE AUTO TRADING")
     Column(Modifier.padding(horizontal = 18.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Motor70.apartadosAutoTrading.indices
@@ -328,16 +329,54 @@ fun Simulacion215(
                 Column {
                     Text("¿QUÉ ACTIVO?", color = Crema42,
                         fontWeight = FontWeight.ExtraBold)
-                    Text("$simbolo · " +
-                        (precioActual?.let {
-                            dinero52(it) }
-                            ?: "SIN PRECIO · PRÓXIMAMENTE"),
-                        color = if (precioActual == null)
-                            Rojo43 else Suave43,
-                        fontSize = 13.sp)
-                    Chip43("CAMBIAR ACTIVO",
-                        modifier = Modifier.fillMaxWidth()) {
-                        alCambiarActivo() }
+                    // Fase 223: mismo boton tarjeta de
+                    // activo que los demas apartados:
+                    // icono, simbolo, nombre, precio en
+                    // boton verde alcista o rojo bajista
+                    // y toca para elegir mercado.
+                    Placa43(Modifier.fillMaxWidth(),
+                        alTocar = { alCambiarActivo() }) {
+                        Row(verticalAlignment =
+                            Alignment.CenterVertically) {
+                            IconoActivo43(simbolo, 52)
+                            Spacer(Modifier.width(11.dp))
+                            Column(Modifier.weight(1f)) {
+                                Text(simbolo + "/USDT",
+                                    color = Crema42,
+                                    fontSize = 24.sp,
+                                    fontWeight =
+                                        FontWeight.ExtraBold,
+                                    maxLines = 1,
+                                    softWrap = false)
+                                Text(simbolo.uppercase(),
+                                    color = Suave43,
+                                    fontSize = 12.sp,
+                                    maxLines = 1)
+                                Text((precioActual?.let {
+                                        dinero52(it) }
+                                        ?: "SIN PRECIO") +
+                                    " · TOCA PARA ELEGIR " +
+                                    "MERCADO",
+                                    color = Suave43,
+                                    fontSize = 12.sp,
+                                    maxLines = 1)
+                            }
+                            BotonPrecio221(
+                                precioActual?.let {
+                                    dinero52(it) }
+                                    ?: "SIN PRECIO",
+                                senal?.let {
+                                    if (it.direccion ==
+                                        "LONG") 1.0
+                                    else if (it.direccion ==
+                                        "SHORT") -1.0
+                                    else null },
+                                modifier = Modifier
+                                    .widthIn(max = 148.dp),
+                                sinDato221 =
+                                    precioActual == null)
+                        }
+                    }
                 }
             }
             2 -> Placa43(Modifier.fillMaxWidth()) {

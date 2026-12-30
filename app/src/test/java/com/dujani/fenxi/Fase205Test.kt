@@ -42,20 +42,17 @@ class Fase205Test {
     }
 
     @Test fun todasLasRedesEnCatalogoConMotivoHonesto() {
+        // Fase 223: solo redes indispensables de
+        // mercado; las demas salieron por orden.
         assertEquals(listOf("X", "REDDIT", "TELEGRAM", "DISCORD",
-            "YOUTUBE", "FACEBOOK", "INSTAGRAM", "THREADS",
-            "TIKTOK", "LINKEDIN", "TWITCH", "KICK", "MASTODON",
-            "BLUESKY", "PINTEREST", "SNAPCHAT"),
+            "YOUTUBE"),
             Redes102.catalogo205.map { it.nombre })
         // Operativas sin clave: sin motivo PRÓXIMAMENTE.
-        for (n in listOf("REDDIT", "TELEGRAM", "YOUTUBE",
-                "MASTODON"))
+        for (n in listOf("REDDIT", "TELEGRAM", "YOUTUBE"))
             assertEquals("", Redes102.catalogo205
                 .first { it.nombre == n }.motivo)
         // Sin acceso real: motivo exacto, no se finge.
-        for (n in listOf("X", "DISCORD", "FACEBOOK", "INSTAGRAM",
-                "THREADS", "TIKTOK", "LINKEDIN", "TWITCH",
-                "KICK", "BLUESKY", "PINTEREST", "SNAPCHAT"))
+        for (n in listOf("X", "DISCORD"))
             assertTrue(Redes102.catalogo205
                 .first { it.nombre == n }.motivo.isNotEmpty())
         val (avisosX, estadoX) = Redes102.buscarRed205("X")
@@ -64,12 +61,12 @@ class Fase205Test {
         val rss = Redes102.parseRss(
             "<rss><channel><item><title>Bitcoin exchange " +
             "hack: withdrawals paused</title></item>" +
-            "</channel></rss>", "MASTODON")
+            "</channel></rss>", "REDDIT")
         assertEquals(1, rss.size)
         assertEquals("HAKEO O SEGURIDAD", rss[0].tipo)
         val redes = fuente(raiz + "alertas/Redes102.kt")
         assertTrue(redes.contains("CONFIGURAR"))
-        assertTrue(redes.contains("Interruptor43(activa)"))
+        assertTrue(redes.contains("puedeActivarse223"))
         assertTrue(redes.contains("BUSCAR AHORA EN REDES ACTIVAS"))
         assertTrue(redes.contains("NO VERIFICADA"))
     }
@@ -92,7 +89,7 @@ class Fase205Test {
         val gradle = fuente("build.gradle.kts")
         assertTrue(gradle.contains(VersionActual.CODIGO_GRADLE))
         assertTrue(gradle.contains(VersionActual.NOMBRE))
-        assertEquals(223, VersionActual.CODIGO)
-        assertEquals("1.12.6-fase222", VersionActual.NOMBRE)
+        assertEquals(224, VersionActual.CODIGO)
+        assertEquals("1.12.7-fase223", VersionActual.NOMBRE)
     }
 }

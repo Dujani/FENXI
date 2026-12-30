@@ -388,10 +388,12 @@ fun GraficoIndicadores121(
                             "", libro199.isNotEmpty())
                             .replace(" DE ", " ")
                             .replace("  ", " ") }
-                val anchoPlaca = size.width * .86f
+                // Fase 223: placa pequena arriba, sin
+                // tapar velas ni etiquetas de compra/venta.
+                val anchoPlaca = size.width * .62f
                 val xPlaca = (size.width - anchoPlaca) / 2f
-                val yPlaca = mainTop + mainH * .40f
-                val altoPlaca = mainH * .20f
+                val yPlaca = mainTop + mainH * .05f
+                val altoPlaca = mainH * .13f
                 drawRoundRect(Color(0xE61A0E08),
                     Offset(xPlaca, yPlaca),
                     Size(anchoPlaca, altoPlaca),

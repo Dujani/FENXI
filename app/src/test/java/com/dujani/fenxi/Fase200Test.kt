@@ -49,8 +49,8 @@ class Fase200Test {
             VersionActual.CODIGO_GRADLE))
         assertTrue(gradle.contains(
             VersionActual.NOMBRE_GRADLE))
-        assertEquals(223, VersionActual.CODIGO)
-        assertEquals("1.12.6-fase222",
+        assertEquals(224, VersionActual.CODIGO)
+        assertEquals("1.12.7-fase223",
             VersionActual.NOMBRE)
     }
 }

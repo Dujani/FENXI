@@ -47,7 +47,7 @@ class Fase222Test {
             "trading/AutoTradingUi.kt")
         assertTrue(at.contains("temporalidades222"))
         assertTrue(at.contains("altoDp147 = 32f"))
-        assertEquals(2, at.split("conTiempos = false")
+        assertEquals(2, at.split("conTiempos = true")
             .size - 1)
         val gi = leer("src/main/java/com/dujani/fenxi/" +
             "diseno/GraficoIndicadores121.kt")
@@ -58,7 +58,7 @@ class Fase222Test {
     }
 
     @Test fun version222() {
-        assertEquals(223, VersionActual.CODIGO)
-        assertEquals("1.12.6-fase222", VersionActual.NOMBRE)
+        assertEquals(224, VersionActual.CODIGO)
+        assertEquals("1.12.7-fase223", VersionActual.NOMBRE)
     }
 }

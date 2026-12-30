@@ -1559,13 +1559,115 @@ class CryptoViewModel(app: Application) : AndroidViewModel(app) {
             }
         }
 
+        // Fase 223 agregado: en Automatico votan TODOS
+        // los modelos IA disponibles en ese momento:
+        // demas elegidos del repositorio principal y el
+        // elegido de cada otro repositorio configurado,
+        // llamadas reales una por modelo, promediadas en
+        // UN solo voto de grupo sin doble voto. Si un
+        // modelo da 503 se declara y sigue el siguiente.
+        if (modoElegido == ModoIA.AUTOMATICO &&
+            elegido216.isNotBlank() &&
+            !principalEsLocal216()) {
+            val repo223 = elegido216.substringBefore("|")
+            val extras223 = (AdministradoresIa
+                .elegidosTodos(appRef, repo223)
+                .map { "$repo223|$it" } +
+                AdministradoresIa.repositorios(appRef)
+                    .filter { it.id != repo223 }
+                    .mapNotNull { r ->
+                        AdministradoresIa.seleccionado(
+                            appRef, r.id).takeIf {
+                            it.isNotBlank() }
+                            ?.let { "${r.id}|$it" } })
+                .distinct().filter { it != elegido216 }
+                .take(6)
+            if (extras223.isNotEmpty()) {
+                val votosExtra223 = mutableListOf<Int>()
+                var fallos223 = 0
+                for (cand223 in extras223) {
+                    val textoExtra223 =
+                        withContext(Dispatchers.IO) {
+                            runCatching {
+                                MarketAlertsAIProvider
+                                    .inferirCandidato223(appRef,
+                                        prep.contexto.def
+                                            .simbolo,
+                                        prep.prompt, cand223)
+                            }.getOrElse {
+                                "ERROR REAL: " +
+                                    it.javaClass.simpleName }
+                        }
+                    if (Fase216Core.esError216(textoExtra223))
+                        fallos223++
+                    else Fase216Core
+                        .votoDeTexto216(textoExtra223)
+                        ?.let { votosExtra223 += it }
+                }
+                if (votosExtra223.isNotEmpty()) {
+                    val votoGrupo223 =
+                        votosExtra223.average().toInt()
+                    votos += votoGrupo223
+                    fuentes += EstadoFuente216(
+                        "MODELOS IA ELEGIDOS DISPONIBLES",
+                        true,
+                        votosExtra223.size.toString() +
+                            " MODELO(S) MAS LLAMADOS DE " +
+                            "VERDAD · UN SOLO VOTO DE " +
+                            "GRUPO · " + fallos223 +
+                            " SIN RESPUESTA DECLARADOS",
+                        System.currentTimeMillis(),
+                        votoGrupo223)
+                } else fuentes += EstadoFuente216(
+                    "MODELOS IA ELEGIDOS DISPONIBLES", false,
+                    extras223.size.toString() +
+                        " MODELO(S) PROBADOS SIN RESPUESTA " +
+                        "UTIL; SE DECLARA SIN FINGIR")
+            }
+        }
+
         // Modelo MLC descargado (Qwen, Mistral y demas
         // del catalogo): antes solo PROBAR en Ajustes.
         val mlc216 = mlcListo216()
-        if (mlc216 == null) {
+        // Fase 223: modelo local descargado de cualquier
+        // motor (llama.cpp/ONNX/ExecuTorch), no solo MLC:
+        // antes salia en rojo aunque hubiera uno listo.
+        val local223 = if (mlc216 == null)
+            (AdministradorUniversalIa
+                .modelosInstalados71(appRef) +
+                AdministradoresIa.descargados(appRef))
+                .firstOrNull { it.exists() && it.length() > 0 }
+            else null
+        if (mlc216 == null && local223 != null) {
+            val textoLocal223 = withContext(Dispatchers.IO) {
+                runCatching {
+                    Motores82.probarLocal82(appRef, local223,
+                        prep.prompt)
+                }.getOrElse {
+                    "ERROR REAL: " + it.javaClass.simpleName +
+                        ": " + (it.message ?: "").take(160)
+                }
+            }
+            if (Fase216Core.esError216(textoLocal223)) {
+                fuentes += EstadoFuente216(
+                    "MODELO LOCAL · " + local223.name,
+                    false, textoLocal223.take(220))
+            } else {
+                val voto223 = Fase216Core
+                    .votoDeTexto216(textoLocal223)
+                voto223?.let { votos += it }
+                resultado = Fase216Core.fusionarVoto216(
+                    resultado, textoLocal223, "MODELO LOCAL",
+                    local223.name, System.currentTimeMillis())
+                fuentes += EstadoFuente216(
+                    "MODELO LOCAL · " + local223.name, true,
+                    "Inferencia real en tu chip",
+                    System.currentTimeMillis(), voto223)
+            }
+        } else if (mlc216 == null) {
             fuentes += EstadoFuente216(
                 "MODELO LOCAL", false,
-                "NINGÚN MODELO MLC DESCARGADO Y LISTO " +
+                "NINGÚN MODELO LOCAL DESCARGADO Y LISTO " +
                     "EN AJUSTES > ADMINISTRADOR DE IA " +
                     "LOCAL; DESCARGA UNO PARA QUE " +
                     "ANALICE EN TU CHIP")
@@ -1617,7 +1719,9 @@ class CryptoViewModel(app: Application) : AndroidViewModel(app) {
         val modeloOnline216 = ajustes.modeloIA
             .ifBlank { proveedor216.modeloDefecto }
         when {
-            prep.modoResuelto == ModoIA.ONLINE &&
+            (prep.modoResuelto == ModoIA.ONLINE ||
+                (modoElegido == ModoIA.AUTOMATICO &&
+                    _state.value.iaHayClave)) &&
                 !permitirRemoto217 ->
                 fuentes += EstadoFuente216(
                     "ONLINE · " + proveedor216.nombre,
@@ -1626,7 +1730,9 @@ class CryptoViewModel(app: Application) : AndroidViewModel(app) {
                         "CONFIRMACIÓN DE ENVÍO; " +
                         "FREELLMAPI Y LOCAL SÍ " +
                         "ANALIZARON SIN ENVIAR DATOS FUERA")
-            prep.modoResuelto == ModoIA.ONLINE -> {
+            prep.modoResuelto == ModoIA.ONLINE ||
+                (modoElegido == ModoIA.AUTOMATICO &&
+                    _state.value.iaHayClave) -> {
                 if (modeloOnline216.isBlank()) {
                     fuentes += EstadoFuente216(
                         "ONLINE · " + proveedor216.nombre,
@@ -1733,7 +1839,9 @@ class CryptoViewModel(app: Application) : AndroidViewModel(app) {
         // modo Nube o Automático que resuelva a Nube
         // y tu confirmación de envío.
         when {
-            prep.modoResuelto == ModoIA.NUBE &&
+            (prep.modoResuelto == ModoIA.NUBE ||
+                (modoElegido == ModoIA.AUTOMATICO &&
+                    ajustes.endpointNube.isNotBlank())) &&
                 !permitirRemoto217 ->
                 fuentes += EstadoFuente216(
                     "NUBE · SERVIDOR PROPIO", false,
@@ -1741,7 +1849,9 @@ class CryptoViewModel(app: Application) : AndroidViewModel(app) {
                         "CONFIRMACIÓN DE ENVÍO; " +
                         "FREELLMAPI Y LOCAL SÍ " +
                         "ANALIZARON SIN ENVIAR DATOS FUERA")
-            prep.modoResuelto == ModoIA.NUBE -> {
+            prep.modoResuelto == ModoIA.NUBE ||
+                (modoElegido == ModoIA.AUTOMATICO &&
+                    ajustes.endpointNube.isNotBlank()) -> {
                 if (ajustes.endpointNube.isBlank()) {
                     fuentes += EstadoFuente216(
                         "NUBE · SERVIDOR PROPIO", false,

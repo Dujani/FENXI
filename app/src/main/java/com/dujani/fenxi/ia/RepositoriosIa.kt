@@ -608,7 +608,94 @@ object MarketAlertsAIProvider {
      *  (FreeLLMAPI, Ollama u OpenAI-compatible). Un modelo local
      *  instalado sin runtime en la APK devuelve PRÓXIMAMENTE con
      *  el motivo, nunca una respuesta fingida. */
+    /** Fase 223: candidatos de respaldo en orden:
+     *  principal, respaldo y los demas modelos
+     *  ELEGIDOS del mismo repositorio (379 elegidos
+     *  no pueden caer todos por un 503 de uno). */
+    fun candidatos223(principal: String, respaldo: String,
+                      elegidos: List<String>): List<String> {
+        val repo = principal.substringBefore("|")
+        val lista = mutableListOf<String>()
+        if (principal.isNotBlank()) lista += principal
+        if (respaldo.isNotBlank() && respaldo !in lista)
+            lista += respaldo
+        elegidos.forEach { m ->
+            val v = if ("|" in m) m else "$repo|$m"
+            if (v !in lista) lista += v
+        }
+        return lista.take(12)
+    }
+
+    fun esReintentable223(texto: String): Boolean =
+        listOf("ERROR HTTP 503", "ERROR HTTP 502",
+            "ERROR HTTP 504", "ERROR HTTP 429",
+            "SIN ALCANCE AL MOTOR", "SIN TEXTO UTILIZABLE")
+            .any { it in texto }
+
+    /** Fase 223: inferir con reintento y respaldo.
+     *  Antes una sola llamada al modelo principal:
+     *  si su proveedor devolvia 503, FREELLMAPI
+     *  quedaba NO USADA en rojo aunque hubiera 379
+     *  modelos elegidos. Ahora reintenta el principal
+     *  una vez y sigue con los demas elegidos hasta
+     *  que uno responda de verdad. */
     fun inferir(ctx: Context, mercado: String, prompt: String,
+                control: ControlDescarga58 = ControlDescarga58()): String {
+        val principal223 = principal(ctx)
+            .ifBlank { alternativo(ctx) }
+        if (principal223.isBlank() ||
+            principal223.substringBefore("|") == "local")
+            return inferirUna223(ctx, mercado, prompt, control)
+        val repoId223 = principal223.substringBefore("|")
+        val elegidos223 = AdministradoresIa
+            .elegidosTodos(ctx, repoId223).toList()
+        val candidatos = candidatos223(principal223,
+            alternativo(ctx), elegidos223)
+        var ultimo = ""
+        for ((i, candidato) in candidatos.withIndex()) {
+            if (control.cancelada) return "INFERENCIA CANCELADA"
+            if (i > 0) AdministradoresIa.fijarPrincipal(
+                ctx, candidato)
+            val r = inferirUna223(ctx, mercado, prompt, control)
+            if (!esReintentable223(r)) {
+                if (i > 0) return r + "\n[RESPALDO FASE 223: " +
+                    "EL PRINCIPAL DIO 503 Y RESPONDIO " +
+                    candidato.substringAfter("|") + "]"
+                return r
+            }
+            ultimo = r
+            // Reintento unico del principal tras pausa
+            // corta antes de pasar al siguiente elegido.
+            if (i == 0) {
+                runCatching { Thread.sleep(1500) }
+                val r2 = inferirUna223(ctx, mercado, prompt,
+                    control)
+                if (!esReintentable223(r2)) return r2
+                ultimo = r2
+            }
+        }
+        // Restaurar el principal elegido por Dujani.
+        AdministradoresIa.fijarPrincipal(ctx, principal223)
+        return ultimo + " · SE PROBARON " + candidatos.size +
+            " MODELOS ELEGIDOS CON REINTENTO"
+    }
+
+    /** Fase 223 agregado: llamada real a un candidato
+     *  concreto (modelo elegido) para que en Automatico
+     *  voten todos los modelos disponibles, no solo el
+     *  principal. */
+    fun inferirCandidato223(ctx: Context, mercado: String,
+            prompt: String, candidato: String): String {
+        val anterior = principal(ctx)
+        AdministradoresIa.fijarPrincipal(ctx, candidato)
+        val r = inferirUna223(ctx, mercado, prompt)
+        if (anterior.isNotBlank())
+            AdministradoresIa.fijarPrincipal(ctx, anterior)
+        return r
+    }
+
+    private fun inferirUna223(ctx: Context, mercado: String,
+                prompt: String,
                 control: ControlDescarga58 = ControlDescarga58()): String {
         val elegido = principal(ctx).ifBlank { alternativo(ctx) }
         if (elegido.isBlank())

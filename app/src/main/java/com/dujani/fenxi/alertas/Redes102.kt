@@ -76,36 +76,26 @@ object Redes102 {
     /** Fase 205: catalogo completo de redes, en el orden
      *  pedido; motivo no vacio = PRÓXIMAMENTE rojo. */
     data class Red205(val nombre: String, val motivo: String)
+    // Fase 223: solo redes indispensables para avisos
+    // de mercado; fuera Facebook, Instagram, Threads,
+    // TikTok, LinkedIn, Twitch, Kick, Mastodon,
+    // Bluesky, Pinterest y Snapchat.
     val catalogo205 = listOf(
         Red205("X", "SU API ES DE PAGO Y SIN CLAVE NO SE LEE"),
         Red205("REDDIT", ""),
         Red205("TELEGRAM", ""),
         Red205("DISCORD", "EXIGE BOT Y TOKEN DEL SERVIDOR"),
-        Red205("YOUTUBE", ""),
-        Red205("FACEBOOK", "SU API EXIGE APLICACIÓN Y TOKEN " +
-            "APROBADO DE META, SIN CLAVE NO SE LEE"),
-        Red205("INSTAGRAM", "SU API EXIGE CUENTA PROFESIONAL " +
-            "Y TOKEN DE META, SIN CLAVE NO SE LEE"),
-        Red205("THREADS", "SU API EXIGE TOKEN DE META CON " +
-            "APROBACIÓN, SIN CLAVE NO SE LEE"),
-        Red205("TIKTOK", "SU API EXIGE APLICACIÓN APROBADA " +
-            "Y TOKEN, SIN CLAVE NO SE LEE"),
-        Red205("LINKEDIN", "SU API EXIGE APLICACIÓN Y TOKEN " +
-            "APROBADO, SIN CLAVE NO SE LEE"),
-        Red205("TWITCH", "SU API EXIGE CLAVE DE APLICACIÓN, " +
-            "SIN CLAVE NO SE LEE"),
-        Red205("KICK", "SIN API PÚBLICA GRATUITA SIN CLAVE " +
-            "PARA LEER AVISOS"),
-        Red205("MASTODON", ""),
-        Red205("BLUESKY", "SU BÚSQUEDA PÚBLICA PIDE SESIÓN " +
-            "AUTENTICADA, SIN CUENTA NO SE LEE"),
-        Red205("PINTEREST", "SU API EXIGE APLICACIÓN Y TOKEN " +
-            "APROBADO, SIN CLAVE NO SE LEE"),
-        Red205("SNAPCHAT", "SIN API PÚBLICA PARA LEER " +
-            "PUBLICACIONES DE TERCEROS"))
+        Red205("YOUTUBE", ""))
+    val indispensables223 = catalogo205.map { it.nombre }
+    fun puedeActivarse223(nombre: String): Boolean =
+        catalogo205.firstOrNull { it.nombre == nombre }
+            ?.motivo?.isEmpty() == true
 
     private const val PREFS205 = "redes_sociales_205"
     fun activa205(ctx: Context, nombre: String): Boolean =
+        // Fase 223: sin configurar no se puede activar,
+        // aunque una version anterior la dejara guardada.
+        puedeActivarse223(nombre) &&
         ctx.getSharedPreferences(PREFS205, Context.MODE_PRIVATE)
             .getBoolean("activa-$nombre",
                 nombre == "TELEGRAM" || nombre == "YOUTUBE")
@@ -157,8 +147,8 @@ object Redes102 {
                 "https://www.reddit.com/r/CryptoCurrency/new/.rss",
                 "REDDIT · r/CryptoCurrency", true)
             else -> Triple(
-                "https://mastodon.social/tags/bitcoin.rss",
-                "MASTODON · #bitcoin", true)
+                "https://www.reddit.com/r/CryptoCurrency/new/.rss",
+                "REDDIT · r/CryptoCurrency", true)
         }
         return runCatching { bajar(url) }.fold(
             onSuccess = { (cod, cuerpo) ->
@@ -181,7 +171,7 @@ object Redes102 {
     /** Busca solo en las redes activadas; primero los de
      *  tipo critico, luego el resto. */
     fun buscar(activas: List<String> =
-            listOf("TELEGRAM", "YOUTUBE", "REDDIT", "MASTODON")):
+            listOf("TELEGRAM", "YOUTUBE", "REDDIT")):
             Pair<List<Aviso>, List<String>> {
         val avisos = mutableListOf<Aviso>()
         val estados = mutableListOf<String>()
@@ -220,15 +210,24 @@ fun PanelRedes102() {
         Placa43(Modifier.fillMaxWidth()) { Column(
             verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(red.nombre, color = Crema42, fontSize = 16.sp,
+                Text(red.nombre, color = Crema42, fontSize = 14.sp,
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.weight(1f))
+                // Fase 223: CONFIGURAR tamano medio,
+                // ajustado al tamano de la letra.
                 Chip43(if (configurar) "CERRAR" else "CONFIGURAR",
-                    tamanoSp = 11) { configurar = !configurar }
+                    tamanoSp = 11, altoDp147 = 34f) {
+                    configurar = !configurar }
                 Spacer(Modifier.width(8.dp))
-                Interruptor43(activa) {
-                    activa = it
-                    Redes102.fijarActiva205(ctx, red.nombre, it)
+                // Fase 223: sin configurar no se activa;
+                // tocar abre CONFIGURAR con el motivo.
+                Interruptor43(activa &&
+                    Redes102.puedeActivarse223(red.nombre)) {
+                    if (Redes102.puedeActivarse223(red.nombre)) {
+                        activa = it
+                        Redes102.fijarActiva205(
+                            ctx, red.nombre, it)
+                    } else configurar = true
                 }
             }
             Text(when {

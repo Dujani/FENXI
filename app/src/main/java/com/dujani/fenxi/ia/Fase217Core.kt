@@ -11,8 +11,12 @@ object Fase217Core {
     fun accionResolver217(nombre: String): String = when {
         nombre.startsWith("ANACRON") ->
             "CALCULAR AHORA"
-        nombre.startsWith("IA") ->
-            "ANALIZAR / IR A AJUSTES DE IA"
+        nombre.startsWith("IA") ||
+            nombre.contains("FREELLMAPI") ||
+            nombre.contains("MODELO LOCAL") ||
+            nombre.contains("ONLINE") ||
+            nombre.contains("NUBE") ->
+            "RESOLVER EN AJUSTES DE IA"
         nombre.startsWith("INDICADORES") ->
             "CARGAR VELAS AHORA"
         nombre.startsWith("BALLENAS") ->

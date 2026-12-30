@@ -1,0 +1,60 @@
+// © 2026 Dujani. Todos los derechos reservados.
+package com.dujani.fenxi
+
+import com.dujani.fenxi.alertas.Redes102
+import com.dujani.fenxi.ia.MarketAlertsAIProvider
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.io.File
+
+/** Fase 223: FreeLLMAPI 503 con respaldo, rojos IA,
+ *  centrado, grafica completa, tarjeta activo y
+ *  Alertas solo redes indispensables. */
+class Fase223Test {
+    private fun leer(ruta: String): String {
+        val f = listOf(File(ruta), File("app/$ruta"))
+            .firstOrNull { it.exists() }
+        return f?.readText() ?: ""
+    }
+
+    @Test fun respaldo503223() {
+        val c = MarketAlertsAIProvider.candidatos223(
+            "free|AGNES", "free|OTRO",
+            listOf("AGNES", "M2", "M3"))
+        assertEquals(listOf("free|AGNES", "free|OTRO",
+            "free|M2", "free|M3"), c)
+        assertTrue(MarketAlertsAIProvider
+            .esReintentable223("ERROR HTTP 503 DEL MOTOR"))
+        assertFalse(MarketAlertsAIProvider
+            .esReintentable223("respuesta util"))
+    }
+
+    @Test fun redesIndispensables223() {
+        assertEquals(listOf("X", "REDDIT", "TELEGRAM",
+            "DISCORD", "YOUTUBE"),
+            Redes102.catalogo205.map { it.nombre })
+        assertFalse(Redes102.puedeActivarse223("X"))
+        assertFalse(Redes102.puedeActivarse223("DISCORD"))
+        assertTrue(Redes102.puedeActivarse223("TELEGRAM"))
+    }
+
+    @Test fun graficaCompletaYCentrado223() {
+        val at = leer("src/main/java/com/dujani/fenxi/" +
+            "trading/AutoTradingUi.kt")
+        assertEquals(2, at.split("conTiempos = true")
+            .size - 1)
+        assertTrue(at.contains("EtiquetaCentrada223"))
+        val f215 = leer("src/main/java/com/dujani/fenxi/" +
+            "trading/Fase215Ui.kt")
+        assertTrue(f215.contains("CenterHorizontally"))
+        assertTrue(f215.contains("BotonPrecio221"))
+        assertFalse(f215.contains("CAMBIAR ACTIVO"))
+    }
+
+    @Test fun version223() {
+        assertEquals(224, VersionActual.CODIGO)
+        assertEquals("1.12.7-fase223", VersionActual.NOMBRE)
+    }
+}

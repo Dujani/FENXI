@@ -132,6 +132,19 @@ fun Etiqueta43(texto: String, color: Color = Cobre41, tam: Int = 11) {
         overflow = TextOverflow.Ellipsis)
 }
 
+/** Fase 223: titulo de apartado en medio, mismo
+ *  diseno y letra que Etiqueta43. */
+@Composable
+fun EtiquetaCentrada223(texto: String,
+                        color: Color = Ambar41,
+                        tam: Int = 13) {
+    Text(Idioma57.t(texto).uppercase(), color = color,
+        fontSize = tam.sp, fontWeight = FontWeight.ExtraBold,
+        letterSpacing = 1.sp, maxLines = 1, softWrap = false,
+        textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+        modifier = Modifier.fillMaxWidth())
+}
+
 @Composable
 fun Chip43(texto: String, elegido: Boolean = false, color: Color = Ambar41,
            modifier: Modifier = Modifier, tamanoSp: Int = 13,
