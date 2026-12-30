@@ -331,9 +331,8 @@ object Carinosa104 {
     fun urlPayPalSinMonto220(configurado: String): String? {
         val c = configurado.trim()
         if (c.isBlank()) return null
-        if (!c.startsWith("http")) return
-            "https://www.paypal.me/" +
-                c.removePrefix("@").trim('/').substringBefore('/')
+        if (!c.startsWith("http")) return "https://www.paypal.me/" +
+            c.removePrefix("@").trim('/').substringBefore('/')
         val uri = runCatching { java.net.URI(c) }.getOrNull()
             ?: return null
         val host = uri.host?.lowercase(Locale.US) ?: return null
