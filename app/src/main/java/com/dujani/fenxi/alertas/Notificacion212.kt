@@ -77,6 +77,92 @@ object Notificacion212 {
             if (motivo.isBlank()) "" else " · " + motivo
     }
 
+    /** Fase 223: motivo exacto si Android va a
+     *  descartar el aviso en silencio: permiso
+     *  POST_NOTIFICATIONS sin conceder, notificaciones
+     *  apagadas para la app o canal bloqueado. Vacio
+     *  si puede salir. Antes se llamaba a notify sin
+     *  comprobar y el aviso desaparecia sin motivo. */
+    fun motivoBloqueo223(ctx: Context,
+                         canalId: String): String {
+        val manager = ctx.getSystemService(
+            NotificationManager::class.java)
+            ?: return "SIN SERVICIO DE NOTIFICACIONES " +
+                "DEL TELEFONO"
+        if (android.os.Build.VERSION.SDK_INT >= 33 &&
+            ctx.checkSelfPermission(
+                android.Manifest.permission
+                    .POST_NOTIFICATIONS) !=
+                android.content.pm.PackageManager
+                    .PERMISSION_GRANTED)
+            return "PERMISO DE NOTIFICACIONES SIN " +
+                "CONCEDER: ACTIVALO EN AJUSTES DE " +
+                "FĒNXĪ Y REPITE"
+        if (!manager.areNotificationsEnabled())
+            return "NOTIFICACIONES APAGADAS PARA " +
+                "FĒNXĪ EN AJUSTES DEL TELEFONO"
+        val canal = manager.getNotificationChannel(canalId)
+        if (canal != null && canal.importance ==
+                NotificationManager.IMPORTANCE_NONE)
+            return "CANAL " + canalId.uppercase() +
+                " BLOQUEADO EN AJUSTES DEL TELEFONO"
+        return ""
+    }
+
+    /** Fase 223: diagnostico completo y visible de
+     *  por que no aparecen las notificaciones:
+     *  permiso, canal, vigilancia, bateria, ultimo
+     *  ciclo y ultimo intento multimedia. */
+    fun diagnosticoCompleto223(ctx: Context): String {
+        val manager = ctx.getSystemService(
+            NotificationManager::class.java)
+        val permiso = if (
+            android.os.Build.VERSION.SDK_INT < 33) "NO APLICA"
+            else if (ctx.checkSelfPermission(
+                android.Manifest.permission
+                    .POST_NOTIFICATIONS) ==
+                android.content.pm.PackageManager
+                    .PERMISSION_GRANTED) "CONCEDIDO"
+            else "SIN CONCEDER"
+        val activas = manager
+            ?.areNotificationsEnabled() == true
+        fun importancia(canalId: String): String =
+            when (manager?.getNotificationChannel(canalId)
+                ?.importance) {
+                null -> "SIN CREAR TODAVIA"
+                NotificationManager.IMPORTANCE_NONE ->
+                    "BLOQUEADO"
+                NotificationManager.IMPORTANCE_MIN ->
+                    "MINIMA"
+                NotificationManager.IMPORTANCE_LOW -> "BAJA"
+                NotificationManager.IMPORTANCE_DEFAULT ->
+                    "NORMAL"
+                NotificationManager.IMPORTANCE_HIGH -> "ALTA"
+                else -> "MAXIMA"
+            }
+        val bateria = SegundoPlano98
+            .sinRestriccionBateria(ctx)
+        val ultimoCiclo = SegundoPlano98.ultimoCiclo(ctx)
+        return "PERMISO: " + permiso +
+            " · NOTIFICACIONES: " +
+            (if (activas) "ACTIVADAS" else "APAGADAS") +
+            " · CANAL ALERTAS: " +
+            importancia("alertas124") +
+            " · VIGILANCIA: " + when {
+                SegundoPlano98.corriendo -> "CORRIENDO"
+                SegundoPlano98.deseado(ctx) ->
+                    "ENCENDIDA, ARRANCANDO"
+                else -> "DETENIDA (ENCIENDELA EN " +
+                    "ALERTAS · SEGUNDO PLANO)" } +
+            " · BATERIA: " + (if (bateria)
+                "SIN RESTRICCION" else
+                "RESTRINGIDA, ANDROID PUEDE DORMIRLA") +
+            " · ULTIMO CICLO: " + (if (ultimoCiclo > 0)
+                Notificaciones111.horaCdmx(ultimoCiclo)
+                else "SIN CICLO TODAVIA") +
+            " · ULTIMO INTENTO: " + diagnostico216(ctx)
+    }
+
     // Fase 214: ultimo aviso por tipo para que el
     // servicio multimedia reconstruya la misma
     // notificacion como notificacion en primer plano.
@@ -214,13 +300,40 @@ object Notificacion212 {
             val canal = try {
                 construido.build().channelId ?: "alertas124"
             } catch (_: Exception) { "alertas124" }
-            ContextCompat.startForegroundService(ctx,
-                Intent(ctx, ServicioMultimedia214::class.java)
-                    .putExtra(EXTRA_FORMATO212, d.formato.name)
-                    .putExtra(EXTRA_CANAL214, canal))
+            // Fase 223: el servicio multimedia arranca
+            // despues de que el llamador publique con
+            // notify. Antes arrancaba antes y el notify
+            // posterior sustituia la notificacion del
+            // servicio en primer plano por una copia
+            // suelta que desaparecia al parar el
+            // servicio: el aviso no se veia o se caia.
+            android.os.Handler(
+                android.os.Looper.getMainLooper())
+                .postDelayed({
+                    try {
+                        ContextCompat
+                            .startForegroundService(ctx,
+                                Intent(ctx,
+                                    ServicioMultimedia214
+                                        ::class.java)
+                                    .putExtra(
+                                        EXTRA_FORMATO212,
+                                        d.formato.name)
+                                    .putExtra(
+                                        EXTRA_CANAL214,
+                                        canal))
+                    } catch (e: Exception) {
+                        registrarDiagnostico216(ctx,
+                            "MULTIMEDIA SIN SERVICIO · " +
+                                d.formato.cabecera,
+                            e.javaClass.simpleName +
+                                ": " + (e.message
+                                    ?: "sin detalle"))
+                    }
+                }, 900L)
             registrarDiagnostico216(ctx,
                 "MULTIMEDIA · " + d.formato.cabecera +
-                    " · SERVICIO ARRANCANDO")
+                    " · PUBLICANDO")
         } catch (e: Exception) {
             // Causa probable en segundo plano: Android
             // no deja arrancar el servicio mediaPlayback
@@ -411,19 +524,14 @@ object Notificacion212 {
         try {
             val manager = ctx.getSystemService(
                 NotificationManager::class.java) ?: return
-            manager.activeNotifications
-                .filter { sbn ->
-                    sbn.packageName == ctx.packageName &&
-                        sbn.notification.flags and
-                            android.app.Notification
-                                .FLAG_FOREGROUND_SERVICE == 0 &&
-                        !(sbn.notification.extras
-                            .getString(
-                                android.app.Notification
-                                    .EXTRA_TEMPLATE)
-                            ?.contains("MediaStyle") == true)
-                }
-                .forEach { manager.cancel(it.id) }
+            // Fase 223: ya no se cancelan notificaciones
+            // al abrir la app. La limpieza anterior
+            // borraba en cada apertura todo aviso que
+            // Android no marcara como MediaStyle, y por
+            // eso los avisos no aparecian o desaparecian
+            // al entrar. Solo se borran los canales
+            // viejos ya sin uso.
+            @Suppress("UNUSED_EXPRESSION") manager
             listOf("alertas101", "alertas111",
                 "alertas112", "alertas114",
                 "vigilancia_segundo_plano",

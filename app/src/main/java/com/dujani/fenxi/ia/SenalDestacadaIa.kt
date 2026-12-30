@@ -38,7 +38,11 @@ data class SenalIA39(
     val variacion24h: Double,
     val entrada: Double,
     val objetivo: Double,
-    val stopLoss: Double
+    val stopLoss: Double,
+    // Fase 223: base real del calculo de niveles.
+    val soporte: Double = 0.0,
+    val resistencia: Double = 0.0,
+    val volatilidadPct: Double = 0.0
 ) {
     val fuerzaEtiqueta: String get() = when {
         fuerza >= 75 -> "MUY ALTA"; fuerza >= 55 -> "ALTA"
@@ -46,7 +50,8 @@ data class SenalIA39(
     }
 }
 
-fun senalIA39(def: AssetDef, q: Quote?): SenalIA39? {
+fun senalIA39(def: AssetDef, q: Quote?,
+              direccionImpacto223: Double = 0.0): SenalIA39? {
     if (q == null || q.precio <= 0) return null
     val serie = q.serie.filter { it > 0 }
     // Tendencia real: media corta vs larga de la serie disponible.
@@ -65,7 +70,11 @@ fun senalIA39(def: AssetDef, q: Quote?): SenalIA39? {
             it.maximo, it.minimo, it.cierre,
             if (it.volumen > 0) it.volumen else null) })
         .puntuacion ?: 0.0
-    val impulso = tendencia * 2 + q.variacion24h + voto121 * 1.5
+    // Fase 223: el impacto de la noticia (direccion x
+    // impacto/10) vota en la direccion de los niveles,
+    // sin sustituir precio, tendencia ni indicadores.
+    val impulso = tendencia * 2 + q.variacion24h +
+        voto121 * 1.5 + direccionImpacto223 * 2.0
     val alcista = impulso >= 0
     // Volatilidad real de la serie (desviación de retornos).
     val retornos = serie.zipWithNext { a, b -> if (a > 0) (b - a) / a else 0.0 }
@@ -75,13 +84,40 @@ fun senalIA39(def: AssetDef, q: Quote?): SenalIA39? {
     } else 0.01
     val riesgo = (vol * 4).coerceIn(0.004, 0.08) // fracción de precio
     val dir = if (alcista) 1.0 else -1.0
+    // Fase 223: soporte y resistencia reales de velas y
+    // serie; objetivo hacia la resistencia (alcista) o
+    // el soporte (bajista) sin pasar de 3 riesgos, stop
+    // tras el soporte/resistencia sin alejarse mas de
+    // 2.5 riesgos. Sin serie suficiente manda la
+    // volatilidad, como antes.
+    val maximos223 = q.velas.map { it.maximo } + serie
+    val minimos223 = q.velas.map { it.minimo } + serie
+    val resistencia223 = maximos223.filter { it > 0 }
+        .maxOrNull() ?: q.precio
+    val soporte223 = minimos223.filter { it > 0 }
+        .minOrNull() ?: q.precio
     val entrada = q.precio * (1 + dir * riesgo * 0.35)
-    val objetivo = q.precio * (1 + dir * riesgo * 2.2)
-    val stop = q.precio * (1 - dir * riesgo * 1.1)
+    val objetivoVol = q.precio * (1 + dir * riesgo * 2.2)
+    val objetivo = if (alcista && resistencia223 > q.precio)
+        maxOf(objetivoVol, resistencia223)
+            .coerceAtMost(q.precio * (1 + riesgo * 3.0))
+        else if (!alcista && soporte223 < q.precio)
+            minOf(objetivoVol, soporte223)
+                .coerceAtLeast(q.precio * (1 - riesgo * 3.0))
+        else objetivoVol
+    val stopVol = q.precio * (1 - dir * riesgo * 1.1)
+    val stop = if (alcista && soporte223 < q.precio)
+        minOf(stopVol, soporte223)
+            .coerceAtLeast(q.precio * (1 - riesgo * 2.5))
+        else if (!alcista && resistencia223 > q.precio)
+            maxOf(stopVol, resistencia223)
+                .coerceAtMost(q.precio * (1 + riesgo * 2.5))
+        else stopVol
     val fuerza = (abs(impulso) * 9).toInt().coerceIn(4, 96)
     val confianza = (32 + fuerza * 0.55).toInt().coerceIn(20, 88)
     return SenalIA39(def.id, alcista, confianza, fuerza, q.precio,
-        q.variacion24h, entrada, objetivo, stop)
+        q.variacion24h, entrada, objetivo, stop,
+        soporte223, resistencia223, vol * 100.0)
 }
 
 /** Fase 56: la senal destacada es la MAS FUERTE entre los activos

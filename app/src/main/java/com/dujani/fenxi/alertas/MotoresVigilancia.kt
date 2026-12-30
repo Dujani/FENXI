@@ -298,9 +298,16 @@ class AlertasWorker(
     override suspend fun doWork(): Result {
         val modo = inputData.getString(CLAVE_MODO) ?: MODO_EVALUAR
         return try {
+            // Fase 223: las noticias se descargan
+            // tambien sin reglas creadas si el aviso de
+            // noticia esta encendido; antes sin regla
+            // no se descargaba ninguna y el aviso
+            // automatico nunca disparaba.
             val hayReglasNoticias = try {
                 CryptoDb.get(applicationContext).dao().reglasNoticias()
-                    .any { it.activa }
+                    .any { it.activa } ||
+                    Alertas101.activa(applicationContext,
+                        "noticia-confirmada")
             } catch (_: Exception) { false }
             val resultado = Red.actualizar(incluirNoticias = hayReglasNoticias)
             if (resultado.quotes.isEmpty() && resultado.news.isEmpty()) {
@@ -336,6 +343,13 @@ class AlertasWorker(
             }
             if (modo == MODO_EVALUAR && resultado.quotes.isNotEmpty()) {
                 MotorAlertas.evaluar(applicationContext, resultado.quotes, "segundo plano")
+                // Fase 223: el Worker tambien corre el
+                // ciclo de alertas de todo tipo; antes
+                // solo lo hacia el servicio y con la app
+                // cerrada no salia ningun aviso de esos.
+                runCatching {
+                    Alertas101.ciclo(applicationContext,
+                        resultado.quotes) }
             }
             if (modo == MODO_EVALUAR &&
                 AjustesRepo(applicationContext).leer().rupturaActiva
@@ -403,24 +417,49 @@ object MotorNoticias {
         // CONFIRMADA DE IMPACTO esta encendido y con el
         // diseno de tarjeta impacto/noticia de las
         // imagenes de Dujani, una por una.
-        if (Alertas101.activa(context, "noticia-confirmada") &&
-            Notificaciones.permisoConcedido(context)) {
+        if (Alertas101.activa(context, "noticia-confirmada")) {
             val prefs124 = context.getSharedPreferences(
                 "noticias_impacto_124", Context.MODE_PRIVATE)
             val dia124 = ahora / 86_400_000L
             val quotes124 = runCatching {
                 dao.quotes().associate { it.assetId to it.aQuote() }
             }.getOrDefault(emptyMap())
+                .toMutableMap()
             var auto124 = 0
+            // Fase 223: noticia normal y de impacto.
+            // Antes solo salia impacto 7 o mas y el
+            // visto se marcaba antes de publicar: una
+            // noticia normal nunca avisaba y una de
+            // impacto descartada no volvia. Ahora sale
+            // la reciente (12 h) con mercado afectado e
+            // impacto 3 o mas, maximo 3 por ciclo, y el
+            // visto se marca solo si se publico.
             for (e in expedientes.sortedByDescending {
                     NoticiasImpacto92.impacto10(it) }) {
                 if (auto124 >= 3) break
-                if (NoticiasImpacto92.impacto10(e) < 7.0) continue
+                val impacto223 = NoticiasImpacto92
+                    .impacto10(e)
+                if (impacto223 < 3.0) continue
+                if (ahora - e.ultimaPublicacionEn >
+                        12 * 3_600_000L) continue
+                val principal223 = NoticiasUniversalesCore
+                    .afectados(e).firstOrNull() ?: continue
                 val clave124 = "visto-${e.id}-$dia124"
                 if (prefs124.getBoolean(clave124, false)) continue
-                prefs124.edit().putBoolean(clave124, true).apply()
-                publicarNoticia(context, null, e, ajustes, quotes124)
-                auto124++; avisos++
+                // Precio real del afectado con respaldo
+                // (COIN y demas fuera de la carga).
+                principal223.def?.let { def223 ->
+                    if (quotes124[def223.id] == null)
+                        Afectados223.quote223(def223, null)
+                            ?.let { quotes124[def223.id] = it }
+                }
+                val salio223 = publicarNoticia(context,
+                    null, e, ajustes, quotes124)
+                if (salio223) {
+                    prefs124.edit()
+                        .putBoolean(clave124, true).apply()
+                    auto124++; avisos++
+                }
             }
         }
         return avisos
@@ -432,8 +471,13 @@ object MotorNoticias {
         expediente: Expediente,
         ajustes: Ajustes,
         quotes: Map<String, Quote> = emptyMap()
-    ) {
-        if (!Notificaciones.permisoConcedido(context)) return
+    ): Boolean {
+        if (!Notificaciones.permisoConcedido(context)) {
+            Notificacion212.registrarDiagnostico216(context,
+                "NO SALIO · NOTICIA",
+                "PERMISO DE NOTIFICACIONES SIN CONCEDER")
+            return false
+        }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val manager = context.getSystemService(NotificationManager::class.java)
             val idCanal = "noticias124_s${if (ajustes.sonidoAlertas) 1 else 0}" +
@@ -465,9 +509,11 @@ object MotorNoticias {
                 }
                 manager.createNotificationChannel(canal)
             }
-            publicarConCanal(context, expediente, idCanal, quotes)
+            return publicarConCanal(context, expediente,
+                idCanal, quotes)
         } else {
-            publicarConCanal(context, expediente, "noticias124", quotes)
+            return publicarConCanal(context, expediente,
+                "noticias124", quotes)
         }
     }
 
@@ -476,7 +522,7 @@ object MotorNoticias {
         expediente: Expediente,
         idCanal: String,
         quotes: Map<String, Quote> = emptyMap()
-    ) {
+    ): Boolean {
         val intent = Intent(context, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP
             putExtra(EXTRA_EXPEDIENTE_ID, expediente.id)
@@ -497,16 +543,66 @@ object MotorNoticias {
         val correlacion112 = NoticiasImpacto92.correlacion(
             null, quote112?.variacion24h)
         val senal112 = principal112?.def?.let {
-            senalIA39(it, quote112) }
+            senalIA39(it, quote112,
+                Afectados223.direccion223(
+                    expediente.tono, impacto112)) }
+        // Fase 223: precio, direccion, fecha y fuente
+        // reales; resumen sin repetir el titular.
+        val precio112 = quote112?.let {
+            formatoPrecio(it.precio, 4) + " USD" } ?: ""
+        val direccion112 = Afectados223
+            .direccionTexto223(expediente.tono,
+                quote112?.variacion24h)
+        val resumen112 = expediente.items
+            .firstOrNull()?.resumenMostrado?.trim() ?: ""
+        val descripcion112 = if (resumen112.isBlank() ||
+            resumen112.equals(expediente.titulo.trim(),
+                ignoreCase = true))
+            expediente.motivoEstado else resumen112
         val titulo112 = "$simbolo112 \u00b7 " +
             Notificaciones111.horaCdmx(expediente.ultimaPublicacionEn) +
             if (impacto112 >= 7.0) " \u00b7 IMPACTO ALTO" else ""
-        val texto112 = expediente.titulo + "\n" +
-            expediente.motivoEstado +
-            (if (senal112 != null) "\n" +
+        // Fase 223: texto completo sin duplicar el
+        // titular (va en el titulo y la portada):
+        // activo, direccion, impacto, precio, fuente,
+        // fecha y hora, resumen y niveles.
+        val texto112 = listOf(
+            simbolo112 + " · " + direccion112 +
+                " · IMPACTO " + String.format(
+                    java.util.Locale.US, "%.1f",
+                    impacto112) + "/10" +
+                (if (precio112.isNotBlank())
+                    " · PRECIO " + precio112 else "") +
+                (quote112?.let { " · " +
+                    formatoVariacion(it.variacion24h) +
+                    " 24H" } ?: ""),
+            "FUENTE: " + expediente.fuentes
+                .joinToString(" · ") + " · " +
+                Afectados223.fechaHora223(
+                    expediente.ultimaPublicacionEn) +
+                (quote112?.let { " · PRECIO DE " +
+                    it.fuente.uppercase() + " " +
+                    Afectados223.hora223(it.datoEn) }
+                    ?: ""),
+            descripcion112,
+            if (senal112 != null)
+                "ENTRADA " + formatoPrecio(
+                    senal112.entrada, 4) +
+                    " · OBJETIVO " + formatoPrecio(
+                        senal112.objetivo, 4) +
+                    " · STOP " + formatoPrecio(
+                        senal112.stopLoss, 4)
+            else principal112?.def?.let {
+                Afectados223.motivo223(it) } ?: "",
+            if (afectados112.size > 1)
+                "TAMBIEN AFECTA: " + afectados112.drop(1)
+                    .joinToString(", ") { it.simbolo }
+            else "",
+            if (senal112 != null)
                 MaquinaTiempo149.ultimoTexto149(simbolo112)
-             else "") +
-            "\nToca para ver el expediente con evidencias."
+            else "",
+            "Toca para abrir el expediente con evidencias."
+        ).filter { it.isNotBlank() }.joinToString("\n")
         val datos112 = Notificaciones111.Datos112(
             formato = if (impacto112 >= 7.0)
                 Notificaciones111.Formato.IMPACTO
@@ -515,8 +611,7 @@ object MotorNoticias {
             hora = Notificaciones111.horaCdmx(
                 expediente.ultimaPublicacionEn),
             titular = expediente.titulo,
-            descripcion = expediente.items.firstOrNull()
-                ?.resumenMostrado ?: "",
+            descripcion = descripcion112,
             tambienAfecta = afectados112.drop(1)
                 .joinToString(", ") { it.simbolo },
             oficial = expediente.items.firstOrNull {
@@ -542,11 +637,41 @@ object MotorNoticias {
             primaria = expediente.hayPrimaria,
             estado = expediente.estado.etiqueta,
             entrada = senal112?.let {
-                formatoPrecio(it.entrada, 4) } ?: "SIN DATO",
+                formatoPrecio(it.entrada, 4) }
+                ?: "ESPERANDO PRECIO",
             objetivo = senal112?.let {
-                formatoPrecio(it.objetivo, 4) } ?: "SIN DATO",
+                formatoPrecio(it.objetivo, 4) }
+                ?: "ESPERANDO PRECIO",
             stop = senal112?.let {
-                formatoPrecio(it.stopLoss, 4) } ?: "SIN DATO",
+                formatoPrecio(it.stopLoss, 4) }
+                ?: "ESPERANDO PRECIO",
+            precio = precio112,
+            direccion = direccion112,
+            fecha = Afectados223.fechaHora223(
+                expediente.ultimaPublicacionEn),
+            fuentePrecio = quote112?.let {
+                "PRECIO " + it.fuente.uppercase() } ?: "",
+            mercados = afectados112.take(3).map { af223 ->
+                val q223 = af223.def?.let { quotes[it.id] }
+                val s223 = af223.def?.let {
+                    senalIA39(it, q223,
+                        Afectados223.direccion223(
+                            expediente.tono, impacto112)) }
+                Notificaciones111.Mercado112(
+                    af223.simbolo, af223.nombre,
+                    q223?.let {
+                        formatoVariacion(it.variacion24h) }
+                        ?: "",
+                    (q223?.variacion24h ?: 0.0) >= 0,
+                    s223?.let { formatoPrecio(it.entrada, 4) }
+                        ?: "ESPERANDO PRECIO",
+                    s223?.let { formatoPrecio(it.objetivo, 4) }
+                        ?: "ESPERANDO PRECIO",
+                    s223?.let { formatoPrecio(it.stopLoss, 4) }
+                        ?: "ESPERANDO PRECIO",
+                    q223?.let { formatoPrecio(it.precio, 4) }
+                        ?: "")
+            },
             // Fase 149: ultimo resultado de la maquina
             // del tiempo ya calculado o su sin dato, sin
             // bloquear el envio de la notificacion.
@@ -565,11 +690,37 @@ object MotorNoticias {
             .setContentIntent(pendiente),
             datos112, titulo112, texto112
             ).build()
-        try {
+        val bloqueo223 = Notificacion212
+            .motivoBloqueo223(context, idCanal)
+        if (bloqueo223.isNotBlank()) {
+            Notificacion212.registrarDiagnostico216(context,
+                "NO SALIO · NOTICIA " + simbolo112,
+                bloqueo223)
+            return false
+        }
+        return try {
+            val id223 = Notificaciones111.id212(datos112)
             NotificationManagerCompat.from(context)
-                .notify(Notificaciones111.id212(datos112), notificacion)
-        } catch (_: SecurityException) {
-            // Sin permiso: el expediente queda visible en la app.
+                .notify(id223, notificacion)
+            val visible223 = runCatching {
+                context.getSystemService(
+                    NotificationManager::class.java)
+                    ?.activeNotifications
+                    ?.any { it.id == id223 } == true
+            }.getOrDefault(false)
+            Notificacion212.registrarDiagnostico216(context,
+                "NOTICIA " + simbolo112 + " · IMPACTO " +
+                    String.format(java.util.Locale.US,
+                        "%.1f", impacto112) + "/10 · " +
+                    if (visible223) "VISIBLE EN LA BARRA"
+                    else "PUBLICADA, SIN CONFIRMAR VISIBILIDAD")
+            true
+        } catch (e: SecurityException) {
+            Notificacion212.registrarDiagnostico216(context,
+                "NO SALIO · NOTICIA " + simbolo112,
+                "SecurityException: " +
+                    (e.message ?: "sin permiso"))
+            false
         }
     }
 }

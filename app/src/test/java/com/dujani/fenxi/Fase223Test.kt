@@ -57,4 +57,30 @@ class Fase223Test {
         assertEquals(224, VersionActual.CODIGO)
         assertEquals("1.12.7-fase223", VersionActual.NOMBRE)
     }
+
+    @Test fun notificacionesYMercadosAfectados223() {
+        val sp = leer("src/main/java/com/dujani/fenxi/" +
+            "alertas/SegundoPlano98.kt")
+        assertTrue(sp.contains("MotorNoticias.evaluar"))
+        assertTrue(sp.contains("diagnosticoCompleto223"))
+        val mv = leer("src/main/java/com/dujani/fenxi/" +
+            "alertas/MotoresVigilancia.kt")
+        assertTrue(mv.contains("impacto223 < 3.0"))
+        assertTrue(mv.contains("Afectados223.quote223"))
+        assertTrue(mv.contains("motivoBloqueo223"))
+        val n212 = leer("src/main/java/com/dujani/fenxi/" +
+            "alertas/Notificacion212.kt")
+        assertTrue(n212.contains("motivoBloqueo223"))
+        assertFalse(n212.contains("manager.cancel(it.id)"))
+        val nuc = leer("src/main/java/com/dujani/fenxi/" +
+            "noticias/NoticiasUniversalesCore.kt")
+        assertTrue(nuc.contains(
+            "principales + deMercados + extras"))
+        assertEquals(0.7,
+            com.dujani.fenxi.noticias.Afectados223
+                .direccion223("Positivo", 7.0), 0.001)
+        assertEquals("BAJISTA",
+            com.dujani.fenxi.noticias.Afectados223
+                .direccionTexto223("Negativo", 1.0))
+    }
 }

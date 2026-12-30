@@ -64,7 +64,9 @@ object Notificaciones111 {
         val variacionPositiva: Boolean = true,
         val entrada: String = "SIN DATO",
         val objetivo: String = "SIN DATO",
-        val stop: String = "SIN DATO"
+        val stop: String = "SIN DATO",
+        // Fase 223: precio real del mercado afectado.
+        val precio: String = ""
     )
 
     /** Todos los campos de las tres tarjetas; vacío o
@@ -96,6 +98,14 @@ object Notificaciones111 {
         val tonoLinea: String = "",
         val mercados: List<Mercado112> = emptyList(),
         val detalle: String = "",
+        // Fase 223: toda la informacion de la noticia
+        // normal o de impacto en la misma portada, sin
+        // duplicar el titular: direccion, precio real
+        // con su fuente y fecha y hora de publicacion.
+        val precio: String = "",
+        val direccion: String = "",
+        val fecha: String = "",
+        val fuentePrecio: String = "",
         // Fase 149: linea de la maquina del tiempo con
         // el ultimo resultado ya calculado (objetivo,
         // stop y abierta en porcentaje, R promedio,
@@ -1047,6 +1057,9 @@ object Notificaciones111 {
                 bloque(c, p, m.nombre.uppercase(),
                     x + 136f, 640f, anchoCol - 160f, GRIS,
                     38f, maxLineas = 1)
+                if (m.precio.isNotBlank())
+                    textoAjustado(c, p, m.precio, x,
+                        690f, anchoCol - 36f, CREMA, 42f)
                 if (m.variacion.isNotBlank())
                     textoAjustado(c, p, m.variacion, x,
                         724f, anchoCol - 36f,
@@ -1090,6 +1103,18 @@ object Notificaciones111 {
                     d.descripcion.uppercase(), 330f,
                     ty214 + 10f, w - 400f, GRIS, 40f,
                     maxLineas = 2, negrita = false)
+            // Fase 223: activo, direccion, precio real,
+            // fuente del precio y fecha/hora en una linea
+            // legible, sin repetir el titular.
+            val linea223 = listOf(d.simbolo, d.direccion,
+                d.precio, d.fuentePrecio, d.fecha)
+                .filter { it.isNotBlank() }
+                .joinToString(" · ")
+            if (linea223.isNotBlank())
+                ty214 = bloqueAdaptativo214(c, p,
+                    linea223.uppercase(), 330f,
+                    ty214 + 12f, w - 400f, AMBAR, 42f,
+                    maxLineas = 2)
             val fila214 = max(560f, ty214 + 56f)
             val colorVar = if (d.variacionPositiva) VERDE
                 else ROJO

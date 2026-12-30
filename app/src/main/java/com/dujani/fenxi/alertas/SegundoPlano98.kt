@@ -6,6 +6,7 @@ import com.dujani.fenxi.ajustes.*
 import com.dujani.fenxi.nucleo.*
 import com.dujani.fenxi.datos.*
 import com.dujani.fenxi.diseno.*
+import com.dujani.fenxi.noticias.agruparExpedientes
 import com.dujani.fenxi.trading.PlanSalida152
 import android.app.Notification
 import android.app.NotificationChannel
@@ -213,15 +214,44 @@ class ServicioVigilancia98 : Service() {
     }
 
     private suspend fun ciclo(): String {
+        // Fase 223: causa de que no aparecieran las
+        // notificaciones de noticias: la vigilancia
+        // solo descargaba noticias si habia una regla
+        // creada y nunca llamaba a MotorNoticias. Sin
+        // regla no llegaba ninguna, normal ni impacto.
         val hayNoticias = runCatching {
-            CryptoDb.get(this).dao().reglasNoticias().any { it.activa }
-        }.getOrDefault(false)
+            CryptoDb.get(this).dao().reglasNoticias()
+                .any { it.activa } ||
+                Alertas101.activa(this, "noticia-confirmada")
+        }.getOrDefault(true)
         val resultado = Red.actualizar(incluirNoticias = hayNoticias)
         if (resultado.quotes.isEmpty()) {
             return "Sin datos frescos: no se disparó nada con datos viejos"
         }
         val dao = CryptoDb.get(this).dao()
         dao.guardarQuotes(resultado.quotes.map { QuoteEntity.de(it) })
+        // Fase 223: noticias del ciclo guardadas y
+        // evaluadas aqui mismo cada minuto: normal e
+        // impacto, una por una, sin duplicar.
+        var noticias223 = 0
+        if (resultado.news.isNotEmpty()) {
+            runCatching {
+                val ahora223 = System.currentTimeMillis()
+                val conocidas223 = dao.news()
+                    .associateBy { it.enlace }
+                dao.guardarNews(resultado.news.map { n ->
+                    NewsEntity.de(n.copy(
+                        primeraVistaEn = conocidas223[n.enlace]
+                            ?.primeraVistaEn
+                            ?.takeIf { it > 0 } ?: ahora223))
+                })
+                dao.podarNews()
+                noticias223 = MotorNoticias.evaluar(this,
+                    agruparExpedientes(
+                        dao.news().map { it.aNews() },
+                        ahora223))
+            }
+        }
         MotorAlertas.registrarSeguimientosVencidos(this, resultado.quotes)
         val disparadas = MotorAlertas.evaluar(
             this, resultado.quotes, "segundo plano continuo")
@@ -236,6 +266,7 @@ class ServicioVigilancia98 : Service() {
                 this, resultado.quotes) }.getOrDefault(0)
         return "Última revisión: ${resultado.quotes.size} mercados, " +
             "${disparadas.size} alertas disparadas, " +
+            "$noticias223 noticias avisadas, " +
             "$planes152 temporizadores de entrada avisados"
     }
 
@@ -313,6 +344,15 @@ fun PanelSegundoPlano98() {
         Text("ÚLTIMA NOTIFICACIÓN MULTIMEDIA: " +
             Notificacion212.diagnostico216(ctx).uppercase(),
             color = Suave43, fontSize = 12.sp,
+            fontWeight = FontWeight.Bold)
+        Spacer(Modifier.height(8.dp))
+        // Fase 223: diagnostico completo de por que
+        // no aparecen: permiso, canal, vigilancia,
+        // bateria, ultimo ciclo y ultimo intento.
+        Text("DIAGNÓSTICO NOTIFICACIONES: " +
+            Notificacion212.diagnosticoCompleto223(ctx)
+                .uppercase(),
+            color = Ambar41, fontSize = 12.sp,
             fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(8.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {

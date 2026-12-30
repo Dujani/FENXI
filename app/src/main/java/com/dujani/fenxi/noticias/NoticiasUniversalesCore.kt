@@ -154,8 +154,13 @@ object NoticiasUniversalesCore {
             defExtra("MSTR", "Strategy", "MSTR") to "ACCIONES")
         // Un simbolo una sola vez: manda el activo principal
         // (BTC de Kraken) sobre el duplicado de Mercados54.
+        // Fase 223: COIN y MSTR salen de Mercados54 (id
+        // m54-acciones-coin) y no del extra m65-coin, que
+        // nunca entraba en las cotizaciones cargadas y
+        // dejaba precio, variacion y niveles en SIN DATO
+        // aunque Yahoo Finance si cotiza COIN.
         val vistos = HashSet<String>()
-        return (principales + extras + deMercados).filter {
+        return (principales + deMercados + extras).filter {
             vistos.add(it.first.simbolo.uppercase()) }
     }
 

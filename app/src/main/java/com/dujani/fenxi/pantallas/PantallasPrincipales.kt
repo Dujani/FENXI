@@ -1466,6 +1466,59 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
     }
 }
 
+/** Fase 223: cotizaciones reales de los mercados
+ *  afectados de una noticia. El que no este cargado
+ *  (COIN, MSTR y cualquier accion, indice o divisa
+ *  fuera de la carga principal) se pide con respaldo
+ *  al entrar, sin dejar precio ni niveles en SIN DATO
+ *  si la fuente si lo cotiza. */
+@Composable
+fun cotizacionesAfectados223(
+    afectados: List<Afectado65>,
+    state: UiState): Map<String, Quote> {
+    val cargadas223 = remember {
+        mutableStateMapOf<String, Quote>() }
+    val clave223 = afectados.mapNotNull { it.def?.id }
+        .joinToString(",")
+    LaunchedEffect(clave223) {
+        afectados.mapNotNull { it.def }.forEach { def223 ->
+            if (state.quotes[def223.id] == null &&
+                cargadas223[def223.id] == null) {
+                Afectados223.quote223(def223, null)
+                    ?.let { cargadas223[def223.id] = it }
+            }
+        }
+    }
+    return cargadas223
+}
+
+/** Fase 223: linea de precio real del afectado con
+ *  fuente y hora, o el motivo exacto si ninguna
+ *  fuente respondio. */
+@Composable
+fun LineaPrecioAfectado223(def: AssetDef?, q: Quote?) {
+    if (def == null) return
+    if (q != null && q.precio > 0) Text(
+        "PRECIO " + formatoPrecio(q.precio,
+            MayusculasCore.decimales63(q.precio)) +
+            " " + def.unidad + " · " +
+            formatoVariacion(q.variacion24h) + " 24H · " +
+            q.fuente.uppercase() + " · " +
+            Afectados223.hora223(q.datoEn),
+        color = Suave43, fontSize = 12.sp,
+        fontWeight = FontWeight.Bold)
+    else {
+        val motivo223 = Afectados223.motivo223(def)
+        Text(if (motivo223.isBlank())
+            "CARGANDO PRECIO REAL DE " + def.simbolo +
+                " CON RESPALDO…"
+            else motivo223,
+            color = if (motivo223.isBlank()) Ambar41
+                else Rojo43,
+            fontSize = 12.sp, fontWeight = FontWeight.Bold)
+    }
+}
+
 @Composable fun P010(state: UiState, nav: Nav43) {
     // Fase 65: Noticias universales de todo el mercado. Los
     // botones son la lista de Mercados (diez mercados), mismo
@@ -1583,10 +1636,19 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
             // arriba; palabras y numeros al mismo tamano que
             // MERCADOS AFECTADOS (13), sin contorno, solo letras.
             Etiqueta43("MERCADOS AFECTADOS", Ambar41, 13)
-            NoticiasUniversalesCore.afectados(p56).forEach { af100 ->
+            val afectados223 = NoticiasUniversalesCore
+                .afectados(p56)
+            val quotes223 = cotizacionesAfectados223(
+                afectados223, state)
+            val impacto223 = NoticiasImpacto92
+                .impacto10(p56)
+            afectados223.forEach { af100 ->
                 val d100 = af100.def
-                val q100 = d100?.let { state.quotes[it.id] }
-                val senal100 = d100?.let { senalIA39(it, q100) }
+                val q100 = d100?.let {
+                    state.quotes[it.id] ?: quotes223[it.id] }
+                val senal100 = d100?.let { senalIA39(it, q100,
+                    Afectados223.direccion223(p56.tono,
+                        impacto223)) }
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     if (d100 != null) IconoActivo43(d100.simbolo, 36)
                     Spacer(Modifier.width(8.dp))
@@ -1595,20 +1657,44 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
                         fontSize = 13.sp, fontWeight = FontWeight.Bold,
                         modifier = Modifier.weight(1f))
                     Text(q100?.let { formatoVariacion(it.variacion24h) }
-                        ?: "SIN DATO", color = Suave43, fontSize = 13.sp,
+                        ?: "CARGANDO…", color = Suave43, fontSize = 13.sp,
                         fontWeight = FontWeight.Bold)
                 }
+                LineaPrecioAfectado223(d100, q100)
                 Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
                     Dato43("ENTRADA", senal100?.let { formatoPrecio(it.entrada,
-                        MayusculasCore.decimales63(it.entrada)) } ?: "SIN DATO",
+                        MayusculasCore.decimales63(it.entrada)) }
+                        ?: "ESPERANDO PRECIO",
                         Crema42, Modifier.weight(1f), null, 13, 13)
                     Dato43("OBJETIVO", senal100?.let { formatoPrecio(it.objetivo,
-                        MayusculasCore.decimales63(it.objetivo)) } ?: "SIN DATO",
+                        MayusculasCore.decimales63(it.objetivo)) }
+                        ?: "ESPERANDO PRECIO",
                         Verde43, Modifier.weight(1f), null, 13, 13)
                     Dato43("STOP", senal100?.let { formatoPrecio(it.stopLoss,
-                        MayusculasCore.decimales63(it.stopLoss)) } ?: "SIN DATO",
+                        MayusculasCore.decimales63(it.stopLoss)) }
+                        ?: "ESPERANDO PRECIO",
                         Rojo43, Modifier.weight(1f), null, 13, 13)
                 }
+                if (senal100 != null) Text(
+                    "NIVELES CALCULADOS: PRECIO REAL + " +
+                        "VOLATILIDAD " + String.format(
+                            java.util.Locale.US, "%.2f",
+                            senal100.volatilidadPct) +
+                        " % + SOPORTE " + formatoPrecio(
+                            senal100.soporte,
+                            MayusculasCore.decimales63(
+                                senal100.soporte)) +
+                        " / RESISTENCIA " + formatoPrecio(
+                            senal100.resistencia,
+                            MayusculasCore.decimales63(
+                                senal100.resistencia)) +
+                        " + IMPACTO " + String.format(
+                            java.util.Locale.US, "%.1f",
+                            impacto223) + "/10 " +
+                        Afectados223.direccionTexto223(
+                            p56.tono, q100?.variacion24h),
+                    color = Suave43, fontSize = 11.sp,
+                    fontWeight = FontWeight.Bold)
             }
             // Fase 103: sin Analisis IA resumen de 10
             // algoritmos en Noticias; queda solo en
@@ -1686,7 +1772,12 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
     val afectados65 = e?.let { NoticiasUniversalesCore.afectados(it) } ?: emptyList()
     val principal65 = afectados65.firstOrNull()
     val def = principal65?.def
-    val q = def?.let { state.quotes[it.id] }
+    val quotesP011223 = cotizacionesAfectados223(
+        afectados65, state)
+    val impactoP011223 = e?.let {
+        NoticiasImpacto92.impacto10(it) } ?: 0.0
+    val q = def?.let {
+        state.quotes[it.id] ?: quotesP011223[it.id] }
     Cuerpo43 {
         // Fase 106: tarjeta del mercado arriba de la grafica,
         // informacion sin alterar. Fase 93: boton del activo
@@ -1732,17 +1823,20 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
                         color = if (principal65 != null) Rojo43 else Ambar41)
                 }
             }
+            LineaPrecioAfectado223(def, q)
             if (def != null && afectados65.size <= 1) {
-                val senalP100 = senalIA39(def, q)
+                val senalP100 = senalIA39(def, q,
+                    Afectados223.direccion223(
+                        e?.tono ?: "", impactoP011223))
                 Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
                     Dato43("ENTRADA", senalP100?.let { formatoPrecio(it.entrada,
-                        MayusculasCore.decimales63(it.entrada)) } ?: "SIN DATO",
+                        MayusculasCore.decimales63(it.entrada)) } ?: "ESPERANDO PRECIO",
                         Crema42, Modifier.weight(1f))
                     Dato43("OBJETIVO", senalP100?.let { formatoPrecio(it.objetivo,
-                        MayusculasCore.decimales63(it.objetivo)) } ?: "SIN DATO",
+                        MayusculasCore.decimales63(it.objetivo)) } ?: "ESPERANDO PRECIO",
                         Verde43, Modifier.weight(1f))
                     Dato43("STOP", senalP100?.let { formatoPrecio(it.stopLoss,
-                        MayusculasCore.decimales63(it.stopLoss)) } ?: "SIN DATO",
+                        MayusculasCore.decimales63(it.stopLoss)) } ?: "ESPERANDO PRECIO",
                         Rojo43, Modifier.weight(1f))
                 }
             }
@@ -1762,7 +1856,9 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
             Etiqueta43("APARTADOS DE CADA MERCADO AFECTADO", Ambar41, 13)
             afectados65.forEach { af ->
                 val d = af.def
-                val qq = d?.let { state.quotes[it.id] }
+                val qq = d?.let {
+                    state.quotes[it.id] ?:
+                        quotesP011223[it.id] }
                 Placa43(Modifier.fillMaxWidth(),
                     alTocar = { if (d != null) nav.abrirActivo(d) }) { Column {
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -1775,10 +1871,10 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
                             Text(af.mercado, color = Suave43, fontSize = 12.sp)
                         }
                         Column(horizontalAlignment = Alignment.End) {
-                            Text(if (d != null) precio43(d, qq) else "SIN DATO",
+                            Text(if (d != null) precio43(d, qq) else "CARGANDO…",
                                 color = Crema42, fontWeight = FontWeight.ExtraBold)
                             Text(qq?.let { formatoVariacion(it.variacion24h) }
-                                ?: "SIN DATO",
+                                ?: "CARGANDO…",
                                 color = if ((qq?.variacion24h ?: 0.0) >= 0)
                                     Verde43 else Rojo43,
                                 fontWeight = FontWeight.Bold)
@@ -1793,16 +1889,19 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
                     // afectado, debajo de su mercado
                     // (indices/forex/etc), Entrada/Objetivo/
                     // Stop SIN contorno, solo letras.
-                    val senalAf100 = d?.let { senalIA39(it, qq) }
+                    LineaPrecioAfectado223(d, qq)
+                    val senalAf100 = d?.let { senalIA39(it, qq,
+                        Afectados223.direccion223(
+                            e?.tono ?: "", impactoP011223)) }
                     Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
                         Dato43("ENTRADA", senalAf100?.let { formatoPrecio(it.entrada,
-                            MayusculasCore.decimales63(it.entrada)) } ?: "SIN DATO",
+                            MayusculasCore.decimales63(it.entrada)) } ?: "ESPERANDO PRECIO",
                             Crema42, Modifier.weight(1f))
                         Dato43("OBJETIVO", senalAf100?.let { formatoPrecio(it.objetivo,
-                            MayusculasCore.decimales63(it.objetivo)) } ?: "SIN DATO",
+                            MayusculasCore.decimales63(it.objetivo)) } ?: "ESPERANDO PRECIO",
                             Verde43, Modifier.weight(1f))
                         Dato43("STOP", senalAf100?.let { formatoPrecio(it.stopLoss,
-                            MayusculasCore.decimales63(it.stopLoss)) } ?: "SIN DATO",
+                            MayusculasCore.decimales63(it.stopLoss)) } ?: "ESPERANDO PRECIO",
                             Rojo43, Modifier.weight(1f))
                     }
                 } }

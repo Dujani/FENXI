@@ -319,7 +319,26 @@ object Alertas101 {
         // sin repetidas como en la captura 8:52.
         val id = Notificaciones111.id212(datos
             ?: Notificaciones111.datosDesdeTexto(titulo, texto))
-        manager.notify(id, n)
+        // Fase 223: sin permiso o con el canal
+        // bloqueado Android descarta el aviso en
+        // silencio; se declara el motivo exacto en el
+        // diagnostico y no se marca como enviado.
+        val bloqueo223 = Notificacion212
+            .motivoBloqueo223(ctx, "alertas124")
+        if (bloqueo223.isNotBlank()) {
+            Notificacion212.registrarDiagnostico216(ctx,
+                "NO SALIO · " + titulo, bloqueo223)
+            return -1
+        }
+        try {
+            manager.notify(id, n)
+        } catch (e: SecurityException) {
+            Notificacion212.registrarDiagnostico216(ctx,
+                "NO SALIO · " + titulo,
+                "SecurityException: " +
+                    (e.message ?: "sin permiso"))
+            return -1
+        }
         return id
     }
 
@@ -510,11 +529,13 @@ object Alertas101 {
         val visible = runCatching {
             manager.activeNotifications.any { it.id == id } }
             .getOrDefault(false)
-        return if (visible)
+        return (if (visible)
             "AVISO DE PRUEBA VISIBLE EN LA BARRA · " +
             java.util.Date().toString()
         else "AVISO ENVIADO, REVISA LA BARRA DE " +
-            "NOTIFICACIONES; ANDROID NO CONFIRMÓ VISIBILIDAD"
+            "NOTIFICACIONES; ANDROID NO CONFIRMÓ " +
+            "VISIBILIDAD") + " · " +
+            Notificacion212.diagnosticoCompleto223(ctx)
     }
 
     fun ciclo(ctx: Context, quotes: List<Quote>): Int {
@@ -557,14 +578,23 @@ object Alertas101 {
             if (!activa(ctx, tipo)) continue
             val clave = "visto-$tipo-${texto.hashCode()}-$dia"
             if (p.getBoolean(clave, false)) continue
-            p.edit().putBoolean(clave, true).apply()
             resumen += texto
             if (!enSilencio &&
                 opcion(ctx, "resumen", "AVISO AL MOMENTO") ==
                     "AVISO AL MOMENTO") {
-                notificar(ctx, "FĒNXĪ · ALERTA", texto,
-                    datosAviso114(tipo, texto, quotes))
-                enviados++
+                // Fase 223: el visto se marca solo si el
+                // aviso salio de verdad; antes se marcaba
+                // antes de publicar y un aviso descartado
+                // por permiso o canal no volvia a salir
+                // en todo el dia.
+                val id223 = notificar(ctx, "FĒNXĪ · ALERTA",
+                    texto, datosAviso114(tipo, texto, quotes))
+                if (id223 > 0) {
+                    p.edit().putBoolean(clave, true).apply()
+                    enviados++
+                }
+            } else if (!enSilencio) {
+                p.edit().putBoolean(clave, true).apply()
             }
         }
         // Miedo/codicia: cambio de zona con historial real.
