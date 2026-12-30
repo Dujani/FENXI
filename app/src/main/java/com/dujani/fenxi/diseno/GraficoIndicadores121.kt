@@ -8,6 +8,7 @@ import com.dujani.fenxi.graficas.Indicadores121
 import com.dujani.fenxi.graficas.MapaCalor146
 import com.dujani.fenxi.graficas.MapaCalor194
 import com.dujani.fenxi.graficas.LibroCompatibleGrafica
+import com.dujani.fenxi.graficas.GraficosVelas
 import com.dujani.fenxi.graficas.OfertaDemanda185
 import com.dujani.fenxi.nucleo.formatoPrecio
 import com.dujani.fenxi.ajustes.MayusculasCore
@@ -80,7 +81,11 @@ fun GraficoIndicadores121(
     // activo sin libro publico sin clave), para
     // declararlo en la grafica en lugar de dejar el
     // fondo vacio como si hubiera mapa.
-    motivoMapaCalor194: String = "") {
+    motivoMapaCalor194: String = "",
+    // Fase 222: temporalidad elegida para el
+    // temporizador de cierre de la vela en curso
+    // entre Oferta y Demanda.
+    temporalidad222: String = "15M") {
     // Fase 199: libro solo si es del activo abierto
     // (escala compatible con su precio real); el de
     // otro instrumento no pinta mapa ni demanda.
@@ -747,11 +752,25 @@ fun GraficoIndicadores121(
             val filaOferta185 =
                 OfertaDemanda185.filaOferta(placa185,
                     formato199)
+            // Fase 222: temporizador entre Oferta y
+            // Demanda: cuanto falta para que concluya
+            // la vela en curso segun la temporalidad
+            // elegida, alineado al limite real de la
+            // vela y actualizado con el reloj de la
+            // grafica (cada 250 ms). A cero, la vela
+            // cierra, abre la siguiente y reinicia.
+            val filaTemporizador222 = "CIERRA EN " +
+                GraficosVelas.formatoRestante222(
+                    GraficosVelas.restanteVela222(
+                        ahora139, temporalidad222)) +
+                " · " + temporalidad222
             val ancho185 = maxOf(
                 paint185.measureText(filaDemanda185),
-                paint185.measureText(filaOferta185)) + 26f * factor201
+                paint185.measureText(filaOferta185),
+                paint185.measureText(
+                    filaTemporizador222)) + 26f * factor201
             val altoFila185 = paint185.textSize + 12f * factor201
-            val alto185 = altoFila185 * 2f
+            val alto185 = altoFila185 * 3f
             val xVela185 = xDe(visibles.lastIndex)
             val yCierre185 = yDe(visibles.last().cierre)
             // A la derecha de la vela activa si cabe; si
@@ -777,16 +796,21 @@ fun GraficoIndicadores121(
                 Offset(x185, y185),
                 Size(ancho185, altoFila185),
                 CornerRadius(8f, 8f))
-            drawRoundRect(Color(0xFF16C784).copy(alpha = .94f),
+            // Fase 222: fila del medio, placa oscura
+            // del temporizador entre Oferta y Demanda.
+            drawRect(Color(0xFF14100A).copy(alpha = .96f),
                 Offset(x185, y185 + altoFila185),
+                Size(ancho185, altoFila185))
+            drawRoundRect(Color(0xFF16C784).copy(alpha = .94f),
+                Offset(x185, y185 + altoFila185 * 2f),
                 Size(ancho185, altoFila185),
                 CornerRadius(8f, 8f))
-            // Tapa la curva interior entre las dos filas.
+            // Tapa la curva interior entre las filas.
             drawRect(Color(0xFFEA3943).copy(alpha = .94f),
                 Offset(x185, y185 + altoFila185 - 8f),
                 Size(ancho185, 8f))
             drawRect(Color(0xFF16C784).copy(alpha = .94f),
-                Offset(x185, y185 + altoFila185),
+                Offset(x185, y185 + altoFila185 * 2f),
                 Size(ancho185, 8f))
             drawRoundRect(Color(0xFFD98A4A),
                 Offset(x185, y185), Size(ancho185, alto185),
@@ -795,6 +819,10 @@ fun GraficoIndicadores121(
                 Offset(x185 + 4f, y185 + altoFila185),
                 Offset(x185 + ancho185 - 4f,
                     y185 + altoFila185), 1.6f)
+            drawLine(Color(0xFFD98A4A).copy(alpha = .8f),
+                Offset(x185 + 4f, y185 + altoFila185 * 2f),
+                Offset(x185 + ancho185 - 4f,
+                    y185 + altoFila185 * 2f), 1.6f)
             // Linea al cierre de la vela activa.
             drawLine(Color(0xFFD98A4A),
                 Offset(if (x185 > xVela185) x185
@@ -808,9 +836,16 @@ fun GraficoIndicadores121(
                 filaOferta185, x185 + 13f * factor201,
                 y185 + altoFila185 / 2f +
                     paint185.textSize * .35f, paint185)
+            paint185.color =
+                android.graphics.Color.rgb(255, 179, 92)
+            drawContext.canvas.nativeCanvas.drawText(
+                filaTemporizador222, x185 + 13f * factor201,
+                y185 + altoFila185 + altoFila185 / 2f +
+                    paint185.textSize * .35f, paint185)
+            paint185.color = android.graphics.Color.WHITE
             drawContext.canvas.nativeCanvas.drawText(
                 filaDemanda185, x185 + 13f * factor201,
-                y185 + altoFila185 + altoFila185 / 2f +
+                y185 + altoFila185 * 2f + altoFila185 / 2f +
                     paint185.textSize * .35f, paint185)
             if (placa185.motivo.isNotBlank()) {
                 paint185.textSize = paint185.textSize * .72f

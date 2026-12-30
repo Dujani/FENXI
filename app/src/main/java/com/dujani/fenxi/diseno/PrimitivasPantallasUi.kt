@@ -601,8 +601,12 @@ fun Grafico43(serie: List<Double>, modifier: Modifier = Modifier,
                 Row(horizontalArrangement = Arrangement.spacedBy(5.dp),
                     modifier = Modifier.horizontalScroll(rememberScrollState())) {
                     GraficosVelasCore.tiempos.forEach { t ->
+                        // Fase 222: boton octogonal pequeno
+                        // ajustado a la letra, 15S a 1MES.
                         Chip43(t, elegido = t == tiempo, tamanoSp = 11,
-                            modifier = Modifier.width(52.dp)) {
+                            altoDp147 = 32f,
+                            modifier = Modifier.width(
+                                GraficosVelas.anchoBoton222(t).dp)) {
                             TemporalidadPersistente143
                                 .elegir(contexto143, t) }
                     }
@@ -817,7 +821,8 @@ fun Grafico43(serie: List<Double>, modifier: Modifier = Modifier,
                     externas148.map {
                         it.copy(indiceVela =
                             velasTF.lastIndex) },
-                libroAnterior146, motivoMapaCalor194)
+                libroAnterior146, motivoMapaCalor194,
+                temporalidad222 = tiempo)
             // Fase 184: debajo de los dos puntos
             // naranjas de abajo a la izquierda y a la
             // derecha de la grafica, la fila MAX/MIN/

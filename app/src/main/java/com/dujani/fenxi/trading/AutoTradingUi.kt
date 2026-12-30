@@ -24,6 +24,7 @@ import com.dujani.fenxi.senales.*
 import com.dujani.fenxi.servidor.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
@@ -471,28 +472,32 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43,
                 TemporalidadPersistente143.actual +
                 " · SE GUARDA Y SIGUE AL REABRIR",
                 Ambar41, 13)
-            listOf("1M", "5M", "15M", "30M", "1H",
-                "4H", "1D", "1S").chunked(4)
-                .forEach { fila ->
-                Row(horizontalArrangement =
-                    Arrangement.spacedBy(7.dp)) {
-                    fila.forEach { t ->
-                        Chip43(t,
-                            elegido =
-                                TemporalidadPersistente143
-                                    .actual == t,
-                            modifier =
-                                Modifier.weight(1f)) {
+            // Fase 222: diseno de la segunda imagen de
+            // Dujani: botones octogonales pequenos
+            // ajustados al tamano de la letra, en orden
+            // 15S hasta 1MES, una sola temporalidad
+            // persistente sin fila repetida.
+            Row(horizontalArrangement =
+                Arrangement.spacedBy(5.dp),
+                modifier = Modifier.horizontalScroll(
+                    rememberScrollState())) {
+                GraficosVelas.temporalidades222.forEach { t ->
+                    Chip43(t,
+                        elegido =
                             TemporalidadPersistente143
-                                .elegir(ctx, t) }
-                    }
+                                .actual == t,
+                        tamanoSp = 11, altoDp147 = 32f,
+                        modifier = Modifier.width(
+                            GraficosVelas.anchoBoton222(t).dp)) {
+                        TemporalidadPersistente143
+                            .elegir(ctx, t) }
                 }
             }
             // Fase 219: grafica del activo arriba, tras
             // buscar y temporalidad; no se quita.
             // Fase 221: sin fila de temporalidad de la
             // grafica en Auto Trading; queda solo la
-            // temporalidad unica 1M-1S de arriba y los
+            // temporalidad unica 15S-1MES de arriba y los
             // indicadores siguen dentro de la grafica.
             if (serie.size >= 2) Grafico43(serie,
                 velas = true, conTiempos = false,

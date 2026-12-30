@@ -126,4 +126,41 @@ object GraficosVelas {
         "1H" -> "60m"; "4H", "12H" -> "60m"
         "1D" -> "1d"; "1S" -> "1wk"; else -> "1mo"
     }
+
+    /** Fase 222: orden unico de temporalidades de la
+     *  segunda imagen de Dujani, de 15S a 1MES. */
+    val temporalidades222 = temporalidades
+
+    /** Fase 222: milisegundos que faltan para que
+     *  concluya la vela en curso, alineados al mismo
+     *  limite real con el que se agrupan las velas
+     *  (inicioVela + duracion). Al llegar a cero la
+     *  siguiente vela ya abrio y la cuenta reinicia. */
+    fun restanteVela222(ahoraMs: Long, t: String): Long {
+        val d = duracionMs(t)
+        val fin = inicioVela(ahoraMs, t) + d
+        return (fin - ahoraMs).coerceIn(0L, d)
+    }
+
+    /** Fase 222: temporizador legible segun la
+     *  temporalidad: segundos, minutos, horas o dias. */
+    fun formatoRestante222(restanteMs: Long): String {
+        val seg = (restanteMs + 999L) / 1000L
+        val dias = seg / 86_400L
+        val horas = (seg % 86_400L) / 3_600L
+        val min = (seg % 3_600L) / 60L
+        val s = seg % 60L
+        return when {
+            dias > 0 -> "%dD %02d:%02d:%02d".format(
+                dias, horas, min, s)
+            horas > 0 -> "%d:%02d:%02d".format(horas, min, s)
+            else -> "%02d:%02d".format(min, s)
+        }
+    }
+
+    /** Fase 222: ancho pequeno del boton octogonal
+     *  ajustado al tamano de su letra (15S corto,
+     *  1MES un poco mas ancho), nunca placa ancha. */
+    fun anchoBoton222(t: String): Int =
+        if (t.length <= 2) 42 else if (t.length == 3) 50 else 58
 }

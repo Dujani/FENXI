@@ -53,8 +53,9 @@ class Fase221Test {
         assertEquals(2, at.split("conTiempos = false")
             .size - 1)
         assertTrue(at.contains("TEMPORALIDAD · "))
-        assertTrue(at.contains(
-            "listOf(\"1M\", \"5M\", \"15M\", \"30M\", \"1H\""))
+        // Fase 222: la unica temporalidad paso a
+        // botones pequenos 15S-1MES sin repetida.
+        assertTrue(at.contains("temporalidades222"))
         // Indicadores y miedo/codicia de Inicio intactos:
         // la fila de tiempos sigue existiendo en Grafico43
         // para las demas pantallas.
@@ -65,7 +66,7 @@ class Fase221Test {
     }
 
     @Test fun version221() {
-        assertEquals(222, VersionActual.CODIGO)
-        assertEquals("1.12.5-fase221", VersionActual.NOMBRE)
+        assertEquals(223, VersionActual.CODIGO)
+        assertEquals("1.12.6-fase222", VersionActual.NOMBRE)
     }
 }
