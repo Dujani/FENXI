@@ -43,7 +43,7 @@ class Fase223Test {
     @Test fun graficaCompletaYCentrado223() {
         val at = leer("src/main/java/com/dujani/fenxi/" +
             "trading/AutoTradingUi.kt")
-        assertEquals(2, at.split("conTiempos = true")
+        assertEquals(1, at.split("conTiempos = true")
             .size - 1)
         assertTrue(at.contains("EtiquetaCentrada223"))
         val f215 = leer("src/main/java/com/dujani/fenxi/" +

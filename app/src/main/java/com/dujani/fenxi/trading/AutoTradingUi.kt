@@ -500,8 +500,11 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43,
             // grafica en Auto Trading; queda solo la
             // temporalidad unica 15S-1MES de arriba y los
             // indicadores siguen dentro de la grafica.
+            // Fase 224: fuera la fila repetida de
+            // temporalidad de abajo; queda la unica
+            // persistente 15S-1MES de arriba.
             if (serie.size >= 2) Grafico43(serie,
-                velas = true, conTiempos = true,
+                velas = true, conTiempos = false,
                 def = defActual,
                 precioActual = precioActual, estado = state)
             else Text("PRÓXIMAMENTE · SIN VELAS CARGADAS " +

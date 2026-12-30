@@ -47,7 +47,7 @@ class Fase222Test {
             "trading/AutoTradingUi.kt")
         assertTrue(at.contains("temporalidades222"))
         assertTrue(at.contains("altoDp147 = 32f"))
-        assertEquals(2, at.split("conTiempos = true")
+        assertEquals(1, at.split("conTiempos = true")
             .size - 1)
         val gi = leer("src/main/java/com/dujani/fenxi/" +
             "diseno/GraficoIndicadores121.kt")
