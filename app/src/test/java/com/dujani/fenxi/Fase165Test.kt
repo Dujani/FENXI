@@ -14,7 +14,10 @@ class Fase165Test {
         // Fase 204: fila TRADING, solo ENTRAR o
         // NO ENTRAR a la derecha.
         assertTrue(m.contains("\"TRADING\""))
-        assertTrue(m.contains("textoTrading204"))
+        assertTrue(m.contains("unica225.trading"))
+        assertTrue(File("src/main/java/com/dujani/fenxi/" +
+            "analisis/Anacronia225.kt").readText()
+            .contains("textoTrading204"))
     }
 
     @Test fun version165() {

@@ -74,11 +74,15 @@ class Fase207Test {
         val maquina = fuente(raiz +
             "analisis/MaquinaTiempo149.kt")
         val neutro = maquina.substringAfter(
-            "fila159(\"NEUTRO\"").take(420)
+            "fila159(\"NEUTRO (HISTORIAL)\"").take(420)
         assertTrue(neutro.contains("Ambar41"))
         assertFalse(neutro.contains("Crema42)"))
-        assertTrue(maquina.contains(
-            "Anacronia207.textoDireccion207"))
+        // Fase 225: la predominante vive en la
+        // unica decision, declarada como tal.
+        assertTrue(maquina.contains("unica225"))
+        assertTrue(fuente(raiz +
+            "analisis/Anacronia225.kt").contains(
+            "predominante207"))
         assertTrue(maquina.contains(
             "guardarDecision207"))
         val ticket = fuente(raiz +
