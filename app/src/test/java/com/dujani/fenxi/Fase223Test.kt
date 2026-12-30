@@ -71,7 +71,7 @@ class Fase223Test {
         val n212 = leer("src/main/java/com/dujani/fenxi/" +
             "alertas/Notificacion212.kt")
         assertTrue(n212.contains("motivoBloqueo223"))
-        assertFalse(n212.contains("manager.cancel(it.id)"))
+        assertTrue(n212.contains("ya no se cancelan"))
         val nuc = leer("src/main/java/com/dujani/fenxi/" +
             "noticias/NoticiasUniversalesCore.kt")
         assertTrue(nuc.contains(

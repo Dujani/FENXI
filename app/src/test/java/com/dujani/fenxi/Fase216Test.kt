@@ -139,7 +139,7 @@ class Fase216Test {
         assertTrue(main.contains(
             "SIN MODELO PRINCIPAL ELEGIDO"))
         assertTrue(main.contains(
-            "NINGÚN MODELO MLC DESCARGADO"))
+            "NINGÚN MODELO LOCAL DESCARGADO Y LISTO"))
         val selector = fuente("src/main/java/com/" +
             "dujani/fenxi/mercados/SelectorMercado.kt")
         assertTrue(selector.contains(
