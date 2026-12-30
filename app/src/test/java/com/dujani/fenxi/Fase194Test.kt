@@ -114,8 +114,10 @@ class Fase194Test {
             "diseno/PrimitivasPantallasUi.kt")
         assertTrue(primitivas.contains(
             "Red.mapaCalor194(def,"))
+        // Fase 222: la llamada suma temporalidad222
+        // para el temporizador; el motivo sigue.
         assertTrue(primitivas.contains(
-            "motivoMapaCalor194)"))
+            "motivoMapaCalor194,"))
     }
 
     @Test fun conservaIndicadoresYVersion() {
