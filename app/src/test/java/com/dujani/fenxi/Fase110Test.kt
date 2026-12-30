@@ -63,7 +63,7 @@ class Fase110Test {
             FontWeight.Normal), 0f)
         assertEquals(13f, Tamanos110.unificado(20f, "47,060 USD",
             FontWeight.Bold), 0f)
-        assertTrue(panel.contains("IntrinsicSize.Max"))
+        assertTrue(panel.contains("heightIn(min = 96.dp)"))
         assertTrue(panel.contains("heightIn(min = 92.dp)"))
         val mlc = File(raiz, "src/main/java/com/dujani/" +
             "fenxi/ia/Mlc85.kt").readText()
