@@ -493,8 +493,9 @@ fn aprendizaje(d: &[f64]) -> Vec<f64> {
     let mitad = n / 2;
     let reciente = acierto(mitad, n);
     let anterior = acierto(0, mitad);
+    let exactitud = acierto(0, n);
     let mut out = w;
-    out.extend([sesgo, acierto(0, n), reciente, reciente - anterior,
+    out.extend([sesgo, exactitud, reciente, reciente - anterior,
         if n >= 30 { 1.0 } else { 0.0 }]);
     out
 }

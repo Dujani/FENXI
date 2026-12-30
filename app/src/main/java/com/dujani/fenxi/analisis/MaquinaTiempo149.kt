@@ -540,8 +540,12 @@ object MaquinaTiempo149 {
         velas: List<Vela>, ahoraMs: Long =
             System.currentTimeMillis()): String = when {
         plan == null ->
-            "PRÓXIMAMENTE · SIN COTIZACION REAL TODAVIA: " +
-                "NO HAY ENTRADA, OBJETIVO NI STOP QUE SIMULAR"
+            "PRÓXIMAMENTE · SIN SEÑAL DEL SIMULADOR DE " +
+                "AUTO TRADING TODAVIA (SIN PRECIO REAL O " +
+                "SIN SERIE SUFICIENTE, LA MISMA QUE DICE " +
+                "SIN SERIE SUFICIENTE PARA SEÑAL) Y SIN " +
+                "PLAN ELEGIBLE GUARDADO: NO HAY ENTRADA, " +
+                "OBJETIVO NI STOP QUE SIMULAR"
         !planValido149(plan) ->
             "PRÓXIMAMENTE · EL PLAN ACTUAL NO TIENE " +
                 "OBJETIVO Y STOP A LADOS OPUESTOS DE LA " +
@@ -811,19 +815,53 @@ fun PanelMaquinaTiempo149(state: UiState, def: AssetDef,
         }
     }
     val senal = senalIA39(def, q)
-    // Fase 152: si Dujani eligio el plan de salida
-    // guardado como un solo objeto, la maquina del
-    // tiempo usa ese plan (entrada, objetivo y stop
-    // elegibles) y declara si difiere del de senalIA39;
-    // sin plan elegido manda senalIA39 como antes.
+    // Fase 224 agregado (capturas XRP 4H de Dujani):
+    // causa de que ANACRONIA no concordara con el
+    // simulador de Auto Trading: aqui el plan salia
+    // del plan guardado 152 o de senalIA39, cuya
+    // entrada es precio mas/menos riesgo por
+    // volatilidad (XRP $0.7276), mientras el simulador
+    // usa Motor52.senal con entrada igual al precio
+    // real (XRP $0.74, stop $0.76, objetivo $0.71) y
+    // Dujani confirmo que el simulador es el correcto.
+    // Desde ahora ANACRONIA debajo de las graficas de
+    // Noticias, Mercado y Secciones usa exactamente
+    // la misma fuente del simulador, sin tocarlo:
+    // mismo activo (def), mismo precio actual (la
+    // cotizacion del activo o, si falta, la del mismo
+    // simbolo en ACTIVOS, como precios() en Auto
+    // Trading), misma serie cierres43 y la misma
+    // funcion Motor52.senal. La temporalidad sigue
+    // siendo la persistente unica compartida para las
+    // velas y sesiones; Motor52.senal no recibe
+    // temporalidad tampoco en el simulador.
+    val precioSim224 = q?.precio ?: ACTIVOS
+        .firstOrNull { it.simbolo == def.simbolo }
+        ?.let { state.quotes[it.id]?.precio }
+    val senalSim224 = precioSim224?.let {
+        Motor52.senal(def.simbolo,
+            cierres43(state, def.id), it) }
+    // Fase 152: el plan de salida elegible guardado
+    // sigue existiendo para el ticket y las alertas;
+    // en ANACRONIA solo manda si el simulador todavia
+    // no tiene senal (sin precio o serie corta), y se
+    // declara abajo con difiereDeSenal152. Con senal
+    // del simulador, entrada, stop, objetivo y
+    // direccion son los suyos, sin otro plan encima.
     val ctx152 = androidx.compose.ui.platform
         .LocalContext.current
     val planGuardado152 = remember(def.id) {
         PlanSalida152.elegido152(ctx152, def.id) }
-    val plan = planGuardado152?.let {
-        PlanSalida152.plan149De152(it,
-            q?.precio ?: it.entrada) }
-        ?: senal?.let { MaquinaTiempo149.plan149(it) }
+    val plan = senalSim224?.let {
+        MaquinaTiempo149.Plan149(
+            alcista = it.direccion != "SHORT",
+            entrada = it.entrada,
+            objetivo = it.takeProfit,
+            stop = it.stopLoss,
+            precioReferencia = it.precio) }
+        ?: planGuardado152?.let {
+            PlanSalida152.plan149De152(it,
+                q?.precio ?: it.entrada) }
     val (velasBase149, resolucionBase149) = when {
         velas != null -> velas to
             (resolucionReal ?: temporalidad)
@@ -1248,6 +1286,104 @@ fun PanelMaquinaTiempo149(state: UiState, def: AssetDef,
             Anacronia203.Direccion203.CORTO -> false
             Anacronia203.Direccion203.NO_ENTRAR ->
                 plan.alcista }
+        // Fase 224 agregado: apartados de la tercera
+        // imagen de Dujani (la tarjeta de decision del
+        // simulador de Auto Trading) complementando
+        // ANACRONIA con el mismo diseno de botones
+        // fila159 y la misma informacion exacta del
+        // simulador, sin quitar ningun renglon de
+        // abajo: decision, con todo con consenso y
+        // grupos de la misma decision203 que Auto
+        // Trading lee de ultimaDecision207,
+        // confirmacion con la misma formula, posicion
+        // en papel del mismo almacen, direccion,
+        // confianza y R/B, entrada, stop y objetivo
+        // con el mismo formato dinero52 de dos
+        // decimales, a favor, en contra e invalidacion
+        // de la misma Senal52.
+        fila159("DECISIÓN:",
+            Fase215Core.decision215(
+                senalSim224?.direccion),
+            when (senalSim224?.direccion) {
+                "LONG" -> Verde43
+                "SHORT" -> Rojo43
+                else -> Ambar41 })
+        fila159("CON TODO:",
+            "ANACRONÍA: " +
+                Anacronia207.textoDireccion207(
+                    decision203) +
+                " · CONSENSO " +
+                (decision203.consenso?.let {
+                    "%+.0f".format(it) }
+                    ?: "SIN DATO") +
+                " · " + decision203.gruposAFavor +
+                " GRUPOS A FAVOR · " +
+                decision203.gruposEnContra +
+                " EN CONTRA",
+            Ambar41)
+        if (senalSim224 != null &&
+                precioSim224 != null) {
+            val faltaSim224 = (senalSim224.entrada -
+                precioSim224) / precioSim224 * 100
+            fila159("CONFIRMACIÓN:",
+                if (kotlin.math.abs(faltaSim224) < 0.05)
+                    "EL PRECIO YA ESTÁ EN LA ENTRADA " +
+                        "DE LA SEÑAL"
+                else if (faltaSim224 > 0)
+                    "FALTA SUBIR " +
+                        "${"%.2f".format(faltaSim224)}" +
+                        " % HASTA LA ENTRADA"
+                else "FALTA BAJAR " +
+                    "${"%.2f".format(
+                        kotlin.math.abs(faltaSim224))}" +
+                    " % HASTA LA ENTRADA",
+                Ambar41)
+        } else fila159("CONFIRMACIÓN:",
+            "SIN PRECIO O SIN SEÑAL TODAVÍA · " +
+                "PRÓXIMAMENTE", Rojo43)
+        val posicionSim224 = estadoTrading202
+            .posiciones.firstOrNull {
+                it.simbolo == def.simbolo }
+        fila159("TU POSICIÓN EN PAPEL:",
+            if (posicionSim224 == null)
+                "NINGUNA ABIERTA EN " + def.simbolo
+            else posicionSim224.simbolo + " " +
+                posicionSim224.lado.name +
+                " · GANANCIA/PÉRDIDA " +
+                (precioSim224?.let {
+                    dinero52(posicionSim224.pnl(it)) }
+                    ?: "SIN PRECIO"),
+            Crema42)
+        if (senalSim224 == null) {
+            fila159("DIRECCIÓN · CONFIANZA · R/B:",
+                "SIN SERIE SUFICIENTE PARA SEÑAL",
+                Rojo43)
+        } else {
+            fila159("DIRECCIÓN " +
+                    senalSim224.direccion + ":",
+                "CONFIANZA INFORMATIVA " +
+                    senalSim224.confianza +
+                    " % · R/B " +
+                    senalSim224.riesgoBeneficio,
+                if (senalSim224.direccion == "LONG")
+                    Verde43 else Ambar41)
+            fila159("ENTRADA " +
+                    dinero52(senalSim224.entrada) +
+                    " · STOP " +
+                    dinero52(senalSim224.stopLoss) + ":",
+                "OBJETIVO " +
+                    dinero52(senalSim224.takeProfit),
+                Crema42)
+            senalSim224.favorables.forEach {
+                fila159("A FAVOR:", it.uppercase(),
+                    Verde43) }
+            senalSim224.contrarias.forEach {
+                fila159("EN CONTRA:", it.uppercase(),
+                    Rojo43) }
+            fila159("INVALIDACIÓN:",
+                senalSim224.invalidacion.uppercase(),
+                Suave43)
+        }
         fila159("GANAS",
             formatoPrecio(ganas202,
                 MayusculasCore.decimales63(ganas202)) +
@@ -1338,39 +1474,92 @@ fun PanelMaquinaTiempo149(state: UiState, def: AssetDef,
         // direccion, y COMPRAR/LARGO EN cantidad o
         // VENDER/CORTO EN cantidad cuando la hay, sin
         // el texto largo anterior de la vela.
+        // Fase 224 agregado: la direccion y la cantidad
+        // son las del simulador (Motor52.senal), con
+        // el mismo formato de dos decimales dinero52
+        // que muestra Auto Trading, para que XRP 4H
+        // diga VENDER/CORTO EN $0.74 USD igual que el
+        // simulador y no $0.7276 de senalIA39. Solo
+        // sin senal del simulador, con el plan
+        // guardado 152 mandando, se conserva la
+        // direccion con todo de la decision203.
         fila159("CONFIRMACIÓN DE ENTRADA:",
-            if (decision203.direccion ==
-                Anacronia203.Direccion203.NO_ENTRAR)
-                Anacronia204.textoFalta204(falta159)
-            else Anacronia204.textoConfirmacion204(
-                alcista203,
-                formatoPrecio(plan.entrada,
-                    MayusculasCore.decimales63(
-                        plan.entrada))),
-            when (decision203.direccion) {
-                Anacronia203.Direccion203.LARGO ->
-                    Verde43
-                Anacronia203.Direccion203.CORTO ->
-                    Rojo43
-                Anacronia203.Direccion203.NO_ENTRAR ->
-                    Ambar41 })
+            when (senalSim224?.direccion) {
+                "LONG" -> Anacronia204
+                    .textoConfirmacion204(true,
+                        formatoPrecio(plan.entrada, 2))
+                "SHORT" -> Anacronia204
+                    .textoConfirmacion204(false,
+                        formatoPrecio(plan.entrada, 2))
+                "NEUTRAL" -> if (
+                        kotlin.math.abs(falta159) < 0.05)
+                    "EL PRECIO YA ESTÁ EN LA ENTRADA" +
+                        " · ESPERAR DIRECCIÓN"
+                    else Anacronia204
+                        .textoFalta204(falta159)
+                else -> if (decision203.direccion ==
+                        Anacronia203.Direccion203
+                            .NO_ENTRAR)
+                    Anacronia204.textoFalta204(falta159)
+                else Anacronia204
+                    .textoConfirmacion204(alcista203,
+                        formatoPrecio(plan.entrada, 2))
+            },
+            when (senalSim224?.direccion) {
+                "LONG" -> Verde43
+                "SHORT" -> Rojo43
+                "NEUTRAL" -> Ambar41
+                else -> when (decision203.direccion) {
+                    Anacronia203.Direccion203.LARGO ->
+                        Verde43
+                    Anacronia203.Direccion203.CORTO ->
+                        Rojo43
+                    Anacronia203.Direccion203
+                        .NO_ENTRAR -> Ambar41 } })
         // Fase 207: DIRECCION dice la direccion
         // predominante de todo el analisis aunque
         // TRADING diga NO ENTRAR por confirmacion o
         // consenso debil; solo sin predominante o
         // sin dato dice PROXIMAMENTE rojo con motivo.
+        // Fase 224 agregado: con senal del simulador
+        // manda su direccion exacta (LONG, SHORT o
+        // NEUTRAL esperando confirmacion), la misma
+        // de la tarjeta DECISION de Auto Trading; la
+        // predominante con todo queda en el renglon
+        // CON TODO de arriba y como respaldo sin
+        // senal del simulador.
         fila159("DIRECCIÓN:",
-            Anacronia207.textoDireccion207(decision203),
-            when (Anacronia207
-                .predominante207(decision203)) {
-                Anacronia203.Direccion203.LARGO ->
-                    Verde43
-                Anacronia203.Direccion203.CORTO ->
-                    Rojo43
-                else -> Rojo43 })
-        if (planGuardado152 != null) Text(
+            when (senalSim224?.direccion) {
+                "LONG" -> "COMPRAR/LARGO"
+                "SHORT" -> "VENDER/CORTO"
+                "NEUTRAL" ->
+                    "NEUTRAL · ESPERAR CONFIRMACIÓN"
+                else -> Anacronia207
+                    .textoDireccion207(decision203)
+            },
+            when (senalSim224?.direccion) {
+                "LONG" -> Verde43
+                "SHORT" -> Rojo43
+                "NEUTRAL" -> Ambar41
+                else -> when (Anacronia207
+                    .predominante207(decision203)) {
+                    Anacronia203.Direccion203.LARGO ->
+                        Verde43
+                    Anacronia203.Direccion203.CORTO ->
+                        Rojo43
+                    else -> Rojo43 } })
+        if (planGuardado152 != null &&
+                senalSim224 == null) Text(
             PlanSalida152.difiereDeSenal152(
                 planGuardado152, senal),
+            color = Ambar41, fontSize = 12.sp,
+            fontWeight = FontWeight.Bold)
+        else if (planGuardado152 != null) Text(
+            "TIENES UN PLAN ELEGIBLE GUARDADO PARA " +
+                def.simbolo + "; ANACRONÍA USA LA " +
+                "MISMA SEÑAL DEL SIMULADOR DE AUTO " +
+                "TRADING Y TU PLAN SIGUE GUARDADO " +
+                "PARA EL TICKET Y LAS ALERTAS",
             color = Ambar41, fontSize = 12.sp,
             fontWeight = FontWeight.Bold)
         if (detalle159) {

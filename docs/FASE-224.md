@@ -116,3 +116,16 @@ FreeLLMAPI interno.
   se reportan con su estado real.
 - Fidelidad visual clase E; la comprobación en el RedMagic de
   Dujani manda. Nada instalado por Muse. Oracle intacto.
+
+## Agregado ANACRONÍA concordante con el simulador
+
+Autorización 2026-12-30 14:35 CST: quitar la fila repetida de
+temporalidad de abajo y corregir ANACRONÍA de Noticias y Mercado
+con la misma información del simulador de Auto Trading,
+complementando apartados con el mismo diseño sin modificar el
+simulador. Una sola fila persistente 15S–1MES; ANACRONÍA debajo
+de las gráficas usa la misma fuente del simulador (activo,
+temporalidad, entrada, stop, objetivo, dirección, confianza,
+consenso, grupos, confirmación, papel, R/B, a favor/en contra e
+invalidación), complementada con los apartados faltantes con el
+mismo diseño de botones/placas y sin quitar los existentes.
