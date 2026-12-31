@@ -15,7 +15,7 @@ object AprendizajeAvanzado91 {
     /** Transformer profundo: atencion multi-cabeza sobre
      *  ventanas de retornos (4 cabezas, 2 capas). */
     fun transformerProfundo(serie: List<Double>): Double? {
-        if (serie.size < 48) return null
+        if (serie.size < 36) return null
         val ret = serie.zipWithNext { a, b ->
             if (a == 0.0) 0.0 else ln(b / a) }
         fun atencion(x: List<Double>, cabeza: Int): Double {
@@ -37,7 +37,7 @@ object AprendizajeAvanzado91 {
     /** Refuerzo profundo (Q-learning tabular sobre estados
      *  de tendencia/volatilidad, recompensa = retorno). */
     fun refuerzoProfundo(serie: List<Double>): Double? {
-        if (serie.size < 60) return null
+        if (serie.size < 36) return null
         val ret = serie.zipWithNext { a, b ->
             if (a == 0.0) 0.0 else (b - a) / a }
         val q = DoubleArray(9)
@@ -60,7 +60,7 @@ object AprendizajeAvanzado91 {
     /** Autosupervisado: prediccion enmascarada de retornos;
      *  el error de reconstruccion mide anomalia/regimen. */
     fun autosupervisado(serie: List<Double>): Double? {
-        if (serie.size < 48) return null
+        if (serie.size < 36) return null
         val ret = serie.zipWithNext { a, b ->
             if (a == 0.0) 0.0 else (b - a) / a }
         var error = 0.0; var n = 0

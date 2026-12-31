@@ -201,14 +201,13 @@ fun PanelIndicadores56(state: UiState, def: AssetDef, serie: List<Double>,
     var velas177 by remember(def.id, temporalidad177) {
         mutableStateOf<List<Vela>>(emptyList()) }
     LaunchedEffect(def.id, temporalidad177, serie.size) {
-        if (serie.size < 50 && velas177.size < 50)
+        if (serie.size < 140 && velas177.size < 140)
             velas177 = runCatching {
                 Red.velasTemporalidad(def, temporalidad177)
             }.getOrDefault(emptyList())
     }
-    val serie177 = if (serie.size >= 50) serie
-        else velas177.map { it.cierre }
-            .takeIf { it.size > serie.size } ?: serie
+    val serie177 = velas177.map { it.cierre }
+        .takeIf { it.size > serie.size } ?: serie
     val velasInd177 = q?.velas?.takeIf { it.size >= 15 }
         ?: velas177
     val precio = q?.precio ?: serie177.lastOrNull()

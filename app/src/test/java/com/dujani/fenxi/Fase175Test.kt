@@ -17,8 +17,7 @@ class Fase175Test {
         assertTrue(maq.contains("\"GANAS\""))
         assertTrue(maq.contains("\"PIERDES\""))
         // Fase 225: una sola fila toco de sesiones.
-        assertTrue(maq.contains("TOCÓ EL PRECIO PARA ENTRAR"))
-        assertTrue(maq.contains("textoToco225"))
+        assertFalse(maq.contains("TOCÓ EL PRECIO PARA ENTRAR"))
         assertTrue(maq.contains("GANADORA"))
         assertTrue(maq.contains("\"NO TOCÓ OBJETIVO\""))
         assertTrue(maq.contains("OPERACIÓN RECOMENDADA:"))

@@ -158,7 +158,7 @@ class Fase225Test {
             "OBJETIVO:",
             "A FAVOR:", "EN CONTRA:", "INVALIDACIÓN:",
             "\"GANAS\"", "\"PIERDES\"",
-            "GANADORA TOCÓ EL OBJETIVO",
+            "TOCÓ EL OBJETIVO",
             "\"NEUTRO\"",
             "NO TOCÓ OBJETIVO",
             "OPERACIÓN RECOMENDADA:",

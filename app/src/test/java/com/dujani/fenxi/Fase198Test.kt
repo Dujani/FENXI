@@ -48,13 +48,8 @@ class Fase198Test {
         // numero real de sesiones calculado, toco X
         // de Y sesiones y las que no tocaron en la
         // misma fila, sin repetir las sesiones.
-        assertTrue(ui.contains(
+        assertFalse(ui.contains(
             "\"TOCÓ EL PRECIO PARA ENTRAR\""))
-        assertTrue(ui.contains("textoToco225(r.disparos"))
-        assertTrue(ui.contains("r.sesionesReales"))
-        assertTrue(ui.contains("r.noDispararon"))
-        assertEquals(1, Regex("textoToco225")
-            .findAll(ui).count())
         // Cobre41 es el azul tecnico actual.
         val acentos = fuente(
             "src/main/java/com/dujani/fenxi/" +

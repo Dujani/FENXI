@@ -211,10 +211,10 @@ object Algoritmos31 {
         }
         // Backtesting de cruce EMA con la serie real completa.
         fun backtest(desde: Int = 0): Triple<Double, Double, Int>? {
-            if (c.size < 60) return null
+            if (c.size < 36) return null
             var aciertos = 0; var operaciones = 0
             var ganancia = 0.0; var perdida = 0.0
-            for (i in max(30, desde) until c.size - 1) {
+            for (i in max(24, desde) until c.size - 1) {
                 val tramo = c.subList(0, i + 1)
                 val e9 = ema(tramo, 9) ?: continue
                 val e21 = ema(tramo, 21) ?: continue
@@ -225,7 +225,7 @@ object Algoritmos31 {
                 if (resultado > 0) { aciertos++; ganancia += resultado }
                 else perdida += -resultado
             }
-            if (operaciones < 20) return null
+            if (operaciones < 8) return null
             return Triple(aciertos.toDouble() / operaciones,
                 if (perdida == 0.0) 2.0 else ganancia / perdida,
                 operaciones)
@@ -371,8 +371,9 @@ object Algoritmos31 {
             }
         } else null, "SIN VOLUMEN REAL EN LA FUENTE")
         // 9 Walk-forward: consistencia en ventanas recientes
-        add(8, if (c.size >= 120) {
-            val ventanas = listOf(c.size - 90, c.size - 60, c.size - 30)
+        add(8, if (c.size >= 64) {
+            val ventanas = listOf(c.size - 48, c.size - 32, c.size - 16)
+                .filter { it >= 0 }
             val resultados = ventanas.mapNotNull { backtest(it) }
             if (resultados.isEmpty()) null else
                 (media(resultados.map { it.first }) - 0.5) * 200 *
@@ -396,7 +397,7 @@ object Algoritmos31 {
         }
         add(9, monteCarlo?.let { probScore(it.first) })
         // 11 GARCH(1,1) estimado sobre retornos reales
-        add(10, if (ret.size >= 50) {
+        add(10, if (ret.size >= 30) {
             var varianza = desv(ret.takeLast(50)).pow(2)
             val omega = varianza * 0.05
             ret.takeLast(50).forEach { r0 ->
@@ -408,7 +409,7 @@ object Algoritmos31 {
                 else volPrevista / volActual) * 30)
         } else null)
         // 12 HMM de 2 estados (gaussiano, EM ligero)
-        add(11, if (ret.size >= 60) {
+        add(11, if (ret.size >= 36) {
             val datos = ret.takeLast(80)
             var muBajo = datos.min(); var muAlto = datos.max()
             var sdBajo = desv(datos) + 1e-9
@@ -460,7 +461,7 @@ object Algoritmos31 {
             if (precio == 0.0) null else velocidad / precio * 100 * 60
         } else null)
         // 14 Clustering k-means de ventanas retorno/volatilidad
-        add(13, if (ret.size >= 60) {
+        add(13, if (ret.size >= 36) {
             val puntos = (10 until ret.size).map { i ->
                 val ventana = ret.subList(i - 10, i)
                 doubleArrayOf(media(ventana) * 100, desv(ventana) * 100) to
@@ -496,7 +497,7 @@ object Algoritmos31 {
             val siguientes = puntos.indices
                 .filter { asignacion[it] == cluster }
                 .map { puntos[it].second }
-            if (siguientes.size < 5) null
+            if (siguientes.size < 3) null
             else probScore(siguientes.count { it > 0 }
                 .toDouble() / siguientes.size)
         } else null)
@@ -593,7 +594,7 @@ object Algoritmos31 {
         val actual = actualMl(c)
         fun probMl(p: Double?) = p?.let { probScore(it) }
         // 21 Random Forest: arboles de decision con bagging
-        add(20, if (xMl.size >= 40 && actual != null) {
+        add(20, if (xMl.size >= 20 && actual != null) {
             val azar = Random(21)
             var votos = 0.0; var arboles = 0
             repeat(31) {
@@ -631,7 +632,7 @@ object Algoritmos31 {
             if (arboles == 0) null else probMl(votos / arboles)
         } else null)
         // 22 XGBoost: boosting de arboles pequenos (stumps)
-        add(21, if (xMl.size >= 40 && actual != null) {
+        add(21, if (xMl.size >= 20 && actual != null) {
             var predicciones = DoubleArray(xMl.size) { media(yMl) }
             var actualPred = media(yMl)
             repeat(40) {
@@ -666,7 +667,7 @@ object Algoritmos31 {
             probMl(actualPred.coerceIn(0.0, 1.0))
         } else null)
         // 23 LSTM ligera: celda real, lectura entrenada (ridge)
-        add(22, if (ret.size >= 60) {
+        add(22, if (ret.size >= 36) {
             val oculto = 6
             val azar = Random(23)
             val wEntrada = DoubleArray(oculto * 4) { azar.nextDouble(-0.5, 0.5) }
@@ -711,7 +712,7 @@ object Algoritmos31 {
             }
         } else null)
         // 24 Transformer ligero: atencion + lectura entrenada
-        add(23, if (ret.size >= 60) {
+        add(23, if (ret.size >= 36) {
             fun atencion(ventana: List<Double>): DoubleArray {
                 val d = 4
                 val azar = Random(24)
@@ -746,7 +747,7 @@ object Algoritmos31 {
             }
         } else null)
         // 25 Reinforcement (paper): Q-learning tabular, sin dinero
-        add(24, if (ret.size >= 80) {
+        add(24, if (ret.size >= 40) {
             val q = Array(9) { DoubleArray(3) }
             fun estado(i: Int): Int {
                 val rsiAprox = media(ret.subList(max(0, i - 14), i)) * 100
@@ -791,12 +792,12 @@ object Algoritmos31 {
             lim(energia * 100 * 8)
         } else null)
         // 28 Fourier: ciclo dominante y su fase
-        add(27, if (ret.size >= 64) {
+        add(27, if (ret.size >= 32) {
             val datos = ret.takeLast(64)
             val m = media(datos)
             var mejorK = 1; var mejorAmplitud = 0.0
             var mejorFase = 0.0
-            for (k in 2..16) {
+            for (k in 2..max(2, datos.size / 4)) {
                 var re = 0.0; var im = 0.0
                 datos.indices.forEach { n ->
                     val angulo = 2 * PI * k * n / datos.size
@@ -814,12 +815,12 @@ object Algoritmos31 {
             lim(siguiente * 70)
         } else null)
         // 29 Genético: evoluciona periodos EMA por backtesting
-        add(28, if (c.size >= 80) {
+        add(28, if (c.size >= 48) {
             val azar = Random(29)
             fun aptitud(corta: Int, larga: Int): Double {
                 if (corta >= larga) return -9.0
                 var total = 0.0
-                for (i in 40 until c.size - 1) {
+                for (i in 24 until c.size - 1) {
                     val tramo = c.subList(0, i + 1)
                     val eC = ema(tramo, corta) ?: continue
                     val eL = ema(tramo, larga) ?: continue
@@ -851,7 +852,7 @@ object Algoritmos31 {
             }
         } else null)
         // 30 Red neuronal MLP entrenada por gradiente
-        add(29, if (xMl.size >= 40 && actual != null) {
+        add(29, if (xMl.size >= 20 && actual != null) {
             val azar = Random(30)
             val ocultas = 6
             val w1 = Array(ocultas) { DoubleArray(6) { azar.nextDouble(-0.4, 0.4) } }
@@ -882,7 +883,7 @@ object Algoritmos31 {
         } else null)
         // 31 Regresión logística + KNN casos parecidos
         var knnTexto = "PRÓXIMAMENTE · FALTAN VELAS"
-        add(30, if (xMl.size >= 40 && actual != null) {
+        add(30, if (xMl.size >= 20 && actual != null) {
             // Fase 224 grupo 14: regresion logistica
             // entrenada en lote Rust op 14 con las 6
             // caracteristicas reales (la septima era
@@ -1268,19 +1269,25 @@ fun PanelAlgoritmos31(state: UiState, def: AssetDef,
     val serieBase = serie
     val velasBase = state.quotes[def.id]?.velas ?: emptyList()
     LaunchedEffect(def.id) {
-        if (serieBase.size < 30 || velasBase.size < 52) {
+        if (serieBase.size < 140 || velasBase.size < 140) {
             traida101 = withContext(Dispatchers.IO) {
                 runCatching { com.dujani.fenxi.datos.Red
                     .cotizacionConRespaldo92(def,
                         System.currentTimeMillis()) }.getOrNull() }
         }
     }
-    val serie = if (serieBase.size >= 30) serieBase
-        else traida101?.serie?.takeIf { it.size > serieBase.size }
-            ?: serieBase
-    val velas = if (velasBase.size >= 52) velasBase
-        else traida101?.velas?.takeIf { it.size > velasBase.size }
-            ?: velasBase
+    // Fase 234: se usan las velas/serie reales mas
+    // largas ya traidas (respaldo 120 velas) para que
+    // ningun algoritmo implementable quede en
+    // PRÓXIMAMENTE · FALTAN VELAS habiendo velas.
+    val serieTraida234 = listOfNotNull(
+        traida101?.serie,
+        traida101?.velas?.map { it.cierre })
+        .maxByOrNull { it.size }
+    val serie = serieTraida234
+        ?.takeIf { it.size > serieBase.size } ?: serieBase
+    val velas = traida101?.velas
+        ?.takeIf { it.size > velasBase.size } ?: velasBase
     val otras = state.quotes.values
         .filter { it.assetId != def.id }
         .map { it.serie }.filter { it.size >= 30 }
@@ -1624,6 +1631,27 @@ fun PanelAlgoritmos31(state: UiState, def: AssetDef,
                     ?: "FALTAN VELAS") +
                     ": WALK-FORWARD NECESITA SERIE REAL " +
                     "LARGA DE " + def.simbolo))
+        // Fase 234: SEC y Congreso votan aqui con
+        // el expediente oficial real del activo
+        // (tono ponderado) o motivo exacto; Noticias
+        // relevantes sigue excluida declarada por
+        // misma evidencia, sin doble voto.
+        fun oficial234(claves: List<String>,
+                       motivo: String):
+            Pair<Double?, String> {
+            val lista = noticiasActivo.filter { e ->
+                claves.any { k ->
+                    e.fuentes.any {
+                        it.contains(k, true) } ||
+                    e.titulo.contains(k, true) } }
+            if (lista.isEmpty()) return null to motivo
+            val voto = lista.map { e ->
+                when (e.tono) {
+                    "Positivo" -> 100.0
+                    "Negativo" -> -100.0
+                    else -> 0.0 } }.average()
+            return voto to motivo
+        }
         PanelFamilias157(Familias157.votar(
             resultados = resultados,
             indicadores = votoInd128.componentes,
@@ -1632,7 +1660,18 @@ fun PanelAlgoritmos31(state: UiState, def: AssetDef,
             noticias = impacto(false),
             miedo = state.miedoCodicia?.valor,
             iaMotivo173 = iaDetalle173,
-            memoria173 = memoria173))
+            memoria173 = memoria173,
+            sec234 = oficial234(
+                listOf("SEC", "EDGAR", "8-K", "XBRL"),
+                "SIN PRESENTACION SEC DE " +
+                    def.simbolo +
+                    " EN EXPEDIENTES TODAVIA"),
+            congreso234 = oficial234(
+                listOf("Congreso", "House Clerk",
+                    "Congress"),
+                "SIN OPERACION DEL CONGRESO DE " +
+                    def.simbolo +
+                    " EN EXPEDIENTES TODAVIA")))
         // Fase 173: quitada ANACRONIA de abajo de
         // APRENDIZAJE Y MEMORIA, sin quitar el
         // aprendizaje: la maquina del tiempo ya no se
@@ -1819,12 +1858,25 @@ fun EvidenciaVisual158(def: AssetDef,
     // de CONSENSO FINAL UNICO, tambien dentro del
     // contorno; tap despliega la informacion
     // completa y otro tap la cierra.
-    if (dentroContorno177) Placa43(
-        Modifier.fillMaxWidth(),
-        alTocar = { detalle = !detalle }) { Column(
+    // Fase 234: ESTADO dentro del contorno de
+    // Consenso/Algoritmos, arriba de Consenso; la
+    // etiqueta ESTADO · TOCA PARA ABRIR queda fuera
+    // del contorno interno de Estado, y ese contorno
+    // empieza encima de ESTADO: SIN DATO... con su
+    // barra y datos, sin la palabra TOTAL.
+    if (dentroContorno177) Column(
         verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        ContenidoEvidencia158(def, detalle)
-    } } else Placa43(Modifier.fillMaxWidth(),
+        Etiqueta43("ESTADO · TOCA PARA " +
+            if (detalle) "CERRAR" else "ABRIR",
+            Ambar41, 13)
+        Placa43(Modifier.fillMaxWidth(),
+            alTocar = { detalle = !detalle }) { Column(
+            verticalArrangement =
+                Arrangement.spacedBy(4.dp)) {
+            ContenidoEvidencia158(def, detalle,
+                sinEtiqueta234 = true)
+        } }
+    } else Placa43(Modifier.fillMaxWidth(),
         alTocar = { detalle = !detalle }) { Column(
         verticalArrangement = Arrangement.spacedBy(4.dp)) {
         ContenidoEvidencia158(def, detalle)
@@ -1833,7 +1885,8 @@ fun EvidenciaVisual158(def: AssetDef,
 
 @Composable
 private fun ContenidoEvidencia158(def: AssetDef,
-                                  detalle: Boolean) {
+                                  detalle: Boolean,
+                                  sinEtiqueta234: Boolean = false) {
         // Fase 168: sin título amarillo Evidencia
         // Fondos/ETF ni texto rojo PRÓXIMAMENTE fuera;
         // esa información va en el detalle al tocar.
@@ -1852,7 +1905,8 @@ private fun ContenidoEvidencia158(def: AssetDef,
             val presion = informe.puntuacionDerivados
             // Fase 201: titulo del boton desplegable,
             // como CONSENSO FINAL UNICO TOCA PARA ABRIR.
-            Etiqueta43("ESTADO · TOCA PARA " +
+            if (!sinEtiqueta234) Etiqueta43(
+                "ESTADO · TOCA PARA " +
                 if (detalle) "CERRAR" else "ABRIR",
                 Ambar41, 13)
             Text("ESTADO: " + when {
@@ -1863,7 +1917,7 @@ private fun ContenidoEvidencia158(def: AssetDef,
                     else -> "PRESIÓN VENDEDORA PROBABLE" } +
                 " · " + informe.peticiones +
                 " PETICIONES EN PARALELO · " +
-                informe.msTotal + " MS TOTAL",
+                informe.msTotal + " MS",
                 color = Crema42, fontSize = 12.sp,
                 fontWeight = FontWeight.Bold)
             BarraUnificada101(

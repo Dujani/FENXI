@@ -171,7 +171,14 @@ object Familias157 {
         iaMotivo173: String =
             "SIN ANÁLISIS IA RECIENTE DE ESTE ACTIVO",
         memoria173: List<Triple<String, Double?,
-            String>> = emptyList()
+            String>> = emptyList(),
+        // Fase 234: oficiales votan aqui con dato
+        // real del activo o motivo exacto, sin
+        // doble voto con Noticias impacto.
+        sec234: Pair<Double?, String> =
+            null to "SIN PRESENTACION SEC DEL ACTIVO EN EXPEDIENTES",
+        congreso234: Pair<Double?, String> =
+            null to "SIN OPERACION DEL CONGRESO DEL ACTIVO EN EXPEDIENTES"
     ): List<VotoFamilia> {
         fun detalleDe(indices: List<Int>) =
             indices.map { i ->
@@ -227,13 +234,11 @@ object Familias157 {
                 "evidencia, no cuenta dos veces)",
             null, "YA VOTA EN NOTICIAS IMPACTO")
         porFamilia[familias[7]]!! += extra(
-            "SEC EDGAR 8-K y resultados XBRL", null,
-            "VOTA EN NOTICIAS COMO TARJETA OFICIAL; " +
-                "AQUÍ NO SE REPITE SU CONSENSO")
+            "SEC EDGAR 8-K y resultados XBRL",
+            sec234.first, sec234.second)
         porFamilia[familias[7]]!! += extra(
-            "Rastreador del Congreso House Clerk", null,
-            "VOTA EN NOTICIAS COMO TARJETA OFICIAL; " +
-                "AQUÍ NO SE REPITE SU CONSENSO")
+            "Rastreador del Congreso House Clerk",
+            congreso234.first, congreso234.second)
         // Fase 173: aprendizaje y memoria con dato
         // real guardado o motivo exacto; ya no 0/5
         // fijo. Sin memoria pasada (otros llamadores)

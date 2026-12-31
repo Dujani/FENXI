@@ -62,7 +62,7 @@ class Fase204Test {
     @Test fun filasEnSuSitioYColores() {
         val mt = fuente(raiz + "analisis/" +
             "MaquinaTiempo.kt")
-        val ganadora = mt.indexOf("\"GANADORA TOCÓ EL OBJETIVO\"")
+        val ganadora = mt.indexOf("\"TOCÓ EL OBJETIVO\"")
         val neutro = mt.indexOf("\"NEUTRO\"")
         val perdedora = mt.indexOf("\"NO TOCÓ OBJETIVO\"")
         assertTrue(ganadora in 0 until neutro)

@@ -57,7 +57,7 @@ class Fase199Test {
         assertFalse(mt.contains(
             "\"HISTORIAL: \" + r.disparos"))
         assertFalse(mt.contains("ANÁLISIS: GANADORA"))
-        assertTrue(mt.contains("fila159(\"GANADORA TOCÓ EL OBJETIVO\""))
+        assertTrue(mt.contains("fila159(\"TOCÓ EL OBJETIVO\""))
         assertTrue(mt.contains("complemento199"))
         assertFalse(mt.contains("SIN CALCULO TODAVIA"))
         // Confirmacion del mismo plan activo+temporalidad.

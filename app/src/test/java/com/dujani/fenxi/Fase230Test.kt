@@ -9,8 +9,8 @@ import org.junit.Test
 /** Fase 230: Rust puntos 1 al 5, respaldo Kotlin. */
 class Fase230Test {
     @Test fun version230() {
-        assertEquals("1.13.7-fase233", VersionActual.NOMBRE)
-        assertEquals(234, VersionActual.CODIGO)
+        assertEquals("1.13.8-fase234", VersionActual.NOMBRE)
+        assertEquals(235, VersionActual.CODIGO)
     }
 
     @Test fun catalogoNoticias230() {

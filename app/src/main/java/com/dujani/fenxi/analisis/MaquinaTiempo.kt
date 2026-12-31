@@ -1395,25 +1395,30 @@ fun PanelMaquinaTiempo149(state: UiState, def: AssetDef,
                     .replace(" USD", ""),
                 androidx.compose.ui.graphics.Color(
                     0xFF3FA9F5))
-            senalSim224.favorables.forEach {
-                fila159("A FAVOR:", it.uppercase(),
-                    Verde43) }
-            senalSim224.contrarias.forEach {
-                // Fase 233: en vez de «la confianza
-                // informativa no es probabilidad» va
-                // SIMULADOR porcentaje · R/B real.
+            // Fase 234: A FAVOR y EN CONTRA una sola
+            // fila cada una agrupando sus valores, sin
+            // repetir la etiqueta ni quitar informacion.
+            if (senalSim224.favorables.isNotEmpty())
+                fila159("A FAVOR:",
+                    senalSim224.favorables.joinToString(
+                        " · ") { it.uppercase() },
+                    Verde43)
+            if (senalSim224.contrarias.isNotEmpty())
                 fila159("EN CONTRA:",
-                    if (it.contains("confianza " +
-                            "informativa", true))
-                        "SIMULADOR " +
-                            senalSim224.confianza +
-                            "% · R/B " +
-                            "%.1f".format(
-                                java.util.Locale.US,
-                                senalSim224
-                                    .riesgoBeneficio)
-                    else it.uppercase(),
-                    Rojo43) }
+                    senalSim224.contrarias.joinToString(
+                        " · ") { it2 ->
+                        // Fase 233: SIMULADOR % · R/B real.
+                        if (it2.contains("confianza " +
+                                "informativa", true))
+                            "SIMULADOR " +
+                                senalSim224.confianza +
+                                "% · R/B " +
+                                "%.1f".format(
+                                    java.util.Locale.US,
+                                    senalSim224
+                                        .riesgoBeneficio)
+                        else it2.uppercase() },
+                    Rojo43)
             fila159("INVALIDACIÓN:",
                 "STOP LOSS O EL DATO CADUCA",
                 Suave43)
@@ -1426,19 +1431,14 @@ fun PanelMaquinaTiempo149(state: UiState, def: AssetDef,
             formatoPrecio(pierdes202,
                 MayusculasCore.decimales63(pierdes202)) +
                 " " + unidad, Rojo43)
-        // Fase 225: una sola fila de historial de
-        // entrada, toco X de Y sesiones con las que
-        // no tocaron en la misma fila, sin repetir
-        // las sesiones en dos placas.
-        fila159("TOCÓ EL PRECIO PARA ENTRAR",
-            Anacronia225.textoToco225(r.disparos,
-                r.sesionesReales, r.noDispararon),
-            Crema42, unaLinea177 = true)
+        // Fase 234: fuera el boton TOCO EL PRECIO
+        // PARA ENTRAR por orden de Dujani; quedan
+        // TOCO EL OBJETIVO, NEUTRO y NO TOCO.
         // Fase 199: sin la palabra ANALISIS y con el
         // denominador de sesiones activadas declarado;
         // ganadora es cobro ganancia y perdedora corto
         // perdida, no suman 100 por las abiertas.
-        fila159("GANADORA TOCÓ EL OBJETIVO",
+        fila159("TOCÓ EL OBJETIVO",
             com.dujani.fenxi.graficas.LibroCompatibleGrafica
                 .pctConDenominador(r.pctObjetivo,
                     r.disparos),

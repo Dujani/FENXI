@@ -21,8 +21,8 @@ class Fase233Test {
         "MOTIVO", emptyList(), emptyList())
 
     @Test fun version233() {
-        assertEquals("1.13.7-fase233", VersionActual.NOMBRE)
-        assertEquals(234, VersionActual.CODIGO)
+        assertEquals("1.13.8-fase234", VersionActual.NOMBRE)
+        assertEquals(235, VersionActual.CODIGO)
     }
 
     @Test fun conTodoDireccionConfirmacionSimples() {
@@ -64,7 +64,7 @@ class Fase233Test {
         assertTrue(mt.contains(
             "\"STOP LOSS O EL DATO CADUCA\""))
         assertTrue(mt.contains(
-            "\"GANADORA TOCÓ EL OBJETIVO\""))
+            "\"TOCÓ EL OBJETIVO\""))
         assertTrue(mt.contains("\"NEUTRO\""))
         assertTrue(mt.contains("\"NO TOCÓ OBJETIVO\""))
         assertFalse(mt.contains(
