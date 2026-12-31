@@ -646,7 +646,7 @@ object TamanoTicket150 {
                 "SIMULADOR: DIRECCIÓN " +
                 (if (senal.alcista) "ALCISTA"
                  else "BAJISTA") +
-                ", CONFIANZA INFORMATIVA " +
+                ", SIMULADOR " +
                 senal.confianza + " %, FUERZA " +
                 senal.fuerza + " (" +
                 senal.fuerzaEtiqueta +

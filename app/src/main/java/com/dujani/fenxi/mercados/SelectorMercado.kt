@@ -54,10 +54,15 @@ import com.dujani.fenxi.datos.Ajustes
  * antes de enviar nada, como en el resto de la aplicacion.
  */
 object SelectorMercadoCore {
-    fun universo71(): List<Pair<String, AssetDef>> =
+    // Fase 235: universo cacheado una sola vez;
+    // antes se reconstruia en cada recomposicion
+    // y trababa el scroll de Auto Trading y demas.
+    private val universoCache235 by lazy {
         (Mercados54.lista.flatMap { m -> m.activos.map { m.titulo to it } } +
             ACTIVOS.map { it.categoria.name to it })
-            .distinctBy { it.second.id }
+            .distinctBy { it.second.id } }
+    fun universo71(): List<Pair<String, AssetDef>> =
+        universoCache235
 
     fun filtrar71(universo: List<Pair<String, AssetDef>>,
                   mercado: String, busqueda: String):

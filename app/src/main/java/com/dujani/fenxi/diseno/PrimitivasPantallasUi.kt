@@ -1683,11 +1683,16 @@ fun Cuerpo43(claveScroll217: Any? = null,
     androidx.compose.runtime.SideEffect { CompartirUniversal.scroll = scroll78 }
     Column(Modifier.fillMaxSize()
         .onGloballyPositioned { c ->
+            // Fase 235 fluidez: solo guardar si cambia;
+            // antes cada frame de scroll reasignaba el
+            // rect y recomponia en todos los apartados.
             val pos = c.positionInWindow()
-            CompartirUniversal.rectContenido = android.graphics.Rect(
+            val nuevo235 = android.graphics.Rect(
                 pos.x.toInt(), pos.y.toInt(),
                 (pos.x + c.size.width).toInt(),
                 (pos.y + c.size.height).toInt())
+            if (CompartirUniversal.rectContenido != nuevo235)
+                CompartirUniversal.rectContenido = nuevo235
         }
         .verticalScroll(scroll78)
         .padding(horizontal = 10.dp, vertical = 6.dp),

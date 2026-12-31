@@ -133,7 +133,11 @@ data class Senal52(
     val entrada: Double, val stopLoss: Double, val takeProfit: Double,
     val confianza: Int, val riesgoBeneficio: Double,
     val favorables: List<String>, val contrarias: List<String>,
-    val invalidacion: String, val caducaMin: Int = 60
+    val invalidacion: String, val caducaMin: Int = 60,
+    // Fase 235: direccion predominante real
+    // (VENDER/CORTO o COMPRAR/LARGO) aunque la
+    // DECISION siga NO ENTRAR si esta dividido.
+    val predominante235: String = direccion
 )
 
 data class Backtest52(
@@ -307,13 +311,19 @@ object Motor52 {
         val take = if (direccion == "SHORT") precio - distancia * 2 else precio + distancia * 2
         val confianza = (45 + min(25.0, abs(momentum) * 4) +
             if (direccion != "NEUTRAL") 15 else 0).toInt().coerceIn(5, 90)
+        // Fase 235: predominante por media corta/larga
+        // y momentum reales; nunca NEUTRAL visible.
+        val predominante235 = if (
+            (corta - larga) / larga * 100 + momentum >= 0)
+            "LONG" else "SHORT"
         return Senal52(simbolo, direccion, precio, precio, stop, take,
             confianza, 2.0,
             listOf("Media corta ${if (corta > larga) "sobre" else "bajo"} la larga",
                 "Momentum 7 periodos ${"%.2f".format(momentum)} %"),
             listOf("Volatilidad 20 periodos ${"%.2f".format(desv)} %",
-                "La confianza informativa no es probabilidad de beneficio"),
-            "Se invalida si el precio cruza el Stop-Loss o el dato caduca")
+                "SIMULADOR $confianza% · R/B 2.0"),
+            "Se invalida si el precio cruza el Stop-Loss o el dato caduca",
+            predominante235 = predominante235)
     }
 
     fun ejecutarPaper(e: EstadoTrading52, lado: Lado52, tipo: TipoOrden52,

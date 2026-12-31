@@ -27,7 +27,6 @@ import org.json.JSONObject
 import com.dujani.fenxi.CryptoViewModel
 import com.dujani.fenxi.UiState
 import com.dujani.fenxi.ajustes.Text
-import com.dujani.fenxi.analisis.Anacronia207
 import com.dujani.fenxi.analisis.MaquinaTiempo149
 import com.dujani.fenxi.diseno.Ambar41
 import com.dujani.fenxi.diseno.BotonPrecio221
@@ -124,17 +123,24 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43,
     }
     fun precios(): Map<String, Double> = ACTIVOS.mapNotNull { def ->
         state.quotes[def.id]?.let { def.simbolo to it.precio } }.toMap()
-    val defActual = defElegido211
-        ?.takeIf { it.simbolo == e.simbolo }
-        ?: SelectorMercadoCore.universo71()
-            .map { it.second }
-            .firstOrNull { it.simbolo == e.simbolo }
-        ?: ACTIVOS.firstOrNull { it.simbolo == e.simbolo }
-        ?: ACTIVOS[0]
+    // Fase 235 fluidez: defActual, serie y senal con
+    // remember por clave; antes universo71, cierres
+    // y Motor52.senal corrian en cada recomposicion
+    // (cada tick de precio) y trababan el scroll.
+    val defActual = remember(defElegido211, e.simbolo) {
+        defElegido211?.takeIf { it.simbolo == e.simbolo }
+            ?: SelectorMercadoCore.universo71()
+                .map { it.second }
+                .firstOrNull { it.simbolo == e.simbolo }
+            ?: ACTIVOS.firstOrNull { it.simbolo == e.simbolo }
+            ?: ACTIVOS[0] }
     val precioActual = state.quotes[defActual.id]?.precio
         ?: precios()[e.simbolo]
-    val serie = cierres43(state, defActual.id)
-    val senal = precioActual?.let { Motor52.senal(e.simbolo, serie, it) }
+    val serie = remember(state.series,
+        state.quotes[defActual.id]?.serie, defActual.id) {
+        cierres43(state, defActual.id) }
+    val senal = remember(e.simbolo, serie, precioActual) {
+        precioActual?.let { Motor52.senal(e.simbolo, serie, it) } }
     // Fase 217: al entrar a Auto Trading (y al cambiar
     // activo o temporalidad) se cargan velas, ballenas
     // y flujos y se calcula ANACRONIA/IA local sin
@@ -319,7 +325,10 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43,
     }
 
     Cuerpo43(claveScroll217 = apartado52) {
-        key(tick) {
+        // Fase 235 fluidez: tick leido sin key(); key
+        // destruia el remember de todos los hijos en
+        // cada actualizacion y trababa el scroll.
+        @Suppress("UNUSED_EXPRESSION") tick
         // Fase 215: estado siempre visible, tres pasos
         // numerados y ayuda dentro del apartado. En el
         // Panel los seis apartados van al final (punto
@@ -547,29 +556,9 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43,
                 senal?.direccion),
                 color = Crema42, fontSize = 16.sp,
                 fontWeight = FontWeight.ExtraBold)
-            // Fase 223 agregado: Auto Trading lee la
-            // misma decision con todo de ANACRONIA
-            // (algoritmos, IA, aprendizaje, noticias,
-            // grafica, montos, precios e impacto).
-            MaquinaTiempo149.ultimaDecision207(e.simbolo)
-                ?.let { d223 ->
-                    Text("CON TODO · ANACRONÍA: " +
-                        Anacronia207.textoDireccion207(d223) +
-                        " · CONSENSO " +
-                        (d223.consenso?.let {
-                            "%+.0f".format(it) }
-                            ?: "SIN DATO") +
-                        " · " + d223.gruposAFavor +
-                        " GRUPOS A FAVOR · " +
-                        d223.gruposEnContra + " EN CONTRA",
-                        color = Ambar41, fontSize = 11.sp,
-                        fontWeight = FontWeight.Bold)
-                } ?: Text("CON TODO · ANACRONÍA: " +
-                    "CALCULANDO CON ALGORITMOS, IA, " +
-                    "APRENDIZAJE, NOTICIAS, GRÁFICA, " +
-                    "MONTOS, PRECIOS E IMPACTO",
-                    color = Suave43, fontSize = 11.sp,
-                    fontWeight = FontWeight.Bold)
+            // Fase 235: fuera la linea CON TODO de
+            // Auto Trading por orden de Dujani; queda
+            // DIRECCION predominante abajo.
             if (senal != null && precioActual != null) {
                 val falta215 = (senal.entrada -
                     precioActual) / precioActual * 100
@@ -608,9 +597,16 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43,
             if (senal == null) Text("SIN SERIE SUFICIENTE PARA SEÑAL",
                 color = Rojo43, fontWeight = FontWeight.Bold)
             else {
-                Text("DIRECCIÓN ${senal.direccion} · CONFIANZA INFORMATIVA " +
-                    "${senal.confianza} % · R/B ${senal.riesgoBeneficio}",
-                    color = if (senal.direccion == "LONG") Verde43 else Ambar41,
+                // Fase 235: DIRECCION solo VENDER/CORTO
+                // rojo o COMPRAR/LARGO verde predominante
+                // y SIMULADOR porcentaje R/B reales.
+                Text("DIRECCIÓN: " + if (
+                        senal.predominante235 == "LONG")
+                        "COMPRAR/LARGO" else "VENDER/CORTO" +
+                    " · SIMULADOR ${senal.confianza}% · " +
+                    "R/B ${senal.riesgoBeneficio}",
+                    color = if (senal.predominante235 ==
+                        "LONG") Verde43 else Rojo43,
                     fontWeight = FontWeight.ExtraBold)
                 Text("ENTRADA ${dinero52(senal.entrada)} · STOP " +
                     "${dinero52(senal.stopLoss)} · OBJETIVO ${dinero52(senal.takeProfit)}",
@@ -1386,7 +1382,6 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43,
         if (e.auditoria.isEmpty()) SinDato43("SIN ACTIVIDAD REGISTRADA")
         e.auditoria.take(25).forEach { a ->
             Fila43(Icons.Filled.History, a.tipo, a.detalle)
-        }
         }
         }
     }
