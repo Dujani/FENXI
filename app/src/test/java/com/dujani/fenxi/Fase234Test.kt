@@ -48,8 +48,11 @@ class Fase234Test {
             "analisis/Algoritmos.kt").readText()
         assertFalse(a.contains("\" MS TOTAL\""))
         assertTrue(a.contains("sinEtiqueta234"))
-        val estado = a.indexOf("ESTADO · TOCA PARA")
-        val consenso = a.indexOf(
+        val panel = a.substring(
+            a.indexOf("fun PanelEvidenciaConsenso174"))
+        val estado = panel.indexOf(
+            "EvidenciaVisual158(def")
+        val consenso = panel.indexOf(
             "CONSENSO Y ALGORITMOS ")
         assertTrue(estado in 0 until consenso)
     }

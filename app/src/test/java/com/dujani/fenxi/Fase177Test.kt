@@ -32,7 +32,7 @@ class Fase177Test {
         assertTrue(mt.contains("alturaMinimaBase177 = 28f"))
         assertTrue(mt.contains(
             "rellenoVerticalBase177 = 5.5f"))
-        assertTrue(mt.contains("unaLinea177 = true"))
+        assertFalse(mt.contains("unaLinea177 = true"))
         assertTrue(mt.contains("maxLines = 1"))
     }
 

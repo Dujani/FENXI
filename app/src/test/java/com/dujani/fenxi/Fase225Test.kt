@@ -148,8 +148,8 @@ class Fase225Test {
         // Fase 233: fuera fila TRADING.
         assertEquals(0, veces(
             "fila159(\"TRADING\""))
-        // Una sola fila tocó, sin la de no tocó.
-        assertEquals(1, veces("textoToco225("))
+        // Fase 234: fuera boton TOCO EL PRECIO.
+        assertEquals(0, veces("textoToco225("))
         assertFalse(mt.contains(
             "VECES NO TOCÓ EL PRECIO"))
         // Complementos conservados con el mismo
