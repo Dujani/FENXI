@@ -2,7 +2,6 @@
 package com.dujani.fenxi.alertas
 
 import com.dujani.fenxi.ajustes.Text
-import com.dujani.fenxi.diseno.*
 import android.content.Context
 import androidx.compose.foundation.layout.*
 import androidx.compose.ui.Alignment
@@ -17,6 +16,16 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.net.HttpURLConnection
 import java.net.URL
+import com.dujani.fenxi.diseno.Ambar41
+import com.dujani.fenxi.diseno.Chip43
+import com.dujani.fenxi.diseno.Crema42
+import com.dujani.fenxi.diseno.Etiqueta43
+import com.dujani.fenxi.diseno.Interruptor43
+import com.dujani.fenxi.diseno.Placa43
+import com.dujani.fenxi.diseno.Rojo43
+import com.dujani.fenxi.diseno.Suave43
+import com.dujani.fenxi.diseno.Verde43
+import com.dujani.fenxi.nucleo.parseRss
 
 /** Fase 102: redes sociales como alerta temprana.
  *  Telegram (vista publica de canales oficiales) y YouTube

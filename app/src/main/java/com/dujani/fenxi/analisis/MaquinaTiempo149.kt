@@ -1,27 +1,7 @@
 // © 2026 Dujani. Todos los derechos reservados.
 package com.dujani.fenxi.analisis
 
-import com.dujani.fenxi.*
 
-import com.dujani.fenxi.actualizacion.*
-import com.dujani.fenxi.ajustes.*
-import com.dujani.fenxi.alertas.*
-import com.dujani.fenxi.apis.*
-import com.dujani.fenxi.ballenas.*
-import com.dujani.fenxi.compartir.*
-import com.dujani.fenxi.datos.*
-import com.dujani.fenxi.diseno.*
-import com.dujani.fenxi.graficas.*
-import com.dujani.fenxi.ia.*
-import com.dujani.fenxi.mercados.*
-import com.dujani.fenxi.noticias.*
-import com.dujani.fenxi.nucleo.*
-import com.dujani.fenxi.pantallas.*
-import com.dujani.fenxi.radar.*
-import com.dujani.fenxi.seguridad.*
-import com.dujani.fenxi.senales.*
-import com.dujani.fenxi.servidor.*
-import com.dujani.fenxi.trading.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -40,6 +20,39 @@ import kotlinx.coroutines.withContext
 import kotlin.math.abs
 import kotlin.math.roundToInt
 import kotlin.random.Random
+import com.dujani.fenxi.UiState
+import com.dujani.fenxi.ajustes.MayusculasCore
+import com.dujani.fenxi.ajustes.Text
+import com.dujani.fenxi.datos.Red
+import com.dujani.fenxi.diseno.Ambar41
+import com.dujani.fenxi.diseno.Chip43
+import com.dujani.fenxi.diseno.Cobre41
+import com.dujani.fenxi.diseno.Crema42
+import com.dujani.fenxi.diseno.Placa43
+import com.dujani.fenxi.diseno.Rojo43
+import com.dujani.fenxi.diseno.Suave43
+import com.dujani.fenxi.diseno.TemporalidadPersistente143
+import com.dujani.fenxi.diseno.Verde43
+import com.dujani.fenxi.diseno.cierres43
+import com.dujani.fenxi.graficas.GraficosVelas
+import com.dujani.fenxi.graficas.Indicadores121
+import com.dujani.fenxi.graficas.LibroCompatibleGrafica
+import com.dujani.fenxi.graficas.OHLCVAggregator
+import com.dujani.fenxi.graficas.Vela
+import com.dujani.fenxi.graficas.VelaOHLCV
+import com.dujani.fenxi.ia.SenalIA39
+import com.dujani.fenxi.ia.senalIA39
+import com.dujani.fenxi.nucleo.ACTIVOS
+import com.dujani.fenxi.nucleo.AssetDef
+import com.dujani.fenxi.nucleo.Categoria
+import com.dujani.fenxi.nucleo.Quote
+import com.dujani.fenxi.nucleo.formatoPrecio
+import com.dujani.fenxi.trading.AlmacenTrading
+import com.dujani.fenxi.trading.Lado52
+import com.dujani.fenxi.trading.Motor52
+import com.dujani.fenxi.trading.PlanSalida152
+import com.dujani.fenxi.trading.TamanoTicket150
+import com.dujani.fenxi.trading.dinero52
 
 /**
  * Fase 149: MAQUINA DEL TIEMPO que agarra la entrada, el

@@ -1,26 +1,6 @@
 // © 2026 Dujani. Todos los derechos reservados.
 package com.dujani.fenxi.trading
 
-import com.dujani.fenxi.*
-import com.dujani.fenxi.actualizacion.*
-import com.dujani.fenxi.ajustes.*
-import com.dujani.fenxi.alertas.*
-import com.dujani.fenxi.analisis.*
-import com.dujani.fenxi.apis.*
-import com.dujani.fenxi.ballenas.*
-import com.dujani.fenxi.compartir.*
-import com.dujani.fenxi.datos.*
-import com.dujani.fenxi.diseno.*
-import com.dujani.fenxi.graficas.*
-import com.dujani.fenxi.ia.*
-import com.dujani.fenxi.mercados.*
-import com.dujani.fenxi.noticias.*
-import com.dujani.fenxi.nucleo.*
-import com.dujani.fenxi.pantallas.*
-import com.dujani.fenxi.radar.*
-import com.dujani.fenxi.seguridad.*
-import com.dujani.fenxi.senales.*
-import com.dujani.fenxi.servidor.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -35,6 +15,18 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.dujani.fenxi.UiState
+import com.dujani.fenxi.ajustes.Text
+import com.dujani.fenxi.diseno.Chip43
+import com.dujani.fenxi.diseno.Crema42
+import com.dujani.fenxi.diseno.Placa43
+import com.dujani.fenxi.diseno.Rojo43
+import com.dujani.fenxi.diseno.Suave43
+import com.dujani.fenxi.diseno.Verde43
+import com.dujani.fenxi.mercados.Portafolio54
+import com.dujani.fenxi.nucleo.ACTIVOS
+import com.dujani.fenxi.nucleo.AssetDef
+import com.dujani.fenxi.nucleo.Quote
 
 /**
  * Fase 187: cada habilidad de la fase 183 complementa su

@@ -1,9 +1,7 @@
 // © 2026 Dujani. Todos los derechos reservados.
 package com.dujani.fenxi.analisis
 
-import com.dujani.fenxi.*
 import com.dujani.fenxi.ajustes.Text
-import com.dujani.fenxi.diseno.*
 import com.dujani.fenxi.graficas.FuentesExternas148
 import com.dujani.fenxi.graficas.Indicadores121
 import com.dujani.fenxi.graficas.Vela
@@ -18,7 +16,6 @@ import com.dujani.fenxi.ia.rsi
 import com.dujani.fenxi.nucleo.AssetDef
 import com.dujani.fenxi.nucleo.Motor224
 import com.dujani.fenxi.nucleo.MotorRust115
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.*
@@ -31,6 +28,20 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlin.math.*
 import kotlin.random.Random
+import com.dujani.fenxi.UiState
+import com.dujani.fenxi.ballenas.resumenBallenas224
+import com.dujani.fenxi.datos.Red
+import com.dujani.fenxi.diseno.Ambar41
+import com.dujani.fenxi.diseno.Barra43
+import com.dujani.fenxi.diseno.Chip43
+import com.dujani.fenxi.diseno.Crema42
+import com.dujani.fenxi.diseno.Etiqueta43
+import com.dujani.fenxi.diseno.Placa43
+import com.dujani.fenxi.diseno.Rojo43
+import com.dujani.fenxi.diseno.Suave43
+import com.dujani.fenxi.diseno.Verde43
+import com.dujani.fenxi.diseno.cierres43
+import com.dujani.fenxi.nucleo.Quote
 
 /**
  * Fases 90-91: 50 algoritmos internos complementandose, unificados

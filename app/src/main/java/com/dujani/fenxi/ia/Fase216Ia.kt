@@ -1,8 +1,6 @@
 // © 2026 Dujani. Todos los derechos reservados.
 package com.dujani.fenxi.ia
 
-import com.dujani.fenxi.*
-import com.dujani.fenxi.diseno.*
 import androidx.compose.foundation.layout.*
 import com.dujani.fenxi.nucleo.AssetDef
 import com.dujani.fenxi.ajustes.Text
@@ -15,6 +13,14 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import kotlin.math.roundToInt
+import com.dujani.fenxi.UiState
+import com.dujani.fenxi.diseno.Ambar41
+import com.dujani.fenxi.diseno.Chip43
+import com.dujani.fenxi.diseno.Etiqueta43
+import com.dujani.fenxi.diseno.Placa43
+import com.dujani.fenxi.diseno.Rojo43
+import com.dujani.fenxi.diseno.Suave43
+import com.dujani.fenxi.diseno.Verde43
 
 /** Fase 216: toda la IA configurada analiza el
  *  mercado de verdad. Auditoria fase 215: FreeLLMAPI

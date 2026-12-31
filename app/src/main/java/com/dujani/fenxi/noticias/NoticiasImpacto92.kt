@@ -1,12 +1,9 @@
 // © 2026 Dujani. Todos los derechos reservados.
 package com.dujani.fenxi.noticias
 
-import com.dujani.fenxi.*
 import com.dujani.fenxi.ajustes.Text
-import com.dujani.fenxi.diseno.*
 import com.dujani.fenxi.ia.senalIA39
 import com.dujani.fenxi.ajustes.MayusculasCore
-import com.dujani.fenxi.nucleo.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
@@ -26,6 +23,25 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import java.util.Locale
 import kotlin.math.abs
+import com.dujani.fenxi.UiState
+import com.dujani.fenxi.diseno.Ambar41
+import com.dujani.fenxi.diseno.Chip43
+import com.dujani.fenxi.diseno.Cobre41
+import com.dujani.fenxi.diseno.Crema42
+import com.dujani.fenxi.diseno.Dato43
+import com.dujani.fenxi.diseno.IconoActivo43
+import com.dujani.fenxi.diseno.IconoDiseno49
+import com.dujani.fenxi.diseno.Placa43
+import com.dujani.fenxi.diseno.Rojo43
+import com.dujani.fenxi.diseno.Spark43
+import com.dujani.fenxi.diseno.Suave43
+import com.dujani.fenxi.diseno.TAMANO_ICONO_MERCADO103
+import com.dujani.fenxi.diseno.Verde43
+import com.dujani.fenxi.diseno.hora43
+import com.dujani.fenxi.nucleo.Motor224
+import com.dujani.fenxi.nucleo.Patrones116
+import com.dujani.fenxi.nucleo.formatoPrecio
+import com.dujani.fenxi.nucleo.formatoVariacion
 
 /**
  * Fase 92: Noticias con el diseno de la imagen de impacto de

@@ -1,27 +1,7 @@
 // © 2026 Dujani. Todos los derechos reservados.
 package com.dujani.fenxi.datos
 
-import com.dujani.fenxi.*
 
-import com.dujani.fenxi.actualizacion.*
-import com.dujani.fenxi.ajustes.*
-import com.dujani.fenxi.alertas.*
-import com.dujani.fenxi.analisis.*
-import com.dujani.fenxi.apis.*
-import com.dujani.fenxi.ballenas.*
-import com.dujani.fenxi.compartir.*
-import com.dujani.fenxi.diseno.*
-import com.dujani.fenxi.graficas.*
-import com.dujani.fenxi.ia.*
-import com.dujani.fenxi.mercados.*
-import com.dujani.fenxi.noticias.*
-import com.dujani.fenxi.nucleo.*
-import com.dujani.fenxi.pantallas.*
-import com.dujani.fenxi.radar.*
-import com.dujani.fenxi.seguridad.*
-import com.dujani.fenxi.senales.*
-import com.dujani.fenxi.servidor.*
-import com.dujani.fenxi.trading.*
 import android.content.Context
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.doublePreferencesKey
@@ -31,34 +11,14 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
-import androidx.room.Dao
-import androidx.room.Database
-import androidx.room.Entity
-import androidx.room.Insert
-import androidx.room.OnConflictStrategy
-import androidx.room.PrimaryKey
-import androidx.room.Query
-import androidx.room.Room
-import androidx.room.RoomDatabase
-import androidx.room.migration.Migration
-import androidx.sqlite.db.SupportSQLiteDatabase
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.async
-import kotlinx.coroutines.awaitAll
-import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.sync.Semaphore
-import kotlinx.coroutines.sync.withPermit
-import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.withContext
-import java.io.BufferedReader
-import java.io.InputStreamReader
-import java.net.HttpURLConnection
 import java.net.URL
-import java.net.URLEncoder
-import java.util.zip.GZIPInputStream
+import com.dujani.fenxi.actualizacion.InstalacionFreellmapiCore
+import com.dujani.fenxi.mercados.decodificarSeguido
+import com.dujani.fenxi.nucleo.ACTIVOS
+import com.dujani.fenxi.nucleo.AssetDef
 
 private val Context.dataStore by preferencesDataStore(name = "ajustes")
 

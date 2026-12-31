@@ -1,28 +1,8 @@
 // © 2026 Dujani. Todos los derechos reservados.
 package com.dujani.fenxi.alertas
 
-import com.dujani.fenxi.*
 import com.dujani.fenxi.R
 
-import com.dujani.fenxi.actualizacion.*
-import com.dujani.fenxi.ajustes.*
-import com.dujani.fenxi.analisis.*
-import com.dujani.fenxi.apis.*
-import com.dujani.fenxi.ballenas.*
-import com.dujani.fenxi.compartir.*
-import com.dujani.fenxi.datos.*
-import com.dujani.fenxi.diseno.*
-import com.dujani.fenxi.graficas.*
-import com.dujani.fenxi.ia.*
-import com.dujani.fenxi.mercados.*
-import com.dujani.fenxi.noticias.*
-import com.dujani.fenxi.nucleo.*
-import com.dujani.fenxi.pantallas.*
-import com.dujani.fenxi.radar.*
-import com.dujani.fenxi.seguridad.*
-import com.dujani.fenxi.senales.*
-import com.dujani.fenxi.servidor.*
-import com.dujani.fenxi.trading.*
 import kotlinx.coroutines.sync.withLock
 import android.Manifest
 import android.app.NotificationChannel
@@ -51,6 +31,43 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import java.util.concurrent.TimeUnit
+import com.dujani.fenxi.MainActivity
+import com.dujani.fenxi.Seccion
+import com.dujani.fenxi.analisis.Anomalia
+import com.dujani.fenxi.analisis.CorrelacionPar
+import com.dujani.fenxi.analisis.EventoMacro
+import com.dujani.fenxi.analisis.MaquinaTiempo149
+import com.dujani.fenxi.analisis.SerieActivo
+import com.dujani.fenxi.analisis.calcularCorrelaciones
+import com.dujani.fenxi.analisis.formatoCoef
+import com.dujani.fenxi.analisis.rupturasCorrelacion
+import com.dujani.fenxi.ballenas.MovimientoGrande
+import com.dujani.fenxi.ballenas.formatoUsdGrande
+import com.dujani.fenxi.datos.Ajustes
+import com.dujani.fenxi.datos.AjustesRepo
+import com.dujani.fenxi.datos.AlertaEntity
+import com.dujani.fenxi.datos.CryptoDb
+import com.dujani.fenxi.datos.EvaluacionEntity
+import com.dujani.fenxi.datos.NewsEntity
+import com.dujani.fenxi.datos.QuoteEntity
+import com.dujani.fenxi.datos.Red
+import com.dujani.fenxi.datos.ReglaNoticiaEntity
+import com.dujani.fenxi.datos.SeguimientoEntity
+import com.dujani.fenxi.datos.SerieEntity
+import com.dujani.fenxi.ia.senalIA39
+import com.dujani.fenxi.noticias.Afectados223
+import com.dujani.fenxi.noticias.Expediente
+import com.dujani.fenxi.noticias.NoticiasImpacto92
+import com.dujani.fenxi.noticias.NoticiasUniversalesCore
+import com.dujani.fenxi.noticias.ReglaNoticia
+import com.dujani.fenxi.noticias.agruparExpedientes
+import com.dujani.fenxi.noticias.expedientesQueDisparan
+import com.dujani.fenxi.nucleo.ACTIVOS
+import com.dujani.fenxi.nucleo.ProviderStatus
+import com.dujani.fenxi.nucleo.Quote
+import com.dujani.fenxi.nucleo.formatoNumero
+import com.dujani.fenxi.nucleo.formatoPrecio
+import com.dujani.fenxi.nucleo.formatoVariacion
 
 const val EXTRA_ALERTA_ID = "alerta_id"
 const val EXTRA_EXPEDIENTE_ID = "expediente_id"

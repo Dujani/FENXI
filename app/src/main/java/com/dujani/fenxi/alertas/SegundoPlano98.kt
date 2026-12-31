@@ -1,11 +1,6 @@
 // © 2026 Dujani. Todos los derechos reservados.
 package com.dujani.fenxi.alertas
 
-import com.dujani.fenxi.*
-import com.dujani.fenxi.ajustes.*
-import com.dujani.fenxi.nucleo.*
-import com.dujani.fenxi.datos.*
-import com.dujani.fenxi.diseno.*
 import com.dujani.fenxi.noticias.agruparExpedientes
 import com.dujani.fenxi.trading.PlanSalida152
 import android.app.Notification
@@ -36,6 +31,23 @@ import androidx.compose.ui.unit.sp
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import kotlinx.coroutines.*
+import com.dujani.fenxi.MainActivity
+import com.dujani.fenxi.ajustes.TemaAjustesCore
+import com.dujani.fenxi.ajustes.Text
+import com.dujani.fenxi.datos.CryptoDb
+import com.dujani.fenxi.datos.NewsEntity
+import com.dujani.fenxi.datos.QuoteEntity
+import com.dujani.fenxi.datos.Red
+import com.dujani.fenxi.diseno.Ambar41
+import com.dujani.fenxi.diseno.Chip43
+import com.dujani.fenxi.diseno.Crema42
+import com.dujani.fenxi.diseno.Etiqueta43
+import com.dujani.fenxi.diseno.Interruptor43
+import com.dujani.fenxi.diseno.Placa43
+import com.dujani.fenxi.diseno.Rojo43
+import com.dujani.fenxi.diseno.Suave43
+import com.dujani.fenxi.diseno.Verde43
+import com.dujani.fenxi.nucleo.antigüedad
 
 /** Fase 98/139: segundo plano sin detenerse mientras el
  *  teléfono esté encendido: servicio que revisa mercados

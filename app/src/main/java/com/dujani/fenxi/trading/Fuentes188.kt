@@ -1,9 +1,6 @@
 // © 2026 Dujani. Todos los derechos reservados.
 package com.dujani.fenxi.trading
 
-import com.dujani.fenxi.*
-import com.dujani.fenxi.ballenas.*
-import com.dujani.fenxi.mercados.*
 import android.content.Context
 import org.json.JSONArray
 import org.json.JSONObject
@@ -13,6 +10,10 @@ import java.net.URLEncoder
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import com.dujani.fenxi.ballenas.BovedaProveedores
+import com.dujani.fenxi.datos.Ajustes
+import com.dujani.fenxi.ia.fmt
+import com.dujani.fenxi.nucleo.campo
 
 /**
  * Fase 188: ambas vias para corregir los PRÓXIMAMENTE de

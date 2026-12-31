@@ -1,27 +1,7 @@
 // © 2026 Dujani. Todos los derechos reservados.
 package com.dujani.fenxi.diseno
 
-import com.dujani.fenxi.*
 
-import com.dujani.fenxi.actualizacion.*
-import com.dujani.fenxi.ajustes.*
-import com.dujani.fenxi.alertas.*
-import com.dujani.fenxi.analisis.*
-import com.dujani.fenxi.apis.*
-import com.dujani.fenxi.ballenas.*
-import com.dujani.fenxi.compartir.*
-import com.dujani.fenxi.datos.*
-import com.dujani.fenxi.graficas.*
-import com.dujani.fenxi.ia.*
-import com.dujani.fenxi.mercados.*
-import com.dujani.fenxi.noticias.*
-import com.dujani.fenxi.nucleo.*
-import com.dujani.fenxi.pantallas.*
-import com.dujani.fenxi.radar.*
-import com.dujani.fenxi.seguridad.*
-import com.dujani.fenxi.senales.*
-import com.dujani.fenxi.servidor.*
-import com.dujani.fenxi.trading.*
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -39,6 +19,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import com.dujani.fenxi.ajustes.LocalTema48
+import com.dujani.fenxi.ajustes.TemaAjustesCore
 
 // Fase 47: materiales industriales compartidos. Luz unica desde
 // arriba: bisel claro superior, sombra inferior, sin glow neon,

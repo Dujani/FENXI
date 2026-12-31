@@ -1,10 +1,7 @@
 // © 2026 Dujani. Todos los derechos reservados.
 package com.dujani.fenxi.mercados
 
-import com.dujani.fenxi.*
 import com.dujani.fenxi.ajustes.Text
-import com.dujani.fenxi.diseno.*
-import com.dujani.fenxi.nucleo.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -12,6 +9,16 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
+import com.dujani.fenxi.diseno.Ambar41
+import com.dujani.fenxi.diseno.Etiqueta43
+import com.dujani.fenxi.diseno.Rojo43
+import com.dujani.fenxi.diseno.TarjetaMercado97
+import com.dujani.fenxi.diseno.Verde43
+import com.dujani.fenxi.ia.SenalIA39
+import com.dujani.fenxi.ia.senalIA39
+import com.dujani.fenxi.nucleo.AssetDef
+import com.dujani.fenxi.nucleo.MotorRust115
+import com.dujani.fenxi.nucleo.Quote
 
 /**
  * Fase 88: listas de mercados en todos los apartados, como la

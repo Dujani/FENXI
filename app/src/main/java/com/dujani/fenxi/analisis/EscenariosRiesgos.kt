@@ -1,27 +1,7 @@
 // © 2026 Dujani. Todos los derechos reservados.
 package com.dujani.fenxi.analisis
 
-import com.dujani.fenxi.*
 
-import com.dujani.fenxi.actualizacion.*
-import com.dujani.fenxi.ajustes.*
-import com.dujani.fenxi.alertas.*
-import com.dujani.fenxi.apis.*
-import com.dujani.fenxi.ballenas.*
-import com.dujani.fenxi.compartir.*
-import com.dujani.fenxi.datos.*
-import com.dujani.fenxi.diseno.*
-import com.dujani.fenxi.graficas.*
-import com.dujani.fenxi.ia.*
-import com.dujani.fenxi.mercados.*
-import com.dujani.fenxi.noticias.*
-import com.dujani.fenxi.nucleo.*
-import com.dujani.fenxi.pantallas.*
-import com.dujani.fenxi.radar.*
-import com.dujani.fenxi.seguridad.*
-import com.dujani.fenxi.senales.*
-import com.dujani.fenxi.servidor.*
-import com.dujani.fenxi.trading.*
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -29,6 +9,16 @@ import java.util.TimeZone
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
+import com.dujani.fenxi.graficas.MiedoCodicia
+import com.dujani.fenxi.ia.ema
+import com.dujani.fenxi.ia.macd
+import com.dujani.fenxi.ia.rsi
+import com.dujani.fenxi.ia.soporteResistencia
+import com.dujani.fenxi.ia.volatilidadPct
+import com.dujani.fenxi.noticias.Expediente
+import com.dujani.fenxi.nucleo.AssetDef
+import com.dujani.fenxi.nucleo.Quote
+import com.dujani.fenxi.nucleo.formatoVariacion
 
 // ---------- Fase 8: escenarios, oportunidades/riesgos, simulador,
 // informes, memoria histórica e investigación profunda ----------

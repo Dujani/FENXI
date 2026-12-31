@@ -1,29 +1,19 @@
 // © 2026 Dujani. Todos los derechos reservados.
 package com.dujani.fenxi.mercados
 
-import com.dujani.fenxi.*
 
-import com.dujani.fenxi.actualizacion.*
-import com.dujani.fenxi.ajustes.*
-import com.dujani.fenxi.alertas.*
-import com.dujani.fenxi.analisis.*
-import com.dujani.fenxi.apis.*
-import com.dujani.fenxi.ballenas.*
-import com.dujani.fenxi.compartir.*
-import com.dujani.fenxi.datos.*
-import com.dujani.fenxi.diseno.*
-import com.dujani.fenxi.graficas.*
-import com.dujani.fenxi.ia.*
-import com.dujani.fenxi.noticias.*
-import com.dujani.fenxi.nucleo.*
-import com.dujani.fenxi.pantallas.*
-import com.dujani.fenxi.radar.*
-import com.dujani.fenxi.seguridad.*
-import com.dujani.fenxi.senales.*
-import com.dujani.fenxi.servidor.*
-import com.dujani.fenxi.trading.*
 import org.json.JSONArray
 import org.json.JSONObject
+import com.dujani.fenxi.graficas.Vela
+import com.dujani.fenxi.graficas.normalizarVelas224
+import com.dujani.fenxi.noticias.sinAcentos
+import com.dujani.fenxi.nucleo.ACTIVOS
+import com.dujani.fenxi.nucleo.AssetDef
+import com.dujani.fenxi.nucleo.Categoria
+import com.dujani.fenxi.nucleo.Motor224
+import com.dujani.fenxi.nucleo.MotorRust115
+import com.dujani.fenxi.nucleo.PuntoGrafico
+import com.dujani.fenxi.nucleo.Quote
 
 // ---------- Mercado completo sin preferencia (0.4.2) ----------
 // Todo el mercado: catálogo/buscador de criptomonedas (CoinGecko) y de

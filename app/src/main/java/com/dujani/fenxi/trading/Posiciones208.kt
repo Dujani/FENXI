@@ -1,10 +1,6 @@
 // © 2026 Dujani. Todos los derechos reservados.
 package com.dujani.fenxi.trading
 
-import com.dujani.fenxi.*
-import com.dujani.fenxi.ajustes.*
-import com.dujani.fenxi.diseno.*
-import com.dujani.fenxi.nucleo.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -21,6 +17,17 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlin.math.abs
 import kotlin.math.max
+import com.dujani.fenxi.ajustes.Text
+import com.dujani.fenxi.diseno.Ambar41
+import com.dujani.fenxi.diseno.Crema42
+import com.dujani.fenxi.diseno.IconoActivo43
+import com.dujani.fenxi.diseno.Placa43
+import com.dujani.fenxi.diseno.Rojo43
+import com.dujani.fenxi.diseno.Suave43
+import com.dujani.fenxi.diseno.Verde43
+import com.dujani.fenxi.nucleo.ACTIVOS
+import com.dujani.fenxi.nucleo.Categoria
+import com.dujani.fenxi.nucleo.formatoNumero
 
 /** Fase 208: Posiciones/Activos en el sitio de las seis
  *  tarjetas del panel, con el acomodo de la captura de

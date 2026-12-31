@@ -1,27 +1,7 @@
 // © 2026 Dujani. Todos los derechos reservados.
 package com.dujani.fenxi.apis
 
-import com.dujani.fenxi.*
 
-import com.dujani.fenxi.actualizacion.*
-import com.dujani.fenxi.ajustes.*
-import com.dujani.fenxi.alertas.*
-import com.dujani.fenxi.analisis.*
-import com.dujani.fenxi.ballenas.*
-import com.dujani.fenxi.compartir.*
-import com.dujani.fenxi.datos.*
-import com.dujani.fenxi.diseno.*
-import com.dujani.fenxi.graficas.*
-import com.dujani.fenxi.ia.*
-import com.dujani.fenxi.mercados.*
-import com.dujani.fenxi.noticias.*
-import com.dujani.fenxi.nucleo.*
-import com.dujani.fenxi.pantallas.*
-import com.dujani.fenxi.radar.*
-import com.dujani.fenxi.seguridad.*
-import com.dujani.fenxi.senales.*
-import com.dujani.fenxi.servidor.*
-import com.dujani.fenxi.trading.*
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -45,6 +25,21 @@ import java.net.URL
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import com.dujani.fenxi.ajustes.Text
+import com.dujani.fenxi.ballenas.BovedaProveedores
+import com.dujani.fenxi.diseno.Ambar41
+import com.dujani.fenxi.diseno.Barra43
+import com.dujani.fenxi.diseno.Boton43
+import com.dujani.fenxi.diseno.Chip43
+import com.dujani.fenxi.diseno.Crema42
+import com.dujani.fenxi.diseno.Placa43
+import com.dujani.fenxi.diseno.Rojo43
+import com.dujani.fenxi.diseno.Suave43
+import com.dujani.fenxi.diseno.Verde43
+import com.dujani.fenxi.graficas.FuentesExternas148
+import com.dujani.fenxi.pantallas.IconoIndustrial55
+import com.dujani.fenxi.trading.Botones52
+import com.dujani.fenxi.trading.Campo52
 
 /**
  * Fase 55: Administracion de APIs universal en Ajustes.

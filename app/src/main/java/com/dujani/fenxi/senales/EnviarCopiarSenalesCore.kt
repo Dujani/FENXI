@@ -1,27 +1,7 @@
 // © 2026 Dujani. Todos los derechos reservados.
 package com.dujani.fenxi.senales
 
-import com.dujani.fenxi.*
 
-import com.dujani.fenxi.actualizacion.*
-import com.dujani.fenxi.ajustes.*
-import com.dujani.fenxi.alertas.*
-import com.dujani.fenxi.analisis.*
-import com.dujani.fenxi.apis.*
-import com.dujani.fenxi.ballenas.*
-import com.dujani.fenxi.compartir.*
-import com.dujani.fenxi.datos.*
-import com.dujani.fenxi.diseno.*
-import com.dujani.fenxi.graficas.*
-import com.dujani.fenxi.ia.*
-import com.dujani.fenxi.mercados.*
-import com.dujani.fenxi.noticias.*
-import com.dujani.fenxi.nucleo.*
-import com.dujani.fenxi.pantallas.*
-import com.dujani.fenxi.radar.*
-import com.dujani.fenxi.seguridad.*
-import com.dujani.fenxi.servidor.*
-import com.dujani.fenxi.trading.*
 import android.content.Context
 import org.json.JSONArray
 import org.json.JSONObject
@@ -29,6 +9,15 @@ import java.net.HttpURLConnection
 import java.net.URL
 import kotlin.math.abs
 import kotlin.math.max
+import com.dujani.fenxi.ballenas.BovedaProveedores
+import com.dujani.fenxi.trading.EstadoOrden52
+import com.dujani.fenxi.trading.EstadoTrading52
+import com.dujani.fenxi.trading.Exchange52
+import com.dujani.fenxi.trading.Lado52
+import com.dujani.fenxi.trading.Mercado52
+import com.dujani.fenxi.trading.Motor52
+import com.dujani.fenxi.trading.RedTrading52
+import com.dujani.fenxi.trading.TipoOrden52
 
 /**
  * Fase 70 — ENVIAR Y COPIAR SEÑALES, apartado independiente

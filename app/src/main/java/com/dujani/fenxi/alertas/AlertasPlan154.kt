@@ -1,19 +1,8 @@
 // © 2026 Dujani. Todos los derechos reservados.
 package com.dujani.fenxi.alertas
 
-import com.dujani.fenxi.*
-import com.dujani.fenxi.ajustes.*
-import com.dujani.fenxi.analisis.*
-import com.dujani.fenxi.datos.*
-import com.dujani.fenxi.diseno.*
-import com.dujani.fenxi.graficas.*
-import com.dujani.fenxi.ia.*
-import com.dujani.fenxi.mercados.*
-import com.dujani.fenxi.nucleo.*
-import com.dujani.fenxi.trading.*
 import android.content.Context
 import androidx.compose.foundation.layout.*
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -28,8 +17,38 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.util.Calendar
 import java.util.Locale
-import java.util.TimeZone
 import kotlin.math.abs
+import com.dujani.fenxi.UiState
+import com.dujani.fenxi.ajustes.Text
+import com.dujani.fenxi.analisis.Algoritmos31
+import com.dujani.fenxi.analisis.AprendizajeAvanzado91
+import com.dujani.fenxi.analisis.Complemento128
+import com.dujani.fenxi.datos.Red
+import com.dujani.fenxi.diseno.Ambar41
+import com.dujani.fenxi.diseno.Chip43
+import com.dujani.fenxi.diseno.Crema42
+import com.dujani.fenxi.diseno.Etiqueta43
+import com.dujani.fenxi.diseno.Interruptor43
+import com.dujani.fenxi.diseno.Placa43
+import com.dujani.fenxi.diseno.Rojo43
+import com.dujani.fenxi.diseno.Suave43
+import com.dujani.fenxi.diseno.cierres43
+import com.dujani.fenxi.graficas.Indicadores121
+import com.dujani.fenxi.graficas.Vela
+import com.dujani.fenxi.graficas.VelaOHLCV
+import com.dujani.fenxi.ia.horaTexto
+import com.dujani.fenxi.ia.senalIA39
+import com.dujani.fenxi.mercados.SelectorMercadoCore
+import com.dujani.fenxi.nucleo.ACTIVOS
+import com.dujani.fenxi.nucleo.AssetDef
+import com.dujani.fenxi.nucleo.Categoria
+import com.dujani.fenxi.nucleo.Quote
+import com.dujani.fenxi.trading.AlmacenTrading
+import com.dujani.fenxi.trading.Campo154
+import com.dujani.fenxi.trading.EstadoTrading52
+import com.dujani.fenxi.trading.Motor52
+import com.dujani.fenxi.trading.PlanSalida152
+import com.dujani.fenxi.trading.Riesgo154
 
 /**
  * Fase 154, punto cinco: ALERTAS DEL PLAN COMPLETAS en

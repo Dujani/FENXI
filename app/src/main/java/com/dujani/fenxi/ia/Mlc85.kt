@@ -1,9 +1,7 @@
 // © 2026 Dujani. Todos los derechos reservados.
 package com.dujani.fenxi.ia
 
-import com.dujani.fenxi.*
 import com.dujani.fenxi.ajustes.Text
-import com.dujani.fenxi.diseno.*
 import android.content.Context
 import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.*

@@ -1,11 +1,9 @@
 // © 2026 Dujani. Todos los derechos reservados.
 package com.dujani.fenxi.pantallas
 
-import com.dujani.fenxi.*
 import com.dujani.fenxi.ajustes.Fuentes54
 import com.dujani.fenxi.ajustes.LocalTema48
 import com.dujani.fenxi.ajustes.Text
-import com.dujani.fenxi.diseno.*
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.*
@@ -21,6 +19,11 @@ import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
+import com.dujani.fenxi.diseno.Ambar41
+import com.dujani.fenxi.diseno.Rojo43
+import com.dujani.fenxi.diseno.Suave43
+import com.dujani.fenxi.diseno.Verde43
+import com.dujani.fenxi.graficas.Vela
 
 /** Miedo/codicia: al tocar alterna velocimetro y grafico de
  *  velas con la misma altura e informacion. Temporalidades

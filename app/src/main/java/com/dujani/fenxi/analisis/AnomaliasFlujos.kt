@@ -1,27 +1,7 @@
 // © 2026 Dujani. Todos los derechos reservados.
 package com.dujani.fenxi.analisis
 
-import com.dujani.fenxi.*
 
-import com.dujani.fenxi.actualizacion.*
-import com.dujani.fenxi.ajustes.*
-import com.dujani.fenxi.alertas.*
-import com.dujani.fenxi.apis.*
-import com.dujani.fenxi.ballenas.*
-import com.dujani.fenxi.compartir.*
-import com.dujani.fenxi.datos.*
-import com.dujani.fenxi.diseno.*
-import com.dujani.fenxi.graficas.*
-import com.dujani.fenxi.ia.*
-import com.dujani.fenxi.mercados.*
-import com.dujani.fenxi.noticias.*
-import com.dujani.fenxi.nucleo.*
-import com.dujani.fenxi.pantallas.*
-import com.dujani.fenxi.radar.*
-import com.dujani.fenxi.seguridad.*
-import com.dujani.fenxi.senales.*
-import com.dujani.fenxi.servidor.*
-import com.dujani.fenxi.trading.*
 import org.json.JSONObject
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -30,6 +10,16 @@ import java.time.ZoneId
 import kotlin.math.abs
 import kotlin.math.ln
 import kotlin.math.sqrt
+import com.dujani.fenxi.datos.Red
+import com.dujani.fenxi.graficas.Vela
+import com.dujani.fenxi.mercados.ItemCatalogo
+import com.dujani.fenxi.noticias.Expediente
+import com.dujani.fenxi.nucleo.ACTIVOS
+import com.dujani.fenxi.nucleo.AssetDef
+import com.dujani.fenxi.nucleo.Motor224
+import com.dujani.fenxi.nucleo.MotorRust115
+import com.dujani.fenxi.nucleo.Quote
+import com.dujani.fenxi.nucleo.formatoVariacion
 
 // ---------- Fase 5: anomalías, flujos/liquidez y calendario macro ----------
 // Todo se calcula de datos reales ya descargados o de fuentes gratuitas

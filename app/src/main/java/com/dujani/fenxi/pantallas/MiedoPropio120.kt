@@ -1,13 +1,11 @@
 // © 2026 Dujani. Todos los derechos reservados.
 package com.dujani.fenxi.pantallas
 
-import com.dujani.fenxi.*
 import com.dujani.fenxi.ajustes.Fuentes54
 import com.dujani.fenxi.ajustes.LocalTema48
 import com.dujani.fenxi.ajustes.Text
 import com.dujani.fenxi.analisis.Algoritmos31
 import com.dujani.fenxi.analisis.AprendizajeAvanzado91
-import com.dujani.fenxi.diseno.*
 import com.dujani.fenxi.graficas.GraficosVelas
 import com.dujani.fenxi.graficas.Indicadores121
 import com.dujani.fenxi.graficas.VelaOHLCV
@@ -32,6 +30,7 @@ import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
 import kotlin.math.abs
+import com.dujani.fenxi.UiState
 
 /**
  * Fase 120: indice miedo/codicia PROPIO de FENXI, calculado

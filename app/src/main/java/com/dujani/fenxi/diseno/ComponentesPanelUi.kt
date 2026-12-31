@@ -1,27 +1,7 @@
 // © 2026 Dujani. Todos los derechos reservados.
 package com.dujani.fenxi.diseno
 
-import com.dujani.fenxi.*
 
-import com.dujani.fenxi.actualizacion.*
-import com.dujani.fenxi.ajustes.*
-import com.dujani.fenxi.alertas.*
-import com.dujani.fenxi.analisis.*
-import com.dujani.fenxi.apis.*
-import com.dujani.fenxi.ballenas.*
-import com.dujani.fenxi.compartir.*
-import com.dujani.fenxi.datos.*
-import com.dujani.fenxi.graficas.*
-import com.dujani.fenxi.ia.*
-import com.dujani.fenxi.mercados.*
-import com.dujani.fenxi.noticias.*
-import com.dujani.fenxi.nucleo.*
-import com.dujani.fenxi.pantallas.*
-import com.dujani.fenxi.radar.*
-import com.dujani.fenxi.seguridad.*
-import com.dujani.fenxi.senales.*
-import com.dujani.fenxi.servidor.*
-import com.dujani.fenxi.trading.*
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -61,6 +41,34 @@ import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.sin
 import kotlin.math.sqrt
+import com.dujani.fenxi.Ambar
+import com.dujani.fenxi.Cian
+import com.dujani.fenxi.Rojo
+import com.dujani.fenxi.Seccion
+import com.dujani.fenxi.Texto
+import com.dujani.fenxi.TextoSuave
+import com.dujani.fenxi.UiState
+import com.dujani.fenxi.Verde
+import com.dujani.fenxi.ajustes.LocalTema48
+import com.dujani.fenxi.ajustes.TemaAjustesCore
+import com.dujani.fenxi.ajustes.Text
+import com.dujani.fenxi.analisis.AnalisisIa10_95
+import com.dujani.fenxi.analisis.PanelEvidenciaConsenso174
+import com.dujani.fenxi.analisis.ResumenEvaluacion
+import com.dujani.fenxi.analisis.casosDesdeAlertas
+import com.dujani.fenxi.analisis.precisionEnElTiempo
+import com.dujani.fenxi.analisis.precisionPorTipo
+import com.dujani.fenxi.analisis.resumirCasos
+import com.dujani.fenxi.ia.EscenarioIA
+import com.dujani.fenxi.noticias.EstadoVerificacion
+import com.dujani.fenxi.nucleo.ACTIVOS
+import com.dujani.fenxi.nucleo.AssetDef
+import com.dujani.fenxi.nucleo.Categoria
+import com.dujani.fenxi.nucleo.Quote
+import com.dujani.fenxi.nucleo.codigoActivo
+import com.dujani.fenxi.nucleo.formatoPrecio
+import com.dujani.fenxi.nucleo.formatoPrecioActivo
+import com.dujani.fenxi.trading.Swing187
 
 // Fase 24 (autorizada 2026-12-19): reconstrucción elemento por
 // elemento de las demás pantallas con el método de Inicio fase 18

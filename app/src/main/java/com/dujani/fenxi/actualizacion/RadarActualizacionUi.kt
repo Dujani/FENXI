@@ -1,27 +1,7 @@
 // © 2026 Dujani. Todos los derechos reservados.
 package com.dujani.fenxi.actualizacion
 
-import com.dujani.fenxi.*
 
-import com.dujani.fenxi.ajustes.*
-import com.dujani.fenxi.alertas.*
-import com.dujani.fenxi.analisis.*
-import com.dujani.fenxi.apis.*
-import com.dujani.fenxi.ballenas.*
-import com.dujani.fenxi.compartir.*
-import com.dujani.fenxi.datos.*
-import com.dujani.fenxi.diseno.*
-import com.dujani.fenxi.graficas.*
-import com.dujani.fenxi.ia.*
-import com.dujani.fenxi.mercados.*
-import com.dujani.fenxi.noticias.*
-import com.dujani.fenxi.nucleo.*
-import com.dujani.fenxi.pantallas.*
-import com.dujani.fenxi.radar.*
-import com.dujani.fenxi.seguridad.*
-import com.dujani.fenxi.senales.*
-import com.dujani.fenxi.servidor.*
-import com.dujani.fenxi.trading.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
@@ -39,6 +19,27 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.dujani.fenxi.CryptoViewModel
+import com.dujani.fenxi.UiState
+import com.dujani.fenxi.ajustes.AlturaContornosCore
+import com.dujani.fenxi.ajustes.LocalTema48
+import com.dujani.fenxi.ajustes.TemaAjustesCore
+import com.dujani.fenxi.ajustes.Text
+import com.dujani.fenxi.ballenas.BovedaProveedores
+import com.dujani.fenxi.diseno.Ambar41
+import com.dujani.fenxi.diseno.Chip43
+import com.dujani.fenxi.diseno.Crema42
+import com.dujani.fenxi.diseno.Etiqueta43
+import com.dujani.fenxi.diseno.MarcoMetal44
+import com.dujani.fenxi.diseno.Placa43
+import com.dujani.fenxi.diseno.Radar43
+import com.dujani.fenxi.diseno.Rojo43
+import com.dujani.fenxi.diseno.Suave43
+import com.dujani.fenxi.diseno.altoMinContorno69
+import com.dujani.fenxi.diseno.forma42
+import com.dujani.fenxi.radar.RadarAjustesCore
+import com.dujani.fenxi.radar.RadarSinContornoCore
+import com.dujani.fenxi.radar.RadarVerdeCore
 
 /** Fase 51: panel de radar a sangre. El fondo del radar se
  *  amplia a la totalidad del contorno del panel (sin el

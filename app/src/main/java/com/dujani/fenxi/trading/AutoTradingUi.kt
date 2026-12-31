@@ -1,27 +1,7 @@
 // © 2026 Dujani. Todos los derechos reservados.
 package com.dujani.fenxi.trading
 
-import com.dujani.fenxi.*
 
-import com.dujani.fenxi.actualizacion.*
-import com.dujani.fenxi.ajustes.*
-import com.dujani.fenxi.alertas.*
-import com.dujani.fenxi.analisis.*
-import com.dujani.fenxi.apis.*
-import com.dujani.fenxi.ballenas.*
-import com.dujani.fenxi.compartir.*
-import com.dujani.fenxi.datos.*
-import com.dujani.fenxi.diseno.*
-import com.dujani.fenxi.graficas.*
-import com.dujani.fenxi.ia.*
-import com.dujani.fenxi.mercados.*
-import com.dujani.fenxi.noticias.*
-import com.dujani.fenxi.nucleo.*
-import com.dujani.fenxi.pantallas.*
-import com.dujani.fenxi.radar.*
-import com.dujani.fenxi.seguridad.*
-import com.dujani.fenxi.senales.*
-import com.dujani.fenxi.servidor.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.horizontalScroll
@@ -44,6 +24,48 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
+import com.dujani.fenxi.CryptoViewModel
+import com.dujani.fenxi.UiState
+import com.dujani.fenxi.ajustes.Text
+import com.dujani.fenxi.analisis.Anacronia207
+import com.dujani.fenxi.analisis.MaquinaTiempo149
+import com.dujani.fenxi.diseno.Ambar41
+import com.dujani.fenxi.diseno.BotonPrecio221
+import com.dujani.fenxi.diseno.Buscador43
+import com.dujani.fenxi.diseno.Chip43
+import com.dujani.fenxi.diseno.Cobre41
+import com.dujani.fenxi.diseno.Crema42
+import com.dujani.fenxi.diseno.Cuerpo43
+import com.dujani.fenxi.diseno.Etiqueta43
+import com.dujani.fenxi.diseno.EtiquetaCentrada223
+import com.dujani.fenxi.diseno.Fila43
+import com.dujani.fenxi.diseno.Grafico43
+import com.dujani.fenxi.diseno.IconoActivo43
+import com.dujani.fenxi.diseno.Interruptor43
+import com.dujani.fenxi.diseno.Placa43
+import com.dujani.fenxi.diseno.Proximamente43
+import com.dujani.fenxi.diseno.Rojo43
+import com.dujani.fenxi.diseno.SinDato43
+import com.dujani.fenxi.diseno.Suave43
+import com.dujani.fenxi.diseno.TemporalidadPersistente143
+import com.dujani.fenxi.diseno.Verde43
+import com.dujani.fenxi.diseno.altoMinContorno69
+import com.dujani.fenxi.diseno.cierres43
+import com.dujani.fenxi.diseno.precio43
+import com.dujani.fenxi.graficas.GraficosVelas
+import com.dujani.fenxi.ia.Fase216Core
+import com.dujani.fenxi.ia.PanelIaFuentes219
+import com.dujani.fenxi.ia.senalIA39
+import com.dujani.fenxi.mercados.ItemCatalogo
+import com.dujani.fenxi.mercados.Mercados54
+import com.dujani.fenxi.mercados.SelectorMercadoCore
+import com.dujani.fenxi.nucleo.ACTIVOS
+import com.dujani.fenxi.nucleo.AssetDef
+import com.dujani.fenxi.nucleo.Categoria
+import com.dujani.fenxi.nucleo.formatoPrecio
+import com.dujani.fenxi.pantallas.Nav43
+import com.dujani.fenxi.senales.Motor70
+import com.dujani.fenxi.senales.PantallaSenales70
 
 /** Fase 52: panel AUTO TRADING con el mismo diseño industrial
  *  de placas, relieve y colores. Paper real con precios de la

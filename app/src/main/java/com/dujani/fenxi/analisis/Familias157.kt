@@ -2,7 +2,6 @@
 package com.dujani.fenxi.analisis
 
 import com.dujani.fenxi.ajustes.Text
-import com.dujani.fenxi.diseno.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -11,6 +10,15 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlin.math.abs
+import com.dujani.fenxi.diseno.Ambar41
+import com.dujani.fenxi.diseno.Crema42
+import com.dujani.fenxi.diseno.Etiqueta43
+import com.dujani.fenxi.diseno.Placa43
+import com.dujani.fenxi.diseno.Rojo43
+import com.dujani.fenxi.diseno.Suave43
+import com.dujani.fenxi.diseno.Verde43
+import com.dujani.fenxi.nucleo.Motor224
+import com.dujani.fenxi.nucleo.MotorRust115
 
 /**
  * Fase 157: auditoria y unificacion de algoritmos.

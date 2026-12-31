@@ -1,14 +1,6 @@
 // © 2026 Dujani. Todos los derechos reservados.
 package com.dujani.fenxi.trading
 
-import com.dujani.fenxi.*
-import com.dujani.fenxi.ajustes.*
-import com.dujani.fenxi.alertas.*
-import com.dujani.fenxi.analisis.*
-import com.dujani.fenxi.diseno.*
-import com.dujani.fenxi.graficas.*
-import com.dujani.fenxi.ia.*
-import com.dujani.fenxi.nucleo.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.runtime.*
@@ -21,6 +13,29 @@ import java.util.Calendar
 import java.util.Locale
 import java.util.TimeZone
 import kotlin.math.abs
+import com.dujani.fenxi.UiState
+import com.dujani.fenxi.ajustes.Text
+import com.dujani.fenxi.analisis.Algoritmos31
+import com.dujani.fenxi.analisis.AprendizajeAvanzado91
+import com.dujani.fenxi.analisis.Complemento128
+import com.dujani.fenxi.analisis.MaquinaTiempo149
+import com.dujani.fenxi.analisis.calculoSegundoPlano92
+import com.dujani.fenxi.diseno.Ambar41
+import com.dujani.fenxi.diseno.Chip43
+import com.dujani.fenxi.diseno.Crema42
+import com.dujani.fenxi.diseno.Interruptor43
+import com.dujani.fenxi.diseno.Placa43
+import com.dujani.fenxi.diseno.Rojo43
+import com.dujani.fenxi.diseno.Suave43
+import com.dujani.fenxi.diseno.Verde43
+import com.dujani.fenxi.diseno.altoMinContorno69
+import com.dujani.fenxi.diseno.cierres43
+import com.dujani.fenxi.graficas.Indicadores121
+import com.dujani.fenxi.graficas.VelaOHLCV
+import com.dujani.fenxi.ia.senalIA39
+import com.dujani.fenxi.nucleo.AssetDef
+import com.dujani.fenxi.nucleo.Categoria
+import com.dujani.fenxi.nucleo.Motor224
 
 /**
  * Fase 154, punto cinco: REGLAS DE RIESGO QUE FALTAN en

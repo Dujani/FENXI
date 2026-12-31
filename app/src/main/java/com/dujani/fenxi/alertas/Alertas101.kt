@@ -1,13 +1,10 @@
 // © 2026 Dujani. Todos los derechos reservados.
 package com.dujani.fenxi.alertas
 
-import com.dujani.fenxi.*
 import com.dujani.fenxi.ajustes.Text
-import com.dujani.fenxi.diseno.*
 import com.dujani.fenxi.ia.Mlc87
 import com.dujani.fenxi.analisis.MaquinaTiempo149
 import com.dujani.fenxi.ia.senalIA39
-import com.dujani.fenxi.nucleo.*
 import com.dujani.fenxi.pantallas.MiedoGrafico90
 import com.dujani.fenxi.trading.PlanSalida152
 import android.app.NotificationChannel
@@ -27,6 +24,26 @@ import androidx.core.app.NotificationCompat
 import java.net.HttpURLConnection
 import java.net.URL
 import kotlin.math.abs
+import com.dujani.fenxi.CryptoViewModel
+import com.dujani.fenxi.MainActivity
+import com.dujani.fenxi.UiState
+import com.dujani.fenxi.diseno.Ambar41
+import com.dujani.fenxi.diseno.Chip43
+import com.dujani.fenxi.diseno.Crema42
+import com.dujani.fenxi.diseno.Deslizador43
+import com.dujani.fenxi.diseno.Etiqueta43
+import com.dujani.fenxi.diseno.Interruptor43
+import com.dujani.fenxi.diseno.Placa43
+import com.dujani.fenxi.diseno.Rojo43
+import com.dujani.fenxi.diseno.Suave43
+import com.dujani.fenxi.diseno.Verde43
+import com.dujani.fenxi.noticias.NoticiasImpacto92
+import com.dujani.fenxi.noticias.NoticiasUniversalesCore
+import com.dujani.fenxi.nucleo.ACTIVOS
+import com.dujani.fenxi.nucleo.Motor224
+import com.dujani.fenxi.nucleo.MotorRust115
+import com.dujani.fenxi.nucleo.Quote
+import com.dujani.fenxi.radar.RadarAjustesCore
 
 /** Fase 101: alertas de todo tipo con interruptor propio,
  *  niveles, silencio, resumen, confirmar aviso y resumen al

@@ -1,13 +1,6 @@
 // © 2026 Dujani. Todos los derechos reservados.
 package com.dujani.fenxi.alertas
 
-import com.dujani.fenxi.*
-import com.dujani.fenxi.ajustes.*
-import com.dujani.fenxi.ballenas.*
-import com.dujani.fenxi.datos.*
-import com.dujani.fenxi.diseno.*
-import com.dujani.fenxi.nucleo.*
-import com.dujani.fenxi.trading.*
 import android.content.Context
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
@@ -31,6 +24,25 @@ import java.net.HttpURLConnection
 import java.net.URL
 import java.util.Base64
 import javax.net.ssl.SSLSocketFactory
+import com.dujani.fenxi.ajustes.TemaAjustesCore
+import com.dujani.fenxi.ajustes.Text
+import com.dujani.fenxi.ballenas.BovedaProveedores
+import com.dujani.fenxi.datos.AlertaEntity
+import com.dujani.fenxi.diseno.Ambar41
+import com.dujani.fenxi.diseno.Chip43
+import com.dujani.fenxi.diseno.Crema42
+import com.dujani.fenxi.diseno.Etiqueta43
+import com.dujani.fenxi.diseno.Interruptor43
+import com.dujani.fenxi.diseno.Placa43
+import com.dujani.fenxi.diseno.Proximamente43
+import com.dujani.fenxi.diseno.Rojo43
+import com.dujani.fenxi.diseno.Suave43
+import com.dujani.fenxi.diseno.Verde43
+import com.dujani.fenxi.nucleo.ACTIVOS
+import com.dujani.fenxi.nucleo.codigoActivo
+import com.dujani.fenxi.nucleo.formatoPrecio
+import com.dujani.fenxi.nucleo.formatoVariacion
+import com.dujani.fenxi.trading.Campo52
 
 /** Fase 98: avisos externos de mercado. Telegram y correo
  *  envían de verdad con los datos que Dujani guarda cifrados

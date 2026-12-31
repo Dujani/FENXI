@@ -1,27 +1,7 @@
 // © 2026 Dujani. Todos los derechos reservados.
 package com.dujani.fenxi.trading
 
-import com.dujani.fenxi.*
 
-import com.dujani.fenxi.actualizacion.*
-import com.dujani.fenxi.ajustes.*
-import com.dujani.fenxi.alertas.*
-import com.dujani.fenxi.analisis.*
-import com.dujani.fenxi.apis.*
-import com.dujani.fenxi.ballenas.*
-import com.dujani.fenxi.compartir.*
-import com.dujani.fenxi.datos.*
-import com.dujani.fenxi.diseno.*
-import com.dujani.fenxi.graficas.*
-import com.dujani.fenxi.ia.*
-import com.dujani.fenxi.mercados.*
-import com.dujani.fenxi.noticias.*
-import com.dujani.fenxi.nucleo.*
-import com.dujani.fenxi.pantallas.*
-import com.dujani.fenxi.radar.*
-import com.dujani.fenxi.seguridad.*
-import com.dujani.fenxi.senales.*
-import com.dujani.fenxi.servidor.*
 import android.content.Context
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.OutlinedTextField
@@ -43,6 +23,44 @@ import java.util.Date
 import java.util.Locale
 import java.util.TimeZone
 import kotlin.math.abs
+import com.dujani.fenxi.UiState
+import com.dujani.fenxi.ajustes.Text
+import com.dujani.fenxi.alertas.Alertas101
+import com.dujani.fenxi.analisis.Algoritmos31
+import com.dujani.fenxi.analisis.AprendizajeAvanzado91
+import com.dujani.fenxi.analisis.Complemento128
+import com.dujani.fenxi.analisis.MaquinaTiempo149
+import com.dujani.fenxi.analisis.calculoSegundoPlano92
+import com.dujani.fenxi.analisis.velasParaMaquina149
+import com.dujani.fenxi.datos.Red
+import com.dujani.fenxi.diseno.Ambar41
+import com.dujani.fenxi.diseno.Boton43
+import com.dujani.fenxi.diseno.Chip43
+import com.dujani.fenxi.diseno.Crema42
+import com.dujani.fenxi.diseno.Dato43
+import com.dujani.fenxi.diseno.Etiqueta43
+import com.dujani.fenxi.diseno.Interruptor43
+import com.dujani.fenxi.diseno.Placa43
+import com.dujani.fenxi.diseno.Rojo43
+import com.dujani.fenxi.diseno.Suave43
+import com.dujani.fenxi.diseno.TemporalidadPersistente143
+import com.dujani.fenxi.diseno.Verde43
+import com.dujani.fenxi.diseno.altoMinContorno69
+import com.dujani.fenxi.diseno.cierres43
+import com.dujani.fenxi.graficas.GraficosVelas
+import com.dujani.fenxi.graficas.Indicadores121
+import com.dujani.fenxi.graficas.MapaCalor146
+import com.dujani.fenxi.graficas.Vela
+import com.dujani.fenxi.graficas.VelaOHLCV
+import com.dujani.fenxi.ia.SenalIA39
+import com.dujani.fenxi.ia.horaTexto
+import com.dujani.fenxi.ia.senalIA39
+import com.dujani.fenxi.mercados.SelectorMercadoCore
+import com.dujani.fenxi.nucleo.ACTIVOS
+import com.dujani.fenxi.nucleo.AssetDef
+import com.dujani.fenxi.nucleo.Categoria
+import com.dujani.fenxi.nucleo.Motor224
+import com.dujani.fenxi.nucleo.Quote
 
 /**
  * Fase 152: PLAN DE SALIDA ELEGIBLE Y TEMPORIZADOR DE

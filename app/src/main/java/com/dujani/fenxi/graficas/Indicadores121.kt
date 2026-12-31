@@ -3,7 +3,6 @@ package com.dujani.fenxi.graficas
 
 import com.dujani.fenxi.nucleo.Motor224
 import org.json.JSONObject
-import kotlin.math.abs
 import kotlin.math.sqrt
 
 /**
