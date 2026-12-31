@@ -97,3 +97,20 @@ funcionalidad: operar en papel sigue ejecutando la
 orden paper con su confirmación. El selector
 «SIMULADOR · SIN DINERO REAL» de Auto Trading
 ahora lleva a Secciones -> Simulador.
+
+## IA en Noticias con todas las disponibles
+
+Causa de «IA NO USADA EN NOTICIAS» con solo 2
+llamadas: la cadena probaba la principal y su
+reintento, y los extras solo eran elegidos/
+seleccionado/locales instalados; sin modelo local
+descargado ni elegidos, la cadena se acababa y
+quedaba la clasificación local por algoritmos.
+Ahora, sin excepción: integrada FreeLLMAPI, todas
+las IA de Ajustes (nube, local, API, repositorios
+y catálogos completos), todos los proveedores
+online con clave empezando por el elegido, nube
+con servidor y, si aún falta, una por una con la
+integrada. Si no descargó modelo local, Automático
+no se queda en local. Motivo exacto solo si
+ninguna responde clasificación aprovechable.

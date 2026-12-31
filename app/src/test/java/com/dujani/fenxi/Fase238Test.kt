@@ -134,6 +134,20 @@ class Fase238Test {
                 it.numero == "028" })
     }
 
+    @Test fun iaNoticiasTodas238() {
+        val main = fuente(
+            "src/main/java/com/dujani/fenxi/" +
+                "MainActivity.kt")
+        // Todas las IA de Ajustes e integrada.
+        assertTrue(main.contains(
+            "modelosDisponibles(appRef)"))
+        assertTrue(main.contains("take(24)"))
+        assertTrue(main.contains("proveedores238"))
+        assertTrue(main.contains("hayLocal238"))
+        assertTrue(main.contains(
+            "FREELLMAPI / INTEGRADA"))
+    }
+
     @Test fun cableado238() {
         val secciones = fuente(
             "src/main/java/com/dujani/fenxi/" +

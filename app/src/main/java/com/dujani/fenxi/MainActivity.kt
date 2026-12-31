@@ -1632,6 +1632,8 @@ class CryptoViewModel(app: Application) : AndroidViewModel(app) {
                 var intentos236 = 0
                 suspend fun probar236(
                     nombre: String,
+                    lista238: List<NewsItem> =
+                        noticias,
                     llamada: suspend () -> String) {
                     if (mapa.size >= noticias.size) return
                     intentos236++
@@ -1644,7 +1646,7 @@ class CryptoViewModel(app: Application) : AndroidViewModel(app) {
                     ultimoTexto = texto
                     val leido = Fase217NoticiasCore
                         .leerClasificacion217(
-                            texto, noticias)
+                            texto, lista238)
                     if (leido.isNotEmpty()) {
                         mapa = mapa + leido
                         if (usada236.isBlank())
@@ -1671,6 +1673,17 @@ class CryptoViewModel(app: Application) : AndroidViewModel(app) {
                                 .alternativo(appRef) }
                     val repoId = elegido
                         .substringBefore("|")
+                    // Fase 238: TODAS las IA
+                    // disponibles sin excepción: la
+                    // integrada (FreeLLMAPI), todas
+                    // las de Ajustes (nube, local,
+                    // API, repositorios y catálogos
+                    // completos, no solo elegidos) y
+                    // los modelos locales descargados
+                    // si los hay. Si no descargó
+                    // modelo local, Automático no se
+                    // queda en local: sigue con
+                    // online, nube y FreeLLMAPI.
                     val extras = (
                         if (repoId.isNotBlank() &&
                             repoId != "local")
@@ -1681,21 +1694,28 @@ class CryptoViewModel(app: Application) : AndroidViewModel(app) {
                         else emptyList()) +
                         AdministradoresIa
                             .repositorios(appRef)
-                            .filter { it.id != repoId }
-                            .mapNotNull { r ->
+                            .flatMap { r ->
                                 AdministradoresIa
-                                    .seleccionado(
+                                    .elegidosTodos(
                                         appRef, r.id)
-                                    .takeIf {
-                                        it.isNotBlank() }
-                                    ?.let {
-                                        "${r.id}|$it" } } +
+                                    .map {
+                                        "${r.id}|$it" } +
+                                listOfNotNull(
+                                    AdministradoresIa
+                                        .seleccionado(
+                                            appRef, r.id)
+                                        .takeIf {
+                                            it.isNotBlank() }
+                                        ?.let {
+                                            "${r.id}|$it" }) } +
+                        MarketAlertsAIProvider
+                            .modelosDisponibles(appRef) +
                         AdministradorUniversalIa
                             .modelosInstalados71(appRef)
                             .map { "local|${it.name}" }
                     for (cand in extras.distinct()
                         .filter { it != elegido }
-                        .take(6)) {
+                        .take(24)) {
                         if (mapa.size >= noticias.size)
                             break
                         probar236("MODELO " +
@@ -1713,37 +1733,69 @@ class CryptoViewModel(app: Application) : AndroidViewModel(app) {
                     .firstOrNull {
                         it.name == ajustes236.modoIA }
                     ?: ModoIA.AUTOMATICO
+                // Fase 238: online con TODOS los
+                // proveedores de Ajustes que tengan
+                // clave, empezando por el elegido;
+                // en Automático (y si no hay modelo
+                // local descargado, también aunque
+                // el modo diga local) no quedarse
+                // solo en local.
+                val hayLocal238 =
+                    AdministradorUniversalIa
+                        .modelosInstalados71(appRef)
+                        .isNotEmpty()
                 if (mapa.size < noticias.size &&
-                    modo236 != ModoIA.LOCAL &&
+                    (modo236 != ModoIA.LOCAL ||
+                        !hayLocal238) &&
                     _state.value.iaHayClave) {
-                    val proveedor = ProveedorIA.entries
+                    val elegidoProv = ProveedorIA.entries
                         .firstOrNull {
                             it.name ==
                                 ajustes236.proveedorIA }
                         ?: ProveedorIA.OPENAI
-                    val modelo = ajustes236.modeloIA
-                        .ifBlank {
-                            proveedor.modeloDefecto }
                     val clave = BovedaClaveIA
                         .leer(appRef)
-                    if (clave != null &&
-                        modelo.isNotBlank() &&
-                        (proveedor !=
-                            ProveedorIA.COMPATIBLE ||
-                            ajustes236
-                                .endpointCompatible
-                                .isNotBlank()))
-                        probar236("ONLINE · " +
-                            proveedor.nombre) {
-                            RedIA.analizarOnline(
-                                proveedor, modelo,
-                                ajustes236
-                                    .endpointCompatible,
-                                clave, promptFuerte)
-                                .texto }
+                    if (clave != null) {
+                        val proveedores238 =
+                            listOf(elegidoProv) +
+                                ProveedorIA.entries
+                                    .filter {
+                                        it != elegidoProv }
+                        for (proveedor in
+                            proveedores238) {
+                            if (mapa.size >=
+                                noticias.size) break
+                            val modelo =
+                                if (proveedor ==
+                                    elegidoProv)
+                                    ajustes236.modeloIA
+                                        .ifBlank {
+                                            proveedor
+                                                .modeloDefecto }
+                                else proveedor
+                                    .modeloDefecto
+                            if (modelo.isBlank() ||
+                                (proveedor ==
+                                    ProveedorIA
+                                        .COMPATIBLE &&
+                                    ajustes236
+                                        .endpointCompatible
+                                        .isBlank()))
+                                continue
+                            probar236("ONLINE · " +
+                                proveedor.nombre) {
+                                RedIA.analizarOnline(
+                                    proveedor, modelo,
+                                    ajustes236
+                                        .endpointCompatible,
+                                    clave, promptFuerte)
+                                    .texto }
+                        }
+                    }
                 }
                 if (mapa.size < noticias.size &&
-                    modo236 != ModoIA.LOCAL &&
+                    (modo236 != ModoIA.LOCAL ||
+                        !hayLocal238) &&
                     ajustes236.endpointNube
                         .isNotBlank())
                     probar236("NUBE · SERVIDOR PROPIO") {
@@ -1754,6 +1806,25 @@ class CryptoViewModel(app: Application) : AndroidViewModel(app) {
                             BovedaClaveIA.leer(appRef)
                                 ?: "", promptFuerte)
                             .texto }
+                // Fase 238: si aun falta, una por
+                // una con la principal/integrada:
+                // formato minimo aprovechable en
+                // vez de quedarse en algoritmos.
+                if (mapa.size < noticias.size) {
+                    for (item in noticias) {
+                        if (item.enlace in mapa)
+                            continue
+                        probar236(
+                            "FREELLMAPI / INTEGRADA",
+                            listOf(item)) {
+                            MarketAlertsAIProvider
+                                .inferir(appRef,
+                                    "NOTICIAS",
+                                    Fase217NoticiasCore
+                                        .promptReintento231(
+                                            listOf(item))) }
+                    }
+                }
                 _state.update { st -> st.copy(
                     clasificacionNoticiasIa217 =
                         st.clasificacionNoticiasIa217 +
