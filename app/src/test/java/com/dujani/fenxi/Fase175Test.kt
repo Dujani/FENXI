@@ -20,7 +20,7 @@ class Fase175Test {
         assertTrue(maq.contains("TOCÓ EL PRECIO PARA ENTRAR"))
         assertTrue(maq.contains("textoToco225"))
         assertTrue(maq.contains("GANADORA"))
-        assertTrue(maq.contains("\"PERDEDORA (HISTORIAL)\""))
+        assertTrue(maq.contains("\"NO TOCÓ OBJETIVO\""))
         assertTrue(maq.contains("OPERACIÓN RECOMENDADA:"))
         assertTrue(maq.contains("CERRAR OPERACIÓN:"))
         assertTrue(maq.contains(

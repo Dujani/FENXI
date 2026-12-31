@@ -1356,7 +1356,11 @@ fun PanelMaquinaTiempo149(state: UiState, def: AssetDef,
         fila159("DECISIÓN:", unica225.principal,
             colorUnica225)
         fila159("CON TODO:", unica225.conTodo,
-            Ambar41)
+            when (unica225.activa ?:
+                    unica225.predominante) {
+                Anacronia203.Direccion203.LARGO ->
+                    Verde43
+                else -> Rojo43 })
         fila159("CONFIRMACIÓN DE ENTRADA:",
             unica225.confirmacion, colorUnica225)
         val posicionSim224 = estadoTrading202
@@ -1376,32 +1380,42 @@ fun PanelMaquinaTiempo149(state: UiState, def: AssetDef,
             when (unica225.activa ?:
                     unica225.predominante) {
                 Anacronia203.Direccion203.LARGO ->
-                    if (unica225.activa != null)
-                        Verde43 else Ambar41
-                Anacronia203.Direccion203.CORTO ->
-                    if (unica225.activa != null)
-                        Rojo43 else Ambar41
+                    Verde43
                 else -> Rojo43 })
         if (senalSim224 == null) {
-            fila159("ENTRADA · STOP · OBJETIVO:",
+            fila159("OBJETIVO:",
                 "SIN SERIE SUFICIENTE PARA SEÑAL",
                 Rojo43)
         } else {
-            fila159("ENTRADA " +
-                    dinero52(senalSim224.entrada) +
-                    " · STOP " +
-                    dinero52(senalSim224.stopLoss) + ":",
-                "OBJETIVO " +
-                    dinero52(senalSim224.takeProfit),
-                Crema42)
+            // Fase 233: OBJETIVO a la izquierda y
+            // monto azul a la derecha, sin ENTRADA,
+            // STOP ni USD en esta fila.
+            fila159("OBJETIVO:",
+                dinero52(senalSim224.takeProfit)
+                    .replace(" USD", ""),
+                androidx.compose.ui.graphics.Color(
+                    0xFF3FA9F5))
             senalSim224.favorables.forEach {
                 fila159("A FAVOR:", it.uppercase(),
                     Verde43) }
             senalSim224.contrarias.forEach {
-                fila159("EN CONTRA:", it.uppercase(),
+                // Fase 233: en vez de «la confianza
+                // informativa no es probabilidad» va
+                // SIMULADOR porcentaje · R/B real.
+                fila159("EN CONTRA:",
+                    if (it.contains("confianza " +
+                            "informativa", true))
+                        "SIMULADOR " +
+                            senalSim224.confianza +
+                            "% · R/B " +
+                            "%.1f".format(
+                                java.util.Locale.US,
+                                senalSim224
+                                    .riesgoBeneficio)
+                    else it.uppercase(),
                     Rojo43) }
             fila159("INVALIDACIÓN:",
-                senalSim224.invalidacion.uppercase(),
+                "STOP LOSS O EL DATO CADUCA",
                 Suave43)
         }
         fila159("GANAS",
@@ -1424,7 +1438,7 @@ fun PanelMaquinaTiempo149(state: UiState, def: AssetDef,
         // denominador de sesiones activadas declarado;
         // ganadora es cobro ganancia y perdedora corto
         // perdida, no suman 100 por las abiertas.
-        fila159("GANADORA (HISTORIAL)",
+        fila159("GANADORA TOCÓ EL OBJETIVO",
             com.dujani.fenxi.graficas.LibroCompatibleGrafica
                 .pctConDenominador(r.pctObjetivo,
                     r.disparos),
@@ -1433,14 +1447,14 @@ fun PanelMaquinaTiempo149(state: UiState, def: AssetDef,
         // amarillo por ser el apartado neutro entre
         // GANADORA verde y PERDEDORA roja; la palabra
         // NEUTRO queda blanca y el calculo intacto.
-        fila159("NEUTRO (HISTORIAL)",
+        fila159("NEUTRO",
             com.dujani.fenxi.graficas.LibroCompatibleGrafica
                 .pctConDenominador(
                     Anacronia204.pctNeutro204(
                         r.pctObjetivo, r.pctStop),
                     r.disparos),
             Ambar41)
-        fila159("PERDEDORA (HISTORIAL)",
+        fila159("NO TOCÓ OBJETIVO",
             com.dujani.fenxi.graficas.LibroCompatibleGrafica
                 .pctConDenominador(r.pctStop,
                     r.disparos), Rojo43)
@@ -1448,8 +1462,6 @@ fun PanelMaquinaTiempo149(state: UiState, def: AssetDef,
         // ganadora, neutro y perdedora son el
         // historial de sesiones activadas, no la
         // probabilidad de esta operacion.
-        fila159("HISTORIAL:",
-            Anacronia225.HISTORIAL225, Suave43)
         // Fase 202: operacion recomendada con cantidad
         // y unidad completas segun la duracion real
         // mediana de las sesiones simuladas que llegaron
@@ -1477,14 +1489,6 @@ fun PanelMaquinaTiempo149(state: UiState, def: AssetDef,
         fila159("CERRAR OPERACIÓN:",
             if (duracion202 != null) fecha159
             else "SIN DURACIÓN REAL TODAVÍA", Ambar41)
-        // Fase 225: TRADING sale de la misma unica
-        // decision de arriba; fuera la segunda
-        // CONFIRMACION DE ENTRADA y la segunda
-        // DIRECCION que repetian compra o venta
-        // activa contra el NO ENTRAR.
-        fila159("TRADING", unica225.trading,
-            if (unica225.activa != null) Verde43
-            else Rojo43)
         if (planGuardado152 != null &&
                 senalSim224 == null) Text(
             PlanSalida152.difiereDeSenal152(

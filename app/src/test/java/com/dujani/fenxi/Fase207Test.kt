@@ -74,7 +74,7 @@ class Fase207Test {
         val maquina = fuente(raiz +
             "analisis/MaquinaTiempo.kt")
         val neutro = maquina.substringAfter(
-            "fila159(\"NEUTRO (HISTORIAL)\"").take(420)
+            "fila159(\"NEUTRO\"").take(420)
         assertTrue(neutro.contains("Ambar41"))
         assertFalse(neutro.contains("Crema42)"))
         // Fase 225: la predominante vive en la

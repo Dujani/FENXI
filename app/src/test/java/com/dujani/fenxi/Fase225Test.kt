@@ -42,26 +42,12 @@ class Fase225Test {
         assertTrue(u.principal.startsWith("NO ENTRAR"))
         assertFalse(u.principal.contains("COMPRAR"))
         assertEquals("NO ENTRAR", u.trading)
-        assertTrue(u.conTodo.contains("NO ENTRAR"))
-        assertTrue(u.conTodo.contains(
-            "PREDOMINANTE VENDER/CORTO"))
-        assertTrue(u.conTodo.contains("CONSENSO -7"))
-        assertTrue(u.conTodo.contains(
-            "2 GRUPOS A FAVOR"))
-        assertTrue(u.conTodo.contains("6 EN CONTRA"))
-        // Confirmación única sin compra activa.
-        assertTrue(u.confirmacion.contains(
-            "EL PRECIO YA ESTÁ EN LA ENTRADA"))
-        assertTrue(u.confirmacion.contains("NO ENTRAR"))
-        assertFalse(u.confirmacion.contains(
-            "COMPRAR/LARGO EN"))
-        // Dirección única predominante declarada,
-        // con confianza y R/B del simulador.
-        assertTrue(u.direccion.startsWith(
-            "PREDOMINANTE VENDER/CORTO · NO ENTRAR"))
-        assertTrue(u.direccion.contains(
-            "CONFIANZA INFORMATIVA DEL SIMULADOR 85 %"))
-        assertTrue(u.direccion.contains("R/B 2.0"))
+        // Fase 233: CON TODO y DIRECCIÓN solo
+        // VENDER/CORTO o COMPRAR/LARGO;
+        // CONFIRMACIÓN solo precio entrada.
+        assertEquals("VENDER/CORTO", u.conTodo)
+        assertEquals("$59.00 USD", u.confirmacion)
+        assertEquals("VENDER/CORTO", u.direccion)
     }
 
     @Test fun concordanteCompraActiva() {
@@ -77,12 +63,9 @@ class Fase225Test {
         assertEquals("COMPRAR A LARGO · GANAS SI SUBE",
             u.principal)
         assertEquals("ENTRAR", u.trading)
-        assertTrue(u.conTodo.contains("COMPRAR/LARGO"))
-        assertFalse(u.conTodo.contains("NO ENTRAR"))
-        assertTrue(u.confirmacion.startsWith(
-            "COMPRAR/LARGO EN $59.00 USD"))
-        assertTrue(u.direccion.startsWith(
-            "COMPRAR/LARGO · CONFIANZA"))
+        assertEquals("COMPRAR/LARGO", u.conTodo)
+        assertEquals("$59.00 USD", u.confirmacion)
+        assertEquals("COMPRAR/LARGO", u.direccion)
     }
 
     @Test fun concordanteCortoYEsperarConfirmacion() {
@@ -110,12 +93,12 @@ class Fase225Test {
         assertTrue(espera.principal.startsWith(
             "NO ENTRAR"))
         assertEquals("NO ENTRAR", espera.trading)
-        assertTrue(espera.confirmacion.contains(
-            "FALTA SUBIR"))
-        assertFalse(espera.confirmacion.contains(
-            "COMPRAR/LARGO EN"))
-        assertTrue(espera.direccion.startsWith(
-            "PREDOMINANTE COMPRAR/LARGO · NO ENTRAR"))
+        assertEquals("$59.00 USD",
+            espera.confirmacion)
+        assertEquals("COMPRAR/LARGO",
+            espera.direccion)
+        assertEquals("COMPRAR/LARGO",
+            espera.conTodo)
     }
 
     @Test fun discordanteSimuladorConsensoNoEntrar() {
@@ -162,8 +145,9 @@ class Fase225Test {
         assertEquals(0, veces("DIRECCIÓN · CONFIANZA"))
         assertEquals(1, veces(
             "fila159(\"DECISIÓN:\", unica225.principal"))
-        assertEquals(1, veces(
-            "fila159(\"TRADING\", unica225.trading"))
+        // Fase 233: fuera fila TRADING.
+        assertEquals(0, veces(
+            "fila159(\"TRADING\""))
         // Una sola fila tocó, sin la de no tocó.
         assertEquals(1, veces("textoToco225("))
         assertFalse(mt.contains(
@@ -171,16 +155,18 @@ class Fase225Test {
         // Complementos conservados con el mismo
         // diseño de placas fila159.
         for (fila in listOf("TU POSICIÓN EN PAPEL:",
-            "ENTRADA ", "STOP ", "OBJETIVO ",
+            "OBJETIVO:",
             "A FAVOR:", "EN CONTRA:", "INVALIDACIÓN:",
             "\"GANAS\"", "\"PIERDES\"",
-            "GANADORA (HISTORIAL)",
-            "NEUTRO (HISTORIAL)",
-            "PERDEDORA (HISTORIAL)",
+            "GANADORA TOCÓ EL OBJETIVO",
+            "\"NEUTRO\"",
+            "NO TOCÓ OBJETIVO",
             "OPERACIÓN RECOMENDADA:",
             "CERRAR OPERACIÓN:", "CON TODO:"))
             assertTrue(fila, mt.contains(fila))
-        assertTrue(mt.contains("HISTORIAL225"))
+        // Fase 233: fuera fila HISTORIAL.
+        assertFalse(mt.contains(
+            "fila159(\"HISTORIAL:\""))
         // Concordancia con el simulador sin tocarlo:
         // misma señal Motor52, mismo precio y misma
         // decisión con todo guardada para Auto

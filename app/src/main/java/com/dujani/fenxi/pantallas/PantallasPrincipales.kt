@@ -1123,7 +1123,11 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
                 else -> Rojo43
             })
         }
+    // Fase 233: MAX, MIN, VOL y VARIACIÓN centrados
+    // en medio, no a la izquierda.
     Text(texto184, fontSize = 11.sp, maxLines = 1,
+        textAlign = androidx.compose.ui.text.style
+            .TextAlign.Center,
         softWrap = false, overflow = TextOverflow.Ellipsis,
         autoSize = androidx.compose.foundation.text
             .TextAutoSize.StepBased(

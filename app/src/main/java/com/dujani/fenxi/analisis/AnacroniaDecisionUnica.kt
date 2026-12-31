@@ -113,54 +113,14 @@ object Anacronia225 {
             Anacronia203.Direccion203.CORTO ->
                 "VENDER EN CORTO · GANAS SI BAJA"
             else -> "NO ENTRAR · " + motivoNoEntrar }
-        val consensoTexto = "CONSENSO " +
-            (decision.consenso?.let {
-                "%+.0f".format(it) } ?: "SIN DATO") +
-            " · " + decision.gruposAFavor +
-            " GRUPOS A FAVOR · " +
-            decision.gruposEnContra + " EN CONTRA"
-        val conTodo = if (activa != null)
-            "ANACRONÍA: " + textoDir225(activa) +
-                " · " + consensoTexto
-        else "ANACRONÍA: NO ENTRAR" +
-            (predominante?.let {
-                " · PREDOMINANTE " + textoDir225(it) }
-                ?: "") + " · " + consensoTexto
-        val enEntrada = faltaPct != null &&
-            abs(faltaPct) < 0.05
-        val confirmacion = when {
-            activa != null ->
-                Anacronia204.textoConfirmacion204(
-                    activa ==
-                        Anacronia203.Direccion203.LARGO,
-                    entradaFormateada) +
-                    " · EL PRECIO YA ESTÁ EN LA ENTRADA"
-            enEntrada ->
-                "EL PRECIO YA ESTÁ EN LA ENTRADA " +
-                    entradaFormateada + " · NO ENTRAR"
-            faltaPct != null ->
-                Anacronia204.textoFalta204(faltaPct) +
-                    " HASTA LA ENTRADA " +
-                    entradaFormateada + " · NO ENTRAR"
-            else -> "SIN PRECIO O SIN SEÑAL " +
-                "TODAVÍA · PRÓXIMAMENTE · NO ENTRAR" }
-        val confianzaTexto = if (
-            confianzaSimulador != null)
-            " · CONFIANZA INFORMATIVA DEL " +
-                "SIMULADOR " + confianzaSimulador +
-                " %" +
-                (riesgoBeneficio?.let {
-                    " · R/B " + it } ?: "")
-        else ""
-        val direccion = when {
-            activa != null -> textoDir225(activa) +
-                confianzaTexto
-            predominante != null ->
-                "PREDOMINANTE " +
-                    textoDir225(predominante) +
-                    " · NO ENTRAR" + confianzaTexto
-            else -> "NEUTRAL · NO ENTRAR" +
-                confianzaTexto }
+        // Fase 233 tal cual capturas de Dujani:
+        // DECISIÓN intacta; CON TODO y DIRECCIÓN solo
+        // VENDER/CORTO o COMPRAR/LARGO; CONFIRMACIÓN
+        // solo el precio de entrada vivo.
+        val dir233 = activa ?: predominante
+        val conTodo = textoDir225(dir233)
+        val confirmacion = entradaFormateada
+        val direccion = textoDir225(dir233)
         return Unica225(
             principal = principal,
             activa = activa,
