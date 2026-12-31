@@ -18,7 +18,7 @@ class Fase235Test {
 
     @Test fun version235() {
         assertEquals("1.14.1-fase237", VersionActual.NOMBRE)
-        assertEquals(237, VersionActual.CODIGO)
+        assertEquals(238, VersionActual.CODIGO)
     }
 
     @Test fun direccionPredominanteSinNeutral() {

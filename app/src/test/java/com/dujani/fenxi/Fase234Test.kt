@@ -21,7 +21,7 @@ class Fase234Test {
 
     @Test fun version234() {
         assertEquals("1.14.1-fase237", VersionActual.NOMBRE)
-        assertEquals(237, VersionActual.CODIGO)
+        assertEquals(238, VersionActual.CODIGO)
     }
 
     @Test fun algoritmosCalculanCon52Velas() {
