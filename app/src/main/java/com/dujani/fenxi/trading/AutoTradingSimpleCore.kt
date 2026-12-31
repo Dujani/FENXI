@@ -98,6 +98,18 @@ object Fase215Core {
             else -> "SIN SEÑAL TODAVÍA · PRÓXIMAMENTE"
         }
 
+    // Fase 235: DIRECCION predominante con SIMULADOR
+    // porcentaje y R/B en AMBAS direcciones; antes
+    // el tramo SIMULADOR quedaba unido solo a la
+    // rama VENDER/CORTO por precedencia del +.
+    fun textoDireccion235(predominante: String,
+                          confianza: Int,
+                          riesgoBeneficio: Double): String =
+        "DIRECCIÓN: " + (if (predominante == "LONG")
+            "COMPRAR/LARGO" else "VENDER/CORTO") +
+            " · SIMULADOR $confianza% · R/B " +
+            riesgoBeneficio
+
     // Punto 9: simulacion separada en tres modos.
     enum class ModoSim215(val titulo: String,
                           val explicacion: String,

@@ -600,11 +600,10 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43,
                 // Fase 235: DIRECCION solo VENDER/CORTO
                 // rojo o COMPRAR/LARGO verde predominante
                 // y SIMULADOR porcentaje R/B reales.
-                Text("DIRECCIÓN: " + if (
-                        senal.predominante235 == "LONG")
-                        "COMPRAR/LARGO" else "VENDER/CORTO" +
-                    " · SIMULADOR ${senal.confianza}% · " +
-                    "R/B ${senal.riesgoBeneficio}",
+                Text(Fase215Core.textoDireccion235(
+                        senal.predominante235,
+                        senal.confianza,
+                        senal.riesgoBeneficio),
                     color = if (senal.predominante235 ==
                         "LONG") Verde43 else Rojo43,
                     fontWeight = FontWeight.ExtraBold)

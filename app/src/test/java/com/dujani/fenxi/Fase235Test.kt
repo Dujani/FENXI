@@ -63,4 +63,13 @@ class Fase235Test {
             "diseno/PrimitivasPantallasUi.kt").readText()
         assertTrue(cuerpo.contains("nuevo235"))
     }
+
+    @Test fun simuladorEnAmbasDirecciones() {
+        assertEquals(
+            "DIRECCIÓN: COMPRAR/LARGO · SIMULADOR 50% · R/B 2.0",
+            Fase215Core.textoDireccion235("LONG", 50, 2.0))
+        assertEquals(
+            "DIRECCIÓN: VENDER/CORTO · SIMULADOR 50% · R/B 2.0",
+            Fase215Core.textoDireccion235("SHORT", 50, 2.0))
+    }
 }
