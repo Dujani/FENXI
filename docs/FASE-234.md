@@ -54,3 +54,36 @@ solo traía respaldo si la serie bajaba de 30 o las velas de 52.
 - Fuera el botón TOCÓ EL PRECIO PARA ENTRAR (92 de 92 sesiones)
   por orden de Dujani; quedan TOCÓ EL OBJETIVO, NEUTRO y
   NO TOCÓ OBJETIVO.
+
+## Auditoría botón por botón ANACRONÍA (captura ZEC 4H)
+
+- MAX/MIN 24H: velas 15M reales últimas 24 h (Botones180).
+- VOL: ratio volumen última hora contra media previa real.
+- VARIACIÓN: variación 1 h real contra vela de hace una hora.
+- DECISIÓN: Anacronia225, NO ENTRAR manda si dividido; intacta.
+- CONFIRMACIÓN: precio de entrada vivo del simulador Motor52.
+- TU POSICIÓN EN PAPEL: almacén papel real o ninguna abierta.
+- DIRECCIÓN: predominante/activa concordante con DECISIÓN.
+- OBJETIVO: takeProfit Motor52 (distancia x2), monto azul.
+- A FAVOR x2: media corta/larga y momentum 7 de la serie real.
+- EN CONTRA x2: volatilidad 20 real y SIMULADOR confianza
+  (fórmula Motor52) · R/B 2.0 (objetivo 2x distancia, stop 1x).
+- INVALIDACIÓN: STOP LOSS O EL DATO CADUCA, texto ordenado.
+- GANAS/PIERDES: montos TamanoTicket150 con ajustes reales.
+- TOCÓ EL OBJETIVO/NEUTRO/NO TOCÓ: sesiones reales
+  MaquinaTiempo149 sobre disparadas; neutro = 100-objetivo-stop.
+- OPERACIÓN RECOMENDADA/CERRAR: duración mediana real de
+  sesiones que llegaron a objetivo o stop y su fecha.
+Sin valores fijos inventados; R/B 2.0 sale de la geometría
+real del plan (objetivo al doble de distancia que el stop).
+
+## Fluidez Secciones
+
+Causa: la clave de cálculo incluía actualizadoEn, así que cada
+tick de cotización recalculaba los 50 algoritmos y ML y
+recomponía; además Complemento128, indicadores, casos de
+memoria y Familias157.votar corrían en el hilo principal en
+cada recomposición al entrar y al hacer scroll.
+Corrección: clave sin actualizadoEn (la vela real ya la cambia)
+y remember por clave para indicadores, complemento, casos y
+familias. Sin quitar información, funciones ni diseño.

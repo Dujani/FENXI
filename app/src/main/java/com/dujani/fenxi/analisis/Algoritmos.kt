@@ -1394,10 +1394,11 @@ fun PanelAlgoritmos31(state: UiState, def: AssetDef,
         // disponible, el aprendizaje y el miedo/codicia,
         // sin duplicar lo mismo y declarando lo que falte.
         // Aplica a este activo sea el mercado que sea.
-        val votoInd128 = Indicadores121.voto(
+        val votoInd128 = remember(claveAlg92) {
+            Indicadores121.voto(
             velas.map { VelaOHLCV(it.tiempoEn, it.apertura,
                 it.maximo, it.minimo, it.cierre,
-                if (it.volumen > 0) it.volumen else null) })
+                if (it.volumen > 0) it.volumen else null) }) }
         val ia128 = state.iaAnalisis?.takeIf {
             it.assetId == def.id &&
                 System.currentTimeMillis() - it.generadoEn <
@@ -1432,7 +1433,8 @@ fun PanelAlgoritmos31(state: UiState, def: AssetDef,
                 "LA FUENTE RESPONDA O ABRE LA GRAFICA")
         val impactoMax128 = noticiasActivo.maxOfOrNull {
             NoticiasImpacto92.impacto10(it) }
-        val complemento128 = Complemento128.calcular(
+        val complemento128 = remember(claveAlg92,
+            iaPuntuacion173) { Complemento128.calcular(
             indicadores = votoInd128.componentes,
             algoritmos = resultados,
             noticiasImpacto = impacto(false),
@@ -1444,7 +1446,7 @@ fun PanelAlgoritmos31(state: UiState, def: AssetDef,
             iaPuntuacion = iaPuntuacion173,
             iaDetalle = iaDetalle173,
             aprendizaje = calculado92.third.map { it.second },
-            miedoCodicia = state.miedoCodicia?.valor)
+            miedoCodicia = state.miedoCodicia?.valor) }
         // Fase 157: tarjeta unica de consenso final y
         // nueve familias unificadas con una barra por
         // familia y detalle desplegable. Antes salian
@@ -1568,12 +1570,14 @@ fun PanelAlgoritmos31(state: UiState, def: AssetDef,
         // walk-forward de ventanas temporales reales.
         // Sin casos cerrados ni sesiones se declara el
         // conteo guardado y que falta para aprender.
-        val casos173 = casosDesdeAlertas(state.alertas,
+        val casos173 = remember(claveAlg92,
+            state.alertas.size, state.iaHistorial.size) {
+            casosDesdeAlertas(state.alertas,
                 state.seguimientos) { id ->
                 state.quotes[id]?.let { def.simbolo }
                     ?: id.uppercase() } +
             casosDesdeIA(state.iaHistorial, state.quotes,
-                System.currentTimeMillis())
+                System.currentTimeMillis()) }
         val resumenCasos173 = resumirCasos(casos173)
         val maquina173 = MaquinaTiempo149
             .ultimoResultado173(def.simbolo)
@@ -1652,7 +1656,9 @@ fun PanelAlgoritmos31(state: UiState, def: AssetDef,
                     else -> 0.0 } }.average()
             return voto to motivo
         }
-        PanelFamilias157(Familias157.votar(
+        val familias234 = remember(claveAlg92,
+            iaPuntuacion173, memoria173) {
+            Familias157.votar(
             resultados = resultados,
             indicadores = votoInd128.componentes,
             avanzados = calculado92.third,
@@ -1671,7 +1677,8 @@ fun PanelAlgoritmos31(state: UiState, def: AssetDef,
                     "Congress"),
                 "SIN OPERACION DEL CONGRESO DE " +
                     def.simbolo +
-                    " EN EXPEDIENTES TODAVIA")))
+                    " EN EXPEDIENTES TODAVIA")) }
+        PanelFamilias157(familias234)
         // Fase 173: quitada ANACRONIA de abajo de
         // APRENDIZAJE Y MEMORIA, sin quitar el
         // aprendizaje: la maquina del tiempo ya no se
