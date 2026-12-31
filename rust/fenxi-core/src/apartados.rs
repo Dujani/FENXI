@@ -65,6 +65,12 @@ pub fn lote224(op: i32, d: &[f64]) -> Vec<f64> {
         22 => miedo(d),
         23 => descomprimir(d),
         24 => impacto_continuo(d),
+        25 => catalogos(d),
+        26 => alertas_vencimientos(d),
+        27 => noticias_orden(d),
+        28 => portafolio_riesgo(d),
+        29 => geometria_grafica(d),
+        30 => iconos_validar(d),
         _ => Vec::new(),
     }
 }
@@ -774,8 +780,168 @@ pub fn texto224(op: i32, textos: &[String]) -> Vec<f64> {
     }).collect()
 }
 
+
+// Fase 229: lo que faltaba recomendado para Rust, con
+// respaldo Kotlin identico en Motor.kt. Red, descarga,
+// decodificacion y dibujo siguen en Android/Kotlin.
+
+// 25 Catalogos siete exchanges: [n, variacion..] ->
+// [na, indices alcistas desc, nb, indices bajistas asc,
+//  nr, indices radar100 por |variacion| desc]
+fn catalogos(d: &[f64]) -> Vec<f64> {
+    let n = cnt(d, 0);
+    if n == 0 || d.len() < 1 + n { return Vec::new(); }
+    let v: Vec<f64> = (0..n).map(|i| at(d, 1 + i)).collect();
+    let mut alc: Vec<usize> = (0..n).filter(|&i| v[i] > 0.0).collect();
+    alc.sort_by(|&a, &b| v[b].partial_cmp(&v[a]).unwrap());
+    let mut baj: Vec<usize> = (0..n).filter(|&i| v[i] < 0.0).collect();
+    baj.sort_by(|&a, &b| v[a].partial_cmp(&v[b]).unwrap());
+    let mut radar: Vec<usize> = (0..n).collect();
+    radar.sort_by(|&a, &b| v[b].abs().partial_cmp(&v[a].abs()).unwrap());
+    radar.truncate(100);
+    let mut out = vec![alc.len() as f64];
+    out.extend(alc.iter().map(|&i| i as f64));
+    out.push(baj.len() as f64);
+    out.extend(baj.iter().map(|&i| i as f64));
+    out.push(radar.len() as f64);
+    out.extend(radar.iter().map(|&i| i as f64));
+    out
+}
+
+// 26 Alertas: [ahora, n, precio, umbral, direccion,
+// venceEn, ultimoAviso, enfriamiento] * n ->
+// por regla [dispara, vencida, faltaSeg]
+fn alertas_vencimientos(d: &[f64]) -> Vec<f64> {
+    let n = cnt(d, 1);
+    if n == 0 || d.len() < 2 + 6 * n { return Vec::new(); }
+    let ahora = at(d, 0);
+    let mut out = Vec::with_capacity(3 * n);
+    for i in 0..n {
+        let b = 2 + 6 * i;
+        let (precio, umbral, dir) = (at(d, b), at(d, b + 1), at(d, b + 2));
+        let (vence, ultimo, enfria) = (at(d, b + 3), at(d, b + 4), at(d, b + 5));
+        let vencida = vence > 0.0 && ahora >= vence;
+        let cruza = if dir >= 0.0 { precio >= umbral } else { precio <= umbral };
+        let enfriando = ultimo > 0.0 && enfria > 0.0 && ahora - ultimo < enfria;
+        out.push(if cruza && !vencida && !enfriando { 1.0 } else { 0.0 });
+        out.push(if vencida { 1.0 } else { 0.0 });
+        out.push(if vence > 0.0 { (vence - ahora).max(0.0) } else { -1.0 });
+    }
+    out
+}
+
+// 27 Noticias: [ahora, n, impacto, hora..] ->
+// [indices ordenados por impacto decaido, puntuaciones]
+fn noticias_orden(d: &[f64]) -> Vec<f64> {
+    let n = cnt(d, 1);
+    if n == 0 || d.len() < 2 + 2 * n { return Vec::new(); }
+    let ahora = at(d, 0);
+    let puntos: Vec<f64> = (0..n).map(|i| {
+        let impacto = clamp(at(d, 2 + 2 * i), 0.0, 10.0);
+        let edad_h = ((ahora - at(d, 3 + 2 * i)) / 3600.0).max(0.0);
+        impacto * (-edad_h / 240.0).exp()
+    }).collect();
+    let mut idx: Vec<usize> = (0..n).collect();
+    idx.sort_by(|&a, &b| puntos[b].partial_cmp(&puntos[a]).unwrap());
+    let mut out: Vec<f64> = idx.iter().map(|&i| i as f64).collect();
+    out.extend(idx.iter().map(|&i| puntos[i]));
+    out
+}
+
+// 28 Portafolio: [n, valor, variacion..] ->
+// [total, exposicionMaxPct, drawdownEst, volPonderada, hhi]
+fn portafolio_riesgo(d: &[f64]) -> Vec<f64> {
+    let n = cnt(d, 0);
+    if n == 0 || d.len() < 1 + 2 * n { return Vec::new(); }
+    let valores: Vec<f64> = (0..n).map(|i| at(d, 1 + 2 * i).abs()).collect();
+    let total: f64 = valores.iter().sum();
+    if total <= 0.0 { return Vec::new(); }
+    let pesos: Vec<f64> = valores.iter().map(|v| v / total).collect();
+    let expo = pesos.iter().cloned().fold(0.0, f64::max) * 100.0;
+    let hhi: f64 = pesos.iter().map(|p| p * p).sum();
+    let vol: f64 = (0..n).map(|i| pesos[i] * at(d, 2 + 2 * i).abs()).sum();
+    let dd = clamp(vol / 100.0, 0.0, 1.0);
+    vec![total, expo, dd, vol, hhi]
+}
+
+// 29 Geometria grafica: [ancho, alto, n, o,h,l,c..] ->
+// [min, max, x.., yCierre..] en pixeles del lienzo
+fn geometria_grafica(d: &[f64]) -> Vec<f64> {
+    let (ancho, alto) = (at(d, 0), at(d, 1));
+    let n = cnt(d, 2);
+    if ancho <= 0.0 || alto <= 0.0 || n == 0 || d.len() < 3 + 4 * n {
+        return Vec::new();
+    }
+    let mut min = f64::MAX; let mut max = f64::MIN;
+    for i in 0..n {
+        min = min.min(at(d, 3 + 4 * i + 2));
+        max = max.max(at(d, 3 + 4 * i + 1));
+    }
+    if max <= min { max = min + 1.0; }
+    let mut out = vec![min, max];
+    for i in 0..n {
+        out.push(if n == 1 { ancho / 2.0 }
+            else { ancho * i as f64 / (n - 1) as f64 });
+    }
+    for i in 0..n {
+        let c = at(d, 3 + 4 * i + 3);
+        out.push(alto - (c - min) / (max - min) * alto);
+    }
+    out
+}
+
+// 30 Iconos: [limiteBytes, n, ancho, alto, bytes..] ->
+// [indiceMejor, valido.., escala..] (descarga y
+// decodificacion siguen en Android)
+fn iconos_validar(d: &[f64]) -> Vec<f64> {
+    let limite = at(d, 0);
+    let n = cnt(d, 1);
+    if n == 0 || d.len() < 2 + 3 * n { return Vec::new(); }
+    let mut mejor = -1.0; let mut mejor_puntos = -1.0;
+    let mut validos = Vec::with_capacity(n);
+    let mut escalas = Vec::with_capacity(n);
+    for i in 0..n {
+        let (w, h, bytes) = (at(d, 2 + 3 * i), at(d, 3 + 3 * i), at(d, 4 + 3 * i));
+        let valido = w >= 16.0 && h >= 16.0 && bytes >= 200.0
+            && (limite <= 0.0 || bytes <= limite);
+        validos.push(if valido { 1.0 } else { 0.0 });
+        escalas.push(if w > 0.0 { clamp(160.0 / w, 0.1, 4.0) } else { 0.0 });
+        if valido {
+            let cuadrado = 1.0 - ((w - h).abs() / w.max(h)).min(1.0);
+            let puntos = cuadrado * 1000.0 + w.min(512.0);
+            if puntos > mejor_puntos { mejor_puntos = puntos; mejor = i as f64; }
+        }
+    }
+    let mut out = vec![mejor];
+    out.extend(validos);
+    out.extend(escalas);
+    out
+}
+
 #[cfg(test)]
 mod pruebas224 {
+    #[test]
+    fn fase229_catalogos_alertas_noticias() {
+        let r = lote224(25, &[4.0, 5.0, -3.0, 10.0, -1.0]);
+        assert_eq!(r[0], 2.0); assert_eq!(r[1], 2.0);
+        assert_eq!(r[3], 2.0); assert_eq!(r[4], 1.0);
+        let a = lote224(26, &[1000.0, 1.0, 110.0, 100.0, 1.0, 2000.0, 0.0, 60.0]);
+        assert_eq!(a, vec![1.0, 0.0, 1000.0]);
+        let n = lote224(27, &[3600.0, 2.0, 5.0, 0.0, 9.0, 3600.0]);
+        assert_eq!(n[0], 1.0);
+    }
+    #[test]
+    fn fase229_portafolio_geometria_iconos() {
+        let p = lote224(28, &[2.0, 75.0, 4.0, 25.0, -8.0]);
+        assert_eq!(p[0], 100.0); assert_eq!(p[1], 75.0);
+        let g = lote224(29, &[100.0, 50.0, 2.0,
+            10.0, 12.0, 9.0, 11.0, 11.0, 13.0, 10.0, 12.0]);
+        assert_eq!(g[0], 9.0); assert_eq!(g[1], 13.0);
+        let i = lote224(30, &[100000.0, 2.0,
+            160.0, 160.0, 5000.0, 32.0, 64.0, 1000.0]);
+        assert_eq!(i[0], 0.0); assert_eq!(i[1], 1.0);
+    }
+
     use super::*;
 
     #[test]

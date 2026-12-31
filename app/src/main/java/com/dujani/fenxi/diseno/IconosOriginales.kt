@@ -93,14 +93,16 @@ object IconosOriginales227 {
                         as HttpURLConnection
                     con.connectTimeout = 6000
                     con.readTimeout = 6000
-                    con.setRequestProperty("User-Agent", "FENXI/1.13.2")
+                    con.setRequestProperty("User-Agent", "FENXI/1.13.3")
                     if (con.responseCode != 200) null
                     else con.inputStream.use { it.readBytes() }
                 }.getOrNull() ?: continue
                 if (bytes.size < 200) continue
                 val bmp = BitmapFactory.decodeByteArray(
                     bytes, 0, bytes.size) ?: continue
-                if (bmp.width < 16 || bmp.height < 16) continue
+                if (!com.dujani.fenxi.nucleo.Motor224
+                    .iconoValido229(bmp.width, bmp.height,
+                        bytes.size)) continue
                 runCatching { archivo.writeBytes(bytes) }
                 val img = bmp.asImageBitmap()
                 memoria[clave] = img

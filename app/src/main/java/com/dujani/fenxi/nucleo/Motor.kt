@@ -64,6 +64,37 @@ object Motor224 {
         return respaldoTexto(op, textos)
     }
 
+
+    /** Fase 229: indices radar100 por |variacion| en
+     *  Rust (op 25) con respaldo Kotlin identico. */
+    fun radar100229(variaciones: List<Double>): List<Int> {
+        if (variaciones.isEmpty()) return emptyList()
+        val datos = DoubleArray(1 + variaciones.size)
+        datos[0] = variaciones.size.toDouble()
+        variaciones.forEachIndexed { i, v -> datos[1 + i] = v }
+        val r = lote(25, datos)
+        if (r.size < 3) return variaciones.indices
+            .sortedByDescending { abs(variaciones[it]) }
+            .take(100)
+        val na = r[0].toInt(); val nb = r[1 + na].toInt()
+        val nr = r[2 + na + nb].toInt()
+        val idx = (0 until nr).map { r[3 + na + nb + it].toInt() }
+        return if (idx.all { it in variaciones.indices }) idx
+        else variaciones.indices
+            .sortedByDescending { abs(variaciones[it]) }
+            .take(100)
+    }
+
+    /** Fase 229: valida icono en Rust (op 30); descarga
+     *  y decodificacion siguen en Android. */
+    fun iconoValido229(ancho: Int, alto: Int,
+            bytes: Int): Boolean {
+        val r = lote(30, doubleArrayOf(0.0, 1.0,
+            ancho.toDouble(), alto.toDouble(),
+            bytes.toDouble()))
+        return r.size >= 2 && r[1] == 1.0
+    }
+
     // ---------- ayudas ----------
     private fun f(x: Double) = if (x.isFinite()) x else 0.0
     private fun clamp(x: Double, a: Double, b: Double) =
@@ -111,6 +142,12 @@ object Motor224 {
             20 -> alertas(d); 21 -> portafolio(d)
             22 -> miedo(d); 23 -> descomprimir(d)
             24 -> impactoContinuo(d)
+            25 -> catalogos229(d)
+            26 -> alertasVencimientos229(d)
+            27 -> noticiasOrden229(d)
+            28 -> portafolioRiesgo229(d)
+            29 -> geometriaGrafica229(d)
+            30 -> iconosValidar229(d)
             else -> DoubleArray(0)
         }
 
@@ -685,6 +722,127 @@ object Motor224 {
         return doubleArrayOf(
             clamp(base * decaimiento + confirma * decaimiento,
                 0.001, 10.0))
+    }
+
+
+    // Fase 229: respaldo Kotlin identico a Rust
+    // (apartados.rs ops 25-30).
+    private fun catalogos229(d: DoubleArray): DoubleArray {
+        val n = cnt(d, 0)
+        if (n == 0 || d.size < 1 + n) return DoubleArray(0)
+        val v = (0 until n).map { at(d, 1 + it) }
+        val alc = (0 until n).filter { v[it] > 0 }
+            .sortedByDescending { v[it] }
+        val baj = (0 until n).filter { v[it] < 0 }
+            .sortedBy { v[it] }
+        val radar = (0 until n)
+            .sortedByDescending { abs(v[it]) }.take(100)
+        return (listOf(alc.size.toDouble()) +
+            alc.map { it.toDouble() } +
+            listOf(baj.size.toDouble()) +
+            baj.map { it.toDouble() } +
+            listOf(radar.size.toDouble()) +
+            radar.map { it.toDouble() }).toDoubleArray()
+    }
+
+    private fun alertasVencimientos229(
+            d: DoubleArray): DoubleArray {
+        val n = cnt(d, 1)
+        if (n == 0 || d.size < 2 + 6 * n) return DoubleArray(0)
+        val ahora = at(d, 0); val out = ArrayList<Double>()
+        for (i in 0 until n) {
+            val b = 2 + 6 * i
+            val vencida = at(d, b + 3) > 0 && ahora >= at(d, b + 3)
+            val cruza = if (at(d, b + 2) >= 0)
+                at(d, b) >= at(d, b + 1)
+            else at(d, b) <= at(d, b + 1)
+            val enfriando = at(d, b + 4) > 0 &&
+                at(d, b + 5) > 0 &&
+                ahora - at(d, b + 4) < at(d, b + 5)
+            out.add(if (cruza && !vencida && !enfriando) 1.0 else 0.0)
+            out.add(if (vencida) 1.0 else 0.0)
+            out.add(if (at(d, b + 3) > 0)
+                max(at(d, b + 3) - ahora, 0.0) else -1.0)
+        }
+        return out.toDoubleArray()
+    }
+
+    private fun noticiasOrden229(d: DoubleArray): DoubleArray {
+        val n = cnt(d, 1)
+        if (n == 0 || d.size < 2 + 2 * n) return DoubleArray(0)
+        val ahora = at(d, 0)
+        val puntos = (0 until n).map { i ->
+            clamp(at(d, 2 + 2 * i), 0.0, 10.0) *
+                exp(-max((ahora - at(d, 3 + 2 * i)) / 3600.0,
+                    0.0) / 240.0)
+        }
+        val idx = (0 until n).sortedByDescending { puntos[it] }
+        return (idx.map { it.toDouble() } +
+            idx.map { puntos[it] }).toDoubleArray()
+    }
+
+    private fun portafolioRiesgo229(
+            d: DoubleArray): DoubleArray {
+        val n = cnt(d, 0)
+        if (n == 0 || d.size < 1 + 2 * n) return DoubleArray(0)
+        val valores = (0 until n).map { abs(at(d, 1 + 2 * it)) }
+        val total = valores.sum()
+        if (total <= 0) return DoubleArray(0)
+        val pesos = valores.map { it / total }
+        val vol = (0 until n).sumOf {
+            pesos[it] * abs(at(d, 2 + 2 * it)) }
+        return doubleArrayOf(total,
+            (pesos.maxOrNull() ?: 0.0) * 100,
+            clamp(vol / 100, 0.0, 1.0), vol,
+            pesos.sumOf { it * it })
+    }
+
+    private fun geometriaGrafica229(
+            d: DoubleArray): DoubleArray {
+        val ancho = at(d, 0); val alto = at(d, 1)
+        val n = cnt(d, 2)
+        if (ancho <= 0 || alto <= 0 || n == 0 ||
+            d.size < 3 + 4 * n) return DoubleArray(0)
+        var min = Double.MAX_VALUE; var max = -Double.MAX_VALUE
+        for (i in 0 until n) {
+            min = min(min, at(d, 3 + 4 * i + 2))
+            max = max(max, at(d, 3 + 4 * i + 1))
+        }
+        if (max <= min) max = min + 1
+        val out = arrayListOf(min, max)
+        for (i in 0 until n) out.add(
+            if (n == 1) ancho / 2
+            else ancho * i / (n - 1))
+        for (i in 0 until n) out.add(
+            alto - (at(d, 3 + 4 * i + 3) - min) /
+                (max - min) * alto)
+        return out.toDoubleArray()
+    }
+
+    private fun iconosValidar229(d: DoubleArray): DoubleArray {
+        val limite = at(d, 0); val n = cnt(d, 1)
+        if (n == 0 || d.size < 2 + 3 * n) return DoubleArray(0)
+        var mejor = -1.0; var mejorPuntos = -1.0
+        val validos = ArrayList<Double>()
+        val escalas = ArrayList<Double>()
+        for (i in 0 until n) {
+            val w = at(d, 2 + 3 * i); val h = at(d, 3 + 3 * i)
+            val bytes = at(d, 4 + 3 * i)
+            val valido = w >= 16 && h >= 16 && bytes >= 200 &&
+                (limite <= 0 || bytes <= limite)
+            validos.add(if (valido) 1.0 else 0.0)
+            escalas.add(if (w > 0)
+                clamp(160.0 / w, 0.1, 4.0) else 0.0)
+            if (valido) {
+                val cuadrado = 1 - min(
+                    abs(w - h) / max(w, h), 1.0)
+                val puntos = cuadrado * 1000 + min(w, 512.0)
+                if (puntos > mejorPuntos) {
+                    mejorPuntos = puntos; mejor = i.toDouble()
+                }
+            }
+        }
+        return (listOf(mejor) + validos + escalas).toDoubleArray()
     }
 
     private fun respaldoTexto(op: Int,

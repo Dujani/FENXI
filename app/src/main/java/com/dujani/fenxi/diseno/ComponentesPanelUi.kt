@@ -64,6 +64,7 @@ import com.dujani.fenxi.noticias.EstadoVerificacion
 import com.dujani.fenxi.nucleo.ACTIVOS
 import com.dujani.fenxi.nucleo.AssetDef
 import com.dujani.fenxi.nucleo.Categoria
+import com.dujani.fenxi.nucleo.Motor224
 import com.dujani.fenxi.nucleo.Quote
 import com.dujani.fenxi.nucleo.codigoActivo
 import com.dujani.fenxi.nucleo.formatoPrecio
@@ -276,8 +277,10 @@ private fun TituloPanel24(titulo: String, subtitulo: String? = null, derecha: @C
 fun HeroFase24(clave: String, state: UiState, irA: (Seccion) -> Unit) {
     val variaciones = state.quotes.values.map { it.variacion24h }
     val nivel = nivelRiesgo20(variaciones)
-    val ordenados = ACTIVOS.mapNotNull { d -> state.quotes[d.id]?.let { d to it } }
-        .sortedByDescending { abs(it.second.variacion24h) }
+    val paresRadar = ACTIVOS.mapNotNull { d -> state.quotes[d.id]?.let { d to it } }
+    val ordenados = Motor224.radar100229(
+        paresRadar.map { it.second.variacion24h })
+        .map { paresRadar[it] }
     Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
@@ -1143,8 +1146,10 @@ private fun PanelOportunidades24(state: UiState, ordenados: List<Pair<AssetDef, 
 @Composable
 fun PanelRiesgos29(state: UiState, irA: (Seccion) -> Unit) {
     val nivel = nivelRiesgo20(state.quotes.values.map { it.variacion24h })
-    val ordenados = ACTIVOS.mapNotNull { d -> state.quotes[d.id]?.let { d to it } }
-        .sortedByDescending { abs(it.second.variacion24h) }
+    val paresRadar = ACTIVOS.mapNotNull { d -> state.quotes[d.id]?.let { d to it } }
+    val ordenados = Motor224.radar100229(
+        paresRadar.map { it.second.variacion24h })
+        .map { paresRadar[it] }
     PanelRiesgos24(state, nivel, ordenados, irA)
 }
 
