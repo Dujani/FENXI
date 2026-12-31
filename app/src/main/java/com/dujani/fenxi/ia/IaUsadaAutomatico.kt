@@ -365,30 +365,52 @@ object InventarioAutomatico216 {
             ia.assetId == def.id &&
             ahora - ia.generadoEn < 2 * 60 * 60 * 1000L
         val lista = mutableListOf<Recurso216>()
-        lista += Recurso216(
-            "ALGORITMOS Y FAMILIAS (68)",
-            velas > 0 || state.quotes.isNotEmpty(),
-            if (velas > 0 || state.quotes.isNotEmpty())
-                "DETECTADOS Y DISPONIBLES · UN VOTO " +
-                    "POR GRUPO/FAMILIA, SIN DOBLE VOTO"
-            else "SIN PRECIOS NI VELAS CARGADOS " +
-                "TODAVÍA")
+        // Fase 232: inventario sin excepción, uno por
+        // uno: cada algoritmo del catálogo (68), cada
+        // IA y cada apartado, usado o motivo exacto.
+        val cot232 = def?.let { state.quotes[it.id] }
+        val resultados232 = if (cot232 != null &&
+                cot232.serie.isNotEmpty())
+            runCatching {
+                com.dujani.fenxi.analisis.Algoritmos31
+                    .calcular(cot232.serie, cot232.velas,
+                        state.miedoCodicia?.valor,
+                        state.quotes.values
+                            .filter { it.assetId !=
+                                cot232.assetId }
+                            .map { it.serie }.take(6))
+            }.getOrDefault(emptyList())
+        else emptyList()
+        val extras232 = mutableMapOf<String, String>()
+        if (state.news.isNotEmpty()) {
+            extras232["Noticias relevantes del activo"] =
+                state.news.size.toString() +
+                    " NOTICIAS CARGADAS · VOTA EN " +
+                    "NOTICIAS IMPACTO, SIN REPETIR"
+            extras232["SEC EDGAR 8-K y resultados XBRL"] =
+                "VOTA EN NOTICIAS COMO TARJETA " +
+                    "OFICIAL · SIN REPETIR CONSENSO"
+            extras232["Rastreador del Congreso " +
+                "House Clerk"] =
+                "VOTA EN NOTICIAS COMO TARJETA " +
+                    "OFICIAL · SIN REPETIR CONSENSO"
+        }
+        if (iaReciente)
+            extras232["IA local/online/nube/automático"] =
+                "ANÁLISIS IA RECIENTE DEL ACTIVO · " +
+                    "UN SOLO GRUPO IA, SIN DOBLE VOTO"
+        lista += Entrelazado232.lineasAlgoritmos232(
+            resultados232, extras232)
         lista += Recurso216("ANACRONÍA", iaReciente,
             if (iaReciente)
                 "RESULTADO RECIENTE DEL ACTIVO " +
                     "INCLUIDO COMO UN SOLO GRUPO"
             else "SEÑAL AÚN SIN CALCULAR PARA ESTE " +
-                "ACTIVO · PULSA CALCULAR AHORA")
-        (ia?.fuentesIa216 ?: emptyList()).forEach { f ->
-            lista += Recurso216(f.nombre,
-                f.usada, f.motivo)
-        }
-        if (ia == null || ia.fuentesIa216.isEmpty())
-            lista += Recurso216("IA DISPONIBLE", false,
-                "AÚN SIN ANÁLISIS: FREELLMAPI, LOCAL, " +
-                    "ONLINE Y NUBE SE DETECTAN AL " +
-                    "ANALIZAR SEGÚN MODELO, CLAVE Y " +
-                    "SERVIDOR CONFIGURADOS")
+                    "ACTIVO · PULSA CALCULAR AHORA")
+        lista += Entrelazado232.lineasIa232(
+            ia?.fuentesIa216 ?: emptyList())
+        lista += Entrelazado232.lineasApartados232(
+            iaReciente)
         lista += Recurso216("NOTICIAS DE IMPACTO",
             state.news.isNotEmpty(),
             if (state.news.isNotEmpty())
