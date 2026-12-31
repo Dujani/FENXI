@@ -1513,8 +1513,37 @@ class CryptoViewModel(app: Application) : AndroidViewModel(app) {
                     }.getOrElse {
                         "ERROR REAL: " +
                             it.javaClass.simpleName } }
-                val mapa = Fase217NoticiasCore
+                var mapa = Fase217NoticiasCore
                     .leerClasificacion217(texto, noticias)
+                // Fase 231: si la IA respondio
+                // razonamiento (a menudo en ingles) sin
+                // clasificacion aprovechable, un unico
+                // reintento con el formato reforzado
+                // antes de declarar IA no usada; el
+                // razonamiento nunca se muestra.
+                var textoFinal231 = texto
+                var reintento231 = false
+                if (mapa.isEmpty() &&
+                    !texto.trim().uppercase()
+                        .startsWith("ERROR")) {
+                    reintento231 = true
+                    val texto2 = withContext(
+                        Dispatchers.IO) {
+                        runCatching {
+                            MarketAlertsAIProvider.inferir(
+                                appRef, "NOTICIAS",
+                                Fase217NoticiasCore
+                                    .promptReintento231(
+                                        noticias))
+                        }.getOrElse {
+                            "ERROR REAL: " +
+                                it.javaClass.simpleName } }
+                    val mapa2 = Fase217NoticiasCore
+                        .leerClasificacion217(
+                            texto2, noticias)
+                    if (mapa2.isNotEmpty()) mapa = mapa2
+                    else textoFinal231 = texto2
+                }
                 _state.update { st -> st.copy(
                     clasificacionNoticiasIa217 =
                         st.clasificacionNoticiasIa217 + mapa,
@@ -1525,7 +1554,10 @@ class CryptoViewModel(app: Application) : AndroidViewModel(app) {
                                 "SIN ENVIAR DATOS FUERA · " +
                                 mapa.size + " NOTICIAS"
                         else "IA NO USADA EN NOTICIAS: " +
-                            texto.take(160) +
+                            Fase217NoticiasCore
+                                .motivoNoUsable231(
+                                    textoFinal231,
+                                    reintento231) +
                             " · SIGUE LA CLASIFICACIÓN " +
                             "LOCAL POR ALGORITMOS") }
             } finally { clasificando217 = false }

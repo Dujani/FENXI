@@ -141,7 +141,7 @@ object IconosOriginales227 {
                         as HttpURLConnection
                     con.connectTimeout = 6000
                     con.readTimeout = 6000
-                    con.setRequestProperty("User-Agent", "FENXI/1.13.4")
+                    con.setRequestProperty("User-Agent", "FENXI/1.13.5")
                     if (con.responseCode != 200) null
                     else con.inputStream.use { it.readBytes() }
                 }.getOrNull() ?: continue

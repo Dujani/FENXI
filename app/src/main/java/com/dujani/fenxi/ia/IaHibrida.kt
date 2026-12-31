@@ -813,9 +813,15 @@ fun fusionarRemoto(
     proveedorNombre: String, modelo: String, costeUsd: Double?,
     ahoraMs: Long
 ): AnalisisIA {
+    // Fase 231: razonamiento en ingles no se muestra
+    // como resumen ni como texto; se aprovecha el
+    // voto que contenga y queda nota en espanol.
+    val voto231 = Fase216Core
+        .votoDeTexto216(respuesta.texto)
     val primeraLinea = respuesta.texto.lineSequence()
         .map { it.trim().trim('#', '*', ' ') }
-        .firstOrNull { it.length > 20 }
+        .firstOrNull { it.length > 20 &&
+            !Fase216Core.esRazonamientoIngles231(it) }
     return local.copy(
         resumen = (primeraLinea ?: local.resumen) +
             " (Resumen de $proveedorNombre sobre las evidencias medidas; " +
@@ -827,7 +833,11 @@ fun fusionarRemoto(
         costeUsd = costeUsd,
         tokensEntrada = respuesta.tokensEntrada,
         tokensSalida = respuesta.tokensSalida,
-        textoRemoto = respuesta.texto
+        textoRemoto =
+            if (Fase216Core.esRazonamientoIngles231(
+                    respuesta.texto))
+                Fase216Core.notaRazonamiento231(voto231)
+            else respuesta.texto
     )
 }
 

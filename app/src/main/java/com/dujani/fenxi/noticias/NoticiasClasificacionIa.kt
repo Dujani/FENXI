@@ -59,21 +59,154 @@ object Fase217NoticiasCore {
             (i + 1).toString() + ". " + n.titulo
         }.joinToString("\n")
 
+    /** Fase 231: prompt reforzado para el unico
+     *  reintento cuando la IA responde razonamiento
+     *  (muchas veces en ingles) en vez de las lineas
+     *  pedidas. Sin razonamiento, sin explicaciones. */
+    fun promptReintento231(
+        noticias: List<NewsItem>): String =
+        "Responde SOLO con las lineas del formato, " +
+        "sin razonamiento, sin explicaciones y sin " +
+        "texto antes ni despues. Una linea por " +
+        "noticia, formato exacto: N|ACTIVO O " +
+        "MERCADO|SECTOR|SENTIMIENTO (POSITIVO, " +
+        "NEGATIVO O NEUTRO)|IMPACTO (ALTO, MEDIO O " +
+        "BAJO).\n" +
+        noticias.mapIndexed { i, n ->
+            (i + 1).toString() + ". " + n.titulo
+        }.joinToString("\n")
+
+    private fun sentimiento231(t: String): String? =
+        when {
+            Regex("(?i)\\b(positive|positivo|positiva|" +
+                "bullish|alcista)\\b").containsMatchIn(t) ->
+                "POSITIVO"
+            Regex("(?i)\\b(negative|negativo|negativa|" +
+                "bearish|bajista)\\b").containsMatchIn(t) ->
+                "NEGATIVO"
+            Regex("(?i)\\b(neutral|neutro|neutra)\\b")
+                .containsMatchIn(t) -> "NEUTRO"
+            else -> null
+        }
+
+    private fun impacto231(t: String): String? = when {
+        Regex("(?i)\\b(high|alto|alta)\\b")
+            .containsMatchIn(t) -> "ALTO"
+        Regex("(?i)\\b(medium|medio|media)\\b")
+            .containsMatchIn(t) -> "MEDIO"
+        Regex("(?i)\\b(low|bajo|baja)\\b")
+            .containsMatchIn(t) -> "BAJO"
+        else -> null
+    }
+
+    private fun campo231(t: String,
+        etiquetas: String): String? =
+        Regex("(?i)(?:" + etiquetas + ")\\s*[:=]\\s*" +
+            "([^|,;\\-\\n]{1,40})").find(t)
+            ?.groupValues?.get(1)?.trim()
+            ?.trim('.', '*', ' ')?.takeIf {
+                it.isNotBlank() }
+
+    /** Fase 231: lee la clasificacion aunque la IA
+     *  responda razonamiento en ingles o espanol en
+     *  vez del formato exacto. Acepta el formato
+     *  N|ACTIVO|SECTOR|SENTIMIENTO|IMPACTO y rescata
+     *  lineas numeradas con separadores variados
+     *  (|, -, :, ;, comas) extrayendo sentimiento e
+     *  impacto en ingles o espanol y activo/sector
+     *  solo si la respuesta los nombra etiquetados o
+     *  como campos separados; no se inventa ninguno.
+     *  Una linea sin sentimiento ni impacto no es
+     *  clasificacion aprovechable y no entra. */
     fun leerClasificacion217(texto: String,
         noticias: List<NewsItem>): Map<String, String> {
-        if (texto.startsWith("ERROR")) return emptyMap()
+        if (texto.trim().uppercase()
+                .startsWith("ERROR")) return emptyMap()
         val mapa = mutableMapOf<String, String>()
-        texto.lineSequence().forEach { linea ->
-            val partes = linea.trim().split("|")
-            val n = partes.firstOrNull()?.trim()
-                ?.toIntOrNull() ?: return@forEach
+        texto.lineSequence().forEach { cruda ->
+            val linea = cruda.trim()
+                .trim('*', '#', ' ')
+            if (linea.isBlank()) return@forEach
+            val num = Regex(
+                "(?i)^(?:news|noticia|item|n)?\\s*" +
+                    "#?(\\d{1,2})\\s*[.):|\\-]")
+                .find(linea) ?: return@forEach
+            val n = num.groupValues[1].toIntOrNull()
+                ?: return@forEach
             val item = noticias.getOrNull(n - 1)
                 ?: return@forEach
-            if (partes.size >= 5)
-                mapa[item.enlace] =
-                    partes.drop(1).joinToString(" · ")
-                        .uppercase().take(160)
+            if (item.enlace in mapa) return@forEach
+            val resto = linea.substring(num.range.last + 1)
+            val partes = resto.split("|")
+                .map { it.trim() }
+                .filter { it.isNotBlank() }
+            if (partes.size >= 4 &&
+                sentimiento231(resto) != null) {
+                mapa[item.enlace] = partes
+                    .joinToString(" · ").uppercase()
+                    .replace("POSITIVE", "POSITIVO")
+                    .replace("NEGATIVE", "NEGATIVO")
+                    .replace("NEUTRAL", "NEUTRO")
+                    .replace("HIGH", "ALTO")
+                    .replace("MEDIUM", "MEDIO")
+                    .replace("LOW", "BAJO").take(160)
+                return@forEach
+            }
+            val sent = sentimiento231(resto)
+            val imp = impacto231(resto)
+            if (sent == null && imp == null)
+                return@forEach
+            val campos = resto.split(
+                Regex("\\s*[|;,]\\s*|\\s+-\\s+"))
+                .map { it.trim().trim('*', ' ') }
+                .filter { it.isNotBlank() }
+            val activo = campo231(resto,
+                "asset|activo|ticker|symbol|simbolo")
+                ?: campos.firstOrNull { c ->
+                    sentimiento231(c) == null &&
+                        impacto231(c) == null &&
+                        c.length in 2..30 &&
+                        !Regex("(?i)sentiment|impact|" +
+                            "sector|classification|" +
+                            "clasificacion")
+                            .containsMatchIn(c) }
+            val sector = campo231(resto, "sector")
+                ?: campos.getOrNull(1)?.takeIf { c ->
+                    activo != null &&
+                        sentimiento231(c) == null &&
+                        impacto231(c) == null &&
+                        c.length in 2..30 }
+            val salida = listOfNotNull(
+                (activo ?: "MERCADO").uppercase(),
+                sector?.uppercase(), sent, imp)
+                .joinToString(" · ").take(160)
+            mapa[item.enlace] = salida
         }
         return mapa
+    }
+
+    /** Fase 231: motivo exacto en espanol cuando de
+     *  verdad no hay clasificacion aprovechable; el
+     *  razonamiento en ingles nunca se vuelca como
+     *  resultado ni como motivo. */
+    fun motivoNoUsable231(texto: String,
+        reintentoHecho: Boolean): String {
+        val t = texto.trim()
+        return when {
+            t.isBlank() ->
+                "LA IA NO DEVOLVIÓ TEXTO"
+            t.uppercase().startsWith("ERROR") ->
+                "LA IA RESPONDIÓ CON ERROR (" +
+                    t.substringAfter(":", t)
+                        .trim().take(80) + ")"
+            reintentoHecho ->
+                "LA IA RESPONDIÓ CON RAZONAMIENTO " +
+                    "SIN CLASIFICACIÓN APROVECHABLE " +
+                    "TRAS UN REINTENTO CON EL FORMATO " +
+                    "EXACTO"
+            else ->
+                "LA IA RESPONDIÓ SIN CLASIFICACIÓN " +
+                    "APROVECHABLE"
+        }
     }
 }

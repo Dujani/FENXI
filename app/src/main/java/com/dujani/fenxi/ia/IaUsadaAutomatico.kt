@@ -95,16 +95,71 @@ object Fase216Core {
         if (m != null)
             return m.groupValues[1].toIntOrNull()
                 ?.coerceIn(-100, 100)
+        // Fase 231: la IA a veces responde el voto en
+        // ingles dentro de su razonamiento; se rescata
+        // igual que en espanol, sin mostrar ese
+        // razonamiento como resultado.
+        val v = Regex(
+            "(?i)\\bVOTE\\s*[:=]\\s*([+-]?\\d{1,3})")
+            .find(texto)
+        if (v != null)
+            return v.groupValues[1].toIntOrNull()
+                ?.coerceIn(-100, 100)
         val d = Regex(
             "(?i)DIRECCI[ÓO]N\\s*[:=]?\\s*" +
                 "(ALCISTA|BAJISTA|NEUTRAL)")
+            .find(texto)
+        if (d != null)
+            return when (d.groupValues[1].uppercase()) {
+                "ALCISTA" -> 50
+                "BAJISTA" -> -50
+                else -> 0
+            }
+        val e = Regex(
+            "(?i)\\b(?:DIRECTION|SENTIMENT|BIAS)\\s*" +
+                "[:=]\\s*(BULLISH|BEARISH|NEUTRAL|" +
+                "POSITIVE|NEGATIVE)")
             .find(texto) ?: return null
-        return when (d.groupValues[1].uppercase()) {
-            "ALCISTA" -> 50
-            "BAJISTA" -> -50
+        return when (e.groupValues[1].uppercase()) {
+            "BULLISH", "POSITIVE" -> 50
+            "BEARISH", "NEGATIVE" -> -50
             else -> 0
         }
     }
+
+    /** Fase 231: texto dominado por palabras inglesas
+     *  de razonamiento («WE NEED ANSWER...», «let's
+     *  think...»); no se muestra como resultado, solo
+     *  se aprovecha el voto o clasificacion que
+     *  contenga. */
+    fun esRazonamientoIngles231(texto: String): Boolean {
+        val t = " " + texto.lowercase() + " "
+        val ingles = listOf(" we need ", " let's ",
+            " let us ", " the user ", " we should ",
+            " i think ", " first, ", " answer ",
+            " classification ", " reasoning ",
+            " the market ", " this is ", " because ",
+            " however ", " therefore ", " need to ")
+            .count { it in t }
+        val espanol = listOf(" el ", " la ", " los ",
+            " las ", " porque ", " mercado ",
+            " según ", " riesgo ", " evidencia ")
+            .count { it in t }
+        return ingles >= 2 && ingles > espanol
+    }
+
+    /** Fase 231: nota en espanol que sustituye al
+     *  razonamiento en ingles en pantalla. */
+    fun notaRazonamiento231(voto: Int?): String =
+        if (voto != null)
+            "La IA respondió con razonamiento en " +
+                "inglés; se aprovechó su voto " +
+                "declarado (" +
+                (if (voto >= 0) "+" else "") + voto +
+                ") sin mostrar el razonamiento."
+        else "La IA respondió con razonamiento en " +
+            "inglés sin voto aprovechable; sigue el " +
+            "cálculo local por algoritmos."
 
     /** Las respuestas de error de los motores locales
      *  e interno llegan como texto; se declaran como
@@ -156,7 +211,8 @@ object Fase216Core {
                 it.length > 20 &&
                     !it.uppercase().startsWith("VOTO") &&
                     !it.uppercase()
-                        .startsWith("DIRECCI") }
+                        .startsWith("DIRECCI") &&
+                    !esRazonamientoIngles231(it) }
         val evidencia = EvidenciaIA(
             "VOTO IA · " + fuente,
             if (voto == null)
@@ -186,7 +242,10 @@ object Fase216Core {
             proveedor = fuente,
             modelo = modelo,
             generadoEn = ahoraMs,
-            textoRemoto = texto)
+            textoRemoto =
+                if (esRazonamientoIngles231(texto))
+                    notaRazonamiento231(voto)
+                else texto)
     }
 
     /** Una sola fuente por IA, sin doble voto: la
