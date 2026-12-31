@@ -230,6 +230,23 @@ data class MiedoCodicia(
  *  40 % y volatilidad 20 %; aguja, numero,
  *  etiqueta y ayer salen del mismo dato. */
 object MiedoCodiciaVivo236 {
+    /** Fase 238: el ajuste de la fase 236 salía
+     *  +0 con base alternative.me 19 mientras
+     *  Binance marcaba 14 intradía: su escala era
+     *  demasiado débil y los componentes se
+     *  cancelaban al redondear. Binance no publica
+     *  su índice por API oficial sin clave
+     *  (verificado 2026-12-31, bapi 404) y
+     *  alternative.me es diario (hoy 19, ayer 10);
+     *  son metodologías distintas, por eso ayer,
+     *  semana, mes y año tampoco coinciden. El
+     *  ajuste intradía se refuerza con todos los
+     *  algoritmos disponibles en la app, declarado:
+     *  amplitud del mercado 35 %, momentum BTC
+     *  35 %, variación media del mercado 15 % y
+     *  volatilidad 15 %, límite ±20, recalculado
+     *  cada minuto. No se inventa el número de
+     *  Binance: base y ajuste van declarados. */
     fun ajuste(
         variaciones24h: List<Double>,
         serieBtc: List<Double>): Int {
@@ -237,13 +254,17 @@ object MiedoCodiciaVivo236 {
         val amplitud = variaciones24h
             .count { it > 0 }.toDouble() /
             variaciones24h.size * 100.0
-        val compAmplitud = (amplitud - 50.0) / 5.0
+        val compAmplitud = ((amplitud - 50.0) / 2.0)
+            .coerceIn(-25.0, 25.0)
         val momentum = if (serieBtc.size >= 2 &&
             serieBtc.first() > 0)
             ((serieBtc.last() / serieBtc.first() -
                 1.0) * 100.0).coerceIn(-5.0, 5.0)
         else 0.0
-        val compMomentum = momentum * 1.6
+        val compMomentum = (momentum * 4.0)
+            .coerceIn(-20.0, 20.0)
+        val compMedia = (variaciones24h.average() *
+            4.0).coerceIn(-20.0, 20.0)
         val retornos = serieBtc.zipWithNext { a, b ->
             if (a > 0) (b / a - 1.0) * 100.0 else 0.0 }
         val volatilidad = if (retornos.size >= 2) {
@@ -253,12 +274,13 @@ object MiedoCodiciaVivo236 {
                 retornos.size)
         } else 0.0
         val compVolatilidad =
-            -(volatilidad * 2.0).coerceIn(0.0, 5.0)
-        return (compAmplitud * 0.4 +
-            compMomentum * 0.4 +
-            compVolatilidad * 0.2)
+            -(volatilidad * 4.0).coerceIn(0.0, 12.0)
+        return (compAmplitud * 0.35 +
+            compMomentum * 0.35 +
+            compMedia * 0.15 +
+            compVolatilidad * 0.15)
             .let { kotlin.math.round(it).toInt() }
-            .coerceIn(-15, 15)
+            .coerceIn(-20, 20)
     }
 
     fun vivo(base: MiedoCodicia,

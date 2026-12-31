@@ -499,10 +499,16 @@ class CryptoViewModel(app: Application) : AndroidViewModel(app) {
     private var vaciadoTicks236:
         kotlinx.coroutines.Job? = null
 
+    private val velasPendientes238 =
+        mutableMapOf<String, com.dujani.fenxi.graficas.Vela>()
+
     private fun vaciarTicks236() {
-        if (ticksPendientes236.isEmpty()) return
+        if (ticksPendientes236.isEmpty() &&
+            velasPendientes238.isEmpty()) return
         val lote = ticksPendientes236.values.toList()
         ticksPendientes236.clear()
+        val velasLote238 = velasPendientes238.toMap()
+        velasPendientes238.clear()
         _state.update { st ->
             var quotes = st.quotes
             var ultimo = st.ultimaActualizacion
@@ -523,6 +529,14 @@ class CryptoViewModel(app: Application) : AndroidViewModel(app) {
                             tick.datoEn)))
                 ultimo = tick.datoEn
             }
+            for ((assetId, vela) in velasLote238) {
+                val anterior = quotes[assetId]
+                    ?: continue
+                quotes = quotes + (assetId to
+                    anterior.copy(velas =
+                        fusionarVelaWs(
+                            anterior.velas, vela)))
+            }
             st.copy(quotes = quotes,
                 ultimaActualizacion = ultimo,
                 desdeCache = false)
@@ -537,19 +551,26 @@ class CryptoViewModel(app: Application) : AndroidViewModel(app) {
                 if (vaciadoTicks236?.isActive != true)
                     vaciadoTicks236 =
                         viewModelScope.launch {
-                            delay(300L)
+                            // Fase 238 fluidez: lote cada
+                            // segundo, no cada 300 ms;
+                            // cada lote recompone la
+                            // pantalla visible entera.
+                            delay(1_000L)
                             vaciarTicks236()
                         }
             },
             alVela = { assetId, vela ->
-                _state.update { st ->
-                    val anterior = st.quotes[assetId] ?: return@update st
-                    st.copy(
-                        quotes = st.quotes + (assetId to anterior.copy(
-                            velas = fusionarVelaWs(anterior.velas, vela)
-                        ))
-                    )
-                }
+                // Fase 238 fluidez: las velas WS se
+                // agrupan en el mismo lote de un
+                // segundo; antes cada vela actualizaba
+                // el estado y recomponía todo.
+                velasPendientes238[assetId] = vela
+                if (vaciadoTicks236?.isActive != true)
+                    vaciadoTicks236 =
+                        viewModelScope.launch {
+                            delay(1_000L)
+                            vaciarTicks236()
+                        }
             },
             alEstado = { conectado ->
                 _state.update { it.copy(wsConectado = conectado) }

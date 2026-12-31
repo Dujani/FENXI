@@ -139,7 +139,10 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43,
     val serie = remember(state.series,
         state.quotes[defActual.id]?.serie, defActual.id) {
         cierres43(state, defActual.id) }
-    val senal = remember(e.simbolo, serie, precioActual) {
+    // Fase 238 fluidez: la señal no se recalcula
+    // con cada tick de precio, solo al cambiar
+    // activo o serie de cierres.
+    val senal = remember(e.simbolo, serie) {
         precioActual?.let { Motor52.senal(e.simbolo, serie, it) } }
     // Fase 217: al entrar a Auto Trading (y al cambiar
     // activo o temporalidad) se cargan velas, ballenas
@@ -147,6 +150,11 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43,
     // pulsar nada y sin enviar datos fuera.
     LaunchedEffect(defActual.id,
         TemporalidadPersistente143.actual) {
+        // Fase 238 fluidez: primero pinta la
+        // pantalla; la carga pesada (velas,
+        // ballenas, flujos, ANACRONIA) entra
+        // diferida sin congelar la entrada.
+        kotlinx.coroutines.delay(350L)
         vm?.cargarAutoTrading217(defActual) }
 
     LaunchedEffect(buscarSimbolo206, verSimbolos88) {

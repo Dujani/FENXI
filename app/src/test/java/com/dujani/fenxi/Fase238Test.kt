@@ -1,6 +1,8 @@
 // © 2026 Dujani. Todos los derechos reservados.
 package com.dujani.fenxi
 
+import com.dujani.fenxi.graficas.MiedoCodicia
+import com.dujani.fenxi.graficas.MiedoCodiciaVivo236
 import com.dujani.fenxi.pantallas.Secciones238Core
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -77,6 +79,41 @@ class Fase238Test {
         assertEquals(titulos.sorted(), titulos)
         assertEquals("ACIERTO", titulos.first()
             .take(7))
+    }
+
+    @Test fun miedoCodiciaAjuste238() {
+        // Día bajista como la captura: base
+        // alternative.me 19 debe bajar hacia el
+        // intradía, no quedarse en ajuste +0.
+        val variaciones = List(70) { -1.5 } +
+            List(30) { 0.5 }
+        val serie = (0..20).map { 100.0 - it * 0.08 }
+        val ajuste = MiedoCodiciaVivo236.ajuste(
+            variaciones, serie)
+        assertTrue("ajuste $ajuste", ajuste <= -4)
+        val vivo = MiedoCodiciaVivo236.vivo(
+            MiedoCodicia(19, "Miedo extremo", 10,
+                0L, 0L), variaciones, serie, 1000L)
+        assertTrue(vivo.valor in 10..15)
+        assertEquals(19, vivo.baseOficial236)
+        assertEquals(ajuste, vivo.ajusteVivo236)
+        // Sin datos no se inventa ajuste.
+        assertEquals(0, MiedoCodiciaVivo236.ajuste(
+            emptyList(), emptyList()))
+    }
+
+    @Test fun fluidez238() {
+        val main = fuente(
+            "src/main/java/com/dujani/fenxi/" +
+                "MainActivity.kt")
+        assertTrue(main.contains("velasPendientes238"))
+        assertTrue(main.contains("delay(1_000L)"))
+        val auto = fuente(
+            "src/main/java/com/dujani/fenxi/" +
+                "trading/AutoTradingUi.kt")
+        assertTrue(auto.contains("delay(350L)"))
+        assertTrue(auto.contains(
+            "remember(e.simbolo, serie)"))
     }
 
     @Test fun cableado238() {

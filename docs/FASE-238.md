@@ -53,3 +53,33 @@ horizontales completas a ancho completo, con
 «AYER n» en la segunda línea junto al dato en vivo,
 sin quitar información. Mismo patrón corregido en
 el cálculo propio («ANTES n»).
+
+## Miedo/codicia 19 frente a Binance 14
+
+Causa: la base oficial alternative.me del día era
+19 (ayer 10) y el ajuste intradía de la fase 236
+salía +0 por escala débil y cancelación al
+redondear; Binance marcaba 14 intradía con su
+propia metodología, que no publica por API oficial
+sin clave (verificado 2026-12-31: bapi 404). Ayer,
+semana, mes y año tampoco coinciden entre fuentes
+por metodología distinta; no se inventa el número
+de Binance. Ajuste reforzado con todos los
+algoritmos disponibles: amplitud 35 %, momentum
+BTC 35 %, variación media 15 % y volatilidad
+15 %, límite ±20, cada minuto, base y ajuste
+declarados en pantalla.
+
+## Fluidez anti-trabas
+
+Causa raíz: cada tick (300 ms) y cada vela
+WebSocket actualizaban el estado global y
+recomponían la pantalla visible entera; Auto
+Trading recalculaba la señal con cada tick y
+cargaba velas/ballenas/flujos/ANACRONIA al entrar
+antes de pintar. Correcciones sin quitar
+información ni funciones: ticks y velas agrupados
+en lote de un segundo, señal de Auto Trading solo
+al cambiar activo o serie, carga pesada de Auto
+Trading diferida 350 ms tras pintar, medición de
+frames de la fase 236 intacta en Autodiagnóstico.
