@@ -88,7 +88,7 @@ class Fase203Test {
 
     @Test fun panelUsaDireccionConTodo() {
         val m = fuente(raiz +
-            "analisis/MaquinaTiempo149.kt")
+            "analisis/MaquinaTiempo.kt")
         assertTrue(m.contains("decision203"))
         assertTrue(m.contains("grupoFlujo203"))
         assertTrue(m.contains("AprendizajeAvanzado91"))

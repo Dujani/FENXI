@@ -27,6 +27,7 @@ import com.dujani.fenxi.diseno.Crema42
 import com.dujani.fenxi.diseno.Etiqueta43
 import com.dujani.fenxi.diseno.IconoActivo43
 import com.dujani.fenxi.diseno.Placa43
+import com.dujani.fenxi.diseno.PlacaAncha43
 import com.dujani.fenxi.diseno.Rojo43
 import com.dujani.fenxi.diseno.SinDato43
 import com.dujani.fenxi.diseno.Suave43
@@ -274,7 +275,7 @@ fun SelectorMercado71(state: UiState, vm: CryptoViewModel,
         "LA IA ESTÁ ANALIZANDO ${def.simbolo} CON DATOS REALES…")
     error?.let { SinDato43("ERROR DE ANÁLISIS: $it") }
     preparacion?.let { prep ->
-        Placa43(Modifier.fillMaxWidth()) { Column {
+        PlacaAncha43 { Column {
             Etiqueta43("CONFIRMAR ENVÍO A LA IA")
             Text("Destino: " + prep.destino, color = Crema42,
                 fontSize = 14.sp)
@@ -308,7 +309,7 @@ fun InfoAnalisis71(ia: AnalisisIA, state: UiState? = null,
                    alResolver216: () -> Unit = {}) {
     // Fase 174: todo Analisis IA a 12 sp como el
     // resumen noticia; contorno propio aparte.
-    Placa43(Modifier.fillMaxWidth()) { Column {
+    PlacaAncha43 { Column {
         Etiqueta43("ANÁLISIS IA · " + ia.simbolo)
         Text(ia.sesgo + " · PUNTUACIÓN " + ia.puntuacion +
             " · CONFIANZA " + ia.confianza + "%",

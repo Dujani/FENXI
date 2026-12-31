@@ -16,7 +16,7 @@ class Fase206Test {
     private val auto by lazy {
         fuente(raiz + "trading/AutoTradingUi.kt") }
     private val ticket by lazy {
-        fuente(raiz + "trading/TamanoTicket150.kt") }
+        fuente(raiz + "trading/TamanoTicket.kt") }
 
     @Test fun nueveApartadosReales() {
         for (n in 0..5) // fase 213: seis apartados

@@ -25,7 +25,7 @@ class Fase198Test {
     @Test fun historialIzquierdaSesionesDerechaAzul() {
         val ui = fuente(
             "src/main/java/com/dujani/fenxi/" +
-                "analisis/MaquinaTiempo149.kt")
+                "analisis/MaquinaTiempo.kt")
         val rama = ui.substringAfter(
             "if (unaLinea177) {")
             .substringBefore("} else Row(")

@@ -69,7 +69,7 @@ class Fase109Test {
         assertTrue(gradle.contains(VersionActual.CODIGO_GRADLE))
         assertTrue(gradle.contains(VersionActual.NOMBRE))
         val panel = File(raiz, "src/main/java/com/dujani/" +
-            "fenxi/ajustes/Carinosa104.kt").readText()
+            "fenxi/ajustes/Carinosa.kt").readText()
         assertTrue(panel.contains("FALTA TU MEMO"))
         assertTrue(panel.contains("faltaMemo"))
         assertTrue(panel.contains("direccionDentro"))

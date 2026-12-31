@@ -56,7 +56,7 @@ class Fase213Test {
 
     @Test fun soloPosicionesYUsdUnaVez() {
         val pos = fuente("src/main/java/com/dujani/" +
-            "fenxi/trading/Posiciones208.kt")
+            "fenxi/trading/Posiciones.kt")
         assertTrue(pos.contains("Posiciones208Ui"))
         assertTrue(pos.contains("\"POSICIONES\""))
         assertFalse(pos.contains("\"ACTIVOS\""))

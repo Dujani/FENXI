@@ -74,14 +74,14 @@ class Fase156Test {
     @Test fun tarjetaOficial156MismoFormato() {
         val raiz = File("src/main/java/com/dujani/fenxi")
         val tarjeta = File(raiz,
-            "noticias/TarjetaOficial156.kt").readText()
+            "noticias/TarjetaOficial.kt").readText()
         listOf("BarraSemaforo92", "IconoActivo43",
             "PUBLICÓ:", "DECLARA:",
             "CORRELACIÓN NOTICIA-PRECIO", "TONO ",
             "ENTRADA", "OBJETIVO", "STOP", "Spark43")
             .forEach { assertTrue(it, tarjeta.contains(it)) }
         val paneles = File(raiz,
-            "noticias/SecCongreso155.kt").readText()
+            "noticias/SecCongreso.kt").readText()
         assertTrue(paneles.split("TarjetaOficial156(")
             .size >= 4)
         val gradle = File("build.gradle.kts").readText()

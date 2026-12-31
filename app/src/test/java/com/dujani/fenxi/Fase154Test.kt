@@ -403,14 +403,14 @@ class Fase154Test {
             return f.readText()
         }
         val base = "src/main/java/com/dujani/fenxi/"
-        val riesgo = leer(base + "trading/Riesgo154.kt")
+        val riesgo = leer(base + "trading/Riesgo.kt")
         assertTrue(riesgo.contains("PanelRiesgo154"))
         assertTrue(riesgo.contains(
             "NYSE.COM/MARKETS/"))
         assertTrue(riesgo.contains(
             "NINGUNO PUEDE CONVERTIR UN"))
         val alertas = leer(base +
-            "alertas/AlertasPlan154.kt")
+            "alertas/AlertasPlan.kt")
         assertTrue(alertas.contains(
             "crearTresDelPlan154"))
         assertTrue(alertas.contains(
@@ -421,7 +421,7 @@ class Fase154Test {
         // Fase 205: apartado eliminado completo; ya no
         // se muestra ni dispara en segundo plano.
         val segundo = leer(base +
-            "alertas/SegundoPlano98.kt")
+            "alertas/SegundoPlano.kt")
         assertFalse(segundo.contains("ciclo154"))
         val pantallas = leer(base +
             "pantallas/PantallasPrincipales.kt")

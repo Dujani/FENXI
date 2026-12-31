@@ -8,7 +8,7 @@ import java.io.File
 class Fase163Test {
     @Test fun qrValidoYConversion() {
         val c = File("src/main/java/com/dujani/fenxi/" +
-            "ajustes/Carinosa104.kt").readText()
+            "ajustes/Carinosa.kt").readText()
         assertTrue(c.contains("qrVerificado163"))
         assertTrue(c.contains("QR VERIFICADO"))
         assertTrue(c.contains("BUSCAR MONEDA"))

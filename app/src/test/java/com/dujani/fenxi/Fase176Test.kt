@@ -12,14 +12,14 @@ class Fase176Test {
             .readText()
 
     @Test fun compraDeDerivadosSinFuentesDebajo() {
-        val botones = leer("graficas/BotonesFlotantes130.kt")
+        val botones = leer("graficas/BotonesFlotantes.kt")
         assertTrue(botones.contains(
             "DERIVADOS_COMPRA(\"COMPRA DE DERIVADOS\""))
         assertTrue(botones.contains(
             "DERIVADOS_VENTA(\"VENTA DE DERIVADOS\""))
         assertFalse(botones.contains("\"DERIVADOS COMPRA\""))
         assertTrue(botones.contains("\"COMPRA MINORISTA\""))
-        val fuentes = leer("graficas/FuentesExternas148.kt")
+        val fuentes = leer("graficas/FuentesExternas.kt")
         assertTrue(fuentes.contains(
             "LibroCompatibleGrafica.textoDerivados(puntuacion)"))
         assertFalse(fuentes.contains("$" + "fuentes puntuacion"))

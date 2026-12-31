@@ -35,19 +35,19 @@ class Fase147Test {
 
     @Test fun nuevePuntos147() {
         val alertas = leer("src/main/java/com/dujani/fenxi/" +
-            "alertas/Alertas101.kt")
+            "alertas/Alertas.kt")
         assertTrue(alertas.contains("avisoPersistenteUnaVez147"))
         assertTrue(alertas.contains("reiniciarReloj147"))
         assertTrue(alertas.contains("NO VUELVE A APARECER"))
         val segundo = leer("src/main/java/com/dujani/fenxi/" +
-            "alertas/SegundoPlano98.kt")
+            "alertas/SegundoPlano.kt")
         assertTrue(segundo.contains("delay(60_000L)"))
         assertTrue(segundo.contains("mantenerDespierto147"))
         assertTrue(segundo.contains("ArranqueVigilancia147"))
         val manif = leer("src/main/AndroidManifest.xml")
         assertTrue(manif.contains("RECEIVE_BOOT_COMPLETED"))
         val notif = leer("src/main/java/com/dujani/fenxi/" +
-            "alertas/Notificaciones111.kt")
+            "alertas/Notificaciones.kt")
         assertTrue(notif.contains("borde209")) // fase 209: 1440x810 borde a borde
         val ui = leer("src/main/java/com/dujani/fenxi/" +
             "pantallas/PantallasPrincipales.kt")
@@ -56,7 +56,7 @@ class Fase147Test {
             ui.indexOf("Medidor43(propio"))
         assertFalse(ui.contains("c.valor.toInt().toString()"))
         val miedo = leer("src/main/java/com/dujani/fenxi/" +
-            "pantallas/MiedoPropio120.kt")
+            "pantallas/MiedoPropio.kt")
         assertFalse(miedo.contains("\"DOMINANCIA BTC\""))
         assertTrue(miedo.contains("variacionVentana147"))
         assertTrue(miedo.contains("senalIA39"))

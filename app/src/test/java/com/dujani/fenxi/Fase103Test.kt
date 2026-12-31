@@ -26,7 +26,7 @@ class Fase103Test {
         // revision, excepcion de bateria, limite honesto y
         // actualizar estado siguen en el panel.
         val panel = leer("src/main/java/com/dujani/fenxi/" +
-            "alertas/SegundoPlano98.kt")
+            "alertas/SegundoPlano.kt")
         listOf("VIGILANCIA SIN DETENERSE",
             "VIGILANDO EN SEGUNDO PLANO",
             "ÚLTIMA REVISIÓN HACE",
@@ -38,7 +38,7 @@ class Fase103Test {
             "pedirExcepcionBateria").forEach {
             assertTrue(it, panel.contains(it)) }
         val alertas = leer("src/main/java/com/dujani/fenxi/" +
-            "alertas/Alertas101.kt")
+            "alertas/Alertas.kt")
         assertTrue(alertas.contains("AQUÍ EN "))
         assertFalse(alertas.contains(
             "SEGUNDO PLANO REAL: EN AJUSTES"))
@@ -60,7 +60,7 @@ class Fase103Test {
         var raiz = File(System.getProperty("user.dir"))
         if (!File(raiz, "src/main").exists()) raiz = File(raiz, "app")
         val mlc = File(raiz, "src/main/java/com/dujani/" +
-            "fenxi/ia/Mlc85.kt").readText()
+            "fenxi/ia/MlcCatalogo.kt").readText()
         assertTrue(mlc.contains("NINGUN MODELO VA INCLUIDO"))
         assertTrue(mlc.contains("SE DESCARGA CON EL MODELO"))
         assertTrue(mlc.contains("FALTA LA LIBRERIA"))
@@ -71,7 +71,7 @@ class Fase103Test {
         var raiz = File(System.getProperty("user.dir"))
         if (!File(raiz, "src/main").exists()) raiz = File(raiz, "app")
         fun leer(r: String) = File(raiz, r).readText()
-        val mlc = leer("src/main/java/com/dujani/fenxi/ia/Mlc85.kt")
+        val mlc = leer("src/main/java/com/dujani/fenxi/ia/MlcCatalogo.kt")
         assertTrue(mlc.contains("INSTALADO"))
         assertTrue(mlc.contains("Arrangement.Center"))
         assertTrue(mlc.contains("\"DESCARGAR\""))
@@ -110,7 +110,7 @@ class Fase103Test {
         assertTrue(primitivas.contains(
             "IconoOficial50(simbolo, TAMANO_ICONO_MERCADO103)"))
         val noticias = leer("src/main/java/com/dujani/" +
-            "fenxi/noticias/NoticiasImpacto92.kt")
+            "fenxi/noticias/NoticiasImpacto.kt")
         assertTrue(noticias.contains("TAMANO_ICONO_MERCADO103"))
         assertFalse(noticias.contains("if (destacada) 62"))
     }
@@ -119,15 +119,15 @@ class Fase103Test {
         var raiz = File(System.getProperty("user.dir"))
         if (!File(raiz, "src/main").exists()) raiz = File(raiz, "app")
         val mlc = File(raiz, "src/main/java/com/dujani/" +
-            "fenxi/ia/Mlc85.kt").readText()
+            "fenxi/ia/MlcCatalogo.kt").readText()
         assertTrue(mlc.contains("sin segundo contorno"))
         assertFalse(mlc.contains(
-            "Placa43(Modifier.fillMaxWidth()) {\n" +
+            "PlacaAncha43 {\n" +
             "        Column(verticalArrangement = " +
             "Arrangement.spacedBy(8.dp)) {\n" +
             "            Text(\"MLC LLM"))
         // Las placas de cada modelo quedan intactas.
-        assertTrue(mlc.contains("Placa43(Modifier.fillMaxWidth())"))
+        assertTrue(mlc.contains("PlacaAncha43"))
     }
 
     @Test fun elegirTodosYOrdenBotonesRepositorio() {
@@ -180,7 +180,7 @@ class Fase103Test {
         var raiz = File(System.getProperty("user.dir"))
         if (!File(raiz, "src/main").exists()) raiz = File(raiz, "app")
         val alertas = File(raiz, "src/main/java/com/dujani/" +
-            "fenxi/alertas/Alertas101.kt").readText()
+            "fenxi/alertas/Alertas.kt").readText()
         assertTrue(alertas.contains(
             "if (buscaMercado.isBlank()) emptyList()"))
         assertTrue(alertas.contains("mercados solo al buscar"))

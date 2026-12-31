@@ -43,7 +43,7 @@ import com.dujani.fenxi.diseno.Chip43
 import com.dujani.fenxi.diseno.Crema42
 import com.dujani.fenxi.diseno.Etiqueta43
 import com.dujani.fenxi.diseno.Interruptor43
-import com.dujani.fenxi.diseno.Placa43
+import com.dujani.fenxi.diseno.PlacaAncha43
 import com.dujani.fenxi.diseno.Rojo43
 import com.dujani.fenxi.diseno.Suave43
 import com.dujani.fenxi.diseno.Verde43
@@ -313,7 +313,7 @@ fun PanelSegundoPlano98() {
     val bateria = SegundoPlano98.sinRestriccionBateria(ctx)
     val ultimo = SegundoPlano98.ultimoCiclo(ctx)
     Etiqueta43("NOTIFICACIÓN PERSISTENTE · SEGUNDO PLANO", TemaAjustesCore.naranja, 13)
-    Placa43(Modifier.fillMaxWidth()) { Column {
+    PlacaAncha43 { Column {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Filled.NotificationsActive,
                 "Notificación persistente de segundo plano",

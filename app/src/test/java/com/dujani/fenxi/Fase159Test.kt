@@ -8,7 +8,7 @@ import java.io.File
 class Fase159Test {
     @Test fun anacroniaTalCualImagen() {
         val mt = File("src/main/java/com/dujani/fenxi/" +
-            "analisis/MaquinaTiempo149.kt").readText()
+            "analisis/MaquinaTiempo.kt").readText()
         assertTrue(mt.contains("ANACRONÍA"))
         assertTrue(mt.contains("\"GANAS\""))
         assertTrue(mt.contains("\"PIERDES\""))

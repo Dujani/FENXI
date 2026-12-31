@@ -8,7 +8,7 @@ import java.io.File
 class Fase165Test {
     @Test fun anacroniaBotones() {
         val m = File("src/main/java/com/dujani/fenxi/" +
-            "analisis/MaquinaTiempo149.kt").readText()
+            "analisis/MaquinaTiempo.kt").readText()
         assertTrue(m.contains("sin contorno exterior"))
         assertTrue(m.contains("CONFIRMACIÓN DE ENTRADA"))
         // Fase 204: fila TRADING, solo ENTRAR o
@@ -16,7 +16,7 @@ class Fase165Test {
         assertTrue(m.contains("\"TRADING\""))
         assertTrue(m.contains("unica225.trading"))
         assertTrue(File("src/main/java/com/dujani/fenxi/" +
-            "analisis/Anacronia225.kt").readText()
+            "analisis/AnacroniaDecisionUnica.kt").readText()
             .contains("textoTrading204"))
     }
 

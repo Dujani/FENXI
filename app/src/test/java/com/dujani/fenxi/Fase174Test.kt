@@ -11,7 +11,7 @@ class Fase174Test {
             .readText()
 
     @Test fun analisisIaPropioYFuenteUniforme() {
-        val alg = leer("analisis/Algoritmos31.kt")
+        val alg = leer("analisis/Algoritmos.kt")
         val inicio = alg.indexOf("fun AnalisisIa10_95")
         val fin = alg.indexOf(
             "fun PanelEvidenciaConsenso174")
@@ -33,7 +33,7 @@ class Fase174Test {
     }
 
     @Test fun resumenExtensoArribaYBotonPublico() {
-        val alg = leer("analisis/Algoritmos31.kt")
+        val alg = leer("analisis/Algoritmos.kt")
         assertTrue(alg.contains("fun ResumenIaExtenso174"))
         assertTrue(alg.contains("RESUMEN IA EXTENSO"))
         assertTrue(alg.contains("quienPublico(noticia)"))

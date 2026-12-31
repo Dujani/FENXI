@@ -50,6 +50,7 @@ import com.dujani.fenxi.diseno.Chip43
 import com.dujani.fenxi.diseno.Crema42
 import com.dujani.fenxi.diseno.Etiqueta43
 import com.dujani.fenxi.diseno.Placa43
+import com.dujani.fenxi.diseno.PlacaAncha43
 import com.dujani.fenxi.diseno.Suave43
 import com.dujani.fenxi.radar.RadarSinContornoCore
 
@@ -310,7 +311,7 @@ fun AvisoActualizacion(seccion: String, irActualizacion: () -> Unit = {}) {
     if (tarjetaVisible && !dialogoVisible) {
         Box(Modifier.fillMaxSize().padding(horizontal = 14.dp, vertical = 92.dp),
             contentAlignment = Alignment.BottomCenter) {
-            Placa43(Modifier.fillMaxWidth()) { Column {
+            PlacaAncha43 { Column {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Filled.Download, null, tint = Ambar41)
                     Spacer(Modifier.size(8.dp))

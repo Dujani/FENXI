@@ -21,7 +21,7 @@ import com.dujani.fenxi.diseno.Chip43
 import com.dujani.fenxi.diseno.Crema42
 import com.dujani.fenxi.diseno.Etiqueta43
 import com.dujani.fenxi.diseno.Interruptor43
-import com.dujani.fenxi.diseno.Placa43
+import com.dujani.fenxi.diseno.PlacaAncha43
 import com.dujani.fenxi.diseno.Rojo43
 import com.dujani.fenxi.diseno.Suave43
 import com.dujani.fenxi.diseno.Verde43
@@ -216,7 +216,7 @@ fun PanelRedes102() {
             Redes102.activa205(ctx, red.nombre)) }
         var configurar by remember(red.nombre) {
             mutableStateOf(false) }
-        Placa43(Modifier.fillMaxWidth()) { Column(
+        PlacaAncha43 { Column(
             verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(red.nombre, color = Crema42, fontSize = 14.sp,

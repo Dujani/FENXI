@@ -25,7 +25,7 @@ import com.dujani.fenxi.ajustes.Text
 import com.dujani.fenxi.diseno.Ambar41
 import com.dujani.fenxi.diseno.Chip43
 import com.dujani.fenxi.diseno.Crema42
-import com.dujani.fenxi.diseno.Placa43
+import com.dujani.fenxi.diseno.PlacaAncha43
 import com.dujani.fenxi.diseno.Suave43
 import com.dujani.fenxi.nucleo.deduplicar
 import com.dujani.fenxi.pantallas.IconoIndustrial55
@@ -230,7 +230,7 @@ fun PanelApisGratuitas56() {
         ApisGratuitasCore.gratuidad(it).first == ApisGratuitasCore.Gratuidad.SIN_CLAVE }
     val incorporadas = remember(tick) { ApisGratuitasCore.incorporadas(ctx) }
 
-    Placa43(Modifier.fillMaxWidth()) { Column {
+    PlacaAncha43 { Column {
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconoIndustrial55(Icons.Filled.Api)
             Spacer(Modifier.width(11.dp))
@@ -274,7 +274,7 @@ fun PanelApisGratuitas56() {
     }
 
     when (pestana) {
-        "RESUMEN" -> Placa43(Modifier.fillMaxWidth()) { Column {
+        "RESUMEN" -> PlacaAncha43 { Column {
             ApisGratuitasCore.Gratuidad.entries.forEach { g ->
                 val n = todas.count { ApisGratuitasCore.gratuidad(it).first == g }
                 Row { Text(g.etiqueta, color = Suave43, fontSize = 12.sp,
@@ -312,7 +312,7 @@ fun PanelApisGratuitas56() {
             visibles.forEach { api ->
                 val (g, nota) = ApisGratuitasCore.gratuidad(api)
                 val estado = CatalogoApis.estadoGuardado(ctx, api.id)
-                Placa43(Modifier.fillMaxWidth()) { Column {
+                PlacaAncha43 { Column {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         IconoIndustrial55(Icons.Filled.Api, 46)
                         Spacer(Modifier.width(10.dp))
@@ -361,7 +361,7 @@ fun PanelApisGratuitas56() {
                     ))
                 } }
             }
-            Placa43(Modifier.fillMaxWidth()) { Column {
+            PlacaAncha43 { Column {
                 Text("DESCUBRIR PROVEEDOR NUEVO", color = Crema42,
                     fontWeight = FontWeight.ExtraBold)
                 Text("SOLO HTTPS VALIDADA. QUEDA DESCONOCIDO HASTA VERIFICAR " +
@@ -405,7 +405,7 @@ fun PanelApisGratuitas56() {
                 val api = todas.firstOrNull { it.id == id } ?: return@forEach
                 val (g, nota) = ApisGratuitasCore.gratuidad(api)
                 val estado = CatalogoApis.estadoGuardado(ctx, api.id)
-                Placa43(Modifier.fillMaxWidth()) { Column {
+                PlacaAncha43 { Column {
                     Text(api.nombre.uppercase(), color = Crema42,
                         fontWeight = FontWeight.ExtraBold)
                     Text("GRATUIDAD: ${g.etiqueta} · $nota".uppercase(),
@@ -444,7 +444,7 @@ fun PanelApisGratuitas56() {
             }
         }
 
-        "OPTIMIZACIÓN" -> Placa43(Modifier.fillMaxWidth()) { Column {
+        "OPTIMIZACIÓN" -> PlacaAncha43 { Column {
             Text("OPTIMIZACIÓN DE SOLICITUDES", color = Crema42,
                 fontWeight = FontWeight.ExtraBold)
             Text("CACHÉ INTELIGENTE: ${ApisGratuitasCore.cacheMin(ctx)} MIN",
@@ -467,7 +467,7 @@ fun PanelApisGratuitas56() {
                 color = Suave43, fontSize = 11.sp)
         } }
 
-        "AHORRO" -> Placa43(Modifier.fillMaxWidth()) { Column {
+        "AHORRO" -> PlacaAncha43 { Column {
             Text("CALCULADORA DE AHORRO POTENCIAL", color = Crema42,
                 fontWeight = FontWeight.ExtraBold)
             Campo52(costoPago, { costoPago = it.filter { c -> c.isDigit() || c == '.' } },
@@ -492,7 +492,7 @@ fun PanelApisGratuitas56() {
                 Text("SIN INCORPORACIONES NI CAMBIOS REGISTRADOS TODAVÍA.",
                     color = Suave43, fontWeight = FontWeight.Bold)
             eventos.forEach { e ->
-                Placa43(Modifier.fillMaxWidth()) {
+                PlacaAncha43 {
                     Text(e.uppercase(), color = Suave43, fontSize = 12.sp) }
             }
         }

@@ -10,7 +10,7 @@ class Fase190Test {
         File("src/main/java/com/dujani/fenxi/$ruta").readText()
 
     @Test fun bloqueDetalleOcultoEnNoticias() {
-        val sec = leer("noticias/SecCongreso155.kt")
+        val sec = leer("noticias/SecCongreso.kt")
         // Congreso NVDA y todas: sin bloque ACTIVO /
         // TITULAR importe / OPCIONES / OPERACION
         // declarado atraso informe / reaccion.
@@ -41,7 +41,7 @@ class Fase190Test {
     }
 
     @Test fun tarjetaConservaLoPedidoYVersion() {
-        val tarjeta = leer("noticias/TarjetaOficial156.kt")
+        val tarjeta = leer("noticias/TarjetaOficial.kt")
         assertTrue(tarjeta.contains("titular.uppercase()"))
         assertTrue(tarjeta.contains("Spark43"))
         assertTrue(tarjeta.contains("\"PUBLICÓ:\""))

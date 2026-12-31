@@ -33,9 +33,9 @@ class Fase113Test {
         assertTrue(File(res, "drawable-nodpi/" +
             "icono_zorro85.png").exists())
         // Funciones vivas intactas tras la limpieza.
-        assertTrue(File(base, "alertas/Notificaciones111.kt")
+        assertTrue(File(base, "alertas/Notificaciones.kt")
             .readText().contains("Notificaciones111"))
-        assertTrue(File(base, "ajustes/Carinosa104.kt")
+        assertTrue(File(base, "ajustes/Carinosa.kt")
             .readText().contains("INVÍTAME"))
     }
 

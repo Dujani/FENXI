@@ -109,7 +109,7 @@ class Fase117Test {
     @Test fun invitameSoloContornosLetrasDentroIconosOficiales() {
         val c = File(
             "src/main/java/com/dujani/fenxi/ajustes/" +
-                "Carinosa104.kt").readText()
+                "Carinosa.kt").readText()
         // Solo contornos industriales, interior negro.
         assertTrue(c.contains("val placa = Color.Black"))
         assertFalse(c.contains("0xFFFF9A1F"))

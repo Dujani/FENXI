@@ -34,6 +34,7 @@ import com.dujani.fenxi.diseno.Chip43
 import com.dujani.fenxi.diseno.Cobre41
 import com.dujani.fenxi.diseno.Crema42
 import com.dujani.fenxi.diseno.Placa43
+import com.dujani.fenxi.diseno.PlacaAncha43
 import com.dujani.fenxi.diseno.Rojo43
 import com.dujani.fenxi.diseno.Suave43
 import com.dujani.fenxi.diseno.Verde43
@@ -295,7 +296,7 @@ fun PanelIdiomas57(state: UiState, vm: CryptoViewModel) {
                 it.espanol.contains(busqueda, true)
         }
     }
-    Placa43(Modifier.fillMaxWidth()) { Column {
+    PlacaAncha43 { Column {
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconoIndustrial55(Icons.Filled.Language)
             Spacer(Modifier.width(11.dp))

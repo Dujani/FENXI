@@ -13,7 +13,7 @@ class Fase133Test {
 
     @Test fun notificacionFielIndustrial() {
         val d = leer("src/main/java/com/dujani/fenxi/" +
-            "alertas/Notificaciones111.kt")
+            "alertas/Notificaciones.kt")
         // Placa industrial de los ejemplos: degradado,
         // rejilla tenue y contorno octogonal doble
         // cubriendo todo el rectangulo, sin zonas
@@ -28,7 +28,7 @@ class Fase133Test {
 
     @Test fun letraNumerosAdaptados() {
         val d = leer("src/main/java/com/dujani/fenxi/" +
-            "alertas/Notificaciones111.kt")
+            "alertas/Notificaciones.kt")
         // Texto autoajustado al ancho real y niveles
         // ajustados a su columna sin salirse.
         assertTrue(d.contains("fun textoAjustado"))
@@ -40,7 +40,7 @@ class Fase133Test {
 
     @Test fun todoAnchoYLargo() {
         val d = leer("src/main/java/com/dujani/fenxi/" +
-            "alertas/Notificaciones111.kt")
+            "alertas/Notificaciones.kt")
         // Cerrada/flotante con diseno propio de su alto
         // real y abierta completa todo ancho y largo.
         // Fase 218: resumen y layouts anteriores

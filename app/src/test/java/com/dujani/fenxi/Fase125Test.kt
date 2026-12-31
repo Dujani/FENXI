@@ -13,7 +13,7 @@ class Fase125Test {
     @Test fun mapaCalorTenueDifuminadoSinTaparVelas() {
         val grafico = leer(
             "src/main/java/com/dujani/fenxi/diseno/" +
-                "GraficoIndicadores121.kt")
+                "GraficoIndicadores.kt")
         // Fase 194: el tenue .02f + .13f no se veia en
         // la captura de Dujani; ahora alfa visible
         // .12f + .40f detras de las velas.

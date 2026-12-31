@@ -50,7 +50,7 @@ class Fase222Test {
         assertEquals(1, at.split("conTiempos = true")
             .size - 1)
         val gi = leer("src/main/java/com/dujani/fenxi/" +
-            "diseno/GraficoIndicadores121.kt")
+            "diseno/GraficoIndicadores.kt")
         assertTrue(gi.contains("CIERRA EN "))
         assertTrue(gi.contains("restanteVela222"))
         assertTrue(gi.contains("filaOferta185"))

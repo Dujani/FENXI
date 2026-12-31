@@ -94,7 +94,7 @@ class Fase181Test {
         val detalle = leer("diseno/PrimitivasPantallasUi.kt")
         assertTrue(detalle.contains("prioridadVisible181()"))
         // Rust indicadores con respaldo Kotlin (fase 177).
-        val rust = leer("nucleo/MotorRust115.kt")
+        val rust = leer("nucleo/MotorRust.kt")
         assertTrue(rust.contains("sma177"))
         assertTrue(rust.contains("vwap177"))
         val gradle = File("build.gradle.kts").readText()

@@ -21,7 +21,7 @@ class Fase220Test {
 
     @Test fun sinMontoEnPantalla220() {
         val c = leer("src/main/java/com/dujani/fenxi/" +
-            "ajustes/Carinosa104.kt")
+            "ajustes/Carinosa.kt")
         assertFalse(c.contains("MONTO SUGERIDO"))
         assertFalse(c.contains("MONTO LIBRE"))
         assertFalse(c.contains("Escribe el monto"))

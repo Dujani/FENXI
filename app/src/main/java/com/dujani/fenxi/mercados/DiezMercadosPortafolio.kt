@@ -53,6 +53,7 @@ import com.dujani.fenxi.diseno.Etiqueta43
 import com.dujani.fenxi.diseno.IconoActivo43
 import com.dujani.fenxi.diseno.IconoDiseno49
 import com.dujani.fenxi.diseno.Placa43
+import com.dujani.fenxi.diseno.PlacaAncha43
 import com.dujani.fenxi.diseno.Rojo43
 import com.dujani.fenxi.diseno.SinDato43
 import com.dujani.fenxi.diseno.Suave43
@@ -616,7 +617,7 @@ object Portafolio54 {
                 }
             }
         }
-        Placa43(Modifier.fillMaxWidth()) { Column {
+        PlacaAncha43 { Column {
             Etiqueta43("AGREGAR POSICION", TemaAjustesCore.naranja, 13)
             OutlinedTextField(simbolo, { simbolo = it.uppercase() },
                 label = { Text("SIMBOLO (BTC, AAPL, SPY, TLT...)") },

@@ -14,7 +14,7 @@ class Fase127Test {
     @Test fun notificacionSoloContornoTodoLargo() {
         val diseno = leer(
             "src/main/java/com/dujani/fenxi/alertas/" +
-                "Notificaciones111.kt")
+                "Notificaciones.kt")
         // Sin puntas negras fuera del contorno azul: el
         // bitmap queda transparente fuera y recortado.
         assertTrue(diseno.contains("drawRect(0f, 0f, w.toFloat(), h.toFloat(), p)"))

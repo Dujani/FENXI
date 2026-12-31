@@ -20,7 +20,7 @@ class Fase189Test {
     }
 
     @Test fun anacroniaSesionesFechaOrdenConfirmacion() {
-        val mt = leer("analisis/MaquinaTiempo149.kt")
+        val mt = leer("analisis/MaquinaTiempo.kt")
         assertTrue(mt.contains("Text(valor, color = Cobre41"))
         assertTrue(mt.contains("textAlign = TextAlign.End"))
         assertTrue(mt.contains("hh:mm a"))
@@ -28,7 +28,7 @@ class Fase189Test {
         assertTrue(mt.indexOf("\"NO ENTRAR\"") <
             mt.indexOf("\"CONFIRMACIÓN DE ENTRADA:\""))
         assertTrue(File("src/main/java/com/dujani/fenxi/" +
-            "analisis/Anacronia225.kt").readText()
+            "analisis/AnacroniaDecisionUnica.kt").readText()
             .contains("textoConfirmacion204"))
         assertFalse(mt.contains("CUANDO LA VELA LLEGUE"))
         assertFalse(mt.contains("VELA COMPLETA EN"))

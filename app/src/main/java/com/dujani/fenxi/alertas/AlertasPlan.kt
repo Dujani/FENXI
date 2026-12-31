@@ -29,7 +29,7 @@ import com.dujani.fenxi.diseno.Chip43
 import com.dujani.fenxi.diseno.Crema42
 import com.dujani.fenxi.diseno.Etiqueta43
 import com.dujani.fenxi.diseno.Interruptor43
-import com.dujani.fenxi.diseno.Placa43
+import com.dujani.fenxi.diseno.PlacaAncha43
 import com.dujani.fenxi.diseno.Rojo43
 import com.dujani.fenxi.diseno.Suave43
 import com.dujani.fenxi.diseno.cierres43
@@ -1025,7 +1025,7 @@ fun PanelAlertasPlan154(state: UiState) {
         }
     }
     Etiqueta43("ALERTAS DEL PLAN COMPLETAS", Ambar41, 13)
-    Placa43(Modifier.fillMaxWidth()) { Column(
+    PlacaAncha43 { Column(
         verticalArrangement =
             Arrangement.spacedBy(6.dp)) {
         Text("LAS TRES ALERTAS DEL PLAN JUNTAS Y " +

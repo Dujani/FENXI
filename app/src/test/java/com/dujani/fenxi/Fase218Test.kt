@@ -25,9 +25,9 @@ class Fase218Test {
 
     @Test fun soloMultimediaSinBarraNiBotones() {
         val m = fuente("src/main/java/com/dujani/fenxi/" +
-            "alertas/Notificacion212.kt")
+            "alertas/Notificacion.kt")
         val n = fuente("src/main/java/com/dujani/fenxi/" +
-            "alertas/Notificaciones111.kt")
+            "alertas/Notificaciones.kt")
         val todo = todoMain()
         // Tipos anteriores borrados en todo el codigo.
         assertFalse(todo.contains("BigPictureStyle"))

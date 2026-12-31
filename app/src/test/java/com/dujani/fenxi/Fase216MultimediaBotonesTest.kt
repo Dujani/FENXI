@@ -18,7 +18,7 @@ class Fase216MultimediaBotonesTest {
 
     @Test fun multimediaSinGrupoNiAlarmaConDiagnostico() {
         val n212 = fuente("src/main/java/com/dujani/" +
-            "fenxi/alertas/Notificacion212.kt")
+            "fenxi/alertas/Notificacion.kt")
         // Sin grupo hijo sin resumen: el sistema agrupa
         // esos hijos y les quita el trato multimedia.
         assertFalse(n212.contains("setGroup("))
@@ -31,7 +31,7 @@ class Fase216MultimediaBotonesTest {
         assertTrue(n212.contains("diagnostico216"))
         assertTrue(n212.contains("MULTIMEDIA SIN SERVICIO"))
         val n111 = fuente("src/main/java/com/dujani/" +
-            "fenxi/alertas/Notificaciones111.kt")
+            "fenxi/alertas/Notificaciones.kt")
         assertFalse(n111.contains("setGroup("))
         // La caida a respaldo deja motivo, no silencio.
         assertTrue(n111.contains("MULTIMEDIA REINTENTADA")) // fase 218: sin modo normal
@@ -43,19 +43,19 @@ class Fase216MultimediaBotonesTest {
         assertFalse(n111.contains(
             "textoAjustado(c, p, \"FĒNXĪ · ahora\", 116f"))
         val servicio = fuente("src/main/java/com/dujani/" +
-            "fenxi/alertas/ServicioMultimedia214.kt")
+            "fenxi/alertas/ServicioMultimedia.kt")
         assertTrue(servicio.contains("SERVICIO ACTIVO"))
         assertTrue(servicio.contains(
             "PRIMER PLANO RECHAZADO"))
         val panel = fuente("src/main/java/com/dujani/" +
-            "fenxi/alertas/SegundoPlano98.kt")
+            "fenxi/alertas/SegundoPlano.kt")
         assertTrue(panel.contains(
             "ÚLTIMA NOTIFICACIÓN MULTIMEDIA"))
     }
 
     @Test fun botonesApartadosComoLosDeArriba() {
         val ui = fuente("src/main/java/com/dujani/" +
-            "fenxi/trading/Fase215Ui.kt")
+            "fenxi/trading/AutoTradingSimpleUi.kt")
         val menu = ui.substringAfter(
             "fun MenuApartados215")
             .substringBefore("/** Punto 16")

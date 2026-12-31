@@ -377,7 +377,7 @@ class Fase153Test {
             "PanelEscaner153(state, nav, " +
                 "enSenales = true)"))
         val escaner = leer(base +
-            "trading/EscanerSetups153.kt")
+            "trading/EscanerSetups.kt")
         assertTrue(escaner.contains("nasdaqlisted.txt"))
         assertTrue(escaner.contains("otherlisted.txt"))
         assertTrue(escaner.contains("includePrePost"))

@@ -15,7 +15,7 @@ class Fase143Test {
 
     @Test fun notificacionCompletaLargoAncho143() {
         val d = leer("src/main/java/com/dujani/fenxi/" +
-            "alertas/Notificaciones111.kt")
+            "alertas/Notificaciones.kt")
         // Expandida como imagen grande de la plantilla
         // del sistema: borde a borde a todo ancho y
         // todo largo, sin margenes grises de la vista

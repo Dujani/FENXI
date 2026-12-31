@@ -12,9 +12,9 @@ class Fase193Test {
         File("src/main/java/com/dujani/fenxi/$ruta").readText()
 
     @Test fun confirmacionSinUsdDuplicado() {
-        val t = leer("analisis/MaquinaTiempo149.kt")
+        val t = leer("analisis/MaquinaTiempo.kt")
         assertTrue(t.contains("CONFIRMACIÓN DE ENTRADA:"))
-        assertTrue(leer("analisis/Anacronia225.kt")
+        assertTrue(leer("analisis/AnacroniaDecisionUnica.kt")
             .contains("textoConfirmacion204"))
         assertTrue(t.contains("formatoPrecio(plan.entrada"))
         assertFalse(t.contains("plan.entrada)) + \" USD\""))
@@ -26,12 +26,12 @@ class Fase193Test {
     }
 
     @Test fun equivalentesSinMonedaDuplicada() {
-        assertFalse(leer("trading/TamanoTicket150.kt")
+        assertFalse(leer("trading/TamanoTicket.kt")
             .contains("formatoPrecio(abs(v), 2) + \" USD\""))
         assertEquals("", codigoActivo("USD"))
         assertEquals("pts", codigoActivo("pts"))
         for (ruta in listOf(
-            "alertas/AvisosExternos98.kt",
+            "alertas/AvisosExternos.kt",
             "alertas/ReglasAlerta.kt",
             "diseno/ComponentesPanelUi.kt")) {
             assertTrue(ruta, leer(ruta).contains("codigoActivo"))

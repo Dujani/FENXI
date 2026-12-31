@@ -43,6 +43,7 @@ import com.dujani.fenxi.diseno.Boton43
 import com.dujani.fenxi.diseno.Chip43
 import com.dujani.fenxi.diseno.Crema42
 import com.dujani.fenxi.diseno.Placa43
+import com.dujani.fenxi.diseno.PlacaAncha43
 import com.dujani.fenxi.diseno.Rojo43
 import com.dujani.fenxi.diseno.Suave43
 import com.dujani.fenxi.diseno.Verde43
@@ -906,7 +907,7 @@ fun PanelApisIa58() {
     var ocupado by remember { mutableStateOf<String?>(null) }
     var mensaje by remember { mutableStateOf<String?>(null) }
 
-    Placa43(Modifier.fillMaxWidth()) { Column(
+    PlacaAncha43 { Column(
         verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Cabecera58(Icons.Filled.Psychology, "ADMINISTRADOR DE APIs IA",
             "PROVEEDORES OFICIALES · MODELOS REALES DE TU CUENTA · " +
@@ -934,7 +935,7 @@ fun PanelApisIa58() {
         val modelos = remember(tick) { AdministradoresIa.catalogo(ctx, p.conexionId) }
         val estado = remember(tick) { AdministradoresIa.estado(ctx, p.conexionId) }
         val elegido = remember(tick) { AdministradoresIa.seleccionado(ctx, p.conexionId) }
-        Placa43(Modifier.fillMaxWidth()) { Column(
+        PlacaAncha43 { Column(
             verticalArrangement = Arrangement.spacedBy(7.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 IconoIndustrial55(Icons.Filled.Api, 46)
@@ -1045,7 +1046,7 @@ fun PanelIaGratuita58() {
     val alcance = rememberCoroutineScope()
     var tick by remember { mutableIntStateOf(0) }
     var mensaje by remember { mutableStateOf<String?>(null) }
-    Placa43(Modifier.fillMaxWidth()) { Column(
+    PlacaAncha43 { Column(
         verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Cabecera58(Icons.Filled.Cloud, "ADMINISTRADOR DE IA GRATUITA",
             "CUENTAS GRATUITAS · SIN INTRODUCIR API KEYS · " +
@@ -1060,7 +1061,7 @@ fun PanelIaGratuita58() {
     AdministradoresIa.proveedoresGratuitos.forEach { g ->
         val conexion = "gratis-${g.id}"
         val estado = remember(tick) { AdministradoresIa.estado(ctx, conexion) }
-        Placa43(Modifier.fillMaxWidth()) { Column(
+        PlacaAncha43 { Column(
             verticalArrangement = Arrangement.spacedBy(7.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 IconoIndustrial55(Icons.Filled.SmartToy, 46)
@@ -1152,7 +1153,7 @@ fun PanelIaLocal58() {
         ocupado = null; tick++
     }
 
-    Placa43(Modifier.fillMaxWidth()) { Column(
+    PlacaAncha43 { Column(
         verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Cabecera58(Icons.Filled.Memory, "ADMINISTRADOR DE IA LOCAL",
             "HUGGING FACE · DESCARGA GGUF · REPOSITORIOS EXTERNOS")
@@ -1186,7 +1187,7 @@ fun PanelIaLocal58() {
         }
     } }
 
-    Placa43(Modifier.fillMaxWidth()) { Column(
+    PlacaAncha43 { Column(
         verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text("CATÁLOGO DE MODELOS HUGGING FACE", color = Crema42,
             fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
@@ -1213,7 +1214,7 @@ fun PanelIaLocal58() {
     } }
 
     resultados.forEach { m ->
-        Placa43(Modifier.fillMaxWidth()) { Column(
+        PlacaAncha43 { Column(
             verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(m.repo, color = Crema42, fontSize = 14.sp,
                 fontWeight = FontWeight.ExtraBold, maxLines = 2)
@@ -1264,7 +1265,7 @@ fun PanelIaLocal58() {
         } }
     }
 
-    if (descargados.isNotEmpty()) Placa43(Modifier.fillMaxWidth()) { Column(
+    if (descargados.isNotEmpty()) PlacaAncha43 { Column(
         verticalArrangement = Arrangement.spacedBy(7.dp)) {
         Text("MODELOS DESCARGADOS", color = Crema42, fontSize = 16.sp,
             fontWeight = FontWeight.ExtraBold)
@@ -1309,7 +1310,7 @@ fun PanelIaLocal58() {
         }
     } }
 
-    Placa43(Modifier.fillMaxWidth()) { Column(
+    PlacaAncha43 { Column(
         verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text("REPOSITORIOS EXTERNOS DE IA", color = Crema42,
             fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
@@ -1368,7 +1369,7 @@ fun PanelIaLocal58() {
         val elegido = remember(tick) { AdministradoresIa.seleccionado(ctx, repo.id) }
         val guardada = remember(tick) {
             BovedaProveedores.enmascarada(ctx, repo.id) }
-        Placa43(Modifier.fillMaxWidth()) { Column(
+        PlacaAncha43 { Column(
             verticalArrangement = Arrangement.spacedBy(7.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 IconoIndustrial55(Icons.Filled.SmartToy, 46)
@@ -1511,7 +1512,7 @@ fun PanelIaLocal58() {
                     .elegidosTodos(ctx, repo.id)
                 val conteoElegidos = maxOf(elegidosSet.size,
                     if (elegido.isNotBlank()) 1 else 0)
-                Placa43(Modifier.fillMaxWidth()) { Column(
+                PlacaAncha43 { Column(
                     verticalArrangement =
                         Arrangement.spacedBy(3.dp)) {
                     Text("ELEGIDOS: $conteoElegidos DE " +

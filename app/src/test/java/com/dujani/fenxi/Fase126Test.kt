@@ -13,7 +13,7 @@ class Fase126Test {
     @Test fun anchosVolumenRsiMacdYsinFondoNegro() {
         val grafico = leer(
             "src/main/java/com/dujani/fenxi/diseno/" +
-                "GraficoIndicadores121.kt")
+                "GraficoIndicadores.kt")
         // Volumen 10% menos, RSI 40% menos, MACD 50% menos.
         // Fase 132: los tres uniformes 5% menos.
         assertTrue(grafico.contains("pesoUniforme132"))

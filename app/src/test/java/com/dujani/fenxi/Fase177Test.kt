@@ -15,7 +15,7 @@ class Fase177Test {
     @Test fun indicadoresEnSuPropioContorno() {
         val ind = leer("analisis/IndicadoresVwap.kt")
         assertTrue(ind.contains(
-            "Placa43(Modifier.fillMaxWidth()) {"))
+            "PlacaAncha43 {"))
         assertTrue(ind.contains(
             "\"RSI · ÍNDICE DE FUERZA RELATIVA\""))
         assertTrue(ind.contains(
@@ -27,7 +27,7 @@ class Fase177Test {
     }
 
     @Test fun anacroniaEnMedioMitadHistorialUnaLinea() {
-        val mt = leer("analisis/MaquinaTiempo149.kt")
+        val mt = leer("analisis/MaquinaTiempo.kt")
         assertTrue(mt.contains("textAlign = TextAlign.Center"))
         assertTrue(mt.contains("alturaMinimaBase177 = 28f"))
         assertTrue(mt.contains(
@@ -40,7 +40,7 @@ class Fase177Test {
         val prim = leer("diseno/PrimitivasPantallasUi.kt")
         assertFalse(prim.contains(
             "\"▸ TOCA PARA EL DETALLE DE FUENTES \""))
-        val alg = leer("analisis/Algoritmos31.kt")
+        val alg = leer("analisis/Algoritmos.kt")
         assertTrue(alg.contains("dentroContorno177 = true"))
         assertFalse(alg.contains(
             "TOCA PARA EL DETALLE TÉCNICO COMPLETO"))
@@ -57,7 +57,7 @@ class Fase177Test {
             "MOMENTO Y OSCILADORES"))
         assertTrue(Familias157.familias.contains(
             "VOLATILIDAD Y RIESGO"))
-        val fam = leer("analisis/Familias157.kt")
+        val fam = leer("analisis/Familias.kt")
         assertTrue(fam.contains(
             "votos.distinctBy { it.familia }"))
     }

@@ -53,7 +53,7 @@ class Fase199Test {
         assertEquals("32 % DE 75 ACTIVADAS",
             LibroCompatibleGrafica.pctConDenominador(32.0, 75))
         val mt = fuente("src/main/java/com/dujani/" +
-            "fenxi/analisis/MaquinaTiempo149.kt")
+            "fenxi/analisis/MaquinaTiempo.kt")
         assertFalse(mt.contains(
             "\"HISTORIAL: \" + r.disparos"))
         assertFalse(mt.contains("ANÁLISIS: GANADORA"))
@@ -63,7 +63,7 @@ class Fase199Test {
         // Confirmacion del mismo plan activo+temporalidad.
         // Fase 225: vive en la unica decision.
         assertTrue(fuente("src/main/java/com/dujani/" +
-            "fenxi/analisis/Anacronia225.kt").contains(
+            "fenxi/analisis/AnacroniaDecisionUnica.kt").contains(
             "textoConfirmacion204("))
         assertTrue(mt.contains("unica225.confirmacion"))
         assertTrue(mt.contains(

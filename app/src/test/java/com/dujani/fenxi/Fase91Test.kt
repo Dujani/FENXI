@@ -71,7 +71,7 @@ class Fase91Test {
         assertTrue(mercados.contains("vm.buscarCripto"))
         assertTrue(mercados.contains("vm.buscarTradicional"))
         val alg = leer(
-            "src/main/java/com/dujani/fenxi/analisis/Algoritmos31.kt")
+            "src/main/java/com/dujani/fenxi/analisis/Algoritmos.kt")
         assertTrue(alg.contains("IA UNIVERSAL"))
         assertTrue(alg.contains("Noticias impacto"))
         assertTrue(alg.contains("Noticias verificadas impacto"))
@@ -96,7 +96,7 @@ class Fase91Test {
             "universo real de los diez mercados"))
         assertTrue(oportunidades.contains("SelectorMercadoCore.universo71()"))
         val alg = leer(
-            "src/main/java/com/dujani/fenxi/analisis/Algoritmos31.kt")
+            "src/main/java/com/dujani/fenxi/analisis/Algoritmos.kt")
         assertTrue(alg.contains("IA UNIVERSAL"))
         assertTrue(alg.contains("noticiasActivo"))
     }
@@ -114,7 +114,7 @@ class Fase91Test {
             "src/main/java/com/dujani/fenxi/pantallas/PantallasPrincipales.kt")
         assertTrue(principales.contains("calculoSegundoPlano92(claveSenal92"))
         val alg = leer(
-            "src/main/java/com/dujani/fenxi/analisis/Algoritmos31.kt")
+            "src/main/java/com/dujani/fenxi/analisis/Algoritmos.kt")
         assertTrue(alg.contains("calculoSegundoPlano92(claveAlg92"))
     }
 

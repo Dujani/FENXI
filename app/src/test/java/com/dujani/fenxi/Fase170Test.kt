@@ -8,7 +8,7 @@ import java.io.File
 class Fase170Test {
     @Test fun textoHorizontal() {
         val sec = File("src/main/java/com/dujani/fenxi/" +
-            "noticias/SecCongreso155.kt").readText()
+            "noticias/SecCongreso.kt").readText()
         assertTrue(sec.contains("ancho completo"))
         assertTrue(sec.contains("softWrap = true"))
     }

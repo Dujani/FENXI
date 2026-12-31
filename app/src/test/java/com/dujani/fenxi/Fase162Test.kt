@@ -8,7 +8,7 @@ import java.io.File
 class Fase162Test {
     @Test fun ordenEstrictoImpacto() {
         val imp = File("src/main/java/com/dujani/fenxi/" +
-            "noticias/NoticiasImpacto92.kt").readText()
+            "noticias/NoticiasImpacto.kt").readText()
         assertTrue(imp.contains("orden estricto"))
         assertFalse(imp.contains("it.second.grupo"))
         assertTrue(imp.contains("15_000L"))

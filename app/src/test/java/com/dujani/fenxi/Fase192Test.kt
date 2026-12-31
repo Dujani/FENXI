@@ -48,7 +48,7 @@ class Fase192Test {
         assertFalse(principales.contains(
             "DayTrading187(state)")) // fase 195
         val complementos = leer(
-            "trading/Complementos187.kt")
+            "trading/ComplementosTrading.kt")
         assertFalse(complementos.contains(
             "fun Backtest187"))
     }

@@ -103,7 +103,7 @@ class Fase116Test {
     @Test fun invitameTamanosYTemaIndustrial() {
         val carinosa = File(
             "src/main/java/com/dujani/fenxi/ajustes/" +
-                "Carinosa104.kt").readText()
+                "Carinosa.kt").readText()
         // Mismo diseno industrial del tema: contorno con
         // grosor y brocha del tema, textura y marco.
         assertTrue(carinosa.contains("bordeTema116"))
@@ -129,7 +129,7 @@ class Fase116Test {
             "modelos.chunked(3).forEach"))
         val notif = File(
             "src/main/java/com/dujani/fenxi/alertas/" +
-                "Notificaciones111.kt").readText()
+                "Notificaciones.kt").readText()
         assertTrue(notif.contains("inSampleSize = 2"))
         assertTrue(notif.contains("zorroCache116"))
     }

@@ -58,13 +58,13 @@ class Fase157Test {
 
     @Test fun panelUnificadoEnCodigo() {
         val alg = File("src/main/java/com/dujani/fenxi/" +
-            "analisis/Algoritmos31.kt").readText()
+            "analisis/Algoritmos.kt").readText()
         assertTrue(alg.contains("CONSENSO FINAL ÚNICO"))
         assertTrue(alg.contains("PanelFamilias157"))
         assertFalse(alg.contains("LOS 50 ALGORITMOS\""))
         assertFalse(alg.contains("filaApartado"))
         val comp = File("src/main/java/com/dujani/fenxi/" +
-            "analisis/Complemento128.kt").readText()
+            "analisis/ComplementoAnalisis.kt").readText()
         assertTrue(comp.contains("36 to \"VWAP\""))
         assertTrue(comp.contains("40 to \"BOLLINGER\""))
     }

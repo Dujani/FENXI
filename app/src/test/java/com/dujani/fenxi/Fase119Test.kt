@@ -67,7 +67,7 @@ class Fase119Test {
         // Sin vigilancia en la copia clonada.
         assertTrue(main.contains("if (!copiaAlterada119)"))
         val carinosa = File(raiz, "src/main/java/com/dujani/" +
-            "fenxi/ajustes/Carinosa104.kt").readText()
+            "fenxi/ajustes/Carinosa.kt").readText()
         assertTrue(carinosa.contains(
             "!Proteccion106.copiaAlterada(ctx)"))
         assertTrue(carinosa.contains("PAQUETE"))

@@ -335,7 +335,7 @@ class Fase155Test {
         assertTrue(principales
             .contains("PanelCongreso155(state,"))
         val sec = leer("com/dujani/fenxi/noticias/" +
-            "SecCongreso155.kt")
+            "SecCongreso.kt")
         assertTrue(sec.contains("PRÓXIMAMENTE"))
         assertTrue(sec.contains("edgar155.bin"))
         assertTrue(sec.contains("complemento155"))

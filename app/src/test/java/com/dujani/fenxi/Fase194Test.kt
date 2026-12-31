@@ -83,7 +83,7 @@ class Fase194Test {
             .001f)
         assertEquals(.52f, MapaCalor194.alfaPico(1f),
             .001f)
-        val grafico = leer("diseno/GraficoIndicadores121.kt")
+        val grafico = leer("diseno/GraficoIndicadores.kt")
         assertTrue(grafico.contains(
             "MapaCalor194.alfaPico(intensidad)"))
         assertTrue(grafico.contains("Nucleo de la fila"))
@@ -107,7 +107,7 @@ class Fase194Test {
         assertTrue(MapaCalor194.motivoSinZonas(
             "BTC", hayLibro = false, cargando = true)
             .contains("CARGANDO LIBRO REAL"))
-        val grafico = leer("diseno/GraficoIndicadores121.kt")
+        val grafico = leer("diseno/GraficoIndicadores.kt")
         assertTrue(grafico.contains("motivoMapaCalor194"))
         assertTrue(grafico.contains("sinZonas194"))
         val primitivas = leer(
@@ -123,7 +123,7 @@ class Fase194Test {
     @Test fun conservaIndicadoresYVersion() {
         // Bollinger, VWAP, Ichimoku, Fibonacci, Volumen
         // y mini ventanas se conservan tal cual.
-        val grafico = leer("diseno/GraficoIndicadores121.kt")
+        val grafico = leer("diseno/GraficoIndicadores.kt")
         listOf("BOLLINGER", "VWAP", "ICHIMOKU",
             "FIBONACCI", "VOLUMEN").forEach {
             assertTrue(grafico.contains(it)) }

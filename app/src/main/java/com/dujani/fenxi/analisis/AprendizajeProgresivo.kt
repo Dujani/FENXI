@@ -18,6 +18,7 @@ import com.dujani.fenxi.diseno.Barra43
 import com.dujani.fenxi.diseno.Crema42
 import com.dujani.fenxi.diseno.Etiqueta43
 import com.dujani.fenxi.diseno.Placa43
+import com.dujani.fenxi.diseno.PlacaAncha43
 import com.dujani.fenxi.diseno.Rojo43
 import com.dujani.fenxi.diseno.Suave43
 import com.dujani.fenxi.diseno.Verde43
@@ -132,7 +133,7 @@ fun confianzaCalibrada56(confianza: Int, casos: List<CasoEvaluado>): Int =
 @Composable
 fun PanelAprendizajeProgresivo56(casos: List<CasoEvaluado>) {
     val ap = aprendizajeProgresivo56(casos)
-    Placa43(Modifier.fillMaxWidth()) { Column(
+    PlacaAncha43 { Column(
         verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Etiqueta43("APRENDIZAJE PROGRESIVO REAL", Ambar41, 13)
         Text(

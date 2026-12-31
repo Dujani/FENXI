@@ -13,7 +13,7 @@ class Fase135Test {
 
     private fun notificaciones(): String = leer(
         "src/main/java/com/dujani/fenxi/" +
-            "alertas/Notificaciones111.kt")
+            "alertas/Notificaciones.kt")
 
     @Test fun skillClonacionPixelPorPixel() {
         val d = notificaciones()

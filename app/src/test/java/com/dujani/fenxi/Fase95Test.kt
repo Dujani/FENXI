@@ -62,7 +62,7 @@ class Fase95Test {
         assertTrue(panel.contains("AnalisisIa10_95"))
         val alg = leer(
             "src/main/java/com/dujani/fenxi/analisis/" +
-                "Algoritmos31.kt")
+                "Algoritmos.kt")
         listOf("PROBABILIDAD FINAL", "CONFIANZA AJUSTADA",
             "RÉGIMEN", "RIESGO", "MOTIVO PRINCIPAL",
             "CASOS PARECIDOS", "RANGO PROBABLE", "LIQUIDEZ",

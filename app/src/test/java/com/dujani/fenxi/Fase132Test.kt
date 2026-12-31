@@ -13,7 +13,7 @@ class Fase132Test {
     @Test fun anchosUniformesCincoPorCiento() {
         val indicadores = leer(
             "src/main/java/com/dujani/fenxi/diseno/" +
-                "GraficoIndicadores121.kt")
+                "GraficoIndicadores.kt")
         // Volumen y RSI mismo ancho/alto 5% menos y MACD
         // ajustado a ese ancho: los tres uniformes.
         assertTrue(indicadores.contains(
@@ -42,7 +42,7 @@ class Fase132Test {
         assertTrue(grafico.contains("libro121.isEmpty()"))
         val indicadores = leer(
             "src/main/java/com/dujani/fenxi/diseno/" +
-                "GraficoIndicadores121.kt")
+                "GraficoIndicadores.kt")
         assertTrue(indicadores.contains("libro199.isEmpty()"))
         assertTrue(indicadores.contains(
             "android.graphics.Color.rgb(230, 59, 59)"))
@@ -51,7 +51,7 @@ class Fase132Test {
     @Test fun botonesIntermitentesContinuos() {
         val indicadores = leer(
             "src/main/java/com/dujani/fenxi/diseno/" +
-                "GraficoIndicadores121.kt")
+                "GraficoIndicadores.kt")
         // Visibles 6 s, ocultos 4 s, repiten cada 10 s.
         // Fase 139: ciclo por reloj para que los tercios
         // roten derecha, medio e izquierdo sin reiniciar.

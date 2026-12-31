@@ -15,7 +15,7 @@ class Fase209Test {
 
     @Test fun borde209ConCabeceraDentroDelFondo() {
         val n = fuente("src/main/java/com/dujani/fenxi/" +
-            "alertas/Notificaciones111.kt")
+            "alertas/Notificaciones.kt")
         assertTrue(n.contains("fun borde209"))
         // Fase 216/217: sin cabecera repetida dentro
         // de la portada multimedia.

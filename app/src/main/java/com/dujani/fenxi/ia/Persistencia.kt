@@ -22,7 +22,7 @@ import java.util.concurrent.TimeUnit
 import com.dujani.fenxi.diseno.Ambar41
 import com.dujani.fenxi.diseno.Chip43
 import com.dujani.fenxi.diseno.Etiqueta43
-import com.dujani.fenxi.diseno.Placa43
+import com.dujani.fenxi.diseno.PlacaAncha43
 import com.dujani.fenxi.diseno.Rojo43
 import com.dujani.fenxi.diseno.Suave43
 import com.dujani.fenxi.diseno.Verde43
@@ -228,7 +228,7 @@ fun PanelPersistencia216() {
         mutableStateOf(
             Persistencia216.algoritmosDeseados(ctx)) }
     val bateria = SegundoPlano98.sinRestriccionBateria(ctx)
-    Placa43(Modifier.fillMaxWidth()) { Column(
+    PlacaAncha43 { Column(
         verticalArrangement = Arrangement.spacedBy(5.dp)) {
         Etiqueta43("IA Y ALGORITMOS PERSISTENTES",
             Ambar41, 13)

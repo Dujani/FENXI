@@ -32,6 +32,7 @@ import com.dujani.fenxi.diseno.Crema42
 import com.dujani.fenxi.diseno.Etiqueta43
 import com.dujani.fenxi.diseno.MarcoMetal44
 import com.dujani.fenxi.diseno.Placa43
+import com.dujani.fenxi.diseno.PlacaAncha43
 import com.dujani.fenxi.diseno.Radar43
 import com.dujani.fenxi.diseno.Rojo43
 import com.dujani.fenxi.diseno.Suave43
@@ -138,7 +139,7 @@ fun Enlaces51(lista: List<RadarSinContornoCore.Enlace51>) {
         var clave by androidx.compose.runtime.remember {
             androidx.compose.runtime.mutableStateOf("") }
         val guardada = if (e.pideClave) BovedaProveedores.leer(ctx, e.id) else null
-        Placa43(Modifier.fillMaxWidth()) { Column {
+        PlacaAncha43 { Column {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text(e.nombre.uppercase(), color = Crema42, fontSize = 16.sp,

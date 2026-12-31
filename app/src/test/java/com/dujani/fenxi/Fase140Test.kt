@@ -30,7 +30,7 @@ class Fase140Test {
 
     @Test fun graficaSinFuenteFijaDelSistema() {
         val grafico = leer("src/main/java/com/dujani/fenxi/" +
-            "diseno/GraficoIndicadores121.kt")
+            "diseno/GraficoIndicadores.kt")
         // Letras, numeros y porcentajes de la grafica y las
         // mini ventanas con la fuente actual elegida.
         assertTrue(grafico.contains("typefaceCanvas140"))
@@ -39,8 +39,8 @@ class Fase140Test {
         val primitivas = leer("src/main/java/com/dujani/" +
             "fenxi/diseno/PrimitivasPantallasUi.kt")
         assertFalse(primitivas.contains("DEFAULT_BOLD"))
-        listOf("pantallas/MiedoGrafico90.kt",
-            "pantallas/MiedoPropio120.kt").forEach { ruta ->
+        listOf("pantallas/MiedoGrafico.kt",
+            "pantallas/MiedoPropio.kt").forEach { ruta ->
             val texto = leer("src/main/java/com/dujani/" +
                 "fenxi/" + ruta)
             assertTrue(texto.contains("typefaceCanvas140"))

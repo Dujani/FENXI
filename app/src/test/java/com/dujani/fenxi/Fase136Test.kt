@@ -104,7 +104,7 @@ class Fase136Test {
 
     @Test fun uiSincronizadaYVersion() {
         val grafico = leer("src/main/java/com/dujani/fenxi/" +
-            "diseno/GraficoIndicadores121.kt")
+            "diseno/GraficoIndicadores.kt")
         assertTrue(grafico.contains("organizar136"))
         assertTrue(grafico.contains("Linea senalando su vela"))
         assertTrue(grafico.contains("externas136"))

@@ -61,7 +61,7 @@ class Fase106Test {
         assertTrue(gradle.contains(VersionActual.CODIGO_GRADLE))
         assertTrue(gradle.contains(VersionActual.NOMBRE))
         val panel = File(raiz, "src/main/java/com/dujani/" +
-            "fenxi/ajustes/Carinosa104.kt").readText()
+            "fenxi/ajustes/Carinosa.kt").readText()
         listOf("getNetworkCoinAll", "cargarRedesBinance",
             "BUSCAR MONEDA", "filtrarRedes", "qrDonacion",
             "QR generado automáticamente", "Proteccion106",

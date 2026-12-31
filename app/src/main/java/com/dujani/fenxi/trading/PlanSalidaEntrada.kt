@@ -41,6 +41,7 @@ import com.dujani.fenxi.diseno.Dato43
 import com.dujani.fenxi.diseno.Etiqueta43
 import com.dujani.fenxi.diseno.Interruptor43
 import com.dujani.fenxi.diseno.Placa43
+import com.dujani.fenxi.diseno.PlacaAncha43
 import com.dujani.fenxi.diseno.Rojo43
 import com.dujani.fenxi.diseno.Suave43
 import com.dujani.fenxi.diseno.TemporalidadPersistente143
@@ -1811,7 +1812,7 @@ fun PanelPlanesAlertas152(state: UiState) {
     Etiqueta43("PLANES Y TEMPORIZADORES DE ENTRADA",
         Ambar41, 13)
     if (planes.isEmpty()) {
-        Placa43(Modifier.fillMaxWidth()) { Column(
+        PlacaAncha43 { Column(
             verticalArrangement =
                 Arrangement.spacedBy(6.dp)) {
             Text("SIN PLANES GUARDADOS TODAVIA",

@@ -8,10 +8,10 @@ import java.io.File
 class Fase166Test {
     @Test fun ordenRealSinBloques() {
         val imp = File("src/main/java/com/dujani/fenxi/" +
-            "noticias/NoticiasImpacto92.kt").readText()
+            "noticias/NoticiasImpacto.kt").readText()
         assertTrue(imp.contains("impacto histórico"))
         val sec = File("src/main/java/com/dujani/fenxi/" +
-            "noticias/SecCongreso155.kt").readText()
+            "noticias/SecCongreso.kt").readText()
         assertTrue(sec.contains("mezclado166"))
         assertTrue(sec.contains("sin bloque SEC"))
         assertTrue(sec.contains("sin bloque Rastreador"))

@@ -33,7 +33,7 @@ import com.dujani.fenxi.diseno.Chip43
 import com.dujani.fenxi.diseno.Crema42
 import com.dujani.fenxi.diseno.Etiqueta43
 import com.dujani.fenxi.diseno.Interruptor43
-import com.dujani.fenxi.diseno.Placa43
+import com.dujani.fenxi.diseno.PlacaAncha43
 import com.dujani.fenxi.diseno.Proximamente43
 import com.dujani.fenxi.diseno.Rojo43
 import com.dujani.fenxi.diseno.Suave43
@@ -302,7 +302,7 @@ fun PanelAvisosExternos98() {
         var enviando by remember(c) { mutableStateOf(false) }
         // Fase 111: simplificado, formulario plegado.
         var configurar111 by remember(c) { mutableStateOf(false) }
-        Placa43(Modifier.fillMaxWidth()) { Column {
+        PlacaAncha43 { Column {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(icono98(c), null, tint = Ambar41,
                     modifier = Modifier.size(26.dp))

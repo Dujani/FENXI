@@ -16,14 +16,14 @@ class Fase214Test {
 
     @Test fun multimediaRealNoEnPausa() {
         val n212 = fuente("src/main/java/com/dujani/" +
-            "fenxi/alertas/Notificacion212.kt")
+            "fenxi/alertas/Notificacion.kt")
         assertTrue(n212.contains("STATE_PLAYING"))
         assertFalse(n212.contains("STATE_PAUSED"))
         assertTrue(n212.contains(
             "ServicioMultimedia214::class.java"))
         assertTrue(n212.contains("startForegroundService"))
         val servicio = fuente("src/main/java/com/dujani/" +
-            "fenxi/alertas/ServicioMultimedia214.kt")
+            "fenxi/alertas/ServicioMultimedia.kt")
         assertTrue(servicio.contains("AudioTrack"))
         assertTrue(servicio.contains("setVolume(0f)"))
         assertTrue(servicio.contains(
@@ -40,7 +40,7 @@ class Fase214Test {
 
     @Test fun letrasAdaptativasSinEncimarse() {
         val placa = fuente("src/main/java/com/dujani/" +
-            "fenxi/alertas/Notificaciones111.kt")
+            "fenxi/alertas/Notificaciones.kt")
         assertTrue(placa.contains("bloqueAdaptativo214"))
         assertTrue(placa.contains("tamQueCabe214"))
         assertTrue(placa.contains("tamNiveles214"))

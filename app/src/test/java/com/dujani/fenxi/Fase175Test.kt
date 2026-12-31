@@ -11,7 +11,7 @@ class Fase175Test {
             .readText()
 
     @Test fun anacroniaBotonesUniformes() {
-        val maq = leer("analisis/MaquinaTiempo149.kt")
+        val maq = leer("analisis/MaquinaTiempo.kt")
         // Fase 177: contornos a la mitad de altura.
         assertTrue(maq.contains("alturaMinimaBase177 = 28f"))
         assertTrue(maq.contains("\"GANAS\""))

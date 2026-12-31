@@ -55,7 +55,7 @@ class Fase208Test {
         // Control y kill switch se quedan.
         assertTrue(auto.contains("INICIAR TRADING"))
         assertTrue(auto.contains("DETENER TODO AHORA"))
-        val pos = fuente(raiz + "trading/Posiciones208.kt")
+        val pos = fuente(raiz + "trading/Posiciones.kt")
         listOf("POSICIONES",
             "PNL no realizado (USD)", "ROI", "Tamaño (",
             "Margen (USD)", "Tasa de margen",

@@ -122,6 +122,13 @@ val Verde43 = IndustrialRetrofuturistaCore.verdeEstado
 val Rojo43 = IndustrialRetrofuturistaCore.rojoCritico
 val Suave43 = IndustrialRetrofuturistaCore.textoSecundario
 
+/** Fase 228: placa a ancho completo, un solo camino para el
+ *  patrón repetido Placa43(Modifier.fillMaxWidth()). */
+@Composable
+fun PlacaAncha43(contenido: @Composable () -> Unit) {
+    Placa43(Modifier.fillMaxWidth(), contenido = contenido)
+}
+
 @Composable
 fun Placa43(modifier: Modifier = Modifier, acento: Color = Cobre41,
             alTocar: (() -> Unit)? = null,

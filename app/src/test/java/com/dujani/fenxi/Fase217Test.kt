@@ -60,7 +60,7 @@ class Fase217Test {
 
     @Test fun inventarioOcultoYCargaAlEntrar() {
         val ia = fuente("src/main/java/com/dujani/" +
-            "fenxi/ia/Fase216Ia.kt")
+            "fenxi/ia/IaUsadaAutomatico.kt")
         assertTrue(ia.contains("INVENTARIO AUTOMÁTICO"))
         assertTrue(ia.contains("abierto217"))
         val main = fuente("src/main/java/com/dujani/" +
@@ -104,7 +104,7 @@ class Fase217Test {
                 { it.second }, { 0L })
         assertEquals("S&P 500 hoy", orden.first().first)
         val ni = fuente("src/main/java/com/dujani/" +
-            "fenxi/noticias/NoticiasImpacto92.kt")
+            "fenxi/noticias/NoticiasImpacto.kt")
         assertTrue(ni.contains("fecha217"))
         assertTrue(ni.contains("decaimiento duro"))
     }

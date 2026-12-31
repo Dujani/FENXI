@@ -73,7 +73,7 @@ class Fase187Test {
         val auto = leer("trading/AutoTradingUi.kt")
         assertTrue(auto.contains("Disciplina187(state, e)"))
         assertFalse(auto.contains("PanelHabilidades183"))
-        assertFalse(leer("trading/Habilidades183.kt")
+        assertFalse(leer("trading/Habilidades.kt")
             .contains("PanelHabilidades183"))
         val gradle = File("build.gradle.kts").readText()
         assertTrue(gradle.contains(VersionActual.CODIGO_GRADLE))

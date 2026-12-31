@@ -27,7 +27,7 @@ class Fase124Test {
     @Test fun canalesImportanciaAltaYDisenoTarjeta() {
         val alertas = leer(
             "src/main/java/com/dujani/fenxi/alertas/" +
-                "Alertas101.kt")
+                "Alertas.kt")
         assertTrue(alertas.contains("\"alertas124\""))
         assertTrue(alertas.contains("IMPORTANCE_HIGH"))
         assertTrue(alertas.contains("PRIORITY_HIGH"))
@@ -43,7 +43,7 @@ class Fase124Test {
         // El diseno de tarjeta de las imagenes sigue.
         val diseno = leer(
             "src/main/java/com/dujani/fenxi/alertas/" +
-                "Notificaciones111.kt")
+                "Notificaciones.kt")
         assertTrue(!diseno.contains("DecoratedCustomViewStyle()"))
         assertTrue(diseno.contains("ANÁLISIS IA · SENTIMIENTO"))
         assertTrue(diseno.contains("IMPACTO ALTO"))

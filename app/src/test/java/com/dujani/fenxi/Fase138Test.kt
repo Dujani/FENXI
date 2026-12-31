@@ -52,7 +52,7 @@ class Fase138Test {
 
     @Test fun letraPequenaYTextoOcultoYVersion() {
         val grafico = leer("src/main/java/com/dujani/fenxi/" +
-            "diseno/GraficoIndicadores121.kt")
+            "diseno/GraficoIndicadores.kt")
         assertTrue(grafico.contains(".018f * .60f"))
         assertTrue(grafico.contains("coerceIn(9f, 13.8f)"))
         val primitivas = leer("src/main/java/com/dujani/" +

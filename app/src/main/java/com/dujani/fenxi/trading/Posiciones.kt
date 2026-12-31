@@ -21,7 +21,7 @@ import com.dujani.fenxi.ajustes.Text
 import com.dujani.fenxi.diseno.Ambar41
 import com.dujani.fenxi.diseno.Crema42
 import com.dujani.fenxi.diseno.IconoActivo43
-import com.dujani.fenxi.diseno.Placa43
+import com.dujani.fenxi.diseno.PlacaAncha43
 import com.dujani.fenxi.diseno.Rojo43
 import com.dujani.fenxi.diseno.Suave43
 import com.dujani.fenxi.diseno.Verde43
@@ -70,7 +70,7 @@ object Posiciones208 {
 @Composable
 fun Posiciones208Ui(e: EstadoTrading52,
                     precios: Map<String, Double>) {
-    Placa43(Modifier.fillMaxWidth()) { Column {
+    PlacaAncha43 { Column {
         Column {
             Text("POSICIONES", color = Crema42,
                 fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)

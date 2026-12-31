@@ -19,7 +19,7 @@ import com.dujani.fenxi.UiState
 import com.dujani.fenxi.ajustes.Text
 import com.dujani.fenxi.diseno.Chip43
 import com.dujani.fenxi.diseno.Crema42
-import com.dujani.fenxi.diseno.Placa43
+import com.dujani.fenxi.diseno.PlacaAncha43
 import com.dujani.fenxi.diseno.Rojo43
 import com.dujani.fenxi.diseno.Suave43
 import com.dujani.fenxi.diseno.Verde43
@@ -89,7 +89,7 @@ object Complementos187 {
 fun PlacaComplemento187(titulo: String, cuerpo: String,
                         proximamente: String? = null) {
     var abierto by remember { mutableStateOf(false) }
-    Placa43(Modifier.fillMaxWidth()) { Column(
+    PlacaAncha43 { Column(
         verticalArrangement = Arrangement.spacedBy(5.dp)) {
         Text(titulo, color = Crema42, fontSize = 14.sp,
             fontWeight = FontWeight.ExtraBold)
@@ -220,7 +220,7 @@ fun DayTrading187(state: UiState) {
     // variacion 1 h verde o roja y volumen real; sin
     // duplicados y sin ordenes reales.
     val filas = VelasActivoAbierto.filasDayTrading192(state.quotes)
-    Placa43(Modifier.fillMaxWidth()) { Column(
+    PlacaAncha43 { Column(
         verticalArrangement = Arrangement.spacedBy(5.dp)) {
         Text("DAY TRADING · TEMPORALIDADES",
             color = Crema42, fontSize = 14.sp,
@@ -229,7 +229,7 @@ fun DayTrading187(state: UiState) {
             VelasActivoAbierto.textoDayTrading192(state.quotes),
             color = Suave43, fontSize = 12.sp)
         filas.forEach { fila ->
-            Placa43(Modifier.fillMaxWidth()) { Row(
+            PlacaAncha43 { Row(
                 Modifier.fillMaxWidth(),
                 horizontalArrangement =
                     Arrangement.SpaceBetween) {

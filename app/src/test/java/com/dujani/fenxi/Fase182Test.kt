@@ -73,11 +73,11 @@ class Fase182Test {
     @Test fun cableadoYVersion() {
         val impacto = File(
             "src/main/java/com/dujani/fenxi/noticias/" +
-                "TarjetaOficial156.kt").readText()
+                "TarjetaOficial.kt").readText()
         assertTrue(impacto.contains("impactoVivo182"))
         val familias = File(
             "src/main/java/com/dujani/fenxi/analisis/" +
-                "Familias157.kt").readText()
+                "Familias.kt").readText()
         assertTrue(familias.contains("promedioPonderado182"))
         val rust = File("../rust/fenxi-core/src/lib.rs")
             .readText()

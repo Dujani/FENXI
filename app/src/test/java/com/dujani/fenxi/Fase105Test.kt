@@ -48,7 +48,7 @@ class Fase105Test {
         assertTrue(p038.indexOf("Invítame una cariñosa") in
             0 until p038.indexOf("\"Notificaciones\", notificaciones"))
         val panel = leer("src/main/java/com/dujani/fenxi/" +
-            "ajustes/Carinosa104.kt")
+            "ajustes/Carinosa.kt")
         listOf("TRON TRC20", "Etiqueta/memo obligatoria",
             "destinoRed", "avisoRed").forEach {
             assertTrue(it, panel.contains(it)) }

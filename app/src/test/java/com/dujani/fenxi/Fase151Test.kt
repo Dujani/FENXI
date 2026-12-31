@@ -142,14 +142,14 @@ class Fase151Test {
         assertTrue(ui.contains("informe151"))
         assertTrue(ui.contains("PRÓXIMAMENTE"))
         val grafico = File("src/main/java/com/dujani/" +
-            "fenxi/diseno/GraficoIndicadores121.kt")
+            "fenxi/diseno/GraficoIndicadores.kt")
             .readText()
         assertTrue(grafico.contains("segundaLinea151"))
         val ia = File("src/main/java/com/dujani/fenxi/" +
-            "analisis/Algoritmos31.kt").readText()
+            "analisis/Algoritmos.kt").readText()
         assertTrue(ia.contains("EvidenciaVisual158"))
         val fuentes = File("src/main/java/com/dujani/" +
-            "fenxi/graficas/FuentesExternas148.kt")
+            "fenxi/graficas/FuentesExternas.kt")
             .readText()
         // Fallos no se cachean: solo se guarda al responder.
         assertTrue(fuentes.contains(

@@ -79,7 +79,7 @@ class Fase102Test {
             "fenxi/pantallas/PantallasPrincipales.kt")
         assertTrue(pantallas.contains("PanelRedes102()"))
         val redes = leer("src/main/java/com/dujani/fenxi/" +
-            "alertas/Redes102.kt")
+            "alertas/Redes.kt")
         assertTrue(redes.contains("NO VERIFICADA"))
         assertTrue(redes.contains("PRÓXIMAMENTE"))
     }

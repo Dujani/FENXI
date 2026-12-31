@@ -13,7 +13,7 @@ class Fase122Test {
     @Test fun mapaCalorDifuminadoNoSolido() {
         val grafico = leer(
             "src/main/java/com/dujani/fenxi/diseno/" +
-                "GraficoIndicadores121.kt")
+                "GraficoIndicadores.kt")
         assertTrue(grafico.contains("difuminado"))
         assertTrue(grafico.contains("Brush.verticalGradient"))
         assertTrue(grafico.contains("Brush.radialGradient"))
@@ -24,7 +24,7 @@ class Fase122Test {
     @Test fun ichimokuIdentificadoConSuColor() {
         val grafico = leer(
             "src/main/java/com/dujani/fenxi/diseno/" +
-                "GraficoIndicadores121.kt")
+                "GraficoIndicadores.kt")
         assertTrue(grafico.contains("\"ICHIMOKU\""))
         assertTrue(grafico.contains("0xFF7ED957"))
     }
@@ -32,7 +32,7 @@ class Fase122Test {
     @Test fun graficaDeContornoAContorno() {
         val grafico = leer(
             "src/main/java/com/dujani/fenxi/diseno/" +
-                "GraficoIndicadores121.kt")
+                "GraficoIndicadores.kt")
         assertTrue(grafico.contains("val x0 = 2f"))
         assertTrue(grafico.contains("val x1 = size.width - 2f"))
         assertTrue(!grafico.contains("margenIzq"))

@@ -33,7 +33,7 @@ class Fase205Test {
         assertTrue(enlace.startsWith(
             "https://wa.me/521234567890?text="))
         assertFalse(enlace.contains(" "))
-        val avisos = fuente(raiz + "alertas/AvisosExternos98.kt")
+        val avisos = fuente(raiz + "alertas/AvisosExternos.kt")
         assertFalse(avisos.contains("SMS NORMAL"))
         assertFalse(avisos.contains("COBRA POR AVISO · SIN " +
             "CONTRATAR\"\n                        else"))
@@ -64,7 +64,7 @@ class Fase205Test {
             "</channel></rss>", "REDDIT")
         assertEquals(1, rss.size)
         assertEquals("HAKEO O SEGURIDAD", rss[0].tipo)
-        val redes = fuente(raiz + "alertas/Redes102.kt")
+        val redes = fuente(raiz + "alertas/Redes.kt")
         assertTrue(redes.contains("CONFIGURAR"))
         assertTrue(redes.contains("puedeActivarse223"))
         assertTrue(redes.contains("BUSCAR AHORA EN REDES ACTIVAS"))
@@ -77,7 +77,7 @@ class Fase205Test {
         assertFalse(pantallas.contains("PanelAlertasPlan154(state)"))
         for (ruta in listOf("MainActivity.kt",
                 "alertas/MotoresVigilancia.kt",
-                "alertas/SegundoPlano98.kt"))
+                "alertas/SegundoPlano.kt"))
             assertFalse(fuente(raiz + ruta).contains("ciclo154"))
         // Resto de Alertas intacto.
         assertTrue(pantallas.contains("PanelAvisosExternos98()"))

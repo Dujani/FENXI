@@ -56,7 +56,7 @@ class Fase188Test {
     }
 
     @Test fun ambasViasEnSusSeccionesSinInventar() {
-        val comp = leer("trading/Complementos187.kt")
+        val comp = leer("trading/ComplementosTrading.kt")
         assertTrue(comp.contains("Fuentes188.dividendos188"))
         assertTrue(comp.contains("Fuentes188.ganancias188"))
         assertTrue(comp.contains("Fuentes188.cadena188"))
@@ -64,7 +64,7 @@ class Fase188Test {
             "falta fuente de dividendos sin clave"))
         assertFalse(comp.contains(
             "falta fuente sin clave verificada"))
-        val fuentes = leer("trading/Fuentes188.kt")
+        val fuentes = leer("trading/Fuentes.kt")
         assertTrue(fuentes.contains("mempool.space"))
         assertTrue(fuentes.contains("query1.finance.yahoo.com"))
         assertTrue(fuentes.contains("api.nasdaq.com"))

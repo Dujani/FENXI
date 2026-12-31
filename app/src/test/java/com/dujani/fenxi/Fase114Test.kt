@@ -74,7 +74,7 @@ class Fase114Test {
         if (!File(raiz, "src/main").exists())
             raiz = File(raiz, "app")
         val notif = File(raiz, "src/main/java/com/dujani/" +
-            "fenxi/alertas/Notificaciones111.kt").readText()
+            "fenxi/alertas/Notificaciones.kt").readText()
         // Fase 218: tipos anteriores borrados, solo
         // queda la multimedia.
         for (pieza in listOf("setCustomContentView",

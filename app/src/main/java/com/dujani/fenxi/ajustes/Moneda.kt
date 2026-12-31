@@ -26,6 +26,7 @@ import java.util.Currency
 import java.util.Locale
 import com.dujani.fenxi.diseno.hora43
 import com.dujani.fenxi.nucleo.formatoNumero
+import com.dujani.fenxi.diseno.PlacaAncha43
 
 /**
  * Fase 56 (anadido): MONEDA con todas las divisas.
@@ -184,7 +185,7 @@ fun PanelMonedas56(state: UiState, vm: CryptoViewModel) {
                 else "SIN ALCANCE A LAS TASAS: SE SIGUE EN USD, SIN INVENTAR"
         }
     }
-    Placa43(Modifier.fillMaxWidth()) { Column {
+    PlacaAncha43 { Column {
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconoIndustrial55(Icons.Filled.AttachMoney)
             Spacer(Modifier.width(11.dp))

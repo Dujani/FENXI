@@ -43,6 +43,7 @@ import com.dujani.fenxi.diseno.Grafico43
 import com.dujani.fenxi.diseno.IconoActivo43
 import com.dujani.fenxi.diseno.Interruptor43
 import com.dujani.fenxi.diseno.Placa43
+import com.dujani.fenxi.diseno.PlacaAncha43
 import com.dujani.fenxi.diseno.Proximamente43
 import com.dujani.fenxi.diseno.Rojo43
 import com.dujani.fenxi.diseno.SinDato43
@@ -337,7 +338,7 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43,
             Ambar41, 15)
         // Resumen: solo PANEL GENERAL (fase 206).
         if (apartado52 == 0)
-            Placa43(Modifier.fillMaxWidth()) { Column {
+            PlacaAncha43 { Column {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Filled.SmartToy, null, tint = Ambar41,
                     modifier = Modifier.size(42.dp))
@@ -822,7 +823,7 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43,
                 }
             } }
         }
-        Placa43(Modifier.fillMaxWidth()) { Column {
+        PlacaAncha43 { Column {
             Text("CREDENCIALES ${e.exchange.titulo.uppercase()}",
                 color = Crema42, fontWeight = FontWeight.ExtraBold)
             Text("Se envían solo a tu backend por HTTPS y se cifran allí. " +
@@ -974,7 +975,7 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43,
                 AlmacenTrading.guardar(ctx, e) }
         }
         Etiqueta43("OPERACIONES PAPER", Ambar41, 13)
-        Placa43(Modifier.fillMaxWidth()) { Column {
+        PlacaAncha43 { Column {
             Campo52(monto, { monto = it },
                 "MONTO USD MANUAL (SOLO REFERENCIA: " +
                     "EL TICKET CALCULA EL EXACTO)")
@@ -1093,7 +1094,7 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43,
         if (e.posiciones.isEmpty()) SinDato43("SIN POSICIONES PAPER ABIERTAS")
         e.posiciones.forEach { p ->
             val precio = precios()[p.simbolo]
-            Placa43(Modifier.fillMaxWidth()) { Column {
+            PlacaAncha43 { Column {
                 Text("${p.simbolo} ${p.lado.name} · ${p.mercado.name} · " +
                     "${p.exchange.titulo.uppercase()}",
                     color = Crema42, fontWeight = FontWeight.ExtraBold)
@@ -1119,7 +1120,7 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43,
         // aqui, en Historial, sin apartado repetido.
         Etiqueta43("ESTADÍSTICAS Y RENDIMIENTO", Ambar41, 13)
         val ganadas208 = e.resultados.count { it > 0 }
-        Placa43(Modifier.fillMaxWidth()) { Column {
+        PlacaAncha43 { Column {
             Text("CERRADAS ${e.resultados.size} · WIN RATE " +
                 if (e.resultados.isEmpty()) "N/D"
                 else "${ganadas208 * 100 / e.resultados.size} %",
@@ -1133,7 +1134,7 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43,
         Etiqueta43("ÓRDENES E HISTORIAL", Ambar41, 13)
         if (e.ordenes.isEmpty()) SinDato43("SIN ÓRDENES TODAVÍA")
         e.ordenes.take(20).forEach { o ->
-            Placa43(Modifier.fillMaxWidth()) { Column {
+            PlacaAncha43 { Column {
                 Text("${o.simbolo} ${o.tipo.name} ${o.lado.name} · ${o.estado.name}",
                     color = Crema42, fontWeight = FontWeight.Bold)
                 Text("${dinero52(o.montoUsd)} · EJECUTADO ${dinero52(o.ejecutadoUsd)} · " +
@@ -1267,7 +1268,7 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43,
             } }
         }
         backtest?.let { b ->
-            Placa43(Modifier.fillMaxWidth()) { Column {
+            PlacaAncha43 { Column {
                 Text("BACKTESTING · SERIE REAL CARGADA", color = Crema42,
                     fontWeight = FontWeight.ExtraBold)
                 Text("OPERACIONES ${b.operaciones} · WIN RATE " +
@@ -1309,7 +1310,7 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43,
                     modifier = Modifier.weight(1f)) {
                     actualizar { Motor52.aplicarPerfil(e, p) } } }
         }
-        Placa43(Modifier.fillMaxWidth()) { Column {
+        PlacaAncha43 { Column {
             Campo52(capitalTexto, { capitalTexto = it }, "CAPITAL VIRTUAL USD")
             Botones52(listOf(
                 "GUARDAR CAPITAL" to { actualizar {
@@ -1395,7 +1396,7 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43,
         // ALTURA DE CONTORNOS como todos los contornos.
         androidx.compose.ui.window.Dialog(
             onDismissRequest = { confirmacion = null }) {
-            Placa43(Modifier.fillMaxWidth()) { Column(
+            PlacaAncha43 { Column(
                 verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Etiqueta43("CONFIRMAR", Ambar41, 15)
                 // Fase 150: el ticket completo en

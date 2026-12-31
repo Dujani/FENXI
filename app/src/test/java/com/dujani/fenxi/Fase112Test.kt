@@ -108,7 +108,7 @@ class Fase112Test {
         assertTrue(motores.contains("aplicarDatos"))
         assertTrue(motores.contains("NoticiasImpacto92.impacto10"))
         val notif = File(raiz, "src/main/java/com/dujani/" +
-            "fenxi/alertas/Notificaciones111.kt").readText()
+            "fenxi/alertas/Notificaciones.kt").readText()
         for (pieza in listOf("MERCADOS AFECTADOS",
             "IA UNIVERSAL · 50 ALGORITMOS",
             "CORRELACIÓN NOTICIA-PRECIO", "PUBLICÓ:",

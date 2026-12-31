@@ -75,7 +75,7 @@ class Fase94Test {
         assertTrue(gradle.contains(VersionActual.NOMBRE) || gradle.contains("1.1.80-fase95"))
         val impacto = leer(
             "src/main/java/com/dujani/fenxi/noticias/" +
-                "NoticiasImpacto92.kt")
+                "NoticiasImpacto.kt")
         assertTrue(impacto.contains("TEMAS_MUEVEN_MERCADO"))
         assertTrue(impacto.contains("anthropic"))
         assertTrue(impacto.contains("variacionConfirmacion"))

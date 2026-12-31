@@ -8,7 +8,7 @@ import java.io.File
 class Fase171Test {
     @Test fun consensoPrimeraFamilia() {
         val a = File("src/main/java/com/dujani/fenxi/" +
-            "analisis/Algoritmos31.kt").readText()
+            "analisis/Algoritmos.kt").readText()
         assertTrue(a.contains("primera familia arriba"))
         assertTrue(a.contains("desglose171"))
         assertTrue(a.contains("PROBABILIDAD FINAL"))

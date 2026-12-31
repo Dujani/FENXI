@@ -12,7 +12,7 @@ class Fase137Test {
 
     private fun notificaciones(): String = leer(
         "src/main/java/com/dujani/fenxi/" +
-            "alertas/Notificaciones111.kt")
+            "alertas/Notificaciones.kt")
 
     @Test fun completaComoYoutubeSinContorno() {
         val d = notificaciones()
@@ -20,7 +20,7 @@ class Fase137Test {
         // sin marco ni contorno octogonal exterior y
         // coloreado de toda el area que Android permite.
         assertTrue(d.contains("Fase 139: informacion en toda la notificacion"))
-        assertTrue(leer("src/main/java/com/dujani/fenxi/alertas/Notificacion212.kt").contains("setColorized(true)")) // fase 218: coloreado en la multimedia
+        assertTrue(leer("src/main/java/com/dujani/fenxi/alertas/Notificacion.kt").contains("setColorized(true)")) // fase 218: coloreado en la multimedia
         assertTrue(!d.contains("marcoDe"))
         assertTrue(!d.contains("setLargeIcon"))
         // Fase 218: layouts anteriores borrados.

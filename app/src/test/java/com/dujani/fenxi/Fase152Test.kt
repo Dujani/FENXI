@@ -397,13 +397,13 @@ class Fase152Test {
         assertTrue(pantallas.contains(
             "PanelPlanesAlertas152"))
         val segundo = leer(base +
-            "alertas/SegundoPlano98.kt")
+            "alertas/SegundoPlano.kt")
         assertTrue(segundo.contains(
             "cicloSegundoPlano152"))
-        val alertas = leer(base + "alertas/Alertas101.kt")
+        val alertas = leer(base + "alertas/Alertas.kt")
         assertTrue(alertas.contains("notificarPlan152"))
         val maquina = leer(base +
-            "analisis/MaquinaTiempo149.kt")
+            "analisis/MaquinaTiempo.kt")
         assertTrue(maquina.contains("elegido152"))
         assertTrue(maquina.contains(
             "difiereDeSenal152"))

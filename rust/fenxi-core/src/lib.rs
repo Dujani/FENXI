@@ -12,7 +12,7 @@ use jni::objects::{JClass, JDoubleArray, JObject, JString};
 use jni::sys::{jboolean, jdouble, jint, JNI_FALSE, JNI_TRUE};
 use jni::JNIEnv;
 
-pub mod fase224;
+pub mod apartados;
 
 // ---------- Matematica pura (probada con cargo test) ----------
 
@@ -679,7 +679,7 @@ pub extern "system" fn Java_com_dujani_fenxi_nucleo_Motor224_lote224Rust<'local>
     mut env: JNIEnv<'local>, _c: JClass<'local>, op: jint,
     datos: JDoubleArray<'local>) -> JObject<'local> {
     let entrada = leer(&env, &datos);
-    escribir(&mut env, &fase224::lote224(op, &entrada))
+    escribir(&mut env, &apartados::lote224(op, &entrada))
 }
 #[no_mangle]
 pub extern "system" fn Java_com_dujani_fenxi_nucleo_Motor224_texto224Rust<'local>(
@@ -697,7 +697,7 @@ pub extern "system" fn Java_com_dujani_fenxi_nucleo_Motor224_texto224Rust<'local
             Err(_) => lista.push(String::new()),
         }
     }
-    escribir(&mut env, &fase224::texto224(op, &lista))
+    escribir(&mut env, &apartados::texto224(op, &lista))
 }
 
 #[cfg(test)]

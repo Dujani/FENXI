@@ -8,11 +8,11 @@ import java.io.File
 class Fase169Test {
     @Test fun analisisIaLimpio() {
         val a = File("src/main/java/com/dujani/fenxi/" +
-            "analisis/Algoritmos31.kt").readText()
+            "analisis/Algoritmos.kt").readText()
         assertFalse(a.contains("INVALIDACIÓN SI EL PRECIO"))
         assertTrue(a.contains("CON CONFIANZA"))
         val sec = File("src/main/java/com/dujani/fenxi/" +
-            "noticias/SecCongreso155.kt").readText()
+            "noticias/SecCongreso.kt").readText()
         assertTrue(sec.contains("oculto sin documento"))
     }
 

@@ -1,7 +1,6 @@
 // © 2026 Dujani. Todos los derechos reservados.
 package com.dujani.fenxi.senales
 
-
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
@@ -29,6 +28,7 @@ import com.dujani.fenxi.diseno.Etiqueta43
 import com.dujani.fenxi.diseno.Fila43
 import com.dujani.fenxi.diseno.Interruptor43
 import com.dujani.fenxi.diseno.Placa43
+import com.dujani.fenxi.diseno.PlacaAncha43
 import com.dujani.fenxi.diseno.Proximamente43
 import com.dujani.fenxi.diseno.Rojo43
 import com.dujani.fenxi.diseno.SinDato43
@@ -204,7 +204,7 @@ fun PantallaSenales70(state: UiState, trading: EstadoTrading52,
 
     Cuerpo43 {
         key(tick) {
-        Placa43(Modifier.fillMaxWidth()) { Column {
+        PlacaAncha43 { Column {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Filled.SwapHoriz, null, tint = Ambar41,
                     modifier = Modifier.size(42.dp))
@@ -282,7 +282,7 @@ fun PantallaSenales70(state: UiState, trading: EstadoTrading52,
                 Dato52("PROVEEDORES", "${e.proveedores.count { it.activo }}",
                     Modifier.weight(1f))
             }
-            Placa43(Modifier.fillMaxWidth()) { Column {
+            PlacaAncha43 { Column {
                 Text("ESTADO DEL SISTEMA", color = Crema42,
                     fontWeight = FontWeight.ExtraBold)
                 Text("MOTOR IA CENTRAL: " + if (state.quotes.isEmpty())
@@ -314,7 +314,7 @@ fun PantallaSenales70(state: UiState, trading: EstadoTrading52,
         }
         1 -> { // Enviar señales
             Etiqueta43("ENVIAR SEÑALES · IA CENTRAL", Ambar41, 13)
-            Placa43(Modifier.fillMaxWidth()) { Column {
+            PlacaAncha43 { Column {
                 Text("La IA central analiza los mercados con cotización y " +
                     "serie reales (tendencia, momentum, volatilidad), " +
                     "propone entrada, Stop Loss, Take Profit y R/B, y " +
@@ -324,7 +324,7 @@ fun PantallaSenales70(state: UiState, trading: EstadoTrading52,
                 Boton43("GENERAR SEÑAL CON IA") { generarIa() }
             } }
             Etiqueta43("CREACIÓN MANUAL", Ambar41, 13)
-            Placa43(Modifier.fillMaxWidth()) { Column {
+            PlacaAncha43 { Column {
                 Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
                     listOf("BTC", "ETH", "XRP", "XLM", "HBAR", "SOL")
                         .forEach { s -> Chip43(s, elegido = simbolo == s,
@@ -419,7 +419,7 @@ fun PantallaSenales70(state: UiState, trading: EstadoTrading52,
             if (e.destinos.isEmpty()) SinDato43(
                 "SIN DESTINOS · TELEGRAM/WEBHOOK/API SIN CONECTAR")
             e.destinos.forEach { d ->
-                Placa43(Modifier.fillMaxWidth()) { Column {
+                PlacaAncha43 { Column {
                     Text("${d.nombre.uppercase()} · ${d.tipo.name}",
                         color = Crema42, fontWeight = FontWeight.ExtraBold)
                     Text((if (d.destino.isBlank()) "SIN DESTINO"
@@ -450,7 +450,7 @@ fun PantallaSenales70(state: UiState, trading: EstadoTrading52,
                     ))
                 } }
             }
-            Placa43(Modifier.fillMaxWidth()) { Column {
+            PlacaAncha43 { Column {
                 Text("CREAR DESTINO", color = Crema42,
                     fontWeight = FontWeight.ExtraBold)
                 Campo52(destNombre, { destNombre = it }, "NOMBRE")
@@ -491,7 +491,7 @@ fun PantallaSenales70(state: UiState, trading: EstadoTrading52,
         }
         2 -> { // Copiar señales
             Etiqueta43("COPIAR SEÑALES", Ambar41, 13)
-            Placa43(Modifier.fillMaxWidth()) { Column {
+            PlacaAncha43 { Column {
                 Text("Orígenes internos (IA/manual) y externos " +
                     "(proveedores, Telegram autorizado, webhooks, APIs " +
                     "documentadas, importación manual) pasan por " +
@@ -506,7 +506,7 @@ fun PantallaSenales70(state: UiState, trading: EstadoTrading52,
                     fontWeight = FontWeight.Bold)
             } }
             Etiqueta43("IMPORTAR SEÑAL EXTERNA", Ambar41, 13)
-            Placa43(Modifier.fillMaxWidth()) { Column {
+            PlacaAncha43 { Column {
                 Text("PROVEEDOR DE ORIGEN", color = Crema42,
                     fontWeight = FontWeight.Bold, fontSize = 12.sp)
                 e.proveedores.chunked(2).forEach { fila ->
@@ -725,7 +725,7 @@ fun PantallaSenales70(state: UiState, trading: EstadoTrading52,
                     }
                 } }
             }
-            Placa43(Modifier.fillMaxWidth()) { Column {
+            PlacaAncha43 { Column {
                 Text("AGREGAR PROVEEDOR", color = Crema42,
                     fontWeight = FontWeight.ExtraBold)
                 Campo52(provNombre, { provNombre = it }, "NOMBRE")
@@ -750,7 +750,7 @@ fun PantallaSenales70(state: UiState, trading: EstadoTrading52,
         5 -> { // Rendimiento
             Etiqueta43("RENDIMIENTO DE SEÑALES", Ambar41, 13)
             val stats = Motor70.estadisticas(e.senales)
-            Placa43(Modifier.fillMaxWidth()) { Column {
+            PlacaAncha43 { Column {
                 Text("PAPER (SIMULADO CON PRECIOS REALES)", color = Crema42,
                     fontWeight = FontWeight.ExtraBold)
                 Text("OPERACIONES COPIADAS ${stats.operaciones} · " +
@@ -770,7 +770,7 @@ fun PantallaSenales70(state: UiState, trading: EstadoTrading52,
                     (stats.deslizamientoMedio?.let { "%.3f %%".format(it) }
                         ?: "N/D"), color = Suave43, fontSize = 12.sp)
             } }
-            Placa43(Modifier.fillMaxWidth()) { Column {
+            PlacaAncha43 { Column {
                 Text("REAL", color = Crema42, fontWeight = FontWeight.ExtraBold)
                 Proximamente43("DINERO REAL BLOQUEADO · N/D")
                 Text("ESTIMADO: el backtesting de Estrategias es " +
@@ -835,7 +835,7 @@ fun PantallaSenales70(state: UiState, trading: EstadoTrading52,
                                 e.registrar("MODO", m.titulo) } } }
                 }
             }
-            Placa43(Modifier.fillMaxWidth()) { Column {
+            PlacaAncha43 { Column {
                 Interruptor70("ORIGEN INTERNO", e.config.origenInterno) {
                     v -> actualizar { e.config.origenInterno = v } }
                 Interruptor70("ORIGEN EXTERNO", e.config.origenExterno) {
@@ -883,7 +883,7 @@ fun PantallaSenales70(state: UiState, trading: EstadoTrading52,
                             e.config.mercadosAdmitidos = set.joinToString(",")
                         } } }
             }
-            Placa43(Modifier.fillMaxWidth()) { Column {
+            PlacaAncha43 { Column {
                 Campo52(cfgCapital, { cfgCapital = it },
                     "CAPITAL ASIGNADO USD")
                 Campo52(cfgTamano, { cfgTamano = it },
@@ -952,7 +952,7 @@ fun PantallaSenales70(state: UiState, trading: EstadoTrading52,
     confirmacion?.let { (texto, accion) ->
         androidx.compose.ui.window.Dialog(
             onDismissRequest = { confirmacion = null }) {
-            Placa43(Modifier.fillMaxWidth()) { Column(
+            PlacaAncha43 { Column(
                 verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Etiqueta43("CONFIRMAR", Ambar41, 15)
                 Text(texto, color = Crema42, fontSize = 15.sp)
@@ -983,7 +983,7 @@ fun TarjetaSenal70(s: Senal70, precio: Double?,
                    alAprobar: () -> Unit, alRechazar: () -> Unit,
                    alPublicar: () -> Unit, alCancelar: () -> Unit,
                    extra: @Composable () -> Unit = {}) {
-    Placa43(Modifier.fillMaxWidth()) { Column {
+    PlacaAncha43 { Column {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text("${s.par} ${s.lado.name}", color = Crema42,
@@ -1041,19 +1041,3 @@ fun TarjetaSenal70(s: Senal70, precio: Double?,
 /** Apartados de AUTO TRADING al mismo nivel (fase 70):
  *  Enviar y copiar señales es independiente, no un cajón
  *  dentro de Ejecución automática ni de Riesgo. */
-@Composable
-fun MenuApartadosAutoTrading70(seleccionado: Int, alElegir: (Int) -> Unit) {
-    Etiqueta43("APARTADOS DE AUTO TRADING", Ambar41, 13)
-    // Fase 206: dos por fila para que ningun nombre
-    // de apartado se corte.
-    Motor70.apartadosAutoTrading.chunked(2).forEach { fila ->
-        Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-            fila.forEach { nombre ->
-                val idx = Motor70.apartadosAutoTrading.indexOf(nombre)
-                Chip43(nombre, elegido = seleccionado == idx,
-                    modifier = Modifier.weight(1f), tamanoSp = 12) {
-                    alElegir(idx) }
-            }
-        }
-    }
-}

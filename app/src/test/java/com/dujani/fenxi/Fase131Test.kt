@@ -23,7 +23,7 @@ class Fase131Test {
         assertTrue(grafico.contains("rellenoContorno69(2f)"))
         val indicadores = leer(
             "src/main/java/com/dujani/fenxi/diseno/" +
-                "GraficoIndicadores121.kt")
+                "GraficoIndicadores.kt")
         // Fase 132 supersede: los tres uniformes.
         assertTrue(indicadores.contains("pesoUniforme132"))
     }
@@ -31,7 +31,7 @@ class Fase131Test {
     @Test fun notificacionCompletaSinZorroDerecha() {
         val diseno = leer(
             "src/main/java/com/dujani/fenxi/alertas/" +
-                "Notificaciones111.kt")
+                "Notificaciones.kt")
         // Sin zorro a la derecha ni negro fuera del azul.
         assertTrue(!diseno.contains("setLargeIcon"))
         assertTrue(diseno.contains("drawRect(0f, 0f, w.toFloat(), h.toFloat(), p)"))

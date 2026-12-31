@@ -46,7 +46,7 @@ class Fase104Test {
         assertTrue(secundarias.contains("Invítame una cariñosa"))
         assertTrue(secundarias.contains("PanelCarinosa104(state)"))
         val panel = leer("src/main/java/com/dujani/fenxi/" +
-            "ajustes/Carinosa104.kt")
+            "ajustes/Carinosa.kt")
         listOf("INVÍTAME", "UNA CARIÑOSA", "icono_zorro85",
             "Tu apoyo alimenta al zorro", "TOCA PARA ELEGIR MONEDA", "BUSCAR MONEDA",
             "ESCANEA PARA DONAR CON", "QR generado automáticamente",

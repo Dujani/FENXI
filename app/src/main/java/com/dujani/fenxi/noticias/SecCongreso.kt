@@ -37,6 +37,7 @@ import com.dujani.fenxi.nucleo.ACTIVOS
 import com.dujani.fenxi.nucleo.AssetDef
 import com.dujani.fenxi.nucleo.Categoria
 import com.dujani.fenxi.nucleo.campo
+import com.dujani.fenxi.diseno.PlacaAncha43
 
 /**
  * Fase 155, punto seis: RESULTADOS OFICIALES DE LA SEC,
@@ -1486,7 +1487,7 @@ fun PanelSecNoticias155(state: UiState,
     Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
     // Fase 166: en Noticias sin bloque SEC, tarjetas
     // mezcladas por impacto, sin título ni explicación.
-    if (!mezclado166) Placa43(Modifier.fillMaxWidth()) { Column(
+    if (!mezclado166) PlacaAncha43 { Column(
         verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Titulo155("SEC EDGAR · FORMULARIOS 8-K",
             when {
@@ -1801,7 +1802,7 @@ fun PanelSecFicha155(state: UiState, def: AssetDef,
     Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
     // Fase 172: bloque Resultados oficiales SEC XBRL
     // oculto (titulo y explicacion); tarjetas mezcladas.
-    if (false) Placa43(Modifier.fillMaxWidth()) { Column(
+    if (false) PlacaAncha43 { Column(
         verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Titulo155("RESULTADOS OFICIALES SEC · XBRL",
             when {
@@ -2029,7 +2030,7 @@ fun PanelCongreso155(state: UiState,
     Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
     // Fase 166: en Noticias sin bloque Rastreador del
     // Congreso, operaciones mezcladas por impacto.
-    if (!mezclado166) Placa43(Modifier.fillMaxWidth()) { Column(
+    if (!mezclado166) PlacaAncha43 { Column(
         verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Titulo155("RASTREADOR DEL CONGRESO · HOUSE CLERK",
             when {

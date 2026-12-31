@@ -36,7 +36,7 @@ class Fase195Test {
         // ICT, Patrones y Day Trading sigue dentro,
         // y ANACRONIA/Maquina del Tiempo no se toca.
         val complementos = leer(
-            "trading/Complementos187.kt")
+            "trading/ComplementosTrading.kt")
         assertTrue(complementos.contains(
             "fun Ict187"))
         assertTrue(complementos.contains(

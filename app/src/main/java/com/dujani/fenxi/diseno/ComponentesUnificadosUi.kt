@@ -1,7 +1,6 @@
 // © 2026 Dujani. Todos los derechos reservados.
 package com.dujani.fenxi.diseno
 
-
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -21,7 +20,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.dujani.fenxi.Cian
-import com.dujani.fenxi.Texto
 import com.dujani.fenxi.Verde
 import com.dujani.fenxi.ajustes.Text
 
@@ -107,23 +105,3 @@ fun Boton27(
 ) = Boton26(texto, modifier, principal = principal, color = color, alTocar = alTocar)
 
 /** Etiqueta pequeña unificada (tag, rol, estado). */
-@Composable
-fun Etiqueta27(texto: String, color: Color = Cian, destacada: Boolean = false) {
-    Box(
-        Modifier.clip(forma27Chica)
-            .background(color.copy(alpha = if (destacada) 0.3f else 0.14f))
-            .border(1.dp, color.copy(alpha = 0.85f), forma27Chica)
-            .padding(horizontal = 9.dp, vertical = 3.dp),
-        contentAlignment = Alignment.Center
-    ) {
-        Text(
-            texto, color = if (destacada) Texto else color,
-            fontSize = 11.sp, fontWeight = FontWeight.ExtraBold,
-            letterSpacing = 0.5.sp, maxLines = 1, softWrap = false,
-            autoSize = androidx.compose.foundation.text.TextAutoSize
-                .StepBased(minFontSize = 7.sp, maxFontSize = 11.sp),
-            overflow = TextOverflow.Ellipsis
-        )
-    }
-}
-

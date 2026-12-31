@@ -24,6 +24,7 @@ import com.dujani.fenxi.diseno.Etiqueta43
 import com.dujani.fenxi.diseno.EtiquetaCentrada223
 import com.dujani.fenxi.diseno.IconoActivo43
 import com.dujani.fenxi.diseno.Placa43
+import com.dujani.fenxi.diseno.PlacaAncha43
 import com.dujani.fenxi.diseno.Rojo43
 import com.dujani.fenxi.diseno.Suave43
 import com.dujani.fenxi.diseno.Verde43
@@ -127,11 +128,11 @@ fun Ayuda215(apartado: Int) {
             modifier = Modifier.weight(1f)) {
             verGlosario = !verGlosario }
     }
-    if (ver) Placa43(Modifier.fillMaxWidth()) {
+    if (ver) PlacaAncha43 {
         Text(Fase215Core.ayuda215(apartado),
             color = Crema42, fontSize = 12.sp)
     }
-    if (verGlosario) Placa43(Modifier.fillMaxWidth()) {
+    if (verGlosario) PlacaAncha43 {
         Column {
             Fase215Core.glosario215.forEach {
                     (termino, explicacion) ->
@@ -256,7 +257,7 @@ fun Simulacion215(
                     "reales de $simbolo")
             }
             backtest?.let { b ->
-                Placa43(Modifier.fillMaxWidth()) {
+                PlacaAncha43 {
                     Column {
                         Text(if (b.beneficioNeto >= 0)
                             "CON EL PASADO HABRÍAS " +
@@ -317,7 +318,7 @@ fun Simulacion215(
             fontSize = 12.sp,
             fontWeight = FontWeight.ExtraBold)
         when (paso) {
-            1 -> Placa43(Modifier.fillMaxWidth()) {
+            1 -> PlacaAncha43 {
                 Column {
                     Text("¿QUÉ ACTIVO?", color = Crema42,
                         fontWeight = FontWeight.ExtraBold)
@@ -371,7 +372,7 @@ fun Simulacion215(
                     }
                 }
             }
-            2 -> Placa43(Modifier.fillMaxWidth()) {
+            2 -> PlacaAncha43 {
                 Column {
                     Text("¿COMPRAR A LARGO O VENDER " +
                         "EN CORTO?", color = Crema42,
@@ -398,7 +399,7 @@ fun Simulacion215(
                         fontWeight = FontWeight.Bold)
                 }
             }
-            3 -> Placa43(Modifier.fillMaxWidth()) {
+            3 -> PlacaAncha43 {
                 Column {
                     Text("¿CUÁNTO DINERO EN PAPEL " +
                         "QUIERES METER?",
@@ -428,7 +429,7 @@ fun Simulacion215(
                         color = Suave43, fontSize = 11.sp)
                 }
             }
-            4 -> Placa43(Modifier.fillMaxWidth()) {
+            4 -> PlacaAncha43 {
                 Column {
                     Text("¿CUÁNTO ES LO MÁXIMO QUE " +
                         "ACEPTAS PERDER?",
@@ -454,7 +455,7 @@ fun Simulacion215(
                 val r = Fase215Core.calcularSim215(
                     lado, entrada, objetivo, corte,
                     monto, apal)
-                Placa43(Modifier.fillMaxWidth()) {
+                PlacaAncha43 {
                     Column {
                         Text("RESUMEN ANTES DE CONFIRMAR",
                             color = Crema42,
@@ -651,7 +652,7 @@ fun Simulacion215(
         SimpleDateFormat("dd/MM HH:mm",
             Locale.getDefault()) }
     guardadas.take(20).forEach { s ->
-        Placa43(Modifier.fillMaxWidth()) {
+        PlacaAncha43 {
             Column {
                 Text("${s.simbolo} · ${s.modo} · " +
                     "${s.lado} · " +

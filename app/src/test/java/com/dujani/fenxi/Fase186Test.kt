@@ -37,7 +37,7 @@ class Fase186Test {
         assertTrue(pant.contains("registrar186"))
         assertFalse(pant.contains("bandas172"))
         assertFalse(pant.contains("bandaOficial172"))
-        val sec = leer("noticias/SecCongreso155.kt")
+        val sec = leer("noticias/SecCongreso.kt")
         assertTrue(sec.contains("TarjetaOficial186"))
         assertTrue(sec.contains("tarjetas8k186"))
         assertTrue(sec.contains("tarjetasXbrl186"))
@@ -48,7 +48,7 @@ class Fase186Test {
         // Detalle de familias: nombre y valor/motivo
         // en columna horizontal ancho completo, sin
         // aplastar el nombre a una letra por linea.
-        val fam = leer("analisis/Familias157.kt")
+        val fam = leer("analisis/Familias.kt")
         val iDetalle = fam.indexOf("voto.detalle.forEach")
         assertTrue(iDetalle >= 0)
         val bloque = fam.substring(iDetalle,
@@ -57,7 +57,7 @@ class Fase186Test {
             "Column(Modifier.fillMaxWidth())"))
         assertFalse(bloque.contains("Row("))
         // Evidencias de fuentes externas igual.
-        val alg = leer("analisis/Algoritmos31.kt")
+        val alg = leer("analisis/Algoritmos.kt")
         val iEv = alg.indexOf("informe.evidencias.forEach")
         assertTrue(iEv >= 0)
         val bloqueEv = alg.substring(iEv, iEv + 700)

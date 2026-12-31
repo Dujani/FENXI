@@ -32,7 +32,7 @@ import com.dujani.fenxi.diseno.Barra43
 import com.dujani.fenxi.diseno.Boton43
 import com.dujani.fenxi.diseno.Chip43
 import com.dujani.fenxi.diseno.Crema42
-import com.dujani.fenxi.diseno.Placa43
+import com.dujani.fenxi.diseno.PlacaAncha43
 import com.dujani.fenxi.diseno.Rojo43
 import com.dujani.fenxi.diseno.Suave43
 import com.dujani.fenxi.diseno.Verde43
@@ -348,7 +348,7 @@ fun PanelApis55() {
     val conError = todas.count {
         CatalogoApis.estadoGuardado(ctx, it.id)?.let { e -> !e.ok } == true }
 
-    Placa43(Modifier.fillMaxWidth()) { Column {
+    PlacaAncha43 { Column {
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconoIndustrial55(Icons.Filled.Api)
             Spacer(Modifier.width(11.dp))
@@ -407,7 +407,7 @@ fun PanelApis55() {
     visibles.forEach { api ->
         val guardada = BovedaProveedores.enmascarada(ctx, api.id)
         val estado = CatalogoApis.estadoGuardado(ctx, api.id)
-        Placa43(Modifier.fillMaxWidth()) { Column {
+        PlacaAncha43 { Column {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 IconoIndustrial55(Icons.Filled.Api, 46)
                 Spacer(Modifier.width(10.dp))
@@ -482,7 +482,7 @@ fun PanelApis55() {
         Text("NINGUNA API COINCIDE CON EL FILTRO.", color = Rojo43,
             fontWeight = FontWeight.Bold)
 
-    Placa43(Modifier.fillMaxWidth()) { Column {
+    PlacaAncha43 { Column {
         Text("AGREGAR API PERSONALIZADA", color = Crema42,
             fontWeight = FontWeight.ExtraBold)
         Text("UNIVERSAL: CUALQUIER API HTTPS, CON CLAVE CIFRADA Y MONITOREO.",
@@ -507,7 +507,7 @@ fun DeteccionUniversalApis55(
 ) {
     var entrada by remember { mutableStateOf("") }
     var deteccion by remember { mutableStateOf<CatalogoApis.Deteccion55?>(null) }
-    Placa43(Modifier.fillMaxWidth()) { Column(
+    PlacaAncha43 { Column(
         verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconoIndustrial55(Icons.Filled.Api, 46)

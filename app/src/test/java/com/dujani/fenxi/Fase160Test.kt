@@ -11,10 +11,10 @@ class Fase160Test {
             .readText()
 
     @Test fun botonesOcultosYOperativoFuera() {
-        val tarjeta = leer("noticias/TarjetaOficial156.kt")
+        val tarjeta = leer("noticias/TarjetaOficial.kt")
         assertFalse(tarjeta.contains(
             "VER CONSENSO IA Y ALGORITMOS"))
-        val sec = leer("noticias/SecCongreso155.kt")
+        val sec = leer("noticias/SecCongreso.kt")
         assertFalse(sec.contains("-> \"OPERATIVO\""))
         assertTrue(sec.contains("abrirFicha"))
     }
@@ -22,7 +22,7 @@ class Fase160Test {
     @Test fun tapAbreFichaYBotonesTitular() {
         val pp = leer("pantallas/PantallasPrincipales.kt")
         assertTrue(pp.contains("nav.abrirActivo(def160)"))
-        val imp = leer("noticias/NoticiasImpacto92.kt")
+        val imp = leer("noticias/NoticiasImpacto.kt")
         assertTrue(imp.contains("ABRIR TITULAR "))
         assertTrue(imp.contains("ABRIR DOCUMENTO OFICIAL"))
     }

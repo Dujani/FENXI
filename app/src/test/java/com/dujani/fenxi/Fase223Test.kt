@@ -47,7 +47,7 @@ class Fase223Test {
             .size - 1)
         assertTrue(at.contains("EtiquetaCentrada223"))
         val f215 = leer("src/main/java/com/dujani/fenxi/" +
-            "trading/Fase215Ui.kt")
+            "trading/AutoTradingSimpleUi.kt")
         assertTrue(f215.contains("CenterHorizontally"))
         assertTrue(f215.contains("BotonPrecio221"))
         assertFalse(f215.contains("CAMBIAR ACTIVO"))
@@ -60,7 +60,7 @@ class Fase223Test {
 
     @Test fun notificacionesYMercadosAfectados223() {
         val sp = leer("src/main/java/com/dujani/fenxi/" +
-            "alertas/SegundoPlano98.kt")
+            "alertas/SegundoPlano.kt")
         assertTrue(sp.contains("MotorNoticias.evaluar"))
         assertTrue(sp.contains("diagnosticoCompleto223"))
         val mv = leer("src/main/java/com/dujani/fenxi/" +
@@ -69,7 +69,7 @@ class Fase223Test {
         assertTrue(mv.contains("Afectados223.quote223"))
         assertTrue(mv.contains("motivoBloqueo223"))
         val n212 = leer("src/main/java/com/dujani/fenxi/" +
-            "alertas/Notificacion212.kt")
+            "alertas/Notificacion.kt")
         assertTrue(n212.contains("motivoBloqueo223"))
         assertTrue(n212.contains("ya no se cancelan"))
         val nuc = leer("src/main/java/com/dujani/fenxi/" +

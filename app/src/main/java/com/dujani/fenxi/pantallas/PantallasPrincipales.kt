@@ -87,6 +87,7 @@ import com.dujani.fenxi.diseno.IconoActivo43
 import com.dujani.fenxi.diseno.Interruptor43
 import com.dujani.fenxi.diseno.Medidor43
 import com.dujani.fenxi.diseno.Placa43
+import com.dujani.fenxi.diseno.PlacaAncha43
 import com.dujani.fenxi.diseno.Rojo43
 import com.dujani.fenxi.diseno.SinDato43
 import com.dujani.fenxi.diseno.Spark43
@@ -960,7 +961,7 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
         // repetido) entre el selector y la grafica; el selector
         // ya muestra simbolo, nombre y precio. Dentro del
         // contorno solamente el grafico.
-        Placa43(Modifier.fillMaxWidth()) { Column {
+        PlacaAncha43 { Column {
             Grafico43(q?.serie?.takeIf { it.size >= 2 } ?: serie,
                 velas = true, def = def, precioActual = q?.precio, estado = state,
                 // Fase 184: MAX/MIN/VOLUMEN/VARIACION en
@@ -1155,7 +1156,7 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
         // y grafica debajo en contorno separado; el chip
         // alcista/bajista queda fuera de la grafica.
         Chip43(senal?.let { if (it.alcista) "ALCISTA" else "BAJISTA" } ?: "SIN DATOS", elegido = senal != null)
-        Placa43(Modifier.fillMaxWidth()) { Column {
+        PlacaAncha43 { Column {
             Grafico43(q?.serie ?: cierres43(state, def.id), velas = true, def = def, precioActual = q?.precio, estado = state)
         } }
         if (senal == null) SinDato43("Sin cotización real de ${def.simbolo}: no se calcula entrada, objetivo ni stop.")
@@ -1194,7 +1195,7 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
                 } }
             }
             ResumenIaExtenso174(state, def)
-            Placa43(Modifier.fillMaxWidth()) { Column {
+            PlacaAncha43 { Column {
                 Row { Icon(Icons.Filled.Psychology, null, tint = Ambar41)
                     Spacer(Modifier.width(8.dp)); Etiqueta43("ANÁLISIS IA") }
                 Text(resumenSenal43(senal), color = Crema42, fontSize = 12.sp)
@@ -1260,7 +1261,7 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
         reglas.forEach { r ->
             val def = def43(state, r.assetId)
             val q = state.quotes[r.assetId]
-            Placa43(Modifier.fillMaxWidth()) { Column {
+            PlacaAncha43 { Column {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                 IconoActivo43(def.simbolo, 50); Spacer(Modifier.width(11.dp))
                 Column(Modifier.weight(1f)) {
@@ -1356,7 +1357,7 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
                 }
             }
         }
-        Placa43(Modifier.fillMaxWidth()) { Column {
+        PlacaAncha43 { Column {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text("CONFIRMACIÓN IA", color = Crema42, fontSize = 17.sp, fontWeight = FontWeight.Bold)
@@ -1428,7 +1429,7 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
         val def = def43(state, a.assetId)
         val q = state.quotes[a.assetId]
         val regla = state.reglas.firstOrNull { it.id == a.reglaId }
-        Placa43(Modifier.fillMaxWidth()) { Column {
+        PlacaAncha43 { Column {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 IconoActivo43(def.simbolo, 52); Spacer(Modifier.width(11.dp))
                 Column(Modifier.weight(1f)) {
@@ -1449,7 +1450,7 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
                         fontWeight = FontWeight.ExtraBold) } }
         } }
         // Fase 93: grafica en contorno separado debajo.
-        Placa43(Modifier.fillMaxWidth()) { Column {
+        PlacaAncha43 { Column {
             Grafico43(q?.serie ?: cierres43(state, a.assetId), velas = true, def = def, precioActual = q?.precio, estado = state)
             Text("Umbral de la regla marcado por la descripción; fuente ${a.fuente}",
                 color = Suave43, fontSize = 11.sp)
@@ -1472,7 +1473,7 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
                 s.variacionDesdeAlerta?.let { formatoVariacion(it) } ?: "pendiente",
                 s.precio?.let { formatoPrecio(it, 0) } ?: "")
         }
-        Placa43(Modifier.fillMaxWidth()) { Column {
+        PlacaAncha43 { Column {
             Row { Icon(Icons.Filled.Psychology, null, tint = Ambar41)
                 Spacer(Modifier.width(8.dp)); Etiqueta43("ANÁLISIS IA") }
             Text("DESGLOSE DE PUNTUACIÓN: " + a.desglose.substringAfter("|", a.desglose),
@@ -1532,7 +1533,7 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
             } }
         }
         val proxima = state.reglas.filter { it.activa }.firstOrNull()
-        Placa43(Modifier.fillMaxWidth()) { Row(verticalAlignment = Alignment.CenterVertically) {
+        PlacaAncha43 { Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Filled.Schedule, null, tint = Ambar41); Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(1f)) {
                 Text("PRÓXIMA COMPROBACIÓN", color = Crema42, fontWeight = FontWeight.Bold)
@@ -1700,7 +1701,7 @@ fun LineaPrecioAfectado223(def: AssetDef?, q: Quote?) {
         // como bloque permanente; van mezclados despues
         // de las noticias ordenadas por impacto.
         val principal56 = lista.firstOrNull()
-        principal56?.let { p56 -> Placa43(Modifier.fillMaxWidth()) { Column {
+        principal56?.let { p56 -> PlacaAncha43 { Column {
             Row { Icon(Icons.Filled.Psychology, null, tint = Ambar41)
                 Spacer(Modifier.width(8.dp)); Etiqueta43("ANÁLISIS IA · SENTIMIENTO") }
             Text("Tono ${p56.tono.lowercase()} · ${p56.motivoEstado}",
@@ -1950,7 +1951,7 @@ fun LineaPrecioAfectado223(def: AssetDef?, q: Quote?) {
         // del mercado (ETH y todos), sin alterar su
         // informacion; fuera el boton Abrir repetido.
         if (def != null) {
-            Placa43(Modifier.fillMaxWidth()) { Column {
+            PlacaAncha43 { Column {
                 Grafico43(q?.serie ?: cierres43(state, def.id), velas = true, def = def, precioActual = q?.precio, estado = state)
             } }
             // Fase 175: ANACRONIA debajo de la grafica,
@@ -2012,7 +2013,7 @@ fun LineaPrecioAfectado223(def: AssetDef?, q: Quote?) {
                 } }
             }
         }
-        Placa43(Modifier.fillMaxWidth()) { Column {
+        PlacaAncha43 { Column {
             Row { Icon(Icons.Filled.Psychology, null, tint = Ambar41)
                 Spacer(Modifier.width(8.dp)); Etiqueta43("RESUMEN IA EXTENSO")
                 Spacer(Modifier.weight(1f))
@@ -2036,7 +2037,7 @@ fun LineaPrecioAfectado223(def: AssetDef?, q: Quote?) {
         // Fase 174: el resumen extenso de arriba no se
         // mueve; Analisis IA contorno propio aparte y
         // evidencia/consenso fuera de su contorno.
-        Placa43(Modifier.fillMaxWidth()) { Column {
+        PlacaAncha43 { Column {
             Row { Icon(Icons.Filled.Psychology, null, tint = Ambar41)
                 Spacer(Modifier.width(8.dp)); Etiqueta43("ANÁLISIS IA") }
             AnalisisIa10_95(state, def)
@@ -2105,7 +2106,7 @@ fun LineaPrecioAfectado223(def: AssetDef?, q: Quote?) {
                     color = Suave43, fontSize = 11.sp)
             } }
         }
-        Placa43(Modifier.fillMaxWidth()) { Column {
+        PlacaAncha43 { Column {
             Etiqueta43("SENTIMIENTO TRAS DECLARACIONES")
             Medidor43(puntuacion43(state), "puntuación global calculada", alto = 140)
         } }
@@ -2146,7 +2147,7 @@ fun LineaPrecioAfectado223(def: AssetDef?, q: Quote?) {
     Cuerpo43 {
         // Fase 187: cripto complementa Ballenas.
         Cripto187(state)
-        Placa43(Modifier.fillMaxWidth()) { Column {
+        PlacaAncha43 { Column {
             Etiqueta43("MOVIMIENTOS GRANDES VERIFICADOS · UMBRAL DEL MERCADO · PÚBLICO SIN CLAVE")
             Grafico43(state.quotes["btc"]?.serie ?: emptyList(), color = Cobre41, def = def43(state, "btc"), precioActual = state.quotes["btc"]?.precio, estado = state)
             Text(when {
@@ -2186,7 +2187,7 @@ fun LineaPrecioAfectado223(def: AssetDef?, q: Quote?) {
                     m.tipo == TipoMovimiento.DESDE_EXCHANGE) Rojo43
                 else Ambar41)
         }
-        Placa43(Modifier.fillMaxWidth()) { Column {
+        PlacaAncha43 { Column {
             Row { Icon(Icons.Filled.Info, null, tint = Ambar41)
                 Spacer(Modifier.width(8.dp)); Etiqueta43("ETIQUETADO HONESTO") }
             Text("UN MOVIMIENTO GRANDE NO DICE POR SÍ SOLO SI ES COMPRA, VENTA O TRASPASO INTERNO. ENTRADAS Y SALIDAS SON COMPRAS Y VENTAS GRANDES PÚBLICAS Y FLUJO HACIA O DESDE EXCHANGE SOLO CUANDO LA DIRECCIÓN CONSTA CON FUENTE; LO DEMÁS SE DECLARA DESTINO NO IDENTIFICADO. EL ETIQUETADO COMPLETO DE BALLENAS Y EXCHANGES QUEDA PRÓXIMAMENTE SOLO DONDE FALTA TU CLAVE API.",
@@ -2229,7 +2230,7 @@ fun LineaPrecioAfectado223(def: AssetDef?, q: Quote?) {
             val guardada = remember(abierto, aviso) {
                 if (e.pideClave) BovedaProveedores.leer(ctx, e.id) else null
             }
-            Placa43(Modifier.fillMaxWidth()) { Column {
+            PlacaAncha43 { Column {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.tamanoContorno69(50).clip(CircleShape)
                         .background(Brush.radialGradient(listOf(Color(0xFF000000), Color(0xFF000000))))
@@ -2289,7 +2290,7 @@ fun LineaPrecioAfectado223(def: AssetDef?, q: Quote?) {
                 }
             } }
         }
-        Placa43(Modifier.fillMaxWidth()) { Row(verticalAlignment = Alignment.CenterVertically) {
+        PlacaAncha43 { Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Filled.Lock, null, tint = Ambar41); Spacer(Modifier.width(10.dp))
             Text("NO SE INVENTAN DATOS: SIN TU CLAVE, NINGUN PROVEEDOR QUE LA PIDA SE CONSULTA. LAS CLAVES NUNCA SE SUBEN A NINGUN REPOSITORIO.",
                 color = Crema42, fontSize = 14.sp)
@@ -2301,7 +2302,7 @@ fun LineaPrecioAfectado223(def: AssetDef?, q: Quote?) {
     val correlaciones = calcularCorrelaciones(state.series, 30, System.currentTimeMillis())
         .sortedByDescending { kotlin.math.abs(it.coeficiente) }.take(5)
     Cuerpo43 {
-        Placa43(Modifier.fillMaxWidth()) { Column {
+        PlacaAncha43 { Column {
             Etiqueta43("BTC · ORO · DÓLAR · NASDAQ · 30 DÍAS")
             Grafico43(cierres43(state, "btc"), def = def43(state, "btc"), precioActual = state.quotes["btc"]?.precio, estado = state)
             Text("SERIE REAL DE BTC; LAS CORRELACIONES DE ABAJO SE CALCULAN CON LAS SERIES DESCARGADAS.",
@@ -2323,7 +2324,7 @@ fun LineaPrecioAfectado223(def: AssetDef?, q: Quote?) {
                     color = Suave43, fontSize = 12.sp)
             } }
         }
-        Placa43(Modifier.fillMaxWidth()) { Column {
+        PlacaAncha43 { Column {
             Row { Icon(Icons.Filled.Psychology, null, tint = Ambar41)
                 Spacer(Modifier.width(8.dp)); Etiqueta43("LECTURA INTERMERCADO") }
             Text(correlaciones.firstOrNull()?.let {
@@ -2345,7 +2346,7 @@ fun LineaPrecioAfectado223(def: AssetDef?, q: Quote?) {
                 Chip43("$v días", elegido = ventana == v, modifier = Modifier.weight(1f)) { ventana = v }
             }
         }
-        Placa43(Modifier.fillMaxWidth()) { Column {
+        PlacaAncha43 { Column {
             Row {
                 Text("", modifier = Modifier.weight(1f))
                 activos.forEach { Text(it.simbolo, color = Ambar41, fontSize = 11.sp,
@@ -2391,7 +2392,7 @@ fun LineaPrecioAfectado223(def: AssetDef?, q: Quote?) {
     val serie = cierres43(state, def.id)
     val rsiValor = rsi(serie); val macdValor = macd(serie)
     Cuerpo43 {
-        Placa43(Modifier.fillMaxWidth()) { Column {
+        PlacaAncha43 { Column {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 IconoActivo43(def.simbolo, 52); Spacer(Modifier.width(11.dp))
                 Column(Modifier.weight(1f)) {
@@ -2407,7 +2408,7 @@ fun LineaPrecioAfectado223(def: AssetDef?, q: Quote?) {
             }
         } }
         // Fase 93: grafica en contorno separado debajo.
-        Placa43(Modifier.fillMaxWidth()) { Column {
+        PlacaAncha43 { Column {
             Grafico43(serie, velas = true, def = def, precioActual = state.quotes[def.id]?.precio, estado = state)
             Text("PRECIO CONTRA INDICADORES CALCULADOS DE LA SERIE REAL.",
                 color = Suave43, fontSize = 11.sp)
@@ -2471,7 +2472,7 @@ fun LineaPrecioAfectado223(def: AssetDef?, q: Quote?) {
     val volatilidad = volatilidadPct(cierres43(state, "btc"))
     val anomalia = state.anomalias.maxByOrNull { kotlin.math.abs(it.zRendimiento ?: 0.0) }
     Cuerpo43 {
-        Placa43(Modifier.fillMaxWidth()) { Column {
+        PlacaAncha43 { Column {
             Etiqueta43("RIESGO GLOBAL")
             Medidor43(riesgo, when { riesgo >= 70 -> "ELEVADO"; riesgo >= 45 -> "MODERADO"
                 else -> "BAJO" })
@@ -2507,13 +2508,13 @@ fun LineaPrecioAfectado223(def: AssetDef?, q: Quote?) {
                 }
             }
         }
-        Placa43(Modifier.fillMaxWidth()) { Column {
+        PlacaAncha43 { Column {
             Row { Icon(Icons.Filled.Warning, null, tint = Rojo43)
                 Spacer(Modifier.width(8.dp)); Etiqueta43("RIESGO PRINCIPAL", Rojo43) }
             Text(anomalia?.let { "${it.simbolo}: ${it.explicacion} (Z ${"%.2f".format(it.zRendimiento ?: 0.0)})" }
                 ?: "Sin anomalía dominante en esta sesión.", color = Crema42, fontSize = 15.sp)
         } }
-        Placa43(Modifier.fillMaxWidth()) { Column {
+        PlacaAncha43 { Column {
             Row { Icon(Icons.Filled.Psychology, null, tint = Ambar41)
                 Spacer(Modifier.width(8.dp)); Etiqueta43("RECOMENDACIÓN IA") }
             Text(state.iaAnalisis?.riesgos?.firstOrNull()
@@ -2565,7 +2566,7 @@ fun LineaPrecioAfectado223(def: AssetDef?, q: Quote?) {
     val flujos = state.flujos
     val stable = flujos?.stablecoins
     Cuerpo43 {
-        Placa43(Modifier.fillMaxWidth()) { Column {
+        PlacaAncha43 { Column {
             Etiqueta43("FLUJO NETO STABLECOINS · 24 H")
             Text(stable?.let { (if (it.cambioDiaUsd >= 0) "+" else "") +
                 Moneda56.formatoAbreviado(it.cambioDiaUsd / 1_000_000, 0, "M") }
@@ -2584,7 +2585,7 @@ fun LineaPrecioAfectado223(def: AssetDef?, q: Quote?) {
             Dato43("FLUJO ETF", "PRÓXIMAMENTE", Rojo43, Modifier.weight(1f),
                 Icons.Filled.AccountBalance)
         }
-        Placa43(Modifier.fillMaxWidth()) { Column {
+        PlacaAncha43 { Column {
             Etiqueta43("LIBRO KRAKEN · PROFUNDIDAD")
             val p = flujos?.profundidad
             if (p == null) Text("SIN PROFUNDIDAD DESCARGADA TODAVÍA; PULSA VER FLUJOS EN VIVO.",
@@ -2627,7 +2628,7 @@ fun LineaPrecioAfectado223(def: AssetDef?, q: Quote?) {
         if (eventos.isEmpty())
             SinDato43("SIN EVENTOS MACRO DESCARGADOS TODAVÍA (FED, BCE, BEA EN HORA DE MÉXICO).")
         eventos.take(5).forEach { e ->
-            Placa43(Modifier.fillMaxWidth()) { Row(verticalAlignment = Alignment.CenterVertically) {
+            PlacaAncha43 { Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.tamanoContorno69(52).clip(forma42Chica)
                     .background(Brush.verticalGradient(listOf(Color(0xFF000000), Color(0xFF000000))))
                     .border(1.1.dp, TemaAjustesCore.brochaContorno78(LocalTema48.current.colorContorno), forma42Chica), contentAlignment = Alignment.Center) {
@@ -2642,7 +2643,7 @@ fun LineaPrecioAfectado223(def: AssetDef?, q: Quote?) {
                     color = if (e.impacto == ImpactoMacro.ALTO) Rojo43 else Ambar41)
             } }
         }
-        Placa43(Modifier.fillMaxWidth()) { Row(verticalAlignment = Alignment.CenterVertically) {
+        PlacaAncha43 { Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Filled.Schedule, null, tint = Ambar41); Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(1f)) {
                 Text("PRÓXIMO EVENTO", color = Crema42, fontWeight = FontWeight.Bold)
@@ -2678,7 +2679,7 @@ fun LineaPrecioAfectado223(def: AssetDef?, q: Quote?) {
                     modifier = Modifier.weight(1f)) { nav.ir("024") }
             }
         }
-        Placa43(Modifier.fillMaxWidth()) { Column {
+        PlacaAncha43 { Column {
             Etiqueta43("ANÁLISIS IA")
             Text(ia?.resumen ?: senal?.let { resumenSenal43(it) }
                 ?: "Sin análisis generado: la IA local calcula con datos reales, sin clave.",

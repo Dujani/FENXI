@@ -105,6 +105,7 @@ import com.dujani.fenxi.diseno.Interruptor43
 import com.dujani.fenxi.diseno.MarcoMetal44
 import com.dujani.fenxi.diseno.Medidor43
 import com.dujani.fenxi.diseno.Placa43
+import com.dujani.fenxi.diseno.PlacaAncha43
 import com.dujani.fenxi.diseno.Proximamente43
 import com.dujani.fenxi.diseno.Rojo43
 import com.dujani.fenxi.diseno.SinDato43
@@ -166,14 +167,14 @@ import com.dujani.fenxi.trading.PantallaAutoTrading52
         SelectorMercado71(state, vm, def, cambiarDef,
             "${evidencias.size} evidencias")
         // Fase 71: grafico PRECIO Y EVIDENCIAS debajo del boton.
-        Placa43(Modifier.fillMaxWidth()) { Column {
+        PlacaAncha43 { Column {
             Etiqueta43("PRECIO Y EVIDENCIAS")
             Grafico43(q?.serie ?: serie, velas = true, def = def, precioActual = q?.precio, estado = state)
         } }
         if (ia != null) InfoAnalisis71(ia, state, def)
         if (evidencias.isEmpty()) SinDato43("SIN COTIZACIÓN NI ANÁLISIS: NO HAY EVIDENCIAS QUE MOSTRAR.")
         evidencias.forEach { (texto, estado, pct) ->
-            Placa43(Modifier.fillMaxWidth()) { Column {
+            PlacaAncha43 { Column {
                 Row { Text(texto, color = Crema42, fontSize = 16.sp,
                         fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
                     Text("$pct%", color = if (pct >= 50) Verde43 else Rojo43,
@@ -182,7 +183,7 @@ import com.dujani.fenxi.trading.PantallaAutoTrading52
                 Text(estado, color = Suave43, fontSize = 12.sp)
             } }
         }
-        Placa43(Modifier.fillMaxWidth()) { Column {
+        PlacaAncha43 { Column {
             Row { Icon(Icons.Filled.Verified, null, tint = Verde43)
                 Spacer(Modifier.width(8.dp)); Etiqueta43("FUENTES VERIFICADAS") }
             Text(state.estados.filter { it.ok }.joinToString(" · ") { it.nombre }
@@ -205,7 +206,7 @@ import com.dujani.fenxi.trading.PantallaAutoTrading52
         // mercados y la IA analiza el elegido automaticamente.
         SelectorMercado71(state, vm, def, cambiarDef, "SUMAN 100%")
         // Fase 71: grafico PROYECCIÓN DE PRECIO debajo del boton.
-        Placa43(Modifier.fillMaxWidth()) { Column {
+        PlacaAncha43 { Column {
             Etiqueta43("PROYECCIÓN DE PRECIO")
             Grafico43(cierres43(state, def.id), velas = true, def = def, precioActual = state.quotes[def.id]?.precio, estado = state)
             Text("PROBABILIDAD ESTIMADA POR REGLAS VISIBLES; NO ES UNA PROMESA DE RESULTADO.",
@@ -218,7 +219,7 @@ import com.dujani.fenxi.trading.PantallaAutoTrading52
         conjunto?.escenarios?.forEach { e ->
             val color = when (e.nombre) { "ALCISTA" -> Verde43; "BAJISTA" -> Rojo43
                 else -> Ambar41 }
-            Placa43(Modifier.fillMaxWidth()) { Column {
+            PlacaAncha43 { Column {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(when (e.nombre) { "ALCISTA" -> Icons.Filled.TrendingUp
                         "BAJISTA" -> Icons.Filled.TrendingDown
@@ -374,7 +375,7 @@ import com.dujani.fenxi.trading.PantallaAutoTrading52
     var resultado by remember { mutableStateOf<ResultadoSimulacion?>(null) }
     val senal = senalIA39(def, q)
     Cuerpo43 {
-        Placa43(Modifier.fillMaxWidth()) { Row(verticalAlignment = Alignment.CenterVertically) {
+        PlacaAncha43 { Row(verticalAlignment = Alignment.CenterVertically) {
             IconoActivo43(def.simbolo, 52); Spacer(Modifier.width(11.dp))
             Column(Modifier.weight(1f)) {
                 Text("${def.simbolo}/USDT", color = Crema42, fontSize = 24.sp,
@@ -395,7 +396,7 @@ import com.dujani.fenxi.trading.PantallaAutoTrading52
             Dato43("STOP LOSS", senal?.let { formatoPrecio(it.stopLoss, 0) } ?: "SIN DATO",
                 Rojo43, Modifier.weight(1f))
         }
-        Placa43(Modifier.fillMaxWidth()) { Column {
+        PlacaAncha43 { Column {
             Row { Text("CAPITAL", color = Suave43, modifier = Modifier.weight(1f))
                 Text("$${capital.toInt()}", color = Ambar41, fontWeight = FontWeight.ExtraBold) }
             Deslizador43(capital, 100f..10000f) { capital = it }
@@ -406,7 +407,7 @@ import com.dujani.fenxi.trading.PantallaAutoTrading52
                 Text("X${apalancamiento.toInt()}", color = Ambar41, fontWeight = FontWeight.ExtraBold) }
             Deslizador43(apalancamiento, 1f..10f) { apalancamiento = it }
         } }
-        Placa43(Modifier.fillMaxWidth()) { Column {
+        PlacaAncha43 { Column {
             Etiqueta43("VENTANAS HISTÓRICAS REALES")
             Grafico43(cierres43(state, def.id), velas = true, def = def, precioActual = state.quotes[def.id]?.precio, estado = state)
         } }
@@ -431,7 +432,7 @@ import com.dujani.fenxi.trading.PantallaAutoTrading52
     val resumen = resumirCasos(casos)
     val precision = resumen.precisionPct?.toInt() ?: 0
     Cuerpo43 {
-        Placa43(Modifier.fillMaxWidth()) { Column(
+        PlacaAncha43 { Column(
             horizontalAlignment = Alignment.CenterHorizontally) {
             Etiqueta43("PUNTUACIÓN GENERAL")
             Anillo43(precision, "precisión medida")
@@ -448,7 +449,7 @@ import com.dujani.fenxi.trading.PantallaAutoTrading52
             Dato43("FALLOS", "${resumen.fallos}", Rojo43, Modifier.weight(1f))
             Dato43("SIN RESULTADO", "${resumen.sinResultado}", Modifier.weight(1f))
         }
-        Placa43(Modifier.fillMaxWidth()) { Column {
+        PlacaAncha43 { Column {
             Etiqueta43("RENDIMIENTO POR PERIODO")
             val serie = precisionEnElTiempo(casos)
             if (serie.size < 2) Text("SIN CASOS CERRADOS SUFICIENTES PARA LA CURVA DE PRECISIÓN.",
@@ -466,7 +467,7 @@ import com.dujani.fenxi.trading.PantallaAutoTrading52
     val casos = casos43(state)
     val resumen = resumirCasos(casos)
     Cuerpo43 {
-        Placa43(Modifier.fillMaxWidth()) { Row(verticalAlignment = Alignment.CenterVertically) {
+        PlacaAncha43 { Row(verticalAlignment = Alignment.CenterVertically) {
             Anillo43(resumen.precisionPct?.toInt() ?: 0, "precisión total", 124)
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -495,7 +496,7 @@ import com.dujani.fenxi.trading.PantallaAutoTrading52
                 c.resultado.name,
                 if (c.resultado == ResultadoCaso.ACIERTO) Verde43 else Rojo43)
         }
-        Placa43(Modifier.fillMaxWidth()) { Column {
+        PlacaAncha43 { Column {
             Etiqueta43("PRECISIÓN EN EL TIEMPO")
             val serie = precisionEnElTiempo(casos)
             if (serie.size < 2) Text("CURVA DISPONIBLE AL CERRAR MÁS CASOS REALES.",
@@ -514,7 +515,7 @@ import com.dujani.fenxi.trading.PantallaAutoTrading52
     var sensibilidad by remember(state.ajustes.umbralZAnomalia) { mutableFloatStateOf(state.ajustes.umbralZAnomalia.toFloat()) }
     var guardado by remember { mutableStateOf(false) }
     Cuerpo43 {
-        Placa43(Modifier.fillMaxWidth()) { Column(
+        PlacaAncha43 { Column(
             horizontalAlignment = Alignment.CenterHorizontally) {
             Text("CONFIANZA CALIBRADA", color = Ambar41, fontSize = 13.sp,
                 fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,
@@ -531,7 +532,7 @@ import com.dujani.fenxi.trading.PantallaAutoTrading52
                 fontSize = 13.sp, fontWeight = FontWeight.ExtraBold,
                 textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
         } }
-        Placa43(Modifier.fillMaxWidth()) { Column {
+        PlacaAncha43 { Column {
             Row { Text("UMBRAL DE NOTIFICACIÓN", color = Suave43, modifier = Modifier.weight(1f))
                 Text("${umbral.toInt()}", color = Ambar41, fontWeight = FontWeight.ExtraBold) }
             Deslizador43(umbral, 0f..100f) { umbral = it }
@@ -549,7 +550,7 @@ import com.dujani.fenxi.trading.PantallaAutoTrading52
         Memoria187()
         Etiqueta43("PRECISIÓN POR CONFIANZA", Ambar41, 13)
         tramos.forEach { t ->
-            Placa43(Modifier.fillMaxWidth()) { Column {
+            PlacaAncha43 { Column {
                 Row { Text("${t.desde}–${t.hasta}% · n=${t.n}", color = Crema42,
                         fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
                     Text(t.realPct?.let { "real ${it.toInt()}%" } ?: "sin casos",
@@ -581,7 +582,7 @@ import com.dujani.fenxi.trading.PantallaAutoTrading52
     val propuestas = propuestasAprendizaje(tramos)
     val nivel = (casos.size / 5 + 1).coerceAtMost(20)
     Cuerpo43 {
-        Placa43(Modifier.fillMaxWidth()) { Column(
+        PlacaAncha43 { Column(
             horizontalAlignment = Alignment.CenterHorizontally) {
             Box(Modifier.size(140.dp), contentAlignment = Alignment.Center) {
                 Canvas(Modifier.fillMaxSize()) {
@@ -686,7 +687,7 @@ import com.dujani.fenxi.trading.PantallaAutoTrading52
     var silencio by remember { mutableStateOf(state.ajustes.pushSilencioNocturno) }
     Cuerpo43 {
         if (!(state.servidor?.fcmConfigurado == true || state.fcmTokenRegistrado)) Proximamente43()
-        Placa43(Modifier.fillMaxWidth()) { Column(
+        PlacaAncha43 { Column(
             horizontalAlignment = Alignment.CenterHorizontally) {
             // Fase 102: campana futurista dorada de la imagen
             // aprobada, sin circulos detras; el resto del
@@ -717,7 +718,7 @@ import com.dujani.fenxi.trading.PantallaAutoTrading52
         ).forEach { (titulo, activo, indice) ->
             val cambiar: (Boolean) -> Unit = { v ->
                 when (indice) { 0 -> push = v; 1 -> resumen = v; else -> silencio = v } }
-            Placa43(Modifier.fillMaxWidth()) { Row(verticalAlignment = Alignment.CenterVertically) {
+            PlacaAncha43 { Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(titulo, color = Crema42, fontSize = 16.sp,
                     fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
                 Interruptor43(activo, cambiar)
@@ -735,7 +736,7 @@ import com.dujani.fenxi.trading.PantallaAutoTrading52
 @Composable fun P036(state: UiState, vm: CryptoViewModel, nav: Nav43) {
     val salud = saludGeneral(state.estados, System.currentTimeMillis())
     Cuerpo43 {
-        Placa43(Modifier.fillMaxWidth()) { Column {
+        PlacaAncha43 { Column {
             Etiqueta43("ESTADO GENERAL")
             Medidor43(salud ?: 0, if (salud == null) "sin comprobar" else "salud del sistema")
             Text("${state.estados.count { it.ok }}/${state.estados.size} fuentes operativas · latencia real medida",
@@ -776,7 +777,7 @@ import com.dujani.fenxi.trading.PantallaAutoTrading52
         if (state.estados.isEmpty())
             SinDato43("SIN FUENTES COMPROBADAS EN ESTA SESIÓN: PULSA PROBAR CONEXIÓN.")
         state.estados.forEach { e ->
-            Placa43(Modifier.fillMaxWidth()) { Row(verticalAlignment = Alignment.CenterVertically) {
+            PlacaAncha43 { Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.tamanoContorno69(50).clip(CircleShape)
                     .background(Brush.radialGradient(listOf(Color(0xFF000000), Color(0xFF000000))))
                     .border(1.3.dp, if (e.ok) Verde43 else Rojo43, CircleShape),
@@ -863,7 +864,7 @@ import com.dujani.fenxi.trading.PantallaAutoTrading52
             val cambiar: (Boolean) -> Unit = { v ->
                 when (titulo) { "Notificaciones" -> notificaciones = v
                     "Sonido" -> sonido = v; else -> vibracion = v } }
-            Placa43(Modifier.fillMaxWidth()) { Row(verticalAlignment = Alignment.CenterVertically) {
+            PlacaAncha43 { Row(verticalAlignment = Alignment.CenterVertically) {
                 // Fase 48: mismo contorno que IDIOMA/MONEDA/TEMA.
                 Box(Modifier.tamanoContorno69(46).shadow(7.dp, forma42Chica,
                         spotColor = Color.Black.copy(alpha = .85f)).clip(forma42Chica)
@@ -895,7 +896,7 @@ import com.dujani.fenxi.trading.PantallaAutoTrading52
         if (verMonedas) PanelMonedas56(state, vm)
         Fila43(Icons.Filled.Palette, "TEMA", "COBRE INDUSTRIAL", "COBRE",
             alTocar = { alternar57("temas", verTemas) { verTemas = it } })
-        if (verTemas) Placa43(Modifier.fillMaxWidth()) { Column {
+        if (verTemas) PlacaAncha43 { Column {
             Etiqueta43("TEMAS · COBRE INDUSTRIAL", TemaAjustesCore.naranja, 13)
             Spacer(Modifier.height(8.dp))
             // Fase 62: TIPO DE FUENTE con SISTEMA/SERIF/MONO/REDONDA
@@ -1156,7 +1157,7 @@ import com.dujani.fenxi.trading.PantallaAutoTrading52
     }
     LaunchedEffect(Unit) { if (rel == null) comprobar() }
     Cuerpo43 {
-        Placa43(Modifier.fillMaxWidth()) { Column(
+        PlacaAncha43 { Column(
             horizontalAlignment = Alignment.CenterHorizontally) {
             Icon(Icons.Filled.SystemUpdate, null, tint = Ambar41,
                 modifier = Modifier.size(72.dp))
@@ -1182,14 +1183,14 @@ import com.dujani.fenxi.trading.PantallaAutoTrading52
                 Modifier.weight(1f),
                 tamanoValorSp = FormatoActualizacionCore.TAMANO_VALOR_ACTUALIZACION_SP)
         }
-        Placa43(Modifier.fillMaxWidth()) { Column {
+        PlacaAncha43 { Column {
             Etiqueta43("NOVEDADES DE LA VERSIÓN NUEVA")
             Text(if (rel != null && rel.notas.isNotBlank())
                     novedadesLimpias176(rel.notas).take(1200).uppercase()
                  else "CUANDO HAYA UNA RELEASE NUEVA, AQUI VAN SUS NOVEDADES REALES DEL REPOSITORIO.",
                 color = Crema42, fontSize = 14.sp)
         } }
-        Placa43(Modifier.fillMaxWidth()) { Column {
+        PlacaAncha43 { Column {
             Row { Text("PROGRESO DE DESCARGA", color = Suave43, modifier = Modifier.weight(1f))
                 Text("${Actualizacion51.progreso.coerceAtLeast(0)}%",
                     color = Ambar41, fontWeight = FontWeight.ExtraBold) }
@@ -1197,7 +1198,7 @@ import com.dujani.fenxi.trading.PantallaAutoTrading52
             Text("LA DESCARGA 0–100 CORRE EN SEGUNDO PLANO: RETROCEDER O SALIR NO LA CANCELA Y SE REANUDA SI SE CORTA.",
                 color = Suave43, fontSize = 12.sp)
         } }
-        Placa43(Modifier.fillMaxWidth()) { Row(verticalAlignment = Alignment.CenterVertically) {
+        PlacaAncha43 { Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text("AVISARME DE NUEVAS VERSIONES", color = Crema42,
                     fontSize = FormatoActualizacionCore.TAMANO_AVISARME_SP.sp,
@@ -1285,7 +1286,7 @@ import com.dujani.fenxi.trading.PantallaAutoTrading52
     ).filter { busqueda.isBlank() || it.second.contains(busqueda, true) }
     Cuerpo43 {
         Buscador43(busqueda, "Buscar en el manual…") { busqueda = it }
-        Placa43(Modifier.fillMaxWidth()) { Column {
+        PlacaAncha43 { Column {
             Row { Icon(Icons.Filled.MenuBook, null, tint = Ambar41)
                 Spacer(Modifier.width(9.dp)); Etiqueta43("GUÍA DE USO") }
             Text("CRYPTO ALERT AI VIGILA EL MERCADO CON DATOS REALES, EXPLICA CADA ALERTA Y DECLARA PRÓXIMAMENTE LO QUE FALTA.",
@@ -1324,7 +1325,7 @@ import com.dujani.fenxi.trading.PantallaAutoTrading52
         // de rango queda fuera de la grafica.
         Chip43(if ((rango ?: 99.0) < 4) "RANGO ACTIVO" else "SIN RANGO",
             elegido = (rango ?: 99.0) < 4)
-        Placa43(Modifier.fillMaxWidth()) { Column {
+        PlacaAncha43 { Column {
             Grafico43(serie, velas = true, def = def, precioActual = state.quotes[def.id]?.precio, estado = state)
         } }
         Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
@@ -1339,7 +1340,7 @@ import com.dujani.fenxi.trading.PantallaAutoTrading52
             Dato43("RUPTURA PROBABLE", if ((rango ?: 99.0) < 4) "vigilar" else "sin señal",
                 Modifier.weight(1f))
         }
-        Placa43(Modifier.fillMaxWidth()) { Column {
+        PlacaAncha43 { Column {
             Row { Icon(Icons.Filled.Psychology, null, tint = Ambar41)
                 Spacer(Modifier.width(8.dp)); Etiqueta43("ANÁLISIS IA") }
             Text(state.iaAnalisis?.resumen
@@ -1360,7 +1361,7 @@ import com.dujani.fenxi.trading.PantallaAutoTrading52
     val configurada = state.ajustes.endpointNube.isNotBlank()
     Cuerpo43 {
         if (!configurada) Proximamente43()
-        Placa43(Modifier.fillMaxWidth()) { Column(
+        PlacaAncha43 { Column(
             horizontalAlignment = Alignment.CenterHorizontally) {
             Box(Modifier.size(150.dp), contentAlignment = Alignment.Center) {
                 Canvas(Modifier.fillMaxSize()) {
@@ -1430,7 +1431,7 @@ import com.dujani.fenxi.trading.PantallaAutoTrading52
             var claveEtf by remember { mutableStateOf("") }
             val guardadaEtf = if (e.pideClave)
                 BovedaProveedores.leer(ctxEtf, e.id.removeSuffix("-etf")) else null
-            Placa43(Modifier.fillMaxWidth()) { Column {
+            PlacaAncha43 { Column {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text(e.nombre.uppercase(), color = Crema42, fontSize = 16.sp,
@@ -1487,7 +1488,7 @@ import com.dujani.fenxi.trading.PantallaAutoTrading52
 @Composable fun P046(state: UiState, nav: Nav43) {
     Cuerpo43 {
         Proximamente43()
-        Placa43(Modifier.fillMaxWidth()) { Column {
+        PlacaAncha43 { Column {
             Etiqueta43("MAPA MUNDIAL DE SENTIMIENTO")
             Box(Modifier.fillMaxWidth().height(210.dp), contentAlignment = Alignment.Center) {
                 Canvas(Modifier.fillMaxSize()) {
@@ -1525,7 +1526,7 @@ import com.dujani.fenxi.trading.PantallaAutoTrading52
 @Composable fun P047(state: UiState, nav: Nav43) {
     Cuerpo43 {
         Proximamente43()
-        Placa43(Modifier.fillMaxWidth()) { Column {
+        PlacaAncha43 { Column {
             Row { Text("CALENDARIO ECONÓMICO", color = Crema42, fontSize = 18.sp,
                     fontWeight = FontWeight.ExtraBold, modifier = Modifier.weight(1f))
                 Chip43("HORA CDMX", elegido = true) }
@@ -1577,7 +1578,7 @@ import com.dujani.fenxi.trading.PantallaAutoTrading52
         append("Datos reales de la aplicación; no es recomendación.")
     }
     Cuerpo43 {
-        Placa43(Modifier.fillMaxWidth()) { Column(
+        PlacaAncha43 { Column(
             horizontalAlignment = Alignment.CenterHorizontally) {
             Box(Modifier.size(110.dp).clip(CircleShape)
                 .background(Brush.radialGradient(listOf(Color(0xFF000000), Color(0xFF000000))))

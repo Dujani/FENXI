@@ -8,16 +8,16 @@ import java.io.File
 class Fase168Test {
     @Test fun anacroniaSoloTexto() {
         val a = File("src/main/java/com/dujani/fenxi/" +
-            "analisis/Algoritmos31.kt").readText()
+            "analisis/Algoritmos.kt").readText()
         assertFalse(a.contains(
             "Etiqueta43(\"EVIDENCIA FONDOS/ETF"))
         val m = File("src/main/java/com/dujani/fenxi/" +
-            "analisis/MaquinaTiempo149.kt").readText()
+            "analisis/MaquinaTiempo.kt").readText()
         assertTrue(m.contains("botones"))
         // Fase 225: confirmacion y direccion
         // predominante viven en la unica decision.
         val u = File("src/main/java/com/dujani/fenxi/" +
-            "analisis/Anacronia225.kt").readText()
+            "analisis/AnacroniaDecisionUnica.kt").readText()
         assertTrue(u.contains("textoConfirmacion204"))
         assertTrue(u.contains("predominante207"))
         assertTrue(m.contains("unica225"))

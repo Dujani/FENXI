@@ -15,9 +15,9 @@ class Fase212Test {
 
     @Test fun multimediaConPortadaYAccionesReales() {
         val n = fuente("src/main/java/com/dujani/fenxi/" +
-            "alertas/Notificaciones111.kt")
+            "alertas/Notificaciones.kt")
         val m = fuente("src/main/java/com/dujani/fenxi/" +
-            "alertas/Notificacion212.kt")
+            "alertas/Notificacion.kt")
         val gradle = fuente("build.gradle.kts")
         assertTrue(gradle.contains("androidx.media:media"))
         // Portada renderizada, sin captura como fondo.
@@ -40,7 +40,7 @@ class Fase212Test {
         assertTrue(n.contains("fun id212"))
         assertTrue(m.contains("setOnlyAlertOnce(true)"))
         val alertas = fuente("src/main/java/com/dujani/" +
-            "fenxi/alertas/Alertas101.kt")
+            "fenxi/alertas/Alertas.kt")
         assertTrue(alertas.contains("Notificaciones111.id212"))
         assertFalse(alertas.contains(
             "System.currentTimeMillis() / 1000L"))

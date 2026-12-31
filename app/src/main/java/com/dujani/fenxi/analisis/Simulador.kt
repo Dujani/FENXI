@@ -27,6 +27,7 @@ import com.dujani.fenxi.diseno.Deslizador43
 import com.dujani.fenxi.diseno.Etiqueta43
 import com.dujani.fenxi.diseno.Grafico43
 import com.dujani.fenxi.diseno.Placa43
+import com.dujani.fenxi.diseno.PlacaAncha43
 import com.dujani.fenxi.diseno.Rojo43
 import com.dujani.fenxi.diseno.SinDato43
 import com.dujani.fenxi.diseno.Suave43
@@ -160,7 +161,7 @@ fun Simulador69(state: UiState, vm: CryptoViewModel, nav: Nav43,
         // objetivo y el stop reales de arriba, sincronizada
         // con la temporalidad elegida en la grafica.
         PanelMaquinaTiempo149(state, def)
-        Placa43(Modifier.fillMaxWidth()) { Column {
+        PlacaAncha43 { Column {
             Row { Text("CAPITAL", color = Ambar41, fontSize = 15.sp,
                     fontWeight = FontWeight.ExtraBold,
                     modifier = Modifier.weight(1f))
@@ -188,7 +189,7 @@ fun Simulador69(state: UiState, vm: CryptoViewModel, nav: Nav43,
                 Vela(0L, a, maxOf(a, b), minOf(a, b), b) }
         // Fase 93: grafica en su contorno separado debajo
         // del boton del activo.
-        Placa43(Modifier.fillMaxWidth()) { Column {
+        PlacaAncha43 { Column {
             Grafico43(cierres43(state, def.id), velas = true, def = def, precioActual = q?.precio, estado = state)
         } }
         if (aviso.isNotBlank()) SinDato43(aviso)
@@ -224,7 +225,7 @@ fun Simulador69(state: UiState, vm: CryptoViewModel, nav: Nav43,
                 }
             }
         } else {
-            Placa43(Modifier.fillMaxWidth()) {
+            PlacaAncha43 {
                 Text("SIMULACIÓN INICIADA", color = Verde43, fontSize = 18.sp,
                     fontWeight = FontWeight.ExtraBold,
                     textAlign = TextAlign.Center,

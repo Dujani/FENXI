@@ -16,7 +16,7 @@ class Fase201Test {
 
     @Test fun demandaOfertaTreintaPorCientoMenor() {
         val g = fuente(raiz +
-            "diseno/GraficoIndicadores121.kt")
+            "diseno/GraficoIndicadores.kt")
         assertTrue(g.contains("val factor201 = 0.70f"))
         assertTrue(g.contains("26f * factor201"))
         assertTrue(g.contains("12f * factor201"))
@@ -42,7 +42,7 @@ class Fase201Test {
     }
 
     @Test fun estadoBotonDesplegableComoConsenso() {
-        val a = fuente(raiz + "analisis/Algoritmos31.kt")
+        val a = fuente(raiz + "analisis/Algoritmos.kt")
         assertTrue(a.contains("ESTADO · TOCA PARA "))
         assertTrue(a.contains(
             "if (detalle) informe.evidencias.forEach"))

@@ -11,7 +11,7 @@ class Fase158Test {
             .readText()
 
     @Test fun barrasFueraDeAnalisisIa() {
-        val alg = leer("analisis/Algoritmos31.kt")
+        val alg = leer("analisis/Algoritmos.kt")
         assertTrue(alg.contains(
             "CONSENSO Y ALGORITMOS UNIFICADOS"))
         assertTrue(alg.contains("FUERA DE ANÁLISIS IA"))
@@ -31,7 +31,7 @@ class Fase158Test {
             "PanelSecFicha155(state, def)"))
         assertTrue(detalle.contains(
             "RESULTADOS OFICIALES SEC COMPLETOS EN"))
-        val sec = leer("noticias/SecCongreso155.kt")
+        val sec = leer("noticias/SecCongreso.kt")
         assertTrue(sec.contains("PanelSecFicha155(state, def"))
         assertTrue(sec.contains("ResumenSecBreve158"))
         assertTrue(sec.contains("RESUMEN SEC Y 8-K"))

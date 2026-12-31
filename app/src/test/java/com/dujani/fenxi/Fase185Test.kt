@@ -56,7 +56,7 @@ class Fase185Test {
     }
 
     @Test fun placaIndustrialVelaActivaDerecha() {
-        val graf = leer("diseno/GraficoIndicadores121.kt")
+        val graf = leer("diseno/GraficoIndicadores.kt")
         assertTrue(graf.contains("OfertaDemanda185.calcular(libro199,"))
         // Fase 216: oferta roja arriba, demanda verde abajo, igual que el mapa de calor.
         val iVerde = graf.indexOf("0xFF16C784")

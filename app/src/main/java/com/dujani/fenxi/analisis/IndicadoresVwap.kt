@@ -22,7 +22,7 @@ import com.dujani.fenxi.diseno.Ambar41
 import com.dujani.fenxi.diseno.Barra43
 import com.dujani.fenxi.diseno.Crema42
 import com.dujani.fenxi.diseno.Etiqueta43
-import com.dujani.fenxi.diseno.Placa43
+import com.dujani.fenxi.diseno.PlacaAncha43
 import com.dujani.fenxi.diseno.Rojo43
 import com.dujani.fenxi.diseno.Suave43
 import com.dujani.fenxi.diseno.TemporalidadPersistente143
@@ -229,7 +229,7 @@ fun PanelIndicadores56(state: UiState, def: AssetDef, serie: List<Double>,
     // ATR, EMA, SMA, BB y VWAP, nombre completo y valor
     // real, dentro de su propio contorno de indicadores
     // ajustado a la letra y la fuente, sin cortar.
-    Placa43(Modifier.fillMaxWidth()) {
+    PlacaAncha43 {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Etiqueta43("INDICADORES · NOMBRE COMPLETO Y VALOR REAL", Ambar41, 13)
         FilaIndicador56("RSI · ÍNDICE DE FUERZA RELATIVA",

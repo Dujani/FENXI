@@ -72,7 +72,7 @@ class Fase207Test {
 
     @Test fun neutroAmarilloYResumenMismaFuente() {
         val maquina = fuente(raiz +
-            "analisis/MaquinaTiempo149.kt")
+            "analisis/MaquinaTiempo.kt")
         val neutro = maquina.substringAfter(
             "fila159(\"NEUTRO (HISTORIAL)\"").take(420)
         assertTrue(neutro.contains("Ambar41"))
@@ -81,12 +81,12 @@ class Fase207Test {
         // unica decision, declarada como tal.
         assertTrue(maquina.contains("unica225"))
         assertTrue(fuente(raiz +
-            "analisis/Anacronia225.kt").contains(
+            "analisis/AnacroniaDecisionUnica.kt").contains(
             "predominante207"))
         assertTrue(maquina.contains(
             "guardarDecision207"))
         val ticket = fuente(raiz +
-            "trading/TamanoTicket150.kt")
+            "trading/TamanoTicket.kt")
         assertTrue(ticket.contains(
             "ultimaDecision207"))
         assertTrue(ticket.contains(

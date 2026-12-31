@@ -37,6 +37,7 @@ import com.dujani.fenxi.diseno.Chip43
 import com.dujani.fenxi.diseno.Crema42
 import com.dujani.fenxi.diseno.Etiqueta43
 import com.dujani.fenxi.diseno.Placa43
+import com.dujani.fenxi.diseno.PlacaAncha43
 import com.dujani.fenxi.diseno.Rojo43
 import com.dujani.fenxi.diseno.Suave43
 import com.dujani.fenxi.diseno.Verde43
@@ -1722,7 +1723,7 @@ fun PanelEvidenciaConsenso174(state: UiState,
     // arriba de consenso y algoritmos, dentro del
     // mismo contorno, no fuera ni en contorno separado,
     // conservando barra, porcentaje y detalle completo.
-    Placa43(Modifier.fillMaxWidth()) { Column(
+    PlacaAncha43 { Column(
         verticalArrangement =
             Arrangement.spacedBy(8.dp)) {
         EvidenciaVisual158(def, dentroContorno177 = true)
@@ -1767,7 +1768,7 @@ fun ResumenIaExtenso174(state: UiState, def: AssetDef) {
         def.id in e.activos ||
             e.titulo.contains(def.simbolo, true) ||
             e.titulo.contains(def.nombre, true) }
-    Placa43(Modifier.fillMaxWidth()) { Column(
+    PlacaAncha43 { Column(
         verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Etiqueta43("RESUMEN IA EXTENSO")

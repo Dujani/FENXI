@@ -23,7 +23,7 @@ import com.dujani.fenxi.diseno.Ambar41
 import com.dujani.fenxi.diseno.Chip43
 import com.dujani.fenxi.diseno.Crema42
 import com.dujani.fenxi.diseno.Etiqueta43
-import com.dujani.fenxi.diseno.Placa43
+import com.dujani.fenxi.diseno.PlacaAncha43
 import com.dujani.fenxi.diseno.Suave43
 
 /**
@@ -123,7 +123,7 @@ fun PanelAcercaDe56() {
             "${p.versionName} · codigo ${p.longVersionCode}"
         }.getOrDefault("SIN DATO")
     }
-    Placa43(Modifier.fillMaxWidth()) { Column(
+    PlacaAncha43 { Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(8.dp)) {
         // Fase 85: icono zorro tal cual dentro de la app.
@@ -145,7 +145,7 @@ fun PanelAcercaDe56() {
     } }
     Etiqueta43("LICENCIAS", Ambar41, 13)
     AcercaDe56.licencias.forEach { (nombre, texto) ->
-        Placa43(Modifier.fillMaxWidth()) { Column(
+        PlacaAncha43 { Column(
             verticalArrangement = Arrangement.spacedBy(5.dp)) {
             Text(nombre, color = Crema42, fontSize = 14.sp,
                 fontWeight = FontWeight.ExtraBold,
@@ -160,7 +160,7 @@ fun PanelAcercaDe56() {
     }
     licenciaAbierta?.let { (nombre, texto) ->
         Dialog(onDismissRequest = { licenciaAbierta = null }) {
-            Placa43(Modifier.fillMaxWidth()) { Column(
+            PlacaAncha43 { Column(
                 verticalArrangement = Arrangement.spacedBy(9.dp)) {
                 Text(nombre, color = Crema42, fontSize = 17.sp,
                     fontWeight = FontWeight.ExtraBold,

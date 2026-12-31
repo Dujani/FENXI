@@ -71,13 +71,13 @@ class Fase128Test {
     @Test fun conectadoEnPanelYMiedoPropio() {
         val panel = leer(
             "src/main/java/com/dujani/fenxi/analisis/" +
-                "Algoritmos31.kt")
+                "Algoritmos.kt")
         assertTrue(panel.contains("Complemento128.calcular"))
         assertTrue(panel.contains("CONSENSO FINAL ÚNICO"))
         assertTrue(panel.contains("Indicadores121.voto"))
         val miedo = leer(
             "src/main/java/com/dujani/fenxi/pantallas/" +
-                "MiedoPropio120.kt")
+                "MiedoPropio.kt")
         assertTrue(miedo.contains("aprendizaje(state)"))
         assertTrue(miedo.contains("indicadores121(state)"))
     }

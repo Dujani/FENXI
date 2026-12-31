@@ -40,7 +40,7 @@ import com.dujani.fenxi.diseno.Crema42
 import com.dujani.fenxi.diseno.Cuerpo43
 import com.dujani.fenxi.diseno.Fila43
 import com.dujani.fenxi.diseno.Interruptor43
-import com.dujani.fenxi.diseno.Placa43
+import com.dujani.fenxi.diseno.PlacaAncha43
 import com.dujani.fenxi.diseno.Rojo43
 import com.dujani.fenxi.diseno.SinDato43
 import com.dujani.fenxi.diseno.Suave43
@@ -266,7 +266,7 @@ fun PuertaSeguridad52(contenido: @Composable () -> Unit) {
     }
     if (!Seguridad52.bloqueado) { contenido(); return }
     Cuerpo43 {
-        Placa43(Modifier.fillMaxWidth()) { Column(
+        PlacaAncha43 { Column(
             horizontalAlignment = Alignment.CenterHorizontally) {
             Icon(Icons.Filled.Lock, null, tint = Ambar41,
                 modifier = Modifier.size(72.dp))
@@ -332,7 +332,7 @@ fun Seguridad52Panel(nav: Nav43) {
     }
 
     key(tick) {
-    Placa43(Modifier.fillMaxWidth()) { Column(
+    PlacaAncha43 { Column(
         horizontalAlignment = Alignment.CenterHorizontally) {
         Icon(Icons.Filled.Shield, null, tint = Ambar41,
             modifier = Modifier.size(72.dp))
@@ -361,7 +361,7 @@ fun Seguridad52Panel(nav: Nav43) {
     Fila43(Icons.Filled.Backup, "Copia de seguridad",
         "Exportable cifrada AES-256-GCM con tu contraseña", "LISTA", Verde43)
 
-    Placa43(Modifier.fillMaxWidth()) { Column {
+    PlacaAncha43 { Column {
         Text("PIN Y HUELLA", color = Crema42, fontWeight = FontWeight.ExtraBold)
         Campo52(pinNuevo, { pinNuevo = it.filter { c -> c.isDigit() }.take(12) },
             "PIN NUEVO (4-12 DÍGITOS)", secreto = true)
@@ -407,7 +407,7 @@ fun Seguridad52Panel(nav: Nav43) {
         }
     } }
 
-    Placa43(Modifier.fillMaxWidth()) { Column {
+    PlacaAncha43 { Column {
         Text("COPIA DE SEGURIDAD CIFRADA", color = Crema42,
             fontWeight = FontWeight.ExtraBold)
         Text("Incluye ajustes, Auto Trading Paper y seguridad. No incluye " +

@@ -149,7 +149,7 @@ class Fase225Test {
 
     @Test fun panelSinFilasDuplicadasYConcordante() {
         val mt = File("src/main/java/com/dujani/fenxi/" +
-            "analisis/MaquinaTiempo149.kt").readText()
+            "analisis/MaquinaTiempo.kt").readText()
         fun veces(texto: String) =
             mt.split(texto).size - 1
         // Una sola confirmación y una sola dirección.

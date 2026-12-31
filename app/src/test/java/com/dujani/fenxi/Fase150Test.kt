@@ -314,7 +314,7 @@ class Fase150Test {
         assertTrue(ui.contains("guardarSiExpreso150"))
         assertTrue(ui.contains("resultadoTicket150"))
         assertTrue(ui.contains("BLOQUEA: "))
-        val nucleo = leer("trading/TamanoTicket150.kt")
+        val nucleo = leer("trading/TamanoTicket.kt")
         assertTrue(nucleo.contains(
             "Jakeschincariol/day-trader-skill"))
         assertTrue(nucleo.contains("ultimoResultado173"))

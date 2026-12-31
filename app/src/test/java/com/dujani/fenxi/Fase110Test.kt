@@ -35,7 +35,7 @@ class Fase110Test {
         assertTrue(gradle.contains(VersionActual.CODIGO_GRADLE))
         assertTrue(gradle.contains(VersionActual.NOMBRE))
         val panel = File(raiz, "src/main/java/com/dujani/" +
-            "fenxi/ajustes/Carinosa104.kt").readText()
+            "fenxi/ajustes/Carinosa.kt").readText()
         assertTrue(panel.contains("memoDentro"))
         assertTrue(panel.contains("MEMO_XRP_DUJANI"))
         assertTrue(panel.contains("destinoCifrado"))
@@ -66,7 +66,7 @@ class Fase110Test {
         assertTrue(panel.contains("heightIn(min = 96.dp)"))
         assertTrue(panel.contains("heightIn(min = 92.dp)"))
         val mlc = File(raiz, "src/main/java/com/dujani/" +
-            "fenxi/ia/Mlc85.kt").readText()
+            "fenxi/ia/MlcCatalogo.kt").readText()
         assertFalse(mlc.contains("Text(Mlc85.MOTIVO"))
         assertFalse(mlc.contains("Text(Mlc85.OPERATIVO99"))
         assertTrue(mlc.contains("Text(Mlc85.OPERATIVO100"))
@@ -81,7 +81,7 @@ class Fase110Test {
         assertTrue(admin.contains("SELECCIONADOS Y VERIFICADOS"))
         assertTrue(admin.contains("elegidosTodos(ctx, repo.id)"))
         val segundo = File(raiz, "src/main/java/com/dujani/" +
-            "fenxi/alertas/SegundoPlano98.kt").readText()
+            "fenxi/alertas/SegundoPlano.kt").readText()
         assertTrue(segundo.contains("NOTIFICACIÓN PERSISTENTE"))
         assertTrue(segundo.contains("NotificationsActive"))
         assertTrue(segundo.contains("icono_zorro85"))

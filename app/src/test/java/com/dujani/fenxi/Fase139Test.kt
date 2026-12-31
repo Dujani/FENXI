@@ -80,7 +80,7 @@ class Fase139Test {
         assertTrue(BotonesFlotantes130.detectar(planas)
             .any { it.indiceVela == 14 })
         val grafico = leer("src/main/java/com/dujani/fenxi/" +
-            "diseno/GraficoIndicadores121.kt")
+            "diseno/GraficoIndicadores.kt")
         assertTrue(grafico.contains("ahora139 % 10_000L"))
         assertTrue(grafico.contains("it.activa139"))
         assertTrue(grafico.contains(
@@ -89,14 +89,14 @@ class Fase139Test {
 
     @Test fun notificacionSinNegroYPersistenteOculta() {
         val notif = leer("src/main/java/com/dujani/fenxi/" +
-            "alertas/Notificaciones111.kt")
+            "alertas/Notificaciones.kt")
         assertTrue(notif.contains(
             "sin fondo negro y sin contorno azul arriba"))
         assertTrue(notif.contains(
             "Unico contorno: alrededor de la notificacion"))
         assertFalse(notif.contains("0xFF05080A"))
         val segundo = leer("src/main/java/com/dujani/fenxi/" +
-            "alertas/SegundoPlano98.kt")
+            "alertas/SegundoPlano.kt")
         assertTrue(segundo.contains("vigilancia_oculta139"))
         assertTrue(segundo.contains("IMPORTANCE_MIN"))
         assertTrue(segundo.contains("setSilent(true)"))

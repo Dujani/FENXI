@@ -31,6 +31,7 @@ import com.dujani.fenxi.diseno.Chip43
 import com.dujani.fenxi.diseno.Crema42
 import com.dujani.fenxi.diseno.Dato43
 import com.dujani.fenxi.diseno.Placa43
+import com.dujani.fenxi.diseno.PlacaAncha43
 import com.dujani.fenxi.diseno.Rojo43
 import com.dujani.fenxi.diseno.Suave43
 import com.dujani.fenxi.diseno.Verde43
@@ -1145,7 +1146,7 @@ fun PanelTicket150(state: UiState, def: AssetDef,
             alAbrirDetalle206() }
     } }
     if (parte206 == "TODO" || parte206 == "LIMITES")
-        Placa43(Modifier.fillMaxWidth()) { Column(
+        PlacaAncha43 { Column(
         verticalArrangement =
             Arrangement.spacedBy(6.dp)) {
         // Limites editables por Dujani dentro de la app,
@@ -1250,7 +1251,7 @@ fun PanelTicket150(state: UiState, def: AssetDef,
         }
     } }
     if (parte206 == "TODO" || parte206 == "EXPLICACION")
-        Placa43(Modifier.fillMaxWidth()) { Column(
+        PlacaAncha43 { Column(
         verticalArrangement =
             Arrangement.spacedBy(6.dp)) {
         // Explicacion con senal, maquina del tiempo ya
@@ -1285,7 +1286,7 @@ fun PanelTicket150(state: UiState, def: AssetDef,
         // ticket de Ejecucion.
     } }
     if (parte206 == "TODO" || parte206 == "TICKETS")
-        Placa43(Modifier.fillMaxWidth()) { Column(
+        PlacaAncha43 { Column(
         verticalArrangement =
             Arrangement.spacedBy(6.dp)) {
         // Registro paper existente: tickets con el si

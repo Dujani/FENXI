@@ -32,7 +32,7 @@ class Fase108Test {
         var raiz = File(System.getProperty("user.dir"))
         if (!File(raiz, "src/main").exists()) raiz = File(raiz, "app")
         val panel = File(raiz, "src/main/java/com/dujani/" +
-            "fenxi/ajustes/Carinosa104.kt").readText()
+            "fenxi/ajustes/Carinosa.kt").readText()
         // Decodificados de los QR de Dujani, ya dentro de la app.
         // Fase 109: ya no en claro, cifrados y ofuscados.
         assertFalse(panel.contains("app.binance.com/uni-qr"))

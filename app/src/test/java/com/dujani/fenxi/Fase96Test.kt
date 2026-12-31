@@ -109,7 +109,7 @@ class Fase96Test {
         assertTrue(base.contains("JPMorganChase oficial"))
         assertTrue(base.contains("variacionReal96"))
         val tarjeta = leer("src/main/java/com/dujani/fenxi/" +
-            "noticias/NoticiasImpacto92.kt")
+            "noticias/NoticiasImpacto.kt")
         assertTrue(!tarjeta.contains("if (destacada && quote"))
         assertTrue(tarjeta.contains("SIN SERIE REAL"))
         assertTrue(tarjeta.contains("OFICIAL · "))

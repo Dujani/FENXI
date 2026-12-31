@@ -13,7 +13,7 @@ class Fase173Test {
             .readText()
 
     @Test fun iaDisponibleRealOMotivoExacto() {
-        val alg = leer("analisis/Algoritmos31.kt")
+        val alg = leer("analisis/Algoritmos.kt")
         assertTrue(alg.contains("iaPuntuacion173"))
         assertTrue(alg.contains("IA LOCAL DE LA APP"))
         assertTrue(alg.contains("SIN COTIZACION REAL DE"))
@@ -25,7 +25,7 @@ class Fase173Test {
     }
 
     @Test fun aprendizajeMemoriaVerdadYAnacroniaFuera() {
-        val alg = leer("analisis/Algoritmos31.kt")
+        val alg = leer("analisis/Algoritmos.kt")
         assertTrue(alg.contains("memoria173"))
         assertTrue(alg.contains("casosDesdeAlertas"))
         assertTrue(alg.contains("ultimoResultado173"))

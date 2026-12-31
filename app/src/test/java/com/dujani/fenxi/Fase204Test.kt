@@ -61,7 +61,7 @@ class Fase204Test {
 
     @Test fun filasEnSuSitioYColores() {
         val mt = fuente(raiz + "analisis/" +
-            "MaquinaTiempo149.kt")
+            "MaquinaTiempo.kt")
         val ganadora = mt.indexOf("\"GANADORA (HISTORIAL)\"")
         val neutro = mt.indexOf("\"NEUTRO (HISTORIAL)\"")
         val perdedora = mt.indexOf("\"PERDEDORA (HISTORIAL)\"")
@@ -72,7 +72,7 @@ class Fase204Test {
         // Fase 225: trading, falta, confirmacion y
         // predominante salen de la unica decision.
         val u225 = fuente(raiz + "analisis/" +
-            "Anacronia225.kt")
+            "AnacroniaDecisionUnica.kt")
         assertTrue(u225.contains("textoTrading204"))
         assertTrue(u225.contains("textoFalta204"))
         assertTrue(u225.contains("textoConfirmacion204"))
@@ -83,7 +83,7 @@ class Fase204Test {
     }
 
     @Test fun consensoEsBotonDesplegable() {
-        val a = fuente(raiz + "analisis/Algoritmos31.kt")
+        val a = fuente(raiz + "analisis/Algoritmos.kt")
         assertTrue(a.contains("CONSENSO Y ALGORITMOS"))
         assertTrue(a.contains("consenso204"))
         assertTrue(a.contains("TOCA PARA"))

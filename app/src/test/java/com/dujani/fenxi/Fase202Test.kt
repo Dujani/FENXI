@@ -17,7 +17,7 @@ class Fase202Test {
 
     @Test fun ganasPierdesSinArriesgas() {
         val m = fuente(raiz +
-            "analisis/MaquinaTiempo149.kt")
+            "analisis/MaquinaTiempo.kt")
         assertTrue(m.contains("fila159(\"GANAS\""))
         assertTrue(m.contains("fila159(\"PIERDES\""))
         assertFalse(m.contains("\"ARRIESGAS: GANAS\""))

@@ -26,7 +26,7 @@ class Fase172Test {
 
     @Test fun bloquesOcultosYMezcla() {
         val sec = File("src/main/java/com/dujani/fenxi/" +
-            "noticias/SecCongreso155.kt").readText()
+            "noticias/SecCongreso.kt").readText()
         assertTrue(sec.contains("bloque Resultados oficiales SEC XBRL"))
         assertTrue(sec.contains("if (false) Placa43"))
         assertTrue(sec.contains("impacto = impacto172"))

@@ -131,7 +131,7 @@ class Fase191Test {
     }
 
     @Test fun graficaPasaCierreVelaActivaYPlacaIndustrial() {
-        val graf = leer("diseno/GraficoIndicadores121.kt")
+        val graf = leer("diseno/GraficoIndicadores.kt")
         assertTrue(graf.contains(
             "OfertaDemanda185.calcular(libro199,"))
         assertTrue(graf.contains(

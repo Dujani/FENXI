@@ -66,12 +66,12 @@ class Fase129Test {
             "\"SINCRONIZADO \${horaSegundos129"))
         val grafico = leer(
             "src/main/java/com/dujani/fenxi/diseno/" +
-                "GraficoIndicadores121.kt")
+                "GraficoIndicadores.kt")
         assertTrue(grafico.contains("valor129"))
         assertTrue(grafico.contains("COMPRA"))
         val algoritmos = leer(
             "src/main/java/com/dujani/fenxi/analisis/" +
-                "Algoritmos31.kt")
+                "Algoritmos.kt")
         assertTrue(algoritmos.contains("ultimaVela129"))
         assertTrue(algoritmos.contains("ultimaPublicacionEn"))
     }

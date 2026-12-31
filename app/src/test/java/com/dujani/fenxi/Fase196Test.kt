@@ -29,7 +29,7 @@ class Fase196Test {
         assertFalse(principales.contains(
             "Regimen187(state)"))
         val complementos = leer(
-            "trading/Complementos187.kt")
+            "trading/ComplementosTrading.kt")
         // La logica del techo sigue dentro para
         // Oportunidad y disciplina.
         assertTrue(complementos.contains(
@@ -85,7 +85,7 @@ class Fase196Test {
         assertFalse(texto.contains("PROXIMAMENTE"))
         assertFalse(texto.contains("Ganancias"))
         val complementos = leer(
-            "trading/Complementos187.kt")
+            "trading/ComplementosTrading.kt")
         assertTrue(complementos.contains(
             "textoFundamental196"))
         assertFalse(complementos.contains(

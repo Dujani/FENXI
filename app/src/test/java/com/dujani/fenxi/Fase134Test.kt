@@ -40,7 +40,7 @@ class Fase134Test {
 
     @Test fun uiTodasLasVelasYMapaArribaVerdeAbajoRojo() {
         val grafico = leer("src/main/java/com/dujani/fenxi/" +
-            "diseno/GraficoIndicadores121.kt")
+            "diseno/GraficoIndicadores.kt")
         assertFalse(grafico.contains(".takeLast(6)"))
         assertTrue(grafico.contains("ciclo134"))
         // Fase 146: ya no resplandor fijo verde arriba y

@@ -17,6 +17,7 @@ import org.json.JSONObject
 import java.io.File
 import java.net.HttpURLConnection
 import java.net.URL
+import com.dujani.fenxi.diseno.PlacaAncha43
 
 /** Fase 85: apartado MLC LLM junto a llama.cpp, ONNX Runtime y
  *  ExecuTorch, con el mismo diseño industrial de la app (placas,
@@ -323,7 +324,7 @@ fun PanelMlc85() {
             Mlc85.catalogo.forEach { m ->
                 val bytes = remember(tick, m.nombre) {
                     Mlc85.bytesDescargados(ctx, m) }
-                Placa43(Modifier.fillMaxWidth()) {
+                PlacaAncha43 {
                     Column(verticalArrangement =
                         Arrangement.spacedBy(6.dp)) {
                         Text(m.nombre + " · VRAM " + m.vramGb +

@@ -46,7 +46,7 @@ class Fase215Test {
         assertFalse(ui.contains("Pasos215("))
         assertTrue(ui.contains("MODO: PAPEL") ||
             fuente("src/main/java/com/dujani/fenxi/" +
-                "trading/Fase215Ui.kt")
+                "trading/AutoTradingSimpleUi.kt")
                 .contains("MODO: PAPEL SIN DINERO REAL"))
     }
 
@@ -94,7 +94,7 @@ class Fase215Test {
             assertTrue(it.explicacion.isNotBlank())
         }
         val ui = fuente("src/main/java/com/dujani/" +
-            "fenxi/trading/Fase215Ui.kt")
+            "fenxi/trading/AutoTradingSimpleUi.kt")
         assertTrue(ui.contains("PASO \$paso DE 5"))
         assertTrue(ui.contains("FUENTE: "))
         assertTrue(ui.contains("VALORES DE LA SEÑAL"))

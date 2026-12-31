@@ -80,7 +80,7 @@ class Fase92Test {
         if (!File(raiz, "src/main").exists()) raiz = File(raiz, "app")
         fun leer(r: String) = File(raiz, r).readText()
         val tarjeta = leer(
-            "src/main/java/com/dujani/fenxi/noticias/NoticiasImpacto92.kt")
+            "src/main/java/com/dujani/fenxi/noticias/NoticiasImpacto.kt")
         assertTrue(tarjeta.contains("IMPACTO ALTO"))
         assertTrue(tarjeta.contains("CORRELACIÓN NOTICIA-PRECIO"))
         assertTrue(tarjeta.contains("BarraSemaforo92"))
@@ -93,7 +93,7 @@ class Fase92Test {
         assertTrue(principales.contains("TarjetaNoticiaImpacto92"))
         assertTrue(principales.contains("calculoSegundoPlano92"))
         val cache = leer(
-            "src/main/java/com/dujani/fenxi/analisis/CacheCalculo92.kt")
+            "src/main/java/com/dujani/fenxi/analisis/CacheCalculo.kt")
         assertTrue(cache.contains("Dispatchers.Default"))
         assertTrue(cache.contains("ConcurrentHashMap"))
         val universales = leer(

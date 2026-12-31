@@ -58,9 +58,9 @@ class Fase142Test {
 
     @Test fun placaYVersion142() {
         val raiz = listOf(File("app/src/main/java/com/dujani/" +
-            "fenxi/ajustes/Carinosa104.kt"),
+            "fenxi/ajustes/Carinosa.kt"),
             File("src/main/java/com/dujani/fenxi/ajustes/" +
-                "Carinosa104.kt")).first { it.exists() }
+                "Carinosa.kt")).first { it.exists() }
         val t = raiz.readText()
         assertTrue(t.contains("CARTERA DESTINO DETECTADA"))
         assertTrue(t.contains("detectarCartera142"))

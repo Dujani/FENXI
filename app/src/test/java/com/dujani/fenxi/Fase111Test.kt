@@ -30,7 +30,7 @@ class Fase111Test {
         assertTrue(gradle.contains(VersionActual.CODIGO_GRADLE))
         assertTrue(gradle.contains(VersionActual.NOMBRE))
         val alertas = File(raiz, "src/main/java/com/dujani/" +
-            "fenxi/alertas/Alertas101.kt").readText()
+            "fenxi/alertas/Alertas.kt").readText()
         assertTrue(alertas.contains("Notificaciones111.aplicar"))
         val motores = File(raiz, "src/main/java/com/dujani/" +
             "fenxi/alertas/MotoresVigilancia.kt").readText()

@@ -39,6 +39,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import com.dujani.fenxi.diseno.Chip43
 import com.dujani.fenxi.radar.RadarAjustesCore
+import com.dujani.fenxi.diseno.PlacaAncha43
 
 /** Fase 54: fuentes descargables/subibles aplicadas a todas
  *  las letras. El archivo vive en filesDir/fuentes54 (solo en
@@ -355,7 +356,7 @@ fun PanelModificarFuentes54(state: UiState, vm: CryptoViewModel) {
             properties = DialogProperties(
                 dismissOnBackPress = true,
                 dismissOnClickOutside = false)) {
-            Placa43(Modifier.fillMaxWidth()) { Column {
+            PlacaAncha43 { Column {
                 Etiqueta43("DESCARGAR FUENTES", Ambar41, 13)
                 Text(when {
                     cargandoCatalogo71 ->

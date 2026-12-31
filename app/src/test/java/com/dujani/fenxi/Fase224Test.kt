@@ -154,23 +154,23 @@ class Fase224Test {
         fun leer(ruta: String) = File(
             "src/main/java/com/dujani/fenxi/$ruta").readText()
         val todo = listOf(
-            "graficas/MapaCalor194.kt",
-            "graficas/OfertaDemanda185.kt",
-            "graficas/Indicadores121.kt",
-            "trading/EscanerSetups153.kt",
+            "graficas/MapaCalorBotonActivo.kt",
+            "graficas/OfertaDemanda.kt",
+            "graficas/IndicadoresGrafica.kt",
+            "trading/EscanerSetups.kt",
             "trading/AutoTradingCore.kt",
-            "trading/TamanoTicket150.kt",
+            "trading/TamanoTicket.kt",
             "analisis/Simulador.kt",
-            "analisis/MaquinaTiempo149.kt",
+            "analisis/MaquinaTiempo.kt",
             "analisis/Intermercado.kt",
             "analisis/AnomaliasFlujos.kt",
             "ballenas/BallenasIntegral.kt",
-            "noticias/SecCongreso155.kt",
-            "analisis/Familias157.kt",
+            "noticias/SecCongreso.kt",
+            "analisis/Familias.kt",
             "mercados/SelectorMercado.kt",
             "graficas/GraficosVelasCore.kt",
             "datos/RedDescargas.kt",
-            "analisis/CacheCalculo92.kt",
+            "analisis/CacheCalculo.kt",
             "alertas/ReglasAlerta.kt",
             "mercados/DiezMercadosPortafolio.kt"
         ).joinToString("\n") { leer(it) }

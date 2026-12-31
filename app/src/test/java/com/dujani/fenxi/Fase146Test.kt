@@ -98,7 +98,7 @@ class Fase146Test {
     @Test fun uiNeutroAmarilloResplandorSinArribaAbajo() {
         val grafico = leer(
             "src/main/java/com/dujani/fenxi/diseno/" +
-                "GraficoIndicadores121.kt")
+                "GraficoIndicadores.kt")
         assertTrue(grafico.contains("MapaCalor146.analizar"))
         assertTrue(grafico.contains(
             "MapaCalor146.Tipo.NEUTRO"))

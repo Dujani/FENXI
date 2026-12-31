@@ -54,7 +54,7 @@ class Fase216Test {
 
     @Test fun paredTextoOcultaYTarjetaCorta() {
         val ticket = fuente("src/main/java/com/" +
-            "dujani/fenxi/trading/TamanoTicket150.kt")
+            "dujani/fenxi/trading/TamanoTicket.kt")
         assertTrue(ticket.contains(
             "VER DETALLE COMPLETO DEL CÁLCULO"))
         assertTrue(ticket.contains("verDetalle216"))
@@ -145,7 +145,7 @@ class Fase216Test {
         assertTrue(selector.contains(
             "PanelFuentesIa216(ia.fuentesIa216"))
         val panel = fuente("src/main/java/com/dujani/" +
-            "fenxi/ia/Fase216Ia.kt")
+            "fenxi/ia/IaUsadaAutomatico.kt")
         assertTrue(panel.contains("IA USADAS EN ESTE ANÁLISIS"))
         assertTrue(panel.contains("USADA AHORA"))
         assertTrue(panel.contains("NO USADA"))
@@ -198,7 +198,7 @@ class Fase216Test {
         // Orden visual y colores del mapa de calor:
         // oferta roja arriba, demanda verde abajo.
         val graf = fuente("src/main/java/com/dujani/" +
-            "fenxi/diseno/GraficoIndicadores121.kt")
+            "fenxi/diseno/GraficoIndicadores.kt")
         assertTrue(graf.contains("0xFFEA3943"))
         assertTrue(graf.contains("0xFF16C784"))
         val iPlaca = graf.indexOf("placa185")
@@ -228,7 +228,7 @@ class Fase216PersistenciaTest {
 
     @Test fun estadoGuardadoYRestauracion() {
         val p = fuente("app/src/main/java/com/dujani/" +
-            "fenxi/ia/Persistencia216.kt")
+            "fenxi/ia/Persistencia.kt")
         assertTrue(p.contains("motorDeseado"))
         assertTrue(p.contains("algoritmosDeseados"))
         assertTrue(p.contains("fun restaurar216"))
@@ -266,7 +266,7 @@ class Fase216InventarioTest {
 
     @Test fun inventarioAutomaticoCompleto() {
         val f = fuente("app/src/main/java/com/dujani/" +
-            "fenxi/ia/Fase216Ia.kt")
+            "fenxi/ia/IaUsadaAutomatico.kt")
         for (recurso in listOf(
             "ALGORITMOS Y FAMILIAS (68)", "ANACRONÍA",
             "NOTICIAS DE IMPACTO", "INDICADORES Y VELAS",

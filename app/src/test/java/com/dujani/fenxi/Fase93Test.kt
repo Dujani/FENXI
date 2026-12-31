@@ -56,7 +56,7 @@ class Fase93Test {
         assertTrue(red.contains("sparkline=true"))
         assertTrue(red.contains("conSerieReal93"))
         val noticias = leer(
-            "src/main/java/com/dujani/fenxi/noticias/NoticiasImpacto92.kt")
+            "src/main/java/com/dujani/fenxi/noticias/NoticiasImpacto.kt")
         assertTrue(noticias.contains("ancho completo"))
     }
 }

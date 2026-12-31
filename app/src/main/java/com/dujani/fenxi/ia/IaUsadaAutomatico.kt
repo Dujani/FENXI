@@ -17,7 +17,7 @@ import com.dujani.fenxi.UiState
 import com.dujani.fenxi.diseno.Ambar41
 import com.dujani.fenxi.diseno.Chip43
 import com.dujani.fenxi.diseno.Etiqueta43
-import com.dujani.fenxi.diseno.Placa43
+import com.dujani.fenxi.diseno.PlacaAncha43
 import com.dujani.fenxi.diseno.Rojo43
 import com.dujani.fenxi.diseno.Suave43
 import com.dujani.fenxi.diseno.Verde43
@@ -249,7 +249,7 @@ object Fase216Core {
 fun PanelFuentesIa216(fuentes: List<EstadoFuente216>,
                       alResolver: () -> Unit = {}) {
     if (fuentes.isEmpty()) return
-    Placa43(Modifier.fillMaxWidth()) { Column(
+    PlacaAncha43 { Column(
         verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Etiqueta43("IA USADAS EN ESTE ANÁLISIS", Ambar41, 13)
         fuentes.forEach { f ->
@@ -445,7 +445,7 @@ fun PanelInventario216(state: UiState, def: AssetDef?,
         modifier = Modifier.fillMaxWidth()) {
         abierto217 = !abierto217 }
     if (!abierto217) return
-    Placa43(Modifier.fillMaxWidth()) { Column(
+    PlacaAncha43 { Column(
         verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Etiqueta43("AUTOMÁTICO · TODO LO DETECTADO " +
             "($usados DE ${recursos.size} EN USO)",
@@ -505,7 +505,7 @@ fun PanelIaFuentes219(state: UiState, def: AssetDef?,
     ia?.fuentesIa216?.takeIf { it.isNotEmpty() }?.let {
         PanelFuentesIa216(it, alResolver219) }
     PanelPersistencia216()
-    Placa43(Modifier.fillMaxWidth()) { Column(
+    PlacaAncha43 { Column(
         verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Etiqueta43("AUTOMÁTICO · TODO LO DETECTADO " +
             "($usados DE ${recursos.size} EN USO)",
