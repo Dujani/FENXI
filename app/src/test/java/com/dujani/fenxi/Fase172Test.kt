@@ -28,7 +28,7 @@ class Fase172Test {
         val sec = File("src/main/java/com/dujani/fenxi/" +
             "noticias/SecCongreso.kt").readText()
         assertTrue(sec.contains("bloque Resultados oficiales SEC XBRL"))
-        assertTrue(sec.contains("if (false) Placa43"))
+        assertTrue(sec.contains("if (false) PlacaAncha43"))
         assertTrue(sec.contains("impacto = impacto172"))
         assertFalse(sec.contains("impacto = 9.0"))
         val pant = File("src/main/java/com/dujani/fenxi/" +

@@ -56,10 +56,11 @@ class Fase206Test {
     @Test fun buscadorSimboloYMenuSinCortar() {
         assertTrue(auto.contains("BUSCAR ACTIVO, EMPRESA, DIVISA"))
         assertTrue(auto.contains("buscarSimbolo206"))
+        // Fase 228: el menu muerto que usaba chunked(2)
+        // salio; los apartados viven en el nucleo.
         val senales = fuente(raiz +
-            "senales/EnviarCopiarSenalesUi.kt")
-        assertTrue(senales.contains(
-            "apartadosAutoTrading.chunked(2)"))
+            "senales/EnviarCopiarSenalesCore.kt")
+        assertTrue(senales.contains("apartadosAutoTrading"))
     }
 
     @Test fun dineroRealFueraDeEstadisticas() {

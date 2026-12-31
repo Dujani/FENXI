@@ -29,7 +29,7 @@ from .security import exigir_token
 from .trading import (
     EJECUCION_REAL_PERMITIDA, OrdenIn, TradingOrden,
     TradingPosicion, _auditar, _config, _exchange, _orden,
-    cifrar_credencial, evaluar_riesgo,
+    EXCHANGES, cifrar_credencial, evaluar_riesgo,
 )
 
 # Fase 70: Enviar y copiar señales.
