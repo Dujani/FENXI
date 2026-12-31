@@ -17,12 +17,16 @@ sin fingir que Rust se usó.
   distintas por Jaccard >= 0,45 contra representante,
   detectar entidades mercados/empresas/personas del
   diccionario común e impacto de entidades. Descarga
-  en Kotlin; agrupación de expedientes existente no
-  cambia sus números.
+  en Kotlin. Cableado en `agruparExpedientes`: el
+  grupo op 32 ordena candidatos y
+  `mismoAcontecimiento` sigue decidiendo con las
+  mismas reglas y números.
 - 33 Geometría completa gráfica: coordenadas Y de
   Fibonacci, Ichimoku, canal de regresión +-2 desv,
   soporte/resistencia e intensidades mapa de calor
-  10 filas en Rust. Dibujo Compose en Kotlin.
+  10 filas en Rust. Cableado en
+  `Indicadores121.fibonacci` invirtiendo la Y al
+  precio, mismos niveles. Dibujo Compose en Kotlin.
 - 34 Caché iconos: comprimir (estimado 35 % si
   > 200 KB), validar y limpiar (inválidos y más
   viejos hasta 20 MB) en Rust. Cableado en la carga
@@ -32,7 +36,9 @@ sin fingir que Rust se usó.
 - 35 Lectura datos grandes: validar/limpiar series
   de exchanges, velas, libro y noticias con resumen
   (válidos, inválidos, min, max, media, desviación,
-  suma, último) en Rust. Conexión en Kotlin.
+  suma, último) en Rust. Cableado en
+  `normalizarVelas224` validando cierres en lote.
+  Conexión en Kotlin.
 
 No pasado a Rust: backend Python, Compose, permisos,
 Room, Keystore, notificaciones, cámara/QR, Firebase,

@@ -530,10 +530,28 @@ fun agruparExpedientes(items: List<NewsItem>, ahoraMs: Long): List<Expediente> {
     // tardaba y podia cerrar por memoria/ANR. Ahora solo
     // se compara contra grupos que comparten un token.
     val indice114 = HashMap<String, MutableList<Int>>()
+    // Fase 230: duplicados/entidades en Rust (op 32,
+    // respaldo Kotlin identico). El grupo op32 ordena
+    // los candidatos: primero el grupo duplicado que
+    // Rust detecto; mismoAcontecimiento sigue
+    // decidiendo con las mismas reglas y numeros.
+    val grupos230 = if (ordenados.isEmpty()) DoubleArray(0)
+        else com.dujani.fenxi.nucleo.Motor224.texto230(32,
+            ordenados.map { it.titulo }.toTypedArray())
+    val grupoDe230 = HashMap<NewsItem, Int>()
+    ordenados.forEachIndexed { i, item ->
+        if (grupos230.size == 3 * ordenados.size)
+            grupoDe230[item] = grupos230[3 * i].toInt()
+    }
     for (item in ordenados) {
         val tokens = tokensSignificativos(item.titulo)
         val candidatos = tokens.flatMap { indice114[it].orEmpty() }
-            .distinct().sorted()
+            .distinct().sortedWith(compareByDescending<Int> { gi ->
+                val primero = grupos[gi].firstOrNull()
+                primero != null &&
+                    grupoDe230[primero] != null &&
+                    grupoDe230[primero] == grupoDe230[item]
+            }.thenBy { it })
         var destino: Int? = null
         for (gi in candidatos) {
             if (grupos[gi].any { mismoAcontecimiento(it, item) }) {

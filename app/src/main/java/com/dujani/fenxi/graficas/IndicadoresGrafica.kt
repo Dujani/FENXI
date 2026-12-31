@@ -159,6 +159,30 @@ object Indicadores121 {
     fun fibonacci(visibles: List<VelaOHLCV>):
             List<Pair<Double, Double>> {
         if (visibles.isEmpty()) return emptyList()
+        // Fase 230: geometria completa en Rust (op 33,
+        // respaldo Kotlin identico): coordenadas
+        // Fibonacci/Ichimoku/canal/soporte/resistencia/
+        // mapa de calor; aqui se invierte la Y de
+        // Fibonacci al precio, mismos niveles y numeros.
+        if (visibles.size >= 10) {
+            val datos33 = DoubleArray(3 + 4 * visibles.size)
+            datos33[0] = 1.0; datos33[1] = 1.0
+            datos33[2] = visibles.size.toDouble()
+            visibles.forEachIndexed { i, vela ->
+                datos33[3 + 4 * i] = vela.apertura
+                datos33[4 + 4 * i] = vela.maximo
+                datos33[5 + 4 * i] = vela.minimo
+                datos33[6 + 4 * i] = vela.cierre
+            }
+            val g33 = Motor224.lote(33, datos33)
+            if (g33.size >= 29 && g33[1] > g33[0]) {
+                val indices33 = listOf(2, 3, 4, 5, 6, 8)
+                return nivelesFibonacci.mapIndexed { i, pct ->
+                    pct to (g33[0] + (1.0 - g33[indices33[i]]) *
+                        (g33[1] - g33[0]))
+                }
+            }
+        }
         val lote224 = loteNiveles224(visibles)
         if (lote224 != null) {
             val indices = listOf(5, 6, 7, 8, 9, 11)

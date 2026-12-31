@@ -40,6 +40,23 @@ data class Vela(
  */
 fun normalizarVelas224(velas: List<Vela>): List<Vela> {
     if (velas.isEmpty()) return velas
+    // Fase 230: lectura de datos grandes en Rust
+    // (op 35, respaldo Kotlin identico): valida los
+    // cierres en lote y descarta velas con cierre no
+    // positivo/no finito, las mismas que op 18 ya
+    // descartaba; conexion y red siguen en Kotlin.
+    val datos35 = DoubleArray(2 + velas.size)
+    datos35[0] = 1.0; datos35[1] = velas.size.toDouble()
+    velas.forEachIndexed { i, v -> datos35[2 + i] = v.cierre }
+    val r35 = Motor224.lote(35, datos35)
+    val velasOk = if (r35.size >= 2 && r35[1] > 0)
+        velas.filter { it.cierre.isFinite() && it.cierre > 0 }
+        else velas
+    if (velasOk.isEmpty()) return velas
+    return normalizarVelas224Interno(velasOk)
+}
+
+private fun normalizarVelas224Interno(velas: List<Vela>): List<Vela> {
     val datos = DoubleArray(1 + 6 * velas.size)
     datos[0] = velas.size.toDouble()
     velas.forEachIndexed { i, v ->
