@@ -5,6 +5,8 @@ package com.dujani.fenxi.pantallas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
@@ -143,34 +145,41 @@ val apartadosSecciones98 = listOf(
 
 @Composable
 fun Secciones46(nav: Nav43) {
-    // Fase 98: Alertas visible en Secciones (la campana ya no
-    // esta y no se veia forma de entrar a reglas y avisos).
-    val apartados = apartadosSecciones98
-    Column(Modifier.fillMaxSize().padding(horizontal = 10.dp, vertical = 6.dp),
+    // Fase 238: Funciones de señales movidas por
+    // completo aquí, mismo diseño de botones de
+    // Secciones, orden alfabético, sin repetidas y
+    // sin Mercado (ya está en la barra inferior).
+    // Rejilla de 2 columnas desplazable: cada botón
+    // conserva su altura completa sin aplastarse.
+    val apartados = Secciones238Core.secciones238
+    Column(Modifier.fillMaxSize()
+        .verticalScroll(rememberScrollState())
+        .padding(horizontal = 10.dp, vertical = 6.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)) {
         apartados.chunked(2).forEach { par ->
-            Row(Modifier.weight(1f).fillMaxWidth(),
+            Row(Modifier.height(124.dp).fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                par.forEach { (numero, titulo, subtitulo) ->
+                par.forEach { seccion ->
                     BotonSeccion52(Modifier.weight(1f).fillMaxHeight(),
-                        alTocar = { nav.ir(numero) }) {
+                        alTocar = { nav.ir(seccion.numero) }) {
                         Row(verticalAlignment = Alignment.CenterVertically,
                             modifier = Modifier.fillMaxSize()) {
-                            IconoIndustrial55(icono46(numero))
+                            IconoIndustrial55(icono46(seccion.numero))
                             Spacer(Modifier.width(9.dp))
                             Column(Modifier.weight(1f)) {
-                                Text(titulo, color = Crema42, fontSize = 17.sp,
+                                Text(seccion.titulo, color = Crema42, fontSize = 16.sp,
                                     fontWeight = FontWeight.ExtraBold, maxLines = 2)
-                                Text(subtitulo, color = Suave43, fontSize = 11.sp,
-                                    maxLines = 2)
+                                Text(seccion.subtitulo, color = Suave43, fontSize = 11.sp,
+                                    maxLines = 3)
+                                if (seccion.proximamente) Text("PRÓXIMAMENTE",
+                                    color = Rojo43, fontSize = 11.sp,
+                                    fontWeight = FontWeight.ExtraBold, maxLines = 1)
                             }
                             Text("›", color = Ambar41, fontSize = 24.sp,
                                 fontWeight = FontWeight.ExtraBold)
                         }
                     }
                 }
-                // Fase 98: fila impar (7 apartados) conserva el
-                // ancho de dos columnas sin estirar el ultimo.
                 if (par.size == 1) Spacer(Modifier.weight(1f))
             }
         }

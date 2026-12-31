@@ -420,23 +420,32 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
                         fontSize = 15.sp,
                         fontWeight = FontWeight.ExtraBold)
                 }
-                Row { Text(if (miedo != null) "ACTUALIZADO · DATO ${hora43(miedo.datoEn)} CDMX"
-                     else "SIN DATO: NO SE INVENTA EL ÍNDICE",
-                    color = Suave43, fontSize = 11.sp)
-                    Spacer(Modifier.weight(1f))
-                    Text(if (miedo != null)
-                        "EN VIVO CADA MINUTO · BASE " +
-                            "ALTERNATIVE.ME " +
-                            miedo.baseOficial236 +
-                            " · AJUSTE " +
-                            (if (miedo.ajusteVivo236 >= 0)
-                                "+" else "") +
-                            miedo.ajusteVivo236
-                        else "EN VIVO CADA MINUTO",
-                        color = Suave43, fontSize = 11.sp)
-                    Spacer(Modifier.weight(1f))
-                    Text(if (miedo != null) "AYER ${miedo.valorAyer}" else "",
-                        color = Ambar41, fontSize = 11.sp, fontWeight = FontWeight.Bold) }
+                // Fase 238: textos horizontales
+                // completos; antes tres textos largos
+                // en una fila se aplastaban y salían
+                // verticales letra a letra (AYER 10).
+                Column(Modifier.fillMaxWidth()) {
+                    Text(if (miedo != null) "ACTUALIZADO · DATO ${hora43(miedo.datoEn)} CDMX"
+                         else "SIN DATO: NO SE INVENTA EL ÍNDICE",
+                        color = Suave43, fontSize = 11.sp,
+                        modifier = Modifier.fillMaxWidth())
+                    Row(Modifier.fillMaxWidth()) {
+                        Text(if (miedo != null)
+                            "EN VIVO CADA MINUTO · BASE " +
+                                "ALTERNATIVE.ME " +
+                                miedo.baseOficial236 +
+                                " · AJUSTE " +
+                                (if (miedo.ajusteVivo236 >= 0)
+                                    "+" else "") +
+                                miedo.ajusteVivo236
+                            else "EN VIVO CADA MINUTO",
+                            color = Suave43, fontSize = 11.sp,
+                            modifier = Modifier.weight(1f))
+                        if (miedo != null) Text("AYER ${miedo.valorAyer}",
+                            color = Ambar41, fontSize = 11.sp,
+                            fontWeight = FontWeight.Bold, maxLines = 1)
+                    }
+                }
             } else {
                 // Calculo propio: mismo formato, declarado.
                 val propio = resultadoPropio120
@@ -463,18 +472,25 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
                         fontSize = 15.sp,
                         fontWeight = FontWeight.ExtraBold)
                 }
-                Row { Text(if (propio != null)
-                        "CÁLCULO PROPIO FĒNXĪ · ${hora43(propio.calculadoEn)} CDMX"
-                     else "CÁLCULO PROPIO FĒNXĪ · CALCULANDO…",
-                    color = Suave43, fontSize = 11.sp)
-                    Spacer(Modifier.weight(1f))
-                    Text(CalculoPropio145.etiqueta(temporalidad145),
-                        color = Suave43, fontSize = 11.sp)
-                    Spacer(Modifier.weight(1f))
-                    Text(antes219?.let {
-                            "ANTES $it" } ?: "",
-                        color = Ambar41, fontSize = 11.sp,
-                        fontWeight = FontWeight.Bold) }
+                // Fase 238: mismo patrón corregido,
+                // textos horizontales completos.
+                Column(Modifier.fillMaxWidth()) {
+                    Text(if (propio != null)
+                            "CÁLCULO PROPIO FĒNXĪ · ${hora43(propio.calculadoEn)} CDMX"
+                         else "CÁLCULO PROPIO FĒNXĪ · CALCULANDO…",
+                        color = Suave43, fontSize = 11.sp,
+                        modifier = Modifier.fillMaxWidth())
+                    Row(Modifier.fillMaxWidth()) {
+                        Text(CalculoPropio145.etiqueta(temporalidad145),
+                            color = Suave43, fontSize = 11.sp,
+                            modifier = Modifier.weight(1f))
+                        antes219?.let {
+                            Text("ANTES $it",
+                                color = Ambar41, fontSize = 11.sp,
+                                fontWeight = FontWeight.Bold,
+                                maxLines = 1) }
+                    }
+                }
                 // Fase 147: el selector de temporalidad
                 // vive arriba, abajo de ALTERNATIVE.ME /
                 // CALCULO PROPIO (ver arriba).
@@ -1223,7 +1239,8 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
             PanelEvidenciaConsenso174(state, def)
         }
         Boton43("CREAR ALERTA") { nav.crearAlerta(def) }
-            Submenu46("005", nav)
+        // Fase 238: Funciones de señales ya no viven
+        // aquí; se movieron completas a Secciones.
     }
 }
 

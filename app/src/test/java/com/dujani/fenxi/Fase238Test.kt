@@ -1,0 +1,104 @@
+// © 2026 Dujani. Todos los derechos reservados.
+package com.dujani.fenxi
+
+import com.dujani.fenxi.pantallas.Secciones238Core
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.io.File
+import java.text.Normalizer
+
+/** Fase 238: Funciones de señales movidas completas
+ *  a Secciones en orden alfabético, sin repetidas,
+ *  sin Mercado de la barra inferior, y textos de
+ *  miedo/codicia horizontales completos. */
+class Fase238Test {
+    private fun fuente(ruta: String): String =
+        listOf(File(ruta), File("app/$ruta"),
+            File("../$ruta")).first { it.exists() }
+            .readText()
+
+    @Test fun version238() {
+        assertEquals("1.14.2-fase238",
+            VersionActual.NOMBRE)
+        assertEquals(239, VersionActual.CODIGO)
+    }
+
+    @Test fun funcionesSenalesEnSecciones238() {
+        val numeros = Secciones238Core.secciones238
+            .map { it.numero }
+        // Todas las Funciones de señales (menos
+        // Secciones 043, que es esta pantalla y ya
+        // está en la barra inferior).
+        listOf("005", "017", "018", "019", "020",
+            "023", "024", "025", "026", "027", "028",
+            "029", "030", "031", "032", "042", "044",
+            "049", "050").forEach {
+            assertTrue("falta $it", it in numeros) }
+        // Las que ya estaban en Secciones siguen.
+        listOf("006", "013", "041").forEach {
+            assertTrue("falta $it", it in numeros) }
+    }
+
+    @Test fun sinRepetidasNiBarraInferior238() {
+        val lista = Secciones238Core.secciones238
+        assertEquals(lista.size,
+            lista.map { it.numero }.distinct().size)
+        assertEquals(lista.size,
+            lista.map { it.titulo }.distinct().size)
+        // Mercado, Inicio, Noticias, Secciones y
+        // Ajustes ya están en la barra inferior.
+        listOf("003", "001", "010", "043", "038")
+            .forEach { n ->
+                assertFalse(n, lista.any {
+                    it.numero == n }) }
+        assertFalse(lista.any {
+            it.titulo == "MERCADO" })
+        // Repetidas complementadas, una sola.
+        val oportunidad = lista.single {
+            it.numero == "027" }
+        assertEquals("OPORTUNIDADES",
+            oportunidad.titulo)
+        assertTrue(oportunidad.subtitulo
+            .contains("INVALIDACIÓN"))
+        assertEquals(1, lista.count {
+            it.numero == "049" })
+        assertEquals(1, lista.count {
+            it.numero == "005" })
+    }
+
+    @Test fun ordenAlfabetico238() {
+        fun clave(t: String) = Normalizer.normalize(
+            t, Normalizer.Form.NFD)
+            .replace(Regex("\\p{Mn}+"), "").uppercase()
+        val titulos = Secciones238Core.secciones238
+            .map { clave(it.titulo) }
+        assertEquals(titulos.sorted(), titulos)
+        assertEquals("ACIERTO", titulos.first()
+            .take(7))
+    }
+
+    @Test fun cableado238() {
+        val secciones = fuente(
+            "src/main/java/com/dujani/fenxi/" +
+                "pantallas/SeccionesUi.kt")
+        assertTrue(secciones.contains(
+            "Secciones238Core.secciones238"))
+        assertTrue(secciones.contains(
+            "BotonSeccion52"))
+        assertTrue(secciones.contains(
+            "verticalScroll"))
+        val principales = fuente(
+            "src/main/java/com/dujani/fenxi/" +
+                "pantallas/PantallasPrincipales.kt")
+        // Funciones de señales ya no en Señales.
+        assertFalse(principales.contains(
+            "Submenu46(\"005\""))
+        // Miedo/codicia horizontal completo.
+        assertTrue(principales.contains(
+            "\"AYER \${miedo.valorAyer}\""))
+        assertTrue(principales.contains(
+            "textos horizontales"))
+    }
+}

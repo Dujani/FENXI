@@ -26,9 +26,9 @@ class Fase237Test {
         listOf("en contra"), "stop")
 
     @Test fun version237() {
-        assertEquals("1.14.1-fase237",
+        assertEquals("1.14.2-fase238",
             VersionActual.NOMBRE)
-        assertEquals(238, VersionActual.CODIGO)
+        assertEquals(239, VersionActual.CODIGO)
     }
 
     @Test fun alcistaConDatosReales237() {
