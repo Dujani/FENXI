@@ -1,5 +1,6 @@
 // © 2026 Dujani. Todos los derechos reservados.
 package com.dujani.fenxi.analisis
+import com.dujani.fenxi.Texto
 
 /**
  * Fase 207: NEUTRO en amarillo y DIRECCIÓN siempre

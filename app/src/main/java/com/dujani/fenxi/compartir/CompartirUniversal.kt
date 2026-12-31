@@ -48,6 +48,7 @@ import com.dujani.fenxi.diseno.MetalOscuro42
 import com.dujani.fenxi.diseno.TexturaMetal44
 import com.dujani.fenxi.diseno.forma42Chica
 import com.dujani.fenxi.diseno.rellenoContorno69
+import com.dujani.fenxi.diseno.CabeceraCobre42
 
 // Fase 78: compartir universal. Componente global reutilizable
 // en la cabecera de todas las pantallas (sustituye la campanita

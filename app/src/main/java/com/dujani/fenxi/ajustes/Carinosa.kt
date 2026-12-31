@@ -47,6 +47,20 @@ import java.util.Date
 import java.util.Locale
 import com.dujani.fenxi.datos.Red
 import com.dujani.fenxi.diseno.Suave43
+import com.dujani.fenxi.Rojo
+import com.dujani.fenxi.UiState
+import com.dujani.fenxi.alertas.Direccion
+import com.dujani.fenxi.datos.Ajustes
+import com.dujani.fenxi.diseno.Ambar41
+import com.dujani.fenxi.diseno.IconoOficial50
+import com.dujani.fenxi.diseno.MarcoMetal44
+import com.dujani.fenxi.diseno.Rojo43
+import com.dujani.fenxi.diseno.TexturaMetal44
+import com.dujani.fenxi.diseno.forma42Chica
+import com.dujani.fenxi.ia.fmt
+import com.dujani.fenxi.seguridad.PaisReal120
+import com.dujani.fenxi.seguridad.Proteccion106
+import com.dujani.fenxi.trading.Campo52
 
 /**
  * Fase 104: INVITAME UNA CARINOSA en Ajustes, fiel a la imagen

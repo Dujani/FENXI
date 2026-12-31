@@ -3,6 +3,7 @@ package com.dujani.fenxi.noticias
 
 import com.dujani.fenxi.nucleo.MotorRust115
 import com.dujani.fenxi.nucleo.NewsItem
+import com.dujani.fenxi.nucleo.Motor224
 
 /**
  * Fase 114: solo noticias que afectan al mercado.

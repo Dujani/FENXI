@@ -27,6 +27,21 @@ import java.util.Locale
 import com.dujani.fenxi.diseno.hora43
 import com.dujani.fenxi.nucleo.formatoNumero
 import com.dujani.fenxi.diseno.PlacaAncha43
+import com.dujani.fenxi.CryptoViewModel
+import com.dujani.fenxi.UiState
+import com.dujani.fenxi.actualizacion.FormatoActualizacionCore
+import com.dujani.fenxi.datos.Ajustes
+import com.dujani.fenxi.diseno.Ambar41
+import com.dujani.fenxi.diseno.Boton43
+import com.dujani.fenxi.diseno.Chip43
+import com.dujani.fenxi.diseno.Cobre41
+import com.dujani.fenxi.diseno.Crema42
+import com.dujani.fenxi.diseno.Placa43
+import com.dujani.fenxi.diseno.Suave43
+import com.dujani.fenxi.diseno.Verde43
+import com.dujani.fenxi.diseno.altoMinContorno69
+import com.dujani.fenxi.nucleo.formatoPrecio
+import com.dujani.fenxi.pantallas.IconoIndustrial55
 
 /**
  * Fase 56 (anadido): MONEDA con todas las divisas.

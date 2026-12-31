@@ -42,6 +42,7 @@ import com.dujani.fenxi.diseno.altoMinContorno69
 import com.dujani.fenxi.pantallas.ApartadosCore
 import com.dujani.fenxi.pantallas.IconoIndustrial55
 import com.dujani.fenxi.pantallas.InventarioPantallasCore
+import com.dujani.fenxi.datos.Ajustes
 
 /**
  * Fase 57 (anadido): IDIOMA universal, cualquier idioma.

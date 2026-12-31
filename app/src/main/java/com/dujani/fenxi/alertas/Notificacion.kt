@@ -15,6 +15,7 @@ import androidx.core.content.ContextCompat
 import androidx.media.app.NotificationCompat as MediaNotificationCompat
 import com.dujani.fenxi.MainActivity
 import com.dujani.fenxi.R
+import com.dujani.fenxi.nucleo.Categoria
 
 /**
  * Fase 212: notificacion tipo multimedia como YouTube.

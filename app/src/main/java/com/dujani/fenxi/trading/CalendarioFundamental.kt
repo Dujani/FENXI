@@ -7,6 +7,7 @@ import com.dujani.fenxi.nucleo.ProviderStatus
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import com.dujani.fenxi.datos.Ajustes
 
 /**
  * Fase 196: Fundamental y Calendario arreglado.

@@ -1,5 +1,9 @@
 // © 2026 Dujani. Todos los derechos reservados.
 package com.dujani.fenxi.ia
+import com.dujani.fenxi.diseno.BarraSegmentada22
+import com.dujani.fenxi.diseno.Rejilla22
+import com.dujani.fenxi.diseno.Subtarjetas22
+import com.dujani.fenxi.diseno.TrioStats22
 
 
 

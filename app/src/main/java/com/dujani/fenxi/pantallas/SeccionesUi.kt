@@ -38,6 +38,7 @@ import com.dujani.fenxi.diseno.forma42Chica
 import com.dujani.fenxi.diseno.rellenoContorno69
 import com.dujani.fenxi.diseno.tamanoContorno69
 import com.dujani.fenxi.senales.EnviarCopiarSenalesCore
+import com.dujani.fenxi.datos.Ajustes
 
 // Fase 46: submenu con nombre de cada apartado. Sin numeros:
 // cada opcion, funcion, menu y submenu en el apartado que le

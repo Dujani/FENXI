@@ -40,6 +40,15 @@ import kotlinx.coroutines.withContext
 import com.dujani.fenxi.diseno.Chip43
 import com.dujani.fenxi.radar.RadarAjustesCore
 import com.dujani.fenxi.diseno.PlacaAncha43
+import com.dujani.fenxi.CryptoViewModel
+import com.dujani.fenxi.UiState
+import com.dujani.fenxi.datos.Ajustes
+import com.dujani.fenxi.diseno.Ambar41
+import com.dujani.fenxi.diseno.Etiqueta43
+import com.dujani.fenxi.diseno.Suave43
+import com.dujani.fenxi.diseno.Verde43
+import com.dujani.fenxi.ia.RepositoriosIaExtra
+import com.dujani.fenxi.noticias.EtiquetadoNoticiasCore
 
 /** Fase 54: fuentes descargables/subibles aplicadas a todas
  *  las letras. El archivo vive en filesDir/fuentes54 (solo en

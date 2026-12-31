@@ -68,6 +68,7 @@ import com.dujani.fenxi.nucleo.Quote
 import com.dujani.fenxi.nucleo.formatoNumero
 import com.dujani.fenxi.nucleo.formatoPrecio
 import com.dujani.fenxi.nucleo.formatoVariacion
+import com.dujani.fenxi.nucleo.antigüedad
 
 const val EXTRA_ALERTA_ID = "alerta_id"
 const val EXTRA_EXPEDIENTE_ID = "expediente_id"

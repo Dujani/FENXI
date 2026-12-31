@@ -1,5 +1,6 @@
 // © 2026 Dujani. Todos los derechos reservados.
 package com.dujani.fenxi.radar
+import com.dujani.fenxi.Fondo
 
 
 /** Fase 51: radar sin contorno con el fondo ampliado a todo

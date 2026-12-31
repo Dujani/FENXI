@@ -5,6 +5,7 @@ import com.dujani.fenxi.nucleo.Motor224
 import kotlin.math.abs
 import kotlin.math.exp
 import kotlin.math.ln
+import com.dujani.fenxi.Verde
 
 /**
  * Fase 146: mapa de calor preciso del libro real.

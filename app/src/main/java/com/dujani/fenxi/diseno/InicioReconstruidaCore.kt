@@ -1,5 +1,6 @@
 // © 2026 Dujani. Todos los derechos reservados.
 package com.dujani.fenxi.diseno
+import com.dujani.fenxi.nucleo.ACTIVOS
 
 
 // Fase 35: reconstruccion DESDE CERO de fase01-inicio (1008x2240),

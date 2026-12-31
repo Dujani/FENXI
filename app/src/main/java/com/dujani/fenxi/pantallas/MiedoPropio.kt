@@ -31,6 +31,11 @@ import java.net.HttpURLConnection
 import java.net.URL
 import kotlin.math.abs
 import com.dujani.fenxi.UiState
+import com.dujani.fenxi.diseno.Ambar41
+import com.dujani.fenxi.diseno.Rojo43
+import com.dujani.fenxi.diseno.Suave43
+import com.dujani.fenxi.diseno.TemporalidadPersistente143
+import com.dujani.fenxi.diseno.Verde43
 
 /**
  * Fase 120: indice miedo/codicia PROPIO de FENXI, calculado

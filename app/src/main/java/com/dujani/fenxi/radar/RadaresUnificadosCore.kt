@@ -6,6 +6,8 @@ import kotlin.math.cos
 import kotlin.math.floor
 import kotlin.math.sin
 import kotlin.math.sqrt
+import com.dujani.fenxi.actualizacion.PanelRadar51
+import com.dujani.fenxi.diseno.Radar43
 
 /** Fase 53: todos los radares de la app con el mismo diseno
  *  que Contagio (imagen 2 de Dujani): circulos/anillos en

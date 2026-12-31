@@ -1,5 +1,6 @@
 // © 2026 Dujani. Todos los derechos reservados.
 package com.dujani.fenxi.pantallas
+import com.dujani.fenxi.alertas.Seguimiento
 
 
 // Fase 37: inventario de las imagenes fase02 del ZIP (1008x2240) y

@@ -2,6 +2,8 @@
 package com.dujani.fenxi.radar
 import com.dujani.fenxi.ia.RepositoriosIaExtra
 import com.dujani.fenxi.nucleo.AssetDef
+import com.dujani.fenxi.actualizacion.PanelRadar51
+import com.dujani.fenxi.diseno.Radar43
 
 
 /**

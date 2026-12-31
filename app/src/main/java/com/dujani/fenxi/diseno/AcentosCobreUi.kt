@@ -4,6 +4,7 @@ package com.dujani.fenxi.diseno
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import com.dujani.fenxi.Fondo
 
 // Fase 47: acentos globales del prompt maestro. Los nombres
 // historicos se conservan para no tocar llamadas ni acciones:

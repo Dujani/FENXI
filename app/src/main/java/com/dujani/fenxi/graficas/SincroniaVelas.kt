@@ -4,6 +4,7 @@ package com.dujani.fenxi.graficas
 import com.dujani.fenxi.UiState
 import com.dujani.fenxi.ballenas.TipoMovimiento
 import com.dujani.fenxi.nucleo.AssetDef
+import com.dujani.fenxi.diseno.Grafico43
 
 /**
  * Fase 136: informacion sincronizada en TODAS las velas.

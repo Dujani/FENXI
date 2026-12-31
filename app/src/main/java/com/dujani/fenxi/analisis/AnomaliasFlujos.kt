@@ -20,6 +20,7 @@ import com.dujani.fenxi.nucleo.Motor224
 import com.dujani.fenxi.nucleo.MotorRust115
 import com.dujani.fenxi.nucleo.Quote
 import com.dujani.fenxi.nucleo.formatoVariacion
+import com.dujani.fenxi.nucleo.antigüedad
 
 // ---------- Fase 5: anomalías, flujos/liquidez y calendario macro ----------
 // Todo se calcula de datos reales ya descargados o de fuentes gratuitas

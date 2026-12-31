@@ -43,6 +43,8 @@ import com.dujani.fenxi.diseno.Suave43
 import com.dujani.fenxi.diseno.Verde43
 import com.dujani.fenxi.diseno.cierres43
 import com.dujani.fenxi.nucleo.Quote
+import com.dujani.fenxi.noticias.Texto155
+import com.dujani.fenxi.nucleo.ACTIVOS
 
 /**
  * Fases 90-91: 50 algoritmos internos complementandose, unificados

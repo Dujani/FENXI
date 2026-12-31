@@ -13,6 +13,19 @@ import kotlin.math.ceil
 import kotlin.math.max
 import kotlin.math.min
 import com.dujani.fenxi.nucleo.formatoVariacion
+import com.dujani.fenxi.Texto
+import com.dujani.fenxi.analisis.Anomalia
+import com.dujani.fenxi.analisis.CorrelacionPar
+import com.dujani.fenxi.analisis.EventoMacro
+import com.dujani.fenxi.analisis.ImpactoMacro
+import com.dujani.fenxi.analisis.rendimientosDiarios
+import com.dujani.fenxi.analisis.volatilidadRealizada
+import com.dujani.fenxi.graficas.MiedoCodicia
+import com.dujani.fenxi.noticias.EstadoVerificacion
+import com.dujani.fenxi.noticias.Expediente
+import com.dujani.fenxi.nucleo.AssetDef
+import com.dujani.fenxi.nucleo.MotorRust115
+import com.dujani.fenxi.nucleo.Quote
 
 // ---------- Fase 6: IA híbrida Local/Online/Nube/Automático ----------
 // Local es un motor determinista en el teléfono: indicadores calculados

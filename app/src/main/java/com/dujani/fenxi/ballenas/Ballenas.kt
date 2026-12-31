@@ -6,6 +6,7 @@ import org.json.JSONObject
 import java.time.Instant
 import kotlin.math.abs
 import com.dujani.fenxi.nucleo.formatoPrecio
+import com.dujani.fenxi.ajustes.Moneda56
 
 // ---------- Grandes movimientos / ballenas (0.4.2) ----------
 // Solo datos públicos reales verificados. Nunca se afirma billetera

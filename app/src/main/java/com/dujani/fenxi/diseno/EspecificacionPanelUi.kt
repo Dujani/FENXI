@@ -4,6 +4,13 @@ package com.dujani.fenxi.diseno
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.size
+import com.dujani.fenxi.Ambar
+import com.dujani.fenxi.Cian
+import com.dujani.fenxi.Rojo
+import com.dujani.fenxi.Texto
+import com.dujani.fenxi.TextoSuave
+import com.dujani.fenxi.UiState
+import com.dujani.fenxi.Verde
 
 // Fase 25 (autorizada 2026-12-19): reconstrucción elemento por
 // elemento (cinco puntos) de las SUBPANTALLAS que la fase 24 dejó

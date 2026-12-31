@@ -3,6 +3,8 @@ package com.dujani.fenxi.analisis
 
 import kotlin.math.abs
 import kotlin.math.sqrt
+import com.dujani.fenxi.Texto
+import com.dujani.fenxi.graficas.Indicadores121
 
 /**
  * Fase 128: los indicadores visibles de la grafica (mapa de

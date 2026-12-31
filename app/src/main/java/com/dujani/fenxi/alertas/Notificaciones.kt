@@ -19,6 +19,9 @@ import java.util.Locale
 import java.util.TimeZone
 import kotlin.math.max
 import kotlin.math.min
+import com.dujani.fenxi.Tarjeta
+import com.dujani.fenxi.ajustes.Fuentes54
+import com.dujani.fenxi.analisis.MaquinaTiempo149
 
 /**
  * Fase 112: las notificaciones copian el mismo formato de

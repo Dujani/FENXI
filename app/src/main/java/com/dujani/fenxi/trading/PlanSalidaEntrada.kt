@@ -62,6 +62,7 @@ import com.dujani.fenxi.nucleo.AssetDef
 import com.dujani.fenxi.nucleo.Categoria
 import com.dujani.fenxi.nucleo.Motor224
 import com.dujani.fenxi.nucleo.Quote
+import com.dujani.fenxi.Texto
 
 /**
  * Fase 152: PLAN DE SALIDA ELEGIBLE Y TEMPORIZADOR DE

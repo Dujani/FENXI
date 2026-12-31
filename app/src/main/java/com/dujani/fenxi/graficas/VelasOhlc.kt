@@ -7,6 +7,7 @@ import org.json.JSONObject
 import kotlin.math.abs
 import com.dujani.fenxi.nucleo.Motor224
 import com.dujani.fenxi.nucleo.MotorRust115
+import com.dujani.fenxi.Verde
 
 // ---------- Velas OHLC reales (0.4.2, petición de Dujani) ----------
 

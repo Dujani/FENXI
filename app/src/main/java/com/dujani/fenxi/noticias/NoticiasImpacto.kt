@@ -42,6 +42,7 @@ import com.dujani.fenxi.nucleo.Motor224
 import com.dujani.fenxi.nucleo.Patrones116
 import com.dujani.fenxi.nucleo.formatoPrecio
 import com.dujani.fenxi.nucleo.formatoVariacion
+import com.dujani.fenxi.Tarjeta
 
 /**
  * Fase 92: Noticias con el diseno de la imagen de impacto de

@@ -25,6 +25,8 @@ import com.dujani.fenxi.diseno.Crema42
 import com.dujani.fenxi.diseno.Etiqueta43
 import com.dujani.fenxi.diseno.PlacaAncha43
 import com.dujani.fenxi.diseno.Suave43
+import com.dujani.fenxi.alertas.Notificaciones
+import com.dujani.fenxi.datos.Ajustes
 
 /**
  * Fase 56 (anadido): ACERCA DE debajo de Seguridad en Ajustes.

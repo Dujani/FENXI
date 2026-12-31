@@ -13,6 +13,10 @@ import java.net.URL
 import java.net.URLEncoder
 import java.security.MessageDigest
 import java.util.Locale
+import com.dujani.fenxi.actualizacion.InstalacionFreellmapiCore
+import com.dujani.fenxi.ballenas.BovedaProveedores
+import com.dujani.fenxi.datos.Ajustes
+import com.dujani.fenxi.noticias.EtiquetadoNoticiasCore
 
 /**
  * Fase 71: Administrador universal de repositorios externos de IA,

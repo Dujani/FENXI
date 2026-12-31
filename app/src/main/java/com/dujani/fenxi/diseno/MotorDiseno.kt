@@ -30,6 +30,8 @@ import androidx.compose.ui.unit.sp
 import com.dujani.fenxi.ajustes.LocalTema48
 import com.dujani.fenxi.ajustes.TemaAjustesCore
 import com.dujani.fenxi.ajustes.Text
+import com.dujani.fenxi.Chip
+import com.dujani.fenxi.Tarjeta
 
 // Motor de diseño único OMEGA 300 (fase 14: reconstrucción desde cero
 // según Crypto_Alert_AI_OMEGA_300.zip, ultra-futurista.css cascada final): fondo, tarjetas,

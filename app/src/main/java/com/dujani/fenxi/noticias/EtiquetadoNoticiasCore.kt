@@ -1,5 +1,6 @@
 // © 2026 Dujani. Todos los derechos reservados.
 package com.dujani.fenxi.noticias
+import com.dujani.fenxi.ajustes.Text
 
 
 /** Fase 67 (orden Dujani 2026-12-21):

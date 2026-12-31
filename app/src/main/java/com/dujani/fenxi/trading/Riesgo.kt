@@ -36,6 +36,7 @@ import com.dujani.fenxi.ia.senalIA39
 import com.dujani.fenxi.nucleo.AssetDef
 import com.dujani.fenxi.nucleo.Categoria
 import com.dujani.fenxi.nucleo.Motor224
+import com.dujani.fenxi.nucleo.ACTIVOS
 
 /**
  * Fase 154, punto cinco: REGLAS DE RIESGO QUE FALTAN en

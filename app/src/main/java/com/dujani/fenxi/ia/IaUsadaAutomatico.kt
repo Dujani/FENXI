@@ -21,6 +21,7 @@ import com.dujani.fenxi.diseno.PlacaAncha43
 import com.dujani.fenxi.diseno.Rojo43
 import com.dujani.fenxi.diseno.Suave43
 import com.dujani.fenxi.diseno.Verde43
+import com.dujani.fenxi.datos.Ajustes
 
 /** Fase 216: toda la IA configurada analiza el
  *  mercado de verdad. Auditoria fase 215: FreeLLMAPI

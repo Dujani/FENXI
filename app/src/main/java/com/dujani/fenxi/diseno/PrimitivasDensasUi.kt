@@ -4,6 +4,7 @@ package com.dujani.fenxi.diseno
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.unit.dp
+import com.dujani.fenxi.Tarjeta
 
 // Fase 32: primitivas densas para Noticias y Evaluación, misma
 // forma biselada de Inicio/cuerpo 26 con menos aire, como la

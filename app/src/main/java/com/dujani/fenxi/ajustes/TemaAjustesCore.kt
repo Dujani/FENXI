@@ -7,6 +7,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import com.dujani.fenxi.diseno.IndustrialRetrofuturistaCore
+import com.dujani.fenxi.datos.Ajustes
 
 // Fase 48: 12 puntos de Dujani (2026-12-20 18:34-18:42 CST).
 // Nombre FĒNXĪ, icono impregnado, fuera PANTALLA NNN,

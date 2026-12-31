@@ -1,6 +1,8 @@
 // © 2026 Dujani. Todos los derechos reservados.
 package com.dujani.fenxi.pantallas
 import com.dujani.fenxi.Seccion
+import com.dujani.fenxi.datos.Ajustes
+import com.dujani.fenxi.diseno.HeroFase24
 
 
 // Fase 43: reconstruccion DESDE CERO siguiendo cada pixel de las

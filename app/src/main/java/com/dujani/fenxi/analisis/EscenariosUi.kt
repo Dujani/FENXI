@@ -4,6 +4,10 @@ import com.dujani.fenxi.UiState
 import com.dujani.fenxi.noticias.Expediente
 import com.dujani.fenxi.nucleo.ACTIVOS
 import com.dujani.fenxi.nucleo.AssetDef
+import com.dujani.fenxi.diseno.BarraSegmentada22
+import com.dujani.fenxi.diseno.Rejilla22
+import com.dujani.fenxi.diseno.Subtarjetas22
+import com.dujani.fenxi.diseno.TrioStats22
 
 
 

@@ -53,6 +53,8 @@ import com.dujani.fenxi.trading.Motor52
 import com.dujani.fenxi.trading.PlanSalida152
 import com.dujani.fenxi.trading.TamanoTicket150
 import com.dujani.fenxi.trading.dinero52
+import com.dujani.fenxi.datos.Ajustes
+import com.dujani.fenxi.trading.Senal52
 
 /**
  * Fase 149: MAQUINA DEL TIEMPO que agarra la entrada, el

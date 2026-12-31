@@ -48,6 +48,7 @@ import com.dujani.fenxi.diseno.Rojo43
 import com.dujani.fenxi.diseno.Suave43
 import com.dujani.fenxi.diseno.Verde43
 import com.dujani.fenxi.nucleo.antigüedad
+import com.dujani.fenxi.datos.Ajustes
 
 /** Fase 98/139: segundo plano sin detenerse mientras el
  *  teléfono esté encendido: servicio que revisa mercados

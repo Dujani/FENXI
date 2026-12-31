@@ -1,5 +1,8 @@
 // © 2026 Dujani. Todos los derechos reservados.
 package com.dujani.fenxi.radar
+import com.dujani.fenxi.alertas.Seguimiento
+import com.dujani.fenxi.diseno.FilaActivo43
+import com.dujani.fenxi.diseno.Spark43
 
 
 /**

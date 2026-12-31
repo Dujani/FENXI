@@ -22,6 +22,10 @@ import androidx.compose.ui.unit.sp
 import com.dujani.fenxi.Cian
 import com.dujani.fenxi.Verde
 import com.dujani.fenxi.ajustes.Text
+import com.dujani.fenxi.Chip
+import com.dujani.fenxi.Tarjeta
+import com.dujani.fenxi.alertas.BarraComponente
+import com.dujani.fenxi.alertas.TarjetaAlerta
 
 // Fase 27 (autorizada 2026-12-19): unificación de los componentes
 // específicos que conservaban forma propia tras la fase 26

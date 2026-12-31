@@ -20,6 +20,7 @@ import java.net.HttpURLConnection
 import java.net.URL
 import java.security.SecureRandom
 import org.json.JSONObject
+import com.dujani.fenxi.ballenas.BovedaProveedores
 
 // Fase 78: mismo motor interno de FreeLLMAPI (Node ARM64 +
 // server.mjs, MIT) adaptado dentro de esta aplicacion. INICIAR

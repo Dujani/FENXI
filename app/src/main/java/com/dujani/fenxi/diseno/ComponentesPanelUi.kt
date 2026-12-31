@@ -69,6 +69,9 @@ import com.dujani.fenxi.nucleo.codigoActivo
 import com.dujani.fenxi.nucleo.formatoPrecio
 import com.dujani.fenxi.nucleo.formatoPrecioActivo
 import com.dujani.fenxi.trading.Swing187
+import com.dujani.fenxi.alertas.Desglose
+import com.dujani.fenxi.alertas.Seguimiento
+import com.dujani.fenxi.datos.Ajustes
 
 // Fase 24 (autorizada 2026-12-19): reconstrucción elemento por
 // elemento de las demás pantallas con el método de Inicio fase 18

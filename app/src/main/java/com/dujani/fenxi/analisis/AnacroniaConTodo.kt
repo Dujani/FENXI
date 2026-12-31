@@ -3,6 +3,7 @@ package com.dujani.fenxi.analisis
 
 import com.dujani.fenxi.nucleo.Motor224
 import kotlin.math.abs
+import com.dujani.fenxi.Texto
 
 /**
  * Fase 203 ANACRONIA con todo, por orden de Dujani del

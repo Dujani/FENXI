@@ -1,5 +1,6 @@
 // © 2026 Dujani. Todos los derechos reservados.
 package com.dujani.fenxi.pantallas
+import com.dujani.fenxi.Fondo
 
 
 // Fase 38: futurista con profundidad como la imagen (fase01/fase02).

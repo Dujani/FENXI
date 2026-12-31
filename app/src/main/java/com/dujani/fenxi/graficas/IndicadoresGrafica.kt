@@ -4,6 +4,8 @@ package com.dujani.fenxi.graficas
 import com.dujani.fenxi.nucleo.Motor224
 import org.json.JSONObject
 import kotlin.math.sqrt
+import com.dujani.fenxi.ia.macd
+import com.dujani.fenxi.ia.rsi
 
 /**
  * Fase 121: indicadores del grafico con el formato de la

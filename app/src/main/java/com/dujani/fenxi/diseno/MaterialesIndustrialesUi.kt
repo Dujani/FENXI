@@ -21,6 +21,7 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import com.dujani.fenxi.ajustes.LocalTema48
 import com.dujani.fenxi.ajustes.TemaAjustesCore
+import com.dujani.fenxi.Fondo
 
 // Fase 47: materiales industriales compartidos. Luz unica desde
 // arriba: bisel claro superior, sombra inferior, sin glow neon,

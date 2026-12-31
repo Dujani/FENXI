@@ -9,6 +9,7 @@ import kotlin.math.min
 import kotlin.math.round
 import kotlin.math.sign
 import kotlin.math.sqrt
+import com.dujani.fenxi.noticias.sinAcentos
 
 /**
  * Fase 224: calculos puros en lote en Rust

@@ -1,5 +1,9 @@
 // © 2026 Dujani. Todos los derechos reservados.
 package com.dujani.fenxi.pantallas
+import com.dujani.fenxi.alertas.Notificaciones
+import com.dujani.fenxi.alertas.Seguimiento
+import com.dujani.fenxi.datos.Ajustes
+import com.dujani.fenxi.noticias.Expediente
 
 
 // Fase 46: cada funcion en su apartado, menu y submenu

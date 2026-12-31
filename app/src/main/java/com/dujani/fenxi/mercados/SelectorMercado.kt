@@ -42,6 +42,7 @@ import com.dujani.fenxi.nucleo.AssetDef
 import com.dujani.fenxi.nucleo.Motor224
 import com.dujani.fenxi.nucleo.formatoPrecio
 import com.dujani.fenxi.nucleo.formatoVariacion
+import com.dujani.fenxi.datos.Ajustes
 
 /**
  * Fase 71, Evidencias IA y Escenarios: el boton del activo

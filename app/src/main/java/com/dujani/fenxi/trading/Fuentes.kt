@@ -14,6 +14,7 @@ import com.dujani.fenxi.ballenas.BovedaProveedores
 import com.dujani.fenxi.datos.Ajustes
 import com.dujani.fenxi.ia.fmt
 import com.dujani.fenxi.nucleo.campo
+import com.dujani.fenxi.datos.Red
 
 /**
  * Fase 188: ambas vias para corregir los PRÓXIMAMENTE de

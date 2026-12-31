@@ -2,6 +2,13 @@
 package com.dujani.fenxi.nucleo
 
 import kotlin.math.sqrt
+import com.dujani.fenxi.analisis.mediaDesviacion
+import com.dujani.fenxi.analisis.puntuacionZ
+import com.dujani.fenxi.ia.ema
+import com.dujani.fenxi.ia.rsi
+import com.dujani.fenxi.ia.serieEma
+import com.dujani.fenxi.noticias.contieneAlguna
+import com.dujani.fenxi.noticias.sinAcentos
 
 /**
  * Fase 115: nucleo Rust por dentro, puntos 1 a 4 aprobados por

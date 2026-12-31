@@ -19,6 +19,7 @@ import com.dujani.fenxi.noticias.Expediente
 import com.dujani.fenxi.nucleo.AssetDef
 import com.dujani.fenxi.nucleo.Quote
 import com.dujani.fenxi.nucleo.formatoVariacion
+import com.dujani.fenxi.alertas.Desglose
 
 // ---------- Fase 8: escenarios, oportunidades/riesgos, simulador,
 // informes, memoria histórica e investigación profunda ----------

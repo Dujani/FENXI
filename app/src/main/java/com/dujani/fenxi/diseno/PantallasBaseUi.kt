@@ -51,6 +51,8 @@ import com.dujani.fenxi.ajustes.Text
 import com.dujani.fenxi.nucleo.ACTIVOS
 import com.dujani.fenxi.nucleo.AssetDef
 import com.dujani.fenxi.nucleo.Quote
+import com.dujani.fenxi.analisis.Stablecoins
+import com.dujani.fenxi.datos.Ajustes
 
 // Fase 20 (autorizada 2026-12-19): reconstrucción de las pantallas
 // restantes una por una como Inicio fase 18, según las láminas del

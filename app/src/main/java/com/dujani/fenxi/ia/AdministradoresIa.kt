@@ -50,6 +50,8 @@ import com.dujani.fenxi.diseno.Verde43
 import com.dujani.fenxi.pantallas.IconoIndustrial55
 import com.dujani.fenxi.trading.Botones52
 import com.dujani.fenxi.trading.Campo52
+import com.dujani.fenxi.datos.Ajustes
+import com.dujani.fenxi.datos.Red
 
 /**
  * Fase 58: tres administradores independientes de IA en Ajustes,

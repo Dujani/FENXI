@@ -28,6 +28,7 @@ import com.dujani.fenxi.Texto
 import com.dujani.fenxi.TextoSuave
 import com.dujani.fenxi.Verde
 import com.dujani.fenxi.ajustes.Text
+import com.dujani.fenxi.Chip
 
 // Pasada de fidelidad visual (queja de Dujani 2026-12-17 14:49 CST):
 // la app se veía plana frente a las referencias. Este archivo clona en

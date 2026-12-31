@@ -13,6 +13,7 @@ import java.security.MessageDigest
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
 import com.dujani.fenxi.nucleo.NewsItem
+import com.dujani.fenxi.datos.Ajustes
 
 // Fase 19: traducción automática al español de titulares, resúmenes,
 // declaraciones y expedientes. Motor: ML Kit Translate + Language ID

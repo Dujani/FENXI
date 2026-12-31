@@ -37,6 +37,11 @@ import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.unit.dp
 import kotlin.math.abs
+import com.dujani.fenxi.Texto
+import com.dujani.fenxi.Verde
+import com.dujani.fenxi.datos.Ajustes
+import com.dujani.fenxi.ia.macd
+import com.dujani.fenxi.ia.rsi
 
 /** Color que identifica a cada indicador, como en la imagen
  *  de Dujani: mapa de calor tres colores, Bollinger azul,

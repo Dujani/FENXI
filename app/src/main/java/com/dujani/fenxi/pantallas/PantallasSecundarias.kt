@@ -143,6 +143,10 @@ import com.dujani.fenxi.servidor.saludGeneral
 import com.dujani.fenxi.trading.Campo52
 import com.dujani.fenxi.trading.Memoria187
 import com.dujani.fenxi.trading.PantallaAutoTrading52
+import com.dujani.fenxi.alertas.Notificaciones
+import com.dujani.fenxi.alertas.PanelAlertas101
+import com.dujani.fenxi.alertas.PanelSegundoPlano98
+import com.dujani.fenxi.datos.Ajustes
 
 @Composable fun P025(state: UiState, vm: CryptoViewModel, nav: Nav43, def: AssetDef, cambiarDef: (AssetDef) -> Unit) {
     val ia = state.iaAnalisis?.takeIf { it.assetId == def.id }

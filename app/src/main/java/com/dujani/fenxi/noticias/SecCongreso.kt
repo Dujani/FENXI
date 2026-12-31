@@ -38,6 +38,31 @@ import com.dujani.fenxi.nucleo.AssetDef
 import com.dujani.fenxi.nucleo.Categoria
 import com.dujani.fenxi.nucleo.campo
 import com.dujani.fenxi.diseno.PlacaAncha43
+import com.dujani.fenxi.Texto
+import com.dujani.fenxi.ajustes.Text
+import com.dujani.fenxi.alertas.Alertas101
+import com.dujani.fenxi.alertas.AlertasPlan154
+import com.dujani.fenxi.analisis.Algoritmos31
+import com.dujani.fenxi.analisis.AprendizajeAvanzado91
+import com.dujani.fenxi.analisis.Complemento128
+import com.dujani.fenxi.analisis.calculoSegundoPlano92
+import com.dujani.fenxi.ballenas.formatoUsdGrande
+import com.dujani.fenxi.datos.Red
+import com.dujani.fenxi.diseno.Ambar41
+import com.dujani.fenxi.diseno.Chip43
+import com.dujani.fenxi.diseno.Crema42
+import com.dujani.fenxi.diseno.Etiqueta43
+import com.dujani.fenxi.diseno.Rojo43
+import com.dujani.fenxi.diseno.Suave43
+import com.dujani.fenxi.diseno.Verde43
+import com.dujani.fenxi.diseno.activos43
+import com.dujani.fenxi.diseno.cierres43
+import com.dujani.fenxi.graficas.Indicadores121
+import com.dujani.fenxi.graficas.VelaOHLCV
+import com.dujani.fenxi.ia.senalIA39
+import com.dujani.fenxi.nucleo.Motor224
+import com.dujani.fenxi.nucleo.deduplicar
+import com.dujani.fenxi.nucleo.formatoVariacion
 
 /**
  * Fase 155, punto seis: RESULTADOS OFICIALES DE LA SEC,

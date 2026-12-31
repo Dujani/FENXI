@@ -199,6 +199,39 @@ import com.dujani.fenxi.servidor.clasificarFuente
 import com.dujani.fenxi.servidor.payloadSincronizacion
 import com.dujani.fenxi.servidor.resumenPayload
 import com.dujani.fenxi.servidor.validarUrlServidor
+import com.dujani.fenxi.actualizacion.AvisoActualizacion
+import com.dujani.fenxi.actualizacion.FormatoActualizacionCore
+import com.dujani.fenxi.ajustes.AlturaContornosCore
+import com.dujani.fenxi.ajustes.LocalTema48
+import com.dujani.fenxi.ajustes.Tamanos110
+import com.dujani.fenxi.ajustes.Tema48
+import com.dujani.fenxi.ajustes.TemaAjustesCore
+import com.dujani.fenxi.ajustes.Text
+import com.dujani.fenxi.alertas.Direccion
+import com.dujani.fenxi.alertas.Notificaciones
+import com.dujani.fenxi.alertas.TipoRegla
+import com.dujani.fenxi.diseno.Ambar41
+import com.dujani.fenxi.diseno.CabeceraCobre42
+import com.dujani.fenxi.diseno.FondoCobre41
+import com.dujani.fenxi.diseno.HeroFase24
+import com.dujani.fenxi.diseno.IndustrialRetrofuturistaCore
+import com.dujani.fenxi.diseno.LocalPiel45
+import com.dujani.fenxi.diseno.MarcoMetal44
+import com.dujani.fenxi.diseno.PielPantallasCore
+import com.dujani.fenxi.diseno.TexturaAcero47
+import com.dujani.fenxi.diseno.TexturaMetal44
+import com.dujani.fenxi.diseno.TituloPantalla42
+import com.dujani.fenxi.diseno.forma42
+import com.dujani.fenxi.diseno.forma42Chica
+import com.dujani.fenxi.diseno.rellenoContorno69
+import com.dujani.fenxi.graficas.clasificacionMiedoCodicia
+import com.dujani.fenxi.ia.EvidenciaIA
+import com.dujani.fenxi.pantallas.InventarioPantallasCore
+import com.dujani.fenxi.pantallas.Nav43
+import com.dujani.fenxi.pantallas.Pantalla42
+import com.dujani.fenxi.pantallas.PantallaCobre43
+import com.dujani.fenxi.pantallas.seccionInicial28
+import com.dujani.fenxi.trading.DisenoBarraSecciones52
 
 // Paleta tal cual las láminas aprobadas (diseno-aprobado/01-05):
 // negro azulado profundo, cian, verde fosforescente, rojo solo

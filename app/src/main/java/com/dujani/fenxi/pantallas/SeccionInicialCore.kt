@@ -1,6 +1,7 @@
 // © 2026 Dujani. Todos los derechos reservados.
 package com.dujani.fenxi.pantallas
 import com.dujani.fenxi.Seccion
+import com.dujani.fenxi.diseno.PanelRiesgos29
 
 
 /**

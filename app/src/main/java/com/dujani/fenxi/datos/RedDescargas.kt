@@ -65,6 +65,39 @@ import com.dujani.fenxi.nucleo.ProviderStatus
 import com.dujani.fenxi.nucleo.Quote
 import com.dujani.fenxi.nucleo.parseKrakenOhlc
 import com.dujani.fenxi.nucleo.parseYahooChart
+import com.dujani.fenxi.analisis.FuenteVwap83
+import com.dujani.fenxi.analisis.InteresAbierto
+import com.dujani.fenxi.analisis.ProfundidadLibro
+import com.dujani.fenxi.analisis.Stablecoins
+import com.dujani.fenxi.analisis.fuentesVwap83
+import com.dujani.fenxi.analisis.parseCalendarioBce
+import com.dujani.fenxi.analisis.parseDefiLlamaStablecoins
+import com.dujani.fenxi.analisis.vwap82
+import com.dujani.fenxi.ballenas.DesequilibrioLibro
+import com.dujani.fenxi.ballenas.FilingInsider
+import com.dujani.fenxi.ballenas.MovimientoGrande
+import com.dujani.fenxi.ballenas.parseBlockscout
+import com.dujani.fenxi.ballenas.parseBlockstreamRecientes117
+import com.dujani.fenxi.ballenas.parseHedera
+import com.dujani.fenxi.ballenas.parseKrakenDepth
+import com.dujani.fenxi.ballenas.parseSecForm4
+import com.dujani.fenxi.graficas.GraficosVelasCore
+import com.dujani.fenxi.graficas.LibroCompatibleGrafica
+import com.dujani.fenxi.graficas.agregarVelas
+import com.dujani.fenxi.graficas.parseMiedoCodicia
+import com.dujani.fenxi.mercados.parseAlphaVantage92
+import com.dujani.fenxi.mercados.parseKrakenOhlcSerie93
+import com.dujani.fenxi.mercados.parseKrakenTickerDef
+import com.dujani.fenxi.mercados.parseYahooScreener
+import com.dujani.fenxi.mercados.parseYahooSearch
+import com.dujani.fenxi.nucleo.PuntoGrafico
+import com.dujani.fenxi.nucleo.deduplicar
+import com.dujani.fenxi.nucleo.parseKrakenOhlcPuntos
+import com.dujani.fenxi.nucleo.parseKrakenTicker
+import com.dujani.fenxi.nucleo.parseNetflixOficial96
+import com.dujani.fenxi.nucleo.parseOficialHtml96
+import com.dujani.fenxi.nucleo.parseRss
+import com.dujani.fenxi.nucleo.parseYahooPuntos
 
 data class ResultadoRed(
     val quotes: List<Quote>, val news: List<NewsItem>,

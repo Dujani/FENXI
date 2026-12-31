@@ -40,6 +40,7 @@ import com.dujani.fenxi.ia.senalIA39
 import com.dujani.fenxi.mercados.SelectorMercado71
 import com.dujani.fenxi.nucleo.AssetDef
 import com.dujani.fenxi.pantallas.Nav43
+import com.dujani.fenxi.datos.Ajustes
 
 /**
  * Fase 69: Simulador completo.

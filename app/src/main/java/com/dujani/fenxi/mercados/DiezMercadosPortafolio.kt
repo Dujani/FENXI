@@ -72,6 +72,7 @@ import com.dujani.fenxi.nucleo.toDoubleArray
 import com.dujani.fenxi.pantallas.Nav43
 import com.dujani.fenxi.pantallas.Submenu46
 import com.dujani.fenxi.trading.Cartera187
+import com.dujani.fenxi.nucleo.ACTIVOS
 
 /** Fase 54: apartados faltantes y diez mercados completos con
  *  diseno industrial: Vulnerabilidades, Portafolio, Bonos,

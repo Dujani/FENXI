@@ -114,6 +114,7 @@ import com.dujani.fenxi.radar.RadarPuntitosCore
 import com.dujani.fenxi.radar.RadarRectangularCore
 import com.dujani.fenxi.radar.RadarVerdeCore
 import com.dujani.fenxi.trading.VelasGrafica192
+import com.dujani.fenxi.Fondo
 
 // Fase 43: primitivas cobre desde cero de las 48 imagenes.
 // Placa octogonal remachada, borde cobre con luz superior,

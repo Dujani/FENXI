@@ -26,6 +26,7 @@ import dev.chrisbanes.haze.HazeTint
 import dev.chrisbanes.haze.hazeEffect
 import com.dujani.fenxi.ajustes.LocalTema48
 import com.dujani.fenxi.ajustes.TemaAjustesCore
+import com.dujani.fenxi.Fondo
 
 // Fase 14 OMEGA 300: interfaz reconstruida desde cero según
 // Crypto_Alert_AI_OMEGA_300.zip (styles/ultra-futurista.css, cascada

@@ -18,6 +18,13 @@ import java.io.File
 import java.net.HttpURLConnection
 import java.net.URL
 import com.dujani.fenxi.diseno.PlacaAncha43
+import com.dujani.fenxi.diseno.Ambar41
+import com.dujani.fenxi.diseno.Barra43
+import com.dujani.fenxi.diseno.Chip43
+import com.dujani.fenxi.diseno.Crema42
+import com.dujani.fenxi.diseno.Rojo43
+import com.dujani.fenxi.diseno.Suave43
+import com.dujani.fenxi.diseno.Verde43
 
 /** Fase 85: apartado MLC LLM junto a llama.cpp, ONNX Runtime y
  *  ExecuTorch, con el mismo diseño industrial de la app (placas,

@@ -5,6 +5,10 @@ import com.dujani.fenxi.nucleo.Motor224
 import kotlin.math.abs
 import kotlin.math.roundToLong
 import kotlin.math.sqrt
+import com.dujani.fenxi.Texto
+import com.dujani.fenxi.alertas.Direccion
+import com.dujani.fenxi.datos.Ajustes
+import com.dujani.fenxi.trading.TamanoTicket150
 
 /**
  * Fase 202 ANACRONIA, por orden de Dujani del

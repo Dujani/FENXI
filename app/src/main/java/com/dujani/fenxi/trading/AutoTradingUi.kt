@@ -67,6 +67,7 @@ import com.dujani.fenxi.nucleo.formatoPrecio
 import com.dujani.fenxi.pantallas.Nav43
 import com.dujani.fenxi.senales.Motor70
 import com.dujani.fenxi.senales.PantallaSenales70
+import com.dujani.fenxi.datos.Ajustes
 
 /** Fase 52: panel AUTO TRADING con el mismo diseño industrial
  *  de placas, relieve y colores. Paper real con precios de la

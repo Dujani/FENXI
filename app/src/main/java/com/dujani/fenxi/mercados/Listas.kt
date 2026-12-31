@@ -19,6 +19,7 @@ import com.dujani.fenxi.ia.senalIA39
 import com.dujani.fenxi.nucleo.AssetDef
 import com.dujani.fenxi.nucleo.MotorRust115
 import com.dujani.fenxi.nucleo.Quote
+import com.dujani.fenxi.diseno.FilaActivo43
 
 /**
  * Fase 88: listas de mercados en todos los apartados, como la

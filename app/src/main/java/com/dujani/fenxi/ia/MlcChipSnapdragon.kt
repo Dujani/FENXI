@@ -8,6 +8,7 @@ import java.io.File
 import java.net.HttpURLConnection
 import java.net.URL
 import java.security.MessageDigest
+import com.dujani.fenxi.Chip
 
 /**
  * Fase 87: MLC LLM con deteccion prioritaria del chip y motor

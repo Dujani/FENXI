@@ -29,6 +29,12 @@ import com.dujani.fenxi.diseno.PlacaAncha43
 import com.dujani.fenxi.diseno.Suave43
 import com.dujani.fenxi.nucleo.deduplicar
 import com.dujani.fenxi.pantallas.IconoIndustrial55
+import com.dujani.fenxi.datos.Ajustes
+import com.dujani.fenxi.diseno.Boton43
+import com.dujani.fenxi.diseno.Rojo43
+import com.dujani.fenxi.diseno.Verde43
+import com.dujani.fenxi.trading.Botones52
+import com.dujani.fenxi.trading.Campo52
 
 /**
  * Fase 56: ADMINISTRADOR DE APIs GRATUITAS, apartado independiente

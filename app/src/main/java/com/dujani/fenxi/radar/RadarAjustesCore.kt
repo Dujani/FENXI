@@ -1,5 +1,6 @@
 // © 2026 Dujani. Todos los derechos reservados.
 package com.dujani.fenxi.radar
+import com.dujani.fenxi.datos.Ajustes
 
 
 /** Fase 54 (orden Dujani 2026-12-21): radar 30 % menos

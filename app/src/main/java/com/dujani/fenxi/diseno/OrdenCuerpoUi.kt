@@ -1,5 +1,8 @@
 // © 2026 Dujani. Todos los derechos reservados.
 package com.dujani.fenxi.diseno
+import com.dujani.fenxi.alertas.Notificaciones
+import com.dujani.fenxi.alertas.Seguimiento
+import com.dujani.fenxi.analisis.Stablecoins
 
 
 // Fase 21 (autorizada 2026-12-19): reconstrucción del cuerpo

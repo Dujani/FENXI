@@ -18,6 +18,7 @@ import com.dujani.fenxi.diseno.Barra43
 import com.dujani.fenxi.diseno.Rojo43
 import com.dujani.fenxi.diseno.Suave43
 import com.dujani.fenxi.diseno.Verde43
+import com.dujani.fenxi.Tarjeta
 
 /** Fase 67: etiqueta de quien publico, esquina superior
  *  derecha dentro del contorno, mismo tamano de letra que la

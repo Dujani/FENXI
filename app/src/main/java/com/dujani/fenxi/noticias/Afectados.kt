@@ -12,6 +12,7 @@ import java.util.Date
 import java.util.Locale
 import java.util.TimeZone
 import java.util.concurrent.ConcurrentHashMap
+import com.dujani.fenxi.alertas.Direccion
 
 /**
  * Fase 223: mercados afectados con precio real.

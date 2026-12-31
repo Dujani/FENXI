@@ -1,5 +1,6 @@
 // © 2026 Dujani. Todos los derechos reservados.
 package com.dujani.fenxi.actualizacion
+import com.dujani.fenxi.datos.Ajustes
 
 
 /** Fase 57: tamanos uniformes en Actualizacion, formato de

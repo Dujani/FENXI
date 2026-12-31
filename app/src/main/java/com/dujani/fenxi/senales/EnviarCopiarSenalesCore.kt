@@ -18,6 +18,8 @@ import com.dujani.fenxi.trading.Mercado52
 import com.dujani.fenxi.trading.Motor52
 import com.dujani.fenxi.trading.RedTrading52
 import com.dujani.fenxi.trading.TipoOrden52
+import com.dujani.fenxi.Texto
+import com.dujani.fenxi.datos.Ajustes
 
 /**
  * Fase 70 — ENVIAR Y COPIAR SEÑALES, apartado independiente

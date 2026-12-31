@@ -26,6 +26,7 @@ import com.dujani.fenxi.diseno.PlacaAncha43
 import com.dujani.fenxi.diseno.Rojo43
 import com.dujani.fenxi.diseno.Suave43
 import com.dujani.fenxi.diseno.Verde43
+import com.dujani.fenxi.datos.Ajustes
 
 /** Fase 216: modelos IA y algoritmos persistentes.
  *  El estado elegido/encendido queda guardado; el

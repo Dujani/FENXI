@@ -2,6 +2,7 @@
 package com.dujani.fenxi.analisis
 
 import kotlin.math.abs
+import com.dujani.fenxi.trading.Motor52
 
 /**
  * Fase 225: una sola decisión de ANACRONÍA sin

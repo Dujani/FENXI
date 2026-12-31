@@ -2,6 +2,7 @@
 package com.dujani.fenxi.trading
 
 import kotlin.math.abs
+import com.dujani.fenxi.senales.Motor70
 
 /**
  * Fase 215: Auto Trading y simulacion claros.

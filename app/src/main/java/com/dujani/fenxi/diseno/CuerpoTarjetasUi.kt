@@ -30,6 +30,8 @@ import com.dujani.fenxi.Verde
 import com.dujani.fenxi.ajustes.LocalTema48
 import com.dujani.fenxi.ajustes.TemaAjustesCore
 import com.dujani.fenxi.ajustes.Text
+import com.dujani.fenxi.Tarjeta
+import com.dujani.fenxi.alertas.Seguimiento
 
 // Fase 26 (autorizada 2026-12-19): reconstrucción del CUERPO de
 // cada subpantalla, elemento por elemento, con el skill de

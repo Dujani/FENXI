@@ -1,5 +1,7 @@
 // © 2026 Dujani. Todos los derechos reservados.
 package com.dujani.fenxi.graficas
+import com.dujani.fenxi.datos.Ajustes
+import com.dujani.fenxi.nucleo.Motor224
 
 /**
  * Fase 216: oferta roja arriba y demanda verde abajo,

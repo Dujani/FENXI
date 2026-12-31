@@ -40,6 +40,8 @@ import com.dujani.fenxi.graficas.FuentesExternas148
 import com.dujani.fenxi.pantallas.IconoIndustrial55
 import com.dujani.fenxi.trading.Botones52
 import com.dujani.fenxi.trading.Campo52
+import com.dujani.fenxi.alertas.Notificaciones
+import com.dujani.fenxi.datos.Ajustes
 
 /**
  * Fase 55: Administracion de APIs universal en Ajustes.

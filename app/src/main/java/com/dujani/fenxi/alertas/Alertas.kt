@@ -44,6 +44,7 @@ import com.dujani.fenxi.nucleo.Motor224
 import com.dujani.fenxi.nucleo.MotorRust115
 import com.dujani.fenxi.nucleo.Quote
 import com.dujani.fenxi.radar.RadarAjustesCore
+import com.dujani.fenxi.datos.Ajustes
 
 /** Fase 101: alertas de todo tipo con interruptor propio,
  *  niveles, silencio, resumen, confirmar aviso y resumen al

@@ -146,6 +146,11 @@ import com.dujani.fenxi.trading.Fundamental187
 import com.dujani.fenxi.trading.PanelEscaner153
 import com.dujani.fenxi.trading.PanelPlan152
 import com.dujani.fenxi.trading.PanelPlanesAlertas152
+import com.dujani.fenxi.diseno.TemporalidadPersistente143
+import com.dujani.fenxi.noticias.Expediente
+import com.dujani.fenxi.nucleo.campo
+import com.dujani.fenxi.trading.Disciplina187
+import com.dujani.fenxi.trading.Swing187
 
 class Nav43(val ir: (String) -> Unit, val abrirActivo: (AssetDef) -> Unit,
             val crearAlerta: (AssetDef) -> Unit, val verExpediente: (String) -> Unit,

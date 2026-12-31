@@ -53,6 +53,12 @@ import com.dujani.fenxi.diseno.Placa43
 import com.dujani.fenxi.diseno.PlacaAncha43
 import com.dujani.fenxi.diseno.Suave43
 import com.dujani.fenxi.radar.RadarSinContornoCore
+import com.dujani.fenxi.Tarjeta
+import com.dujani.fenxi.diseno.BarraSegmentada22
+import com.dujani.fenxi.diseno.CabeceraTabla22
+import com.dujani.fenxi.diseno.Rejilla22
+import com.dujani.fenxi.diseno.Subtarjetas22
+import com.dujani.fenxi.diseno.TrioStats22
 
 // ---------- Fase 10 UI: clon de fase10-*.webp ----------
 // Fase 22: TrioStats22, Rejilla22, Subtarjetas22, filas densas

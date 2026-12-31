@@ -7,6 +7,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
+import com.dujani.fenxi.servidor.BovedaTokenServidor
 
 /** Persistencia local Paper/configuración. Las credenciales de
  *  exchange NO se guardan en el APK: van al backend por HTTPS. */
