@@ -96,7 +96,8 @@ class Fase236Test {
         assertTrue(main.contains("analizarNube"))
         assertTrue(main.contains(
             "reintentoTraduccion236"))
-        assertTrue(main.contains("delay(300L)"))
+        // Fase 238: lote de un segundo.
+        assertTrue(main.contains("delay(1_000L)"))
         assertTrue(main.contains("Fluidez236"))
     }
 

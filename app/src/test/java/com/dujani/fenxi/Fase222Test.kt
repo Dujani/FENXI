@@ -47,7 +47,9 @@ class Fase222Test {
             "trading/AutoTradingUi.kt")
         assertTrue(at.contains("temporalidades222"))
         assertTrue(at.contains("altoDp147 = 32f"))
-        assertEquals(1, at.split("conTiempos = true")
+        // Fase 238: la gráfica con tiempos del
+        // simulador vive en Secciones (028).
+        assertEquals(0, at.split("conTiempos = true")
             .size - 1)
         val gi = leer("src/main/java/com/dujani/fenxi/" +
             "diseno/GraficoIndicadores.kt")

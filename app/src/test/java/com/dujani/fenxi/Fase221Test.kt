@@ -50,7 +50,9 @@ class Fase221Test {
     @Test fun sinTemporalidadRepetidaAutoTrading221() {
         val at = leer("src/main/java/com/dujani/fenxi/" +
             "trading/AutoTradingUi.kt")
-        assertEquals(1, at.split("conTiempos = true")
+        // Fase 238: la gráfica con tiempos del
+        // simulador vive en Secciones (028).
+        assertEquals(0, at.split("conTiempos = true")
             .size - 1)
         assertTrue(at.contains("TEMPORALIDAD · "))
         // Fase 222: la unica temporalidad paso a

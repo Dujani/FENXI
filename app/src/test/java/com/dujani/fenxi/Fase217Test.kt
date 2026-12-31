@@ -73,10 +73,8 @@ class Fase217Test {
         val at = fuente("src/main/java/com/dujani/" +
             "fenxi/trading/AutoTradingUi.kt")
         assertTrue(at.contains("cargarAutoTrading217"))
-        // Simulador visible al activarlo, con vuelta.
-        assertTrue(at.contains(
-            "verReal216 = false; apartado52 = 2"))
-        assertTrue(at.contains("VOLVER A AUTO TRADING"))
+        // Fase 238: simulador solo en Secciones.
+        assertTrue(at.contains("nav.ir(\"028\")"))
         assertTrue(at.contains("claveScroll217"))
     }
 

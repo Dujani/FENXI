@@ -227,7 +227,7 @@ import com.dujani.fenxi.mercados.P050
         // Fase 71: grafico PROYECCIÓN DE PRECIO debajo del boton.
         PlacaAncha43 { Column {
             Etiqueta43("PROYECCIÓN DE PRECIO")
-            Grafico43(cierres43(state, def.id), velas = true, def = def, precioActual = state.quotes[def.id]?.precio, estado = state)
+            Grafico43(cierres43(state, def.id), velas = true, conTiempos = true, def = def, precioActual = state.quotes[def.id]?.precio, estado = state)
             Text("PROBABILIDAD ESTIMADA POR REGLAS VISIBLES; NO ES UNA PROMESA DE RESULTADO.",
                 color = Suave43, fontSize = 12.sp)
         } }
@@ -428,7 +428,7 @@ import com.dujani.fenxi.mercados.P050
         } }
         PlacaAncha43 { Column {
             Etiqueta43("VENTANAS HISTÓRICAS REALES")
-            Grafico43(cierres43(state, def.id), velas = true, def = def, precioActual = state.quotes[def.id]?.precio, estado = state)
+            Grafico43(cierres43(state, def.id), velas = true, conTiempos = true, def = def, precioActual = state.quotes[def.id]?.precio, estado = state)
         } }
         resultado?.let { r ->
             Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
