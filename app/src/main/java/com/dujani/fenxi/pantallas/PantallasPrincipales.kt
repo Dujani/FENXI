@@ -424,7 +424,16 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
                      else "SIN DATO: NO SE INVENTA EL ÍNDICE",
                     color = Suave43, fontSize = 11.sp)
                     Spacer(Modifier.weight(1f))
-                    Text("ACTUALIZACIÓN DIARIA", color = Suave43, fontSize = 11.sp)
+                    Text(if (miedo != null)
+                        "EN VIVO CADA MINUTO · BASE " +
+                            "ALTERNATIVE.ME " +
+                            miedo.baseOficial236 +
+                            " · AJUSTE " +
+                            (if (miedo.ajusteVivo236 >= 0)
+                                "+" else "") +
+                            miedo.ajusteVivo236
+                        else "EN VIVO CADA MINUTO",
+                        color = Suave43, fontSize = 11.sp)
                     Spacer(Modifier.weight(1f))
                     Text(if (miedo != null) "AYER ${miedo.valorAyer}" else "",
                         color = Ambar41, fontSize = 11.sp, fontWeight = FontWeight.Bold) }

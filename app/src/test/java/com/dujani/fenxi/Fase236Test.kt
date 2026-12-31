@@ -1,6 +1,8 @@
 // © 2026 Dujani. Todos los derechos reservados.
 package com.dujani.fenxi
 
+import com.dujani.fenxi.graficas.MiedoCodicia
+import com.dujani.fenxi.graficas.MiedoCodiciaVivo236
 import com.dujani.fenxi.noticias.Expediente
 import com.dujani.fenxi.noticias.Fase217NoticiasCore
 import com.dujani.fenxi.noticias.NoticiasUniversalesCore
@@ -152,6 +154,31 @@ class Fase236Test {
             "doubles copper tariffs"))
         assertFalse(resumen.contains(
             "announced new tariffs"))
+    }
+
+    @Test fun miedoCodiciaVivoCadaMinuto236() {
+        // Base oficial alternative.me 19 (captura
+        // FENXI) y ayer 10; con mercado en rojo el
+        // vivo baja como el de Binance 15 a 14,
+        // mismo dato para aguja/numero/etiqueta.
+        val base = MiedoCodicia(19, "Miedo extremo",
+            10, 0L, 0L)
+        val rojo = MiedoCodiciaVivo236.vivo(base,
+            listOf(-2.0, -1.0, -3.0, 0.5),
+            listOf(100.0, 99.0, 98.0, 97.0), 1234L)
+        assertTrue(rojo.valor < 19)
+        assertEquals(19, rojo.baseOficial236)
+        assertEquals(10, rojo.valorAyer)
+        assertEquals(1234L, rojo.datoEn)
+        val verde = MiedoCodiciaVivo236.vivo(base,
+            listOf(2.0, 1.0, 3.0, 0.5),
+            listOf(97.0, 98.0, 99.0, 100.0), 1234L)
+        assertTrue(verde.valor > rojo.valor)
+        val main = fuente(
+            "src/main/java/com/dujani/fenxi/" +
+                "MainActivity.kt")
+        assertTrue(main.contains("delay(60_000L)"))
+        assertTrue(main.contains("MiedoCodiciaVivo236"))
     }
 
     @Test fun cargaPesadaParser236() {

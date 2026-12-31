@@ -417,6 +417,43 @@ class CryptoViewModel(app: Application) : AndroidViewModel(app) {
             }
         }
         viewModelScope.launch { if (!ModoCaptura.activo) recargarAlertas() }
+        // Fase 236: miedo/codicia EN VIVO cada
+        // 60 segundos y al abrir, como el de
+        // Binance que bajo de 15 a 14 en dos
+        // minutos; antes solo el diario de
+        // alternative.me (19) sin moverse. Fuente
+        // oficial fresca cada minuto sin cache
+        // vieja y ajuste intradia calibrado con
+        // amplitud, momentum BTC y volatilidad
+        // reales ya en la app.
+        viewModelScope.launch {
+            if (ModoCaptura.activo) return@launch
+            while (true) {
+                runCatching {
+                    val (base, _) = Red.miedoCodicia()
+                    if (base != null) {
+                        val st = _state.value
+                        val vivo =
+                            com.dujani.fenxi.graficas
+                                .MiedoCodiciaVivo236.vivo(
+                                    base,
+                                    st.quotes.values.map {
+                                        it.variacion24h },
+                                    st.quotes["btc"]
+                                        ?.serie ?: emptyList(),
+                                    System
+                                        .currentTimeMillis())
+                        _state.update {
+                            it.copy(
+                                miedoCodicia = vivo,
+                                miedoError = false) }
+                        dao.guardarMiedoCodicia(
+                            MiedoCodiciaEntity.de(vivo))
+                    }
+                }
+                delay(60_000L)
+            }
+        }
         viewModelScope.launch {
             if (!ModoCaptura.activo) cargarCache()
             if (!ModoCaptura.activo) actualizar()

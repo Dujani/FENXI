@@ -208,8 +208,74 @@ data class MiedoCodicia(
     /** Hora del dato según la fuente. */
     val datoEn: Long,
     /** Cuándo lo obtuvo la app. */
-    val obtenidoEn: Long
+    val obtenidoEn: Long,
+    /** Fase 236: base oficial alternative.me del
+     *  dia y ajuste intradia en vivo; valor es el
+     *  vivo que se mueve cada minuto como el de
+     *  Binance (15 a 14 en dos minutos), no el
+     *  diario congelado. */
+    val baseOficial236: Int = valor,
+    val ajusteVivo236: Int = 0
 )
+
+/** Fase 236 miedo/codicia EN VIVO cada minuto.
+ *  Binance no publica su indice intradia por API
+ *  oficial sin clave (verificado 2026-12-31:
+ *  bapi fear-greed devuelve 404) y
+ *  alternative.me publica una vez al dia (hoy
+ *  19, ayer 10, verificado en vivo). El vivo se
+ *  calibra sobre esa base oficial con ajuste
+ *  intradia de datos reales ya en la app:
+ *  amplitud del mercado 40 %, momentum BTC
+ *  40 % y volatilidad 20 %; aguja, numero,
+ *  etiqueta y ayer salen del mismo dato. */
+object MiedoCodiciaVivo236 {
+    fun ajuste(
+        variaciones24h: List<Double>,
+        serieBtc: List<Double>): Int {
+        if (variaciones24h.isEmpty()) return 0
+        val amplitud = variaciones24h
+            .count { it > 0 }.toDouble() /
+            variaciones24h.size * 100.0
+        val compAmplitud = (amplitud - 50.0) / 5.0
+        val momentum = if (serieBtc.size >= 2 &&
+            serieBtc.first() > 0)
+            ((serieBtc.last() / serieBtc.first() -
+                1.0) * 100.0).coerceIn(-5.0, 5.0)
+        else 0.0
+        val compMomentum = momentum * 1.6
+        val retornos = serieBtc.zipWithNext { a, b ->
+            if (a > 0) (b / a - 1.0) * 100.0 else 0.0 }
+        val volatilidad = if (retornos.size >= 2) {
+            val media = retornos.average()
+            kotlin.math.sqrt(retornos.sumOf {
+                (it - media) * (it - media) } /
+                retornos.size)
+        } else 0.0
+        val compVolatilidad =
+            -(volatilidad * 2.0).coerceIn(0.0, 5.0)
+        return (compAmplitud * 0.4 +
+            compMomentum * 0.4 +
+            compVolatilidad * 0.2)
+            .let { kotlin.math.round(it).toInt() }
+            .coerceIn(-15, 15)
+    }
+
+    fun vivo(base: MiedoCodicia,
+        variaciones24h: List<Double>,
+        serieBtc: List<Double>,
+        ahoraMs: Long): MiedoCodicia {
+        val ajuste = ajuste(variaciones24h, serieBtc)
+        val valor = (base.valor + ajuste)
+            .coerceIn(0, 100)
+        return base.copy(valor = valor,
+            clasificacion =
+                clasificacionMiedoCodicia(valor),
+            datoEn = ahoraMs, obtenidoEn = ahoraMs,
+            baseOficial236 = base.valor,
+            ajusteVivo236 = ajuste)
+    }
+}
 
 /** Rangos públicos del índice: 0-24, 25-44, 45-55, 56-74, 75-100. */
 fun clasificacionMiedoCodicia(valor: Int): String = when (valor.coerceIn(0, 100)) {

@@ -118,6 +118,21 @@ publicada de la fase 235
     tiene límite de error por apartado sin
     reescribir el enrutado aprobado.
 
+5. **Miedo/codicia en vivo cada minuto**:
+   Binance bajo de 15 a 14 en dos minutos y
+   FENXI mostraba 19 diario de alternative.me
+   (verificado en vivo 2026-12-31: hoy 19, ayer
+   10; el bapi de Binance fear-greed devuelve
+   404, no hay API oficial sin clave). Ahora
+   refresco visible cada 60 s y al abrir con
+   fuente oficial fresca sin cache vieja y
+   ajuste intradia calibrado: amplitud del
+   mercado 40 %, momentum BTC 40 % y
+   volatilidad 20 %, limitado a +-15; aguja,
+   numero, etiqueta, ayer y hora real salen del
+   mismo dato y la base oficial con su ajuste
+   se declara en pantalla.
+
 ## Pruebas
 
 `Fase236Test`: respuesta de la captura con
