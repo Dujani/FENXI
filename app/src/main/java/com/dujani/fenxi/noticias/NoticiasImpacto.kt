@@ -548,11 +548,31 @@ fun TarjetaNoticiaImpacto92(e: Expediente, state: UiState,
             }
             Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(1f)) {
-                Text(e.titulo.uppercase(), color = Crema42,
+                // Fase 236: titular del item actual
+                // traducido al idioma de Ajustes, no
+                // el congelado al agrupar.
+                Text((e.items.firstOrNull { it.primaria }
+                    ?: e.items.firstOrNull())
+                    ?.tituloMostrado?.uppercase()
+                    ?: e.titulo.uppercase(),
+                    color = Crema42,
                     fontSize = if (destacada) 17.sp else 15.sp,
                     fontWeight = FontWeight.ExtraBold,
                     lineHeight = if (destacada) 21.sp else 19.sp,
                     modifier = Modifier.fillMaxWidth())
+                // Fase 236: clasificacion IA de esta
+                // noticia pintada en su tarjeta (antes
+                // solo el banner con el conteo).
+                e.items.firstNotNullOfOrNull { item ->
+                    state.clasificacionNoticiasIa217[
+                        item.enlace] }?.let { clasif236 ->
+                    Text("CLASIFICACIÓN IA: " +
+                        clasif236,
+                        color = Verde43,
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier
+                            .fillMaxWidth()) }
                 if (destacada) {
                     e.items.firstOrNull()?.resumenMostrado
                         ?.takeIf { it.isNotBlank() }?.let { resumen ->

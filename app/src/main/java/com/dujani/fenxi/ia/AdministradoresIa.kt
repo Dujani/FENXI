@@ -502,6 +502,63 @@ object AdministradoresIa {
         }
     }
 
+    /** Fase 236: texto COMPLETO de la respuesta IA
+     *  para inferencia real. Causa raiz de «IA NO
+     *  USADA EN NOTICIAS»: la inferencia reutilizaba
+     *  extraerTexto58, vista previa de «probar
+     *  modelo» recortada a 80 caracteres, y ninguna
+     *  linea de clasificacion llegaba al parser.
+     *  Lee content como texto o como lista de partes,
+     *  quita bloques <think> y, si content viene
+     *  vacio, rescata la cola de reasoning_content
+     *  donde el modelo suele dejar la respuesta. */
+    fun extraerTextoCompleto236(json: String): String =
+        runCatching {
+            val o = JSONObject(json)
+            fun textoDe(valor: Any?): String = when (valor) {
+                is String -> valor
+                is JSONArray -> (0 until valor.length())
+                    .joinToString("\n") { i ->
+                        val parte = valor.optJSONObject(i)
+                        parte?.optString("text")
+                            ?.takeIf { it.isNotBlank() }
+                            ?: parte?.optString("content")
+                                .orEmpty() }
+                else -> "" }
+            val mensaje = o.optJSONArray("choices")
+                ?.optJSONObject(0)?.optJSONObject("message")
+            var texto = textoDe(mensaje?.opt("content"))
+            if (texto.isBlank())
+                texto = o.optJSONArray("content")
+                    ?.optJSONObject(0)?.optString("text")
+                    .orEmpty()
+            if (texto.isBlank())
+                texto = o.optJSONArray("candidates")
+                    ?.optJSONObject(0)
+                    ?.optJSONObject("content")
+                    ?.optJSONArray("parts")
+                    ?.optJSONObject(0)?.optString("text")
+                    .orEmpty()
+            if (texto.isBlank())
+                texto = textoDe(o.optJSONObject("message")
+                    ?.opt("content"))
+            texto = texto.replace(
+                Regex("(?is)<think>.*?</think>"), "")
+                .replace(Regex("(?is)<thinking>.*?</thinking>"), "")
+                .trim()
+            if (texto.isBlank()) {
+                val razon = mensaje
+                    ?.optString("reasoning_content")
+                    .orEmpty().ifBlank {
+                        mensaje?.optString("reasoning")
+                            .orEmpty() }
+                // La respuesta util suele ir al final
+                // del razonamiento: se rescata la cola.
+                texto = razon.takeLast(4000).trim()
+            }
+            texto.ifBlank { "RESPUESTA RECIBIDA" }
+        }.getOrDefault("RESPUESTA RECIBIDA")
+
     fun extraerTexto58(json: String): String = runCatching {
         val o = JSONObject(json)
         o.optJSONArray("choices")?.optJSONObject(0)

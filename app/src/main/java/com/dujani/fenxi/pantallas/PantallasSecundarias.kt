@@ -769,7 +769,11 @@ import com.dujani.fenxi.mercados.P050
             Triple(Icons.Filled.Notifications, "Notificaciones",
                 if ((state.servidor?.fcmConfigurado == true || state.fcmTokenRegistrado)) "push configurado" else "locales; push PRÓXIMAMENTE"),
             Triple(Icons.Filled.SystemUpdate, "Actualizaciones",
-                "solo con release real publicada")
+                "solo con release real publicada"),
+            Triple(Icons.Filled.MonitorHeart,
+                "Fluidez (frames trabados)",
+                com.dujani.fenxi.diseno.Fluidez236
+                    .resumen())
         ).forEach { (icono, titulo, detalle) -> Fila43(icono, titulo, detalle) }
         Boton43("EJECUTAR DIAGNÓSTICO") { vm.ejecutarDiagnostico() }
     }

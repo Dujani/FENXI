@@ -27,7 +27,10 @@ import kotlinx.coroutines.withContext
  *  disco: cada icono se descarga una vez. */
 object IconosOriginales227 {
     private val memoria = ConcurrentHashMap<String, ImageBitmap>()
-    private val fallos = ConcurrentHashMap.newKeySet<String>()
+    // Fase 236: fallo con hora; a los 5 minutos se
+    // reintenta, un corte de red no deja siglas
+    // para toda la sesion.
+    private val fallos = ConcurrentHashMap<String, Long>()
 
     private val banderas = mapOf(
         "USD" to "us", "EUR" to "eu", "GBP" to "gb",
@@ -44,10 +47,46 @@ object IconosOriginales227 {
         "PLATA", "SILVER", "COBRE", "PLATINO", "GAS",
         "MAIZ", "TRIGO", "US10Y", "US5Y", "US30Y", "US3M")
 
-    fun clave227(simbolo: String): String = simbolo.uppercase()
-        .removeSuffix("/USDT").removeSuffix("/USD")
-        .removeSuffix("-USDT").removeSuffix("-USD")
-        .substringBefore("·").trim()
+    // Fase 236: nombres completos a simbolo, para
+    // que «Bitcoin» no pida un icono inexistente.
+    private val alias236 = mapOf(
+        "BITCOIN" to "BTC", "ETHEREUM" to "ETH",
+        "SOLANA" to "SOL", "STELLAR" to "XLM",
+        "HEDERA" to "HBAR", "ZCASH" to "ZEC",
+        "TETHER" to "USDT", "CARDANO" to "ADA",
+        "DOGECOIN" to "DOGE", "LITECOIN" to "LTC",
+        "POLKADOT" to "DOT", "CHAINLINK" to "LINK",
+        "AVALANCHE" to "AVAX", "COSMOS" to "ATOM",
+        "UNISWAP" to "UNI", "TRON" to "TRX",
+        "XXBT" to "BTC", "XBT" to "BTC",
+        "XXBTZUSD" to "BTC", "XETHZUSD" to "ETH")
+
+    // Fase 236: criptomonedas conocidas. Para ellas
+    // CoinCap va PRIMERO: verificado en vivo el
+    // 2026-12-31 que Parqet devuelve para BTC el
+    // logo de Grayscale (la «G» que vio Dujani),
+    // no el icono oficial de Bitcoin.
+    private val cripto236 = setOf(
+        "BTC", "ETH", "SOL", "XRP", "XLM", "HBAR",
+        "ZEC", "USDT", "USDC", "ADA", "DOGE", "LTC",
+        "BNB", "DOT", "LINK", "AVAX", "ATOM", "UNI",
+        "NEAR", "ARB", "OP", "SUI", "INJ", "POL",
+        "MATIC", "TRX", "TON", "SHIB", "PEPE", "DAI",
+        "BCH", "ETC", "FIL", "APT", "ICP", "VET",
+        "GRT", "ALGO", "FTM", "SAND", "MANA", "AXS",
+        "AAVE", "MKR", "SNX", "CRV", "LDO", "IMX",
+        "SEI", "TIA", "WLD", "PYTH", "JUP", "WIF",
+        "BONK", "FLOKI", "ENA", "ONDO", "RENDER",
+        "FET", "TAO", "KAS", "STX", "THETA", "EOS",
+        "XTZ", "FLOW", "CHZ", "MINA", "ROSE", "KAVA")
+
+    fun clave227(simbolo: String): String {
+        val limpia = simbolo.uppercase()
+            .removeSuffix("/USDT").removeSuffix("/USD")
+            .removeSuffix("-USDT").removeSuffix("-USD")
+            .substringBefore("·").trim()
+        return alias236[limpia] ?: limpia
+    }
 
     fun urls227(simbolo: String): List<String> {
         val clave = clave227(simbolo)
@@ -60,11 +99,18 @@ object IconosOriginales227 {
                     "https://assets.parqet.com/logos/symbol/$base?format=png")
         }
         val limpio = clave.replace(".", "-").replace(" ", "")
-        return listOf(
-            "https://assets.parqet.com/logos/symbol/$limpio?format=png",
-            "https://assets.coincap.io/assets/icons/" +
-                "${limpio.lowercase()}@2x.png",
-            "https://images.financialmodelingprep.com/symbol/$limpio.png")
+        val parqet =
+            "https://assets.parqet.com/logos/symbol/$limpio?format=png"
+        val coincap = "https://assets.coincap.io/assets/icons/" +
+            "${limpio.lowercase()}@2x.png"
+        val fmp =
+            "https://images.financialmodelingprep.com/symbol/$limpio.png"
+        // Fase 236: cripto con CoinCap primero (icono
+        // oficial de la moneda); acciones/ETF con
+        // Parqet primero (logo de la empresa).
+        return if (clave in cripto236)
+            listOf(coincap, fmp, parqet)
+        else listOf(parqet, coincap, fmp)
     }
 
     /** Fase 230: comprimir/validar/limpiar cache en
@@ -118,11 +164,16 @@ object IconosOriginales227 {
         ctx: android.content.Context, simbolo: String): ImageBitmap? {
         val clave = clave227(simbolo)
         memoria[clave]?.let { return it }
-        if (clave in fallos) return null
+        val falloEn = fallos[clave]
+        if (falloEn != null &&
+            System.currentTimeMillis() - falloEn < 300_000)
+            return null
         val urls = urls227(simbolo)
         if (urls.isEmpty()) return null
         return withContext(Dispatchers.IO) {
-            val dir = File(ctx.filesDir, "iconos227").apply { mkdirs() }
+            // Fase 236: carpeta nueva; la cache vieja
+            // guardaba la «G» de Grayscale como BTC.
+            val dir = File(ctx.filesDir, "iconos236").apply { mkdirs() }
             limpiarCache230(dir)
             val archivo = File(dir,
                 clave.replace(Regex("[^A-Z0-9]"), "_") + ".png")
@@ -156,7 +207,7 @@ object IconosOriginales227 {
                 memoria[clave] = img
                 return@withContext img
             }
-            fallos.add(clave)
+            fallos[clave] = System.currentTimeMillis()
             null
         }
     }

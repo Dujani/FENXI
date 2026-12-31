@@ -237,9 +237,27 @@ object NoticiasUniversalesCore {
     fun resumenExtenso(e: Expediente): String {
         val af = afectados(e)
         val partes = ArrayList<String>()
-        partes += "QUE PASO: " + e.titulo.trim().trimEnd('.') + "."
-        val resumenes = e.items.map { it.resumenMostrado.trim() }
+        // Fase 236: titulo y resumenes del item
+        // actual ya traducidos al idioma de
+        // Ajustes; e.titulo quedaba congelado al
+        // agrupar, antes de traducir, y salia en
+        // ingles. Se prefieren resumenes traducidos
+        // y lo no traducido se declara.
+        val representante236 =
+            e.items.firstOrNull { it.primaria }
+                ?: e.items.firstOrNull()
+        partes += "QUE PASO: " +
+            (representante236?.tituloMostrado
+                ?: e.titulo).trim().trimEnd('.') + "."
+        val resumenes = e.items
+            .sortedByDescending {
+                it.estadoTraduccion == "TRADUCIDO" }
+            .map { it.resumenMostrado.trim() }
             .filter { it.length > 40 }.distinct().take(3)
+        val sinTraducir236 = e.items.any {
+            it.estadoTraduccion != "TRADUCIDO" &&
+            it.estadoTraduccion != "ESPANOL" &&
+            !it.idioma.equals("ES", true) }
         if (resumenes.isNotEmpty())
             partes += "DETALLE DE LAS FUENTES: " +
                 resumenes.joinToString(" ") {
@@ -296,6 +314,12 @@ object NoticiasUniversalesCore {
         if (e.contradicciones.isNotEmpty())
             partes += "CIFRAS EN CONTRASTE: " +
                 e.contradicciones.joinToString(" ")
+        if (sinTraducir236)
+            partes += "IDIOMA: PARTE DEL TEXTO DE " +
+                "LA FUENTE AUN SIN TRADUCIR AL " +
+                "IDIOMA DE AJUSTES; LA TRADUCCION " +
+                "SIGUE EN SEGUNDO PLANO Y SE " +
+                "REINTENTA SOLA."
         return partes.joinToString("\n\n")
     }
 }

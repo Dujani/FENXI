@@ -20,8 +20,8 @@ import kotlin.math.sin
 class Fase234Test {
 
     @Test fun version234() {
-        assertEquals("1.13.9-fase235", VersionActual.NOMBRE)
-        assertEquals(236, VersionActual.CODIGO)
+        assertEquals("1.14.0-fase236", VersionActual.NOMBRE)
+        assertEquals(237, VersionActual.CODIGO)
     }
 
     @Test fun algoritmosCalculanCon52Velas() {

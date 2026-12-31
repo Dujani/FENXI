@@ -78,23 +78,26 @@ object Fase217NoticiasCore {
 
     private fun sentimiento231(t: String): String? =
         when {
-            Regex("(?i)\\b(positive|positivo|positiva|" +
-                "bullish|alcista)\\b").containsMatchIn(t) ->
-                "POSITIVO"
-            Regex("(?i)\\b(negative|negativo|negativa|" +
-                "bearish|bajista)\\b").containsMatchIn(t) ->
-                "NEGATIVO"
+            // Fase 236: tambien positively/negatively
+            // y favorable/desfavorable del razonamiento.
+            Regex("(?i)\\b(positive|positively|positivo|" +
+                "positiva|bullish|alcista|favorable)\\b")
+                .containsMatchIn(t) -> "POSITIVO"
+            Regex("(?i)\\b(negative|negatively|negativo|" +
+                "negativa|bearish|bajista|desfavorable)\\b")
+                .containsMatchIn(t) -> "NEGATIVO"
             Regex("(?i)\\b(neutral|neutro|neutra)\\b")
                 .containsMatchIn(t) -> "NEUTRO"
             else -> null
         }
 
     private fun impacto231(t: String): String? = when {
-        Regex("(?i)\\b(high|alto|alta)\\b")
+        Regex("(?i)\\b(high|alto|alta|strong|fuerte)\\b")
             .containsMatchIn(t) -> "ALTO"
-        Regex("(?i)\\b(medium|medio|media)\\b")
+        Regex("(?i)\\b(medium|moderate|medio|media|" +
+            "moderado|moderada)\\b")
             .containsMatchIn(t) -> "MEDIO"
-        Regex("(?i)\\b(low|bajo|baja)\\b")
+        Regex("(?i)\\b(low|bajo|baja|weak|debil)\\b")
             .containsMatchIn(t) -> "BAJO"
         else -> null
     }
@@ -123,9 +126,19 @@ object Fase217NoticiasCore {
         if (texto.trim().uppercase()
                 .startsWith("ERROR")) return emptyMap()
         val mapa = mutableMapOf<String, String>()
-        texto.lineSequence().forEach { cruda ->
+        // Fase 236: rescatar tambien clasificaciones
+        // dentro del parrafo de razonamiento, en
+        // vinetas, tabla markdown o JSON simple:
+        // se trocea antes de cada numero de noticia
+        // y se limpian marcas de lista/tabla/JSON.
+        val trozos236 = texto
+            .replace(Regex("(?i)\"(n|news|noticia|item)\"\\s*:\\s*"), "\n")
+            .replace(Regex("(?m)^\\s*[-*•]\\s+"), "")
+            .replace(Regex("(?m)^\\s*\\|\\s*"), "")
+            .replace(Regex("(?<=[.;])\\s+(?=(?:news|noticia|item)?\\s*#?\\d{1,2}\\s*[.):|\\-])", RegexOption.IGNORE_CASE), "\n")
+        trozos236.lineSequence().forEach { cruda ->
             val linea = cruda.trim()
-                .trim('*', '#', ' ')
+                .trim('*', '#', ' ', '{', '}', '[', ']', ',')
             if (linea.isBlank()) return@forEach
             val num = Regex(
                 "(?i)^(?:news|noticia|item|n)?\\s*" +
@@ -181,6 +194,27 @@ object Fase217NoticiasCore {
                 sector?.uppercase(), sent, imp)
                 .joinToString(" · ").take(160)
             mapa[item.enlace] = salida
+        }
+        // Fase 236: lista sin numerar solo si el
+        // numero de lineas con sentimiento cuadra
+        // exactamente con las noticias pedidas; en
+        // orden, sin inventar correspondencias.
+        if (mapa.isEmpty()) {
+            val lineas = trozos236.lineSequence()
+                .map { it.trim().trim('*', '#', ' ') }
+                .filter { it.isNotBlank() &&
+                    sentimiento231(it) != null }
+                .toList()
+            if (lineas.size == noticias.size &&
+                lineas.isNotEmpty()) {
+                noticias.forEachIndexed { i, item ->
+                    val l = lineas[i]
+                    mapa[item.enlace] = listOfNotNull(
+                        "MERCADO", sentimiento231(l),
+                        impacto231(l))
+                        .joinToString(" · ").take(160)
+                }
+            }
         }
         return mapa
     }

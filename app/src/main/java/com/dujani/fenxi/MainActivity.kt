@@ -452,28 +452,57 @@ class CryptoViewModel(app: Application) : AndroidViewModel(app) {
     private var krakenWs: KrakenWs? = null
     private var ultimaPersistenciaWs = 0L
 
+    // Fase 236 fluidez: ticks agrupados cada
+    // 300 ms; antes cada tick actualizaba todo el
+    // UiState y recomponia la pantalla entera
+    // varias veces por segundo al hacer scroll.
+    private val ticksPendientes236 =
+        java.util.concurrent.ConcurrentHashMap<
+            String, com.dujani.fenxi.graficas.TickKraken>()
+    private var vaciadoTicks236:
+        kotlinx.coroutines.Job? = null
+
+    private fun vaciarTicks236() {
+        if (ticksPendientes236.isEmpty()) return
+        val lote = ticksPendientes236.values.toList()
+        ticksPendientes236.clear()
+        _state.update { st ->
+            var quotes = st.quotes
+            var ultimo = st.ultimaActualizacion
+            for (tick in lote) {
+                val anterior = quotes[tick.assetId]
+                    ?: continue
+                quotes = quotes + (tick.assetId to
+                    anterior.copy(
+                        precio = tick.precio,
+                        variacion24h =
+                            tick.variacion24h,
+                        serie = (anterior.serie +
+                            tick.precio).takeLast(96),
+                        actualizadoEn = tick.datoEn,
+                        datoEn = tick.datoEn,
+                        velas = actualizarVelaEnCurso(
+                            anterior.velas, tick.precio,
+                            tick.datoEn)))
+                ultimo = tick.datoEn
+            }
+            st.copy(quotes = quotes,
+                ultimaActualizacion = ultimo,
+                desdeCache = false)
+        }
+        persistirWsConFreno()
+    }
+
     private fun iniciarWebSocket() {
         krakenWs = KrakenWs(
             alTick = { tick ->
-                _state.update { st ->
-                    val anterior = st.quotes[tick.assetId] ?: return@update st
-                    val velas = actualizarVelaEnCurso(
-                        anterior.velas, tick.precio, tick.datoEn
-                    )
-                    st.copy(
-                        quotes = st.quotes + (tick.assetId to anterior.copy(
-                            precio = tick.precio,
-                            variacion24h = tick.variacion24h,
-                            serie = (anterior.serie + tick.precio).takeLast(96),
-                            actualizadoEn = tick.datoEn,
-                            datoEn = tick.datoEn,
-                            velas = velas
-                        )),
-                        ultimaActualizacion = tick.datoEn,
-                        desdeCache = false
-                    )
-                }
-                persistirWsConFreno()
+                ticksPendientes236[tick.assetId] = tick
+                if (vaciadoTicks236?.isActive != true)
+                    vaciadoTicks236 =
+                        viewModelScope.launch {
+                            delay(300L)
+                            vaciarTicks236()
+                        }
             },
             alVela = { assetId, vela ->
                 _state.update { st ->
@@ -767,6 +796,10 @@ class CryptoViewModel(app: Application) : AndroidViewModel(app) {
                     )
                 }
                 traducirPendientes()
+                // Fase 236: clasificar con IA tambien
+                // las noticias nuevas de la
+                // actualizacion, no solo las de cache.
+                clasificarNoticiasIa217()
                 // Motores en segundo plano, ya con la pantalla pintada.
                 launch(Dispatchers.Default) {
                     try {
@@ -808,23 +841,45 @@ class CryptoViewModel(app: Application) : AndroidViewModel(app) {
     // pantalla: pinta el original y sustituye por el español en cuanto
     // ML Kit termina cada lote; la caché queda en Room.
     private var traduciendo = false
+    // Fase 236: SIN_TRADUCIR se reintenta una vez
+    // por sesion (antes quedaba en ingles para
+    // siempre si el modelo no descargo a la
+    // primera); el conjunto evita bucle infinito.
+    private val reintentoTraduccion236 =
+        mutableSetOf<String>()
 
     fun traducirPendientes() {
         if (ModoCaptura.activo || traduciendo) return
-        if (_state.value.news.none { it.estadoTraduccion == "SIN_PROCESAR" }) return
+        if (_state.value.news.none {
+                it.estadoTraduccion == "SIN_PROCESAR" ||
+                (it.estadoTraduccion == "SIN_TRADUCIR" &&
+                    it.enlace !in
+                        reintentoTraduccion236) }) return
         traduciendo = true
         viewModelScope.launch(Dispatchers.IO) {
             try {
                 var lote = 0
                 while (true) {
-                    // Solo SIN_PROCESAR: un SIN_TRADUCIR no se
-                    // reintenta en bucle; espera al reintento manual
-                    // o a la próxima actualización de noticias.
+                    // Fase 236: SIN_PROCESAR y
+                    // SIN_TRADUCIR no reintentado aun en
+                    // esta sesion, recientes primero de
+                    // verdad (publicadoEn descendente).
                     val pendientes = _state.value.news
-                        .filter { it.estadoTraduccion == "SIN_PROCESAR" }
+                        .filter {
+                            it.estadoTraduccion ==
+                                "SIN_PROCESAR" ||
+                            (it.estadoTraduccion ==
+                                "SIN_TRADUCIR" &&
+                                it.enlace !in
+                                    reintentoTraduccion236) }
+                        .sortedByDescending {
+                            it.publicadoEn }
                     if (pendientes.isEmpty()) break
-                    // Recientes primero; el resto sigue en el mismo pase.
                     val item = pendientes.first()
+                    if (item.estadoTraduccion ==
+                        "SIN_TRADUCIR")
+                        reintentoTraduccion236 +=
+                            item.enlace
                     val traducido = MotorTraduccion.traducir(item,
                         _state.value.ajustes.idioma)
                     try {
@@ -1482,13 +1537,18 @@ class CryptoViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    // Fase 217 correccion menor: Noticias clasifica con
-    // la IA disponible que no envia datos fuera
-    // (FreeLLMAPI interno o modelo local elegido). Si no
-    // hay modelo principal o no responde, se declara y
-    // sigue la clasificacion local por reglas/algoritmos;
-    // nunca se afirma un uso que no ocurrio. En linea y
-    // nube no se llaman sin confirmacion de envio.
+    // Fase 236: Noticias clasifica con TODA la IA
+    // disponible en cadena hasta que una responda
+    // clasificacion aprovechable: principal
+    // (FreeLLMAPI interno/modelo local), demas
+    // modelos elegidos y de otros repositorios,
+    // modelo local descargado y, segun el modo
+    // elegido en Ajustes, Online con clave y Nube
+    // con servidor. Causa raiz anterior: la
+    // respuesta se recortaba a 80 caracteres antes
+    // del parser (extraerTexto58) y solo se probaba
+    // un modelo; el razonamiento nunca se muestra
+    // y lo no usado se declara con motivo exacto.
     private var clasificando217 = false
     fun clasificarNoticiasIa217() {
         if (ModoCaptura.activo || clasificando217) return
@@ -1506,60 +1566,159 @@ class CryptoViewModel(app: Application) : AndroidViewModel(app) {
             try {
                 val prompt = Fase217NoticiasCore
                     .promptClasificacion217(noticias)
-                val texto = withContext(Dispatchers.IO) {
-                    runCatching {
-                        MarketAlertsAIProvider.inferir(
-                            appRef, "NOTICIAS", prompt)
-                    }.getOrElse {
-                        "ERROR REAL: " +
-                            it.javaClass.simpleName } }
-                var mapa = Fase217NoticiasCore
-                    .leerClasificacion217(texto, noticias)
-                // Fase 231: si la IA respondio
-                // razonamiento (a menudo en ingles) sin
-                // clasificacion aprovechable, un unico
-                // reintento con el formato reforzado
-                // antes de declarar IA no usada; el
-                // razonamiento nunca se muestra.
-                var textoFinal231 = texto
-                var reintento231 = false
-                if (mapa.isEmpty() &&
-                    !texto.trim().uppercase()
-                        .startsWith("ERROR")) {
-                    reintento231 = true
-                    val texto2 = withContext(
+                val promptFuerte = Fase217NoticiasCore
+                    .promptReintento231(noticias)
+                var mapa = emptyMap<String, String>()
+                var usada236 = ""
+                var ultimoTexto = ""
+                var intentos236 = 0
+                suspend fun probar236(
+                    nombre: String,
+                    llamada: suspend () -> String) {
+                    if (mapa.size >= noticias.size) return
+                    intentos236++
+                    val texto = withContext(
                         Dispatchers.IO) {
-                        runCatching {
-                            MarketAlertsAIProvider.inferir(
-                                appRef, "NOTICIAS",
-                                Fase217NoticiasCore
-                                    .promptReintento231(
-                                        noticias))
-                        }.getOrElse {
-                            "ERROR REAL: " +
-                                it.javaClass.simpleName } }
-                    val mapa2 = Fase217NoticiasCore
+                        runCatching { llamada() }
+                            .getOrElse {
+                                "ERROR REAL: " +
+                                    it.javaClass.simpleName } }
+                    ultimoTexto = texto
+                    val leido = Fase217NoticiasCore
                         .leerClasificacion217(
-                            texto2, noticias)
-                    if (mapa2.isNotEmpty()) mapa = mapa2
-                    else textoFinal231 = texto2
+                            texto, noticias)
+                    if (leido.isNotEmpty()) {
+                        mapa = mapa + leido
+                        if (usada236.isBlank())
+                            usada236 = nombre
+                    }
                 }
+                // 1) Principal con rotacion 223 y
+                // reintento de formato reforzado.
+                probar236("FREELLMAPI / MODELO LOCAL") {
+                    MarketAlertsAIProvider.inferir(
+                        appRef, "NOTICIAS", prompt) }
+                if (mapa.size < noticias.size)
+                    probar236(
+                        "FREELLMAPI / MODELO LOCAL") {
+                        MarketAlertsAIProvider.inferir(
+                            appRef, "NOTICIAS",
+                            promptFuerte) }
+                // 2) Demas modelos elegidos y de
+                // otros repositorios configurados.
+                if (mapa.size < noticias.size) {
+                    val elegido = MarketAlertsAIProvider
+                        .principal(appRef).ifBlank {
+                            MarketAlertsAIProvider
+                                .alternativo(appRef) }
+                    val repoId = elegido
+                        .substringBefore("|")
+                    val extras = (
+                        if (repoId.isNotBlank() &&
+                            repoId != "local")
+                            AdministradoresIa
+                                .elegidosTodos(
+                                    appRef, repoId)
+                                .map { "$repoId|$it" }
+                        else emptyList()) +
+                        AdministradoresIa
+                            .repositorios(appRef)
+                            .filter { it.id != repoId }
+                            .mapNotNull { r ->
+                                AdministradoresIa
+                                    .seleccionado(
+                                        appRef, r.id)
+                                    .takeIf {
+                                        it.isNotBlank() }
+                                    ?.let {
+                                        "${r.id}|$it" } } +
+                        AdministradorUniversalIa
+                            .modelosInstalados71(appRef)
+                            .map { "local|${it.name}" }
+                    for (cand in extras.distinct()
+                        .filter { it != elegido }
+                        .take(6)) {
+                        if (mapa.size >= noticias.size)
+                            break
+                        probar236("MODELO " +
+                            cand.substringAfter("|")) {
+                            MarketAlertsAIProvider
+                                .inferirCandidato223(
+                                    appRef, "NOTICIAS",
+                                    promptFuerte, cand) }
+                    }
+                }
+                // 3) Online y Nube segun modo elegido,
+                // solo si aun falta clasificacion.
+                val ajustes236 = _state.value.ajustes
+                val modo236 = ModoIA.entries
+                    .firstOrNull {
+                        it.name == ajustes236.modoIA }
+                    ?: ModoIA.AUTOMATICO
+                if (mapa.size < noticias.size &&
+                    modo236 != ModoIA.LOCAL &&
+                    _state.value.iaHayClave) {
+                    val proveedor = ProveedorIA.entries
+                        .firstOrNull {
+                            it.name ==
+                                ajustes236.proveedorIA }
+                        ?: ProveedorIA.OPENAI
+                    val modelo = ajustes236.modeloIA
+                        .ifBlank {
+                            proveedor.modeloDefecto }
+                    val clave = BovedaClaveIA
+                        .leer(appRef)
+                    if (clave != null &&
+                        modelo.isNotBlank() &&
+                        (proveedor !=
+                            ProveedorIA.COMPATIBLE ||
+                            ajustes236
+                                .endpointCompatible
+                                .isNotBlank()))
+                        probar236("ONLINE · " +
+                            proveedor.nombre) {
+                            RedIA.analizarOnline(
+                                proveedor, modelo,
+                                ajustes236
+                                    .endpointCompatible,
+                                clave, promptFuerte)
+                                .texto }
+                }
+                if (mapa.size < noticias.size &&
+                    modo236 != ModoIA.LOCAL &&
+                    ajustes236.endpointNube
+                        .isNotBlank())
+                    probar236("NUBE · SERVIDOR PROPIO") {
+                        RedIA.analizarNube(
+                            ajustes236.endpointNube,
+                            ajustes236.modeloNube
+                                .ifBlank { "default" },
+                            BovedaClaveIA.leer(appRef)
+                                ?: "", promptFuerte)
+                            .texto }
                 _state.update { st -> st.copy(
                     clasificacionNoticiasIa217 =
-                        st.clasificacionNoticiasIa217 + mapa,
+                        st.clasificacionNoticiasIa217 +
+                            mapa,
                     clasificacionNoticiasEstado217 =
                         if (mapa.isNotEmpty())
-                            "CLASIFICACIÓN IA USADA AHORA: " +
-                                "FREELLMAPI / MODELO LOCAL " +
-                                "SIN ENVIAR DATOS FUERA · " +
-                                mapa.size + " NOTICIAS"
-                        else "IA NO USADA EN NOTICIAS: " +
+                            "CLASIFICACIÓN IA USADA " +
+                                "AHORA: " + usada236 +
+                                " · " + mapa.size +
+                                " DE " + noticias.size +
+                                " NOTICIAS · " +
+                                intentos236 +
+                                " LLAMADA(S) IA"
+                        else "IA NO USADA EN " +
+                            "NOTICIAS: " +
                             Fase217NoticiasCore
                                 .motivoNoUsable231(
-                                    textoFinal231,
-                                    reintento231) +
-                            " · SIGUE LA CLASIFICACIÓN " +
-                            "LOCAL POR ALGORITMOS") }
+                                    ultimoTexto, true) +
+                            " · SE PROBARON " +
+                            intentos236 +
+                            " LLAMADA(S) IA · SIGUE " +
+                            "LA CLASIFICACIÓN LOCAL " +
+                            "POR ALGORITMOS") }
             } finally { clasificando217 = false }
         }
     }
@@ -2636,6 +2795,8 @@ class MainActivity : ComponentActivity() {
         // elegida (5M, 4H o la que sea) y no 15M.
         com.dujani.fenxi.diseno.TemporalidadPersistente143
             .cargar(this)
+        // Fase 236: medicion de frames trabados.
+        com.dujani.fenxi.diseno.Fluidez236.instalar()
         // Fase 119: copia clonada (paquete cambiado o firma
         // distinta) se detecta AL ABRIR: no arranca la
         // vigilancia ni la app, solo el cuadro COPIA

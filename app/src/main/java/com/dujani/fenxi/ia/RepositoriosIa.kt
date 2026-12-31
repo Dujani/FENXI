@@ -735,7 +735,13 @@ object MarketAlertsAIProvider {
                     .toString()
             } else {
                 (repo.urlBase + "/v1/chat/completions") to JSONObject()
-                    .put("model", modelo).put("max_tokens", 512)
+                    .put("model", modelo)
+                    // Fase 236: 512 tokens se los comia
+                    // el razonamiento y no quedaba
+                    // clasificacion; temperatura 0 para
+                    // que obedezca el formato pedido.
+                    .put("max_tokens", 1536)
+                    .put("temperature", 0)
                     .put("messages", JSONArray().put(JSONObject()
                         .put("role", "user")
                         .put("content", "Mercado: $mercado. $prompt " +
@@ -762,7 +768,8 @@ object MarketAlertsAIProvider {
                 AdministradorUniversalIa.Tecnologia71.OLLAMA)
                 runCatching { JSONObject(texto).optString("response") }
                     .getOrDefault("")
-            else AdministradoresIa.extraerTexto58(texto)
+            else AdministradoresIa
+                .extraerTextoCompleto236(texto)
             if (respuesta.isBlank())
                 "EL MOTOR RESPONDIO SIN TEXTO UTILIZABLE"
             else respuesta + "\n[" + modelo + " · " +
