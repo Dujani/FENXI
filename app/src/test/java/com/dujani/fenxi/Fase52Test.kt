@@ -106,7 +106,7 @@ class Fase52Test {
         val senal = Motor52.senal("BTC", serie, serie.last())
         assertNotNull(senal)
         assertTrue(senal!!.confianza in 5..90)
-        assertTrue(senal.contrarias.any { it.contains("no es probabilidad") })
+        assertTrue(senal.contrarias.any { it.startsWith("SIMULADOR ") })
     }
 
     @Test fun botonesSeccionesMismoDisenoBarraInferior() {
