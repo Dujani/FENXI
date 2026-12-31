@@ -64,7 +64,7 @@ class Fase199Test {
         // Fase 225: vive en la unica decision.
         assertTrue(fuente("src/main/java/com/dujani/" +
             "fenxi/analisis/AnacroniaDecisionUnica.kt").contains(
-            "textoConfirmacion204("))
+            "entradaFormateada"))
         assertTrue(mt.contains("unica225.confirmacion"))
         assertTrue(mt.contains(
             "def.id + \"|\" + temporalidad"))

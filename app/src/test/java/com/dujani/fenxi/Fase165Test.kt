@@ -11,10 +11,9 @@ class Fase165Test {
             "analisis/MaquinaTiempo.kt").readText()
         assertTrue(m.contains("sin contorno exterior"))
         assertTrue(m.contains("CONFIRMACIÓN DE ENTRADA"))
-        // Fase 204: fila TRADING, solo ENTRAR o
-        // NO ENTRAR a la derecha.
-        assertTrue(m.contains("\"TRADING\""))
-        assertTrue(m.contains("unica225.trading"))
+        // Fase 233: fuera la fila TRADING.
+        assertFalse(m.contains(
+            "fila159(\"TRADING\""))
         assertTrue(File("src/main/java/com/dujani/fenxi/" +
             "analisis/AnacroniaDecisionUnica.kt").readText()
             .contains("textoTrading204"))

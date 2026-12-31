@@ -15,7 +15,7 @@ class Fase193Test {
         val t = leer("analisis/MaquinaTiempo.kt")
         assertTrue(t.contains("CONFIRMACIÓN DE ENTRADA:"))
         assertTrue(leer("analisis/AnacroniaDecisionUnica.kt")
-            .contains("textoConfirmacion204"))
+            .contains("entradaFormateada"))
         assertTrue(t.contains("formatoPrecio(plan.entrada"))
         assertFalse(t.contains("plan.entrada)) + \" USD\""))
         // formatoPrecio ya trae simbolo, monto y moneda

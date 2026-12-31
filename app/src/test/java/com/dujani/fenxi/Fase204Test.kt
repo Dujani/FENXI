@@ -68,16 +68,15 @@ class Fase204Test {
         assertTrue(ganadora in 0 until neutro)
         assertTrue(neutro < perdedora)
         assertTrue(mt.contains("pctNeutro204"))
-        assertTrue(mt.contains("fila159(\"TRADING\""))
+        assertFalse(mt.contains("fila159(\"TRADING\""))
         // Fase 225: trading, falta, confirmacion y
         // predominante salen de la unica decision.
         val u225 = fuente(raiz + "analisis/" +
             "AnacroniaDecisionUnica.kt")
         assertTrue(u225.contains("textoTrading204"))
-        assertTrue(u225.contains("textoFalta204"))
-        assertTrue(u225.contains("textoConfirmacion204"))
+        // Fase 233: confirmación solo precio entrada.
+        assertTrue(u225.contains("entradaFormateada"))
         assertTrue(u225.contains("predominante207"))
-        assertTrue(mt.contains("unica225.trading"))
         assertFalse(mt.contains("CUANDO LA VELA LLEGUE"))
         assertFalse(mt.contains("SIN VENTAJA CLARA"))
     }

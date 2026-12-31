@@ -29,7 +29,7 @@ class Fase189Test {
             mt.indexOf("\"CONFIRMACIÓN DE ENTRADA:\""))
         assertTrue(File("src/main/java/com/dujani/fenxi/" +
             "analisis/AnacroniaDecisionUnica.kt").readText()
-            .contains("textoConfirmacion204"))
+            .contains("entradaFormateada"))
         assertFalse(mt.contains("CUANDO LA VELA LLEGUE"))
         assertFalse(mt.contains("VELA COMPLETA EN"))
         assertFalse(mt.contains("PARA COMPRAR/LARGO ALCISTA"))

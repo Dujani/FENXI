@@ -18,7 +18,7 @@ class Fase168Test {
         // predominante viven en la unica decision.
         val u = File("src/main/java/com/dujani/fenxi/" +
             "analisis/AnacroniaDecisionUnica.kt").readText()
-        assertTrue(u.contains("textoConfirmacion204"))
+        assertTrue(u.contains("entradaFormateada"))
         assertTrue(u.contains("predominante207"))
         assertTrue(m.contains("unica225"))
     }
