@@ -86,7 +86,11 @@ fun Submenu46(apartadoNumero: String, nav: Nav43) {
     // Seguridad, que ya tienen su fila principal.
     val funciones = apartado.funciones.filter {
         FormatoActualizacionCore.mostrarEnSubmenu57(apartadoNumero, it.numero) &&
-            EnviarCopiarSenalesCore.mostrarEnSubmenu70(apartadoNumero, it.numero) }
+            EnviarCopiarSenalesCore.mostrarEnSubmenu70(apartadoNumero, it.numero) &&
+            // Fase 239: Radar en vivo y Seguimiento
+            // viven ahora en Secciones, no en Inicio.
+            !(apartadoNumero == "001" &&
+                it.numero in setOf("002", "009")) }
     if (funciones.isEmpty()) return
     Etiqueta43("FUNCIONES DE ${apartado.titulo.uppercase()}", TemaAjustesCore.naranja, 13)
     funciones.forEach { f ->
@@ -120,7 +124,7 @@ fun BotonSeccion52(modifier: Modifier = Modifier, alTocar: () -> Unit,
         TexturaMetal44()
         FondoShaderOmega(forma42, Cobre41)
         MarcoMetal44()
-        Box(Modifier.padding(horizontal = 13.dp).rellenoContorno69(11f)) { contenido() }
+        Box(Modifier.padding(horizontal = 7.dp).rellenoContorno69(11f)) { contenido() }
     }
 }
 
@@ -151,36 +155,73 @@ fun Secciones46(nav: Nav43) {
     // sin Mercado (ya está en la barra inferior).
     // Rejilla de 2 columnas desplazable: cada botón
     // conserva su altura completa sin aplastarse.
-    val apartados = Secciones238Core.secciones238
+    // Fase 239: Radar en vivo y Seguimiento
+    // tambien aqui, tres columnas, letra e
+    // iconos adaptados a cada contorno.
+    val apartados = Secciones239Core.secciones239
     Column(Modifier.fillMaxSize()
         .verticalScroll(rememberScrollState())
-        .padding(horizontal = 10.dp, vertical = 6.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        apartados.chunked(2).forEach { par ->
-            Row(Modifier.height(124.dp).fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                par.forEach { seccion ->
-                    BotonSeccion52(Modifier.weight(1f).fillMaxHeight(),
+        .padding(horizontal = 8.dp, vertical = 6.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        apartados.chunked(Secciones239Core.COLUMNAS239)
+            .forEach { fila ->
+            Row(Modifier.height(
+                    Secciones239Core.ALTO_BOTON239.dp)
+                    .fillMaxWidth(),
+                horizontalArrangement =
+                    Arrangement.spacedBy(8.dp)) {
+                fila.forEach { seccion ->
+                    BotonSeccion52(Modifier.weight(1f)
+                        .fillMaxHeight(),
                         alTocar = { nav.ir(seccion.numero) }) {
-                        Row(verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.fillMaxSize()) {
-                            IconoIndustrial55(icono46(seccion.numero))
-                            Spacer(Modifier.width(9.dp))
-                            Column(Modifier.weight(1f)) {
-                                Text(seccion.titulo, color = Crema42, fontSize = 16.sp,
-                                    fontWeight = FontWeight.ExtraBold, maxLines = 2)
-                                Text(seccion.subtitulo, color = Suave43, fontSize = 11.sp,
-                                    maxLines = 3)
-                                if (seccion.proximamente) Text("PRÓXIMAMENTE",
-                                    color = Rojo43, fontSize = 11.sp,
-                                    fontWeight = FontWeight.ExtraBold, maxLines = 1)
-                            }
-                            Text("›", color = Ambar41, fontSize = 24.sp,
-                                fontWeight = FontWeight.ExtraBold)
+                        Column(Modifier.fillMaxSize(),
+                            horizontalAlignment =
+                                Alignment.CenterHorizontally,
+                            verticalArrangement =
+                                Arrangement.Center) {
+                            IconoIndustrial55(
+                                icono46(seccion.numero),
+                                Secciones239Core.ICONO239)
+                            Spacer(Modifier.height(5.dp))
+                            Text(seccion.titulo,
+                                color = Crema42,
+                                fontSize = Secciones239Core
+                                    .tamanoTitulo239(
+                                        seccion.titulo).sp,
+                                lineHeight = (Secciones239Core
+                                    .tamanoTitulo239(
+                                        seccion.titulo) + 2f).sp,
+                                fontWeight =
+                                    FontWeight.ExtraBold,
+                                maxLines = 3,
+                                textAlign =
+                                    androidx.compose.ui.text
+                                        .style.TextAlign.Center)
+                            Text(seccion.subtitulo,
+                                color = Suave43,
+                                fontSize = Secciones239Core
+                                    .tamanoSubtitulo239(
+                                        seccion.subtitulo).sp,
+                                lineHeight = (Secciones239Core
+                                    .tamanoSubtitulo239(
+                                        seccion.subtitulo) + 1.5f).sp,
+                                maxLines = 4,
+                                textAlign =
+                                    androidx.compose.ui.text
+                                        .style.TextAlign.Center)
+                            if (seccion.proximamente) Text(
+                                "PRÓXIMAMENTE",
+                                color = Rojo43,
+                                fontSize = 8.sp,
+                                fontWeight =
+                                    FontWeight.ExtraBold,
+                                maxLines = 1)
                         }
                     }
                 }
-                if (par.size == 1) Spacer(Modifier.weight(1f))
+                repeat(Secciones239Core.COLUMNAS239 -
+                    fila.size) {
+                    Spacer(Modifier.weight(1f)) }
             }
         }
     }

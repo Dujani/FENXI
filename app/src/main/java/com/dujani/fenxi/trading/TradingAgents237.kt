@@ -291,8 +291,15 @@ object TradingAgents237 {
 fun PanelTradingAgents237(state: UiState,
     def: AssetDef, serie: List<Double>,
     senal: Senal52?) {
-    val r = TradingAgents237.desdeEstado237(
-        state, def, serie, senal)
+    // Fase 239 fluidez: resultado recordado por
+    // activo/serie/senal; antes se recalculaba
+    // en cada recomposicion (cada tick).
+    val r = androidx.compose.runtime.remember(
+        def.id, serie, senal,
+        state.miedoCodicia?.valor,
+        state.clasificacionNoticiasIa217.size) {
+        TradingAgents237.desdeEstado237(
+            state, def, serie, senal) }
     Placa43(Modifier.fillMaxWidth(),
         acento = Ambar41) { Column {
         Text("TRADINGAGENTS · FIRMA DE ANALISIS",

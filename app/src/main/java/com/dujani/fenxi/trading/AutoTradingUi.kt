@@ -111,6 +111,18 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43,
     var verReal216 by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) {
         TemporalidadPersistente143.cargar(ctx) }
+    // Fase 239 fluidez Auto Trading: primero
+    // pinta lo visible; los paneles pesados de
+    // abajo (TradingAgents, IA y fuentes) entran
+    // diferidos sin congelar la entrada. Causa
+    // raiz: Cuerpo43 compone todo el panel en
+    // una Column con scroll en el hilo
+    // principal y cada tick de precio recompone
+    // el arbol entero (state completo).
+    var listo239 by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        kotlinx.coroutines.delay(500L)
+        listo239 = true }
     var verSenales213 by remember { mutableStateOf(false) }
     // Fase 211: activo elegido en el buscador universal.
     var defElegido211 by remember { mutableStateOf<AssetDef?>(null) }
@@ -136,8 +148,15 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43,
             ?: ACTIVOS[0] }
     val precioActual = state.quotes[defActual.id]?.precio
         ?: precios()[e.simbolo]
-    val serie = remember(state.series,
-        state.quotes[defActual.id]?.serie, defActual.id) {
+    // Fase 239 fluidez: la serie solo depende de
+    // la cotizacion del activo abierto; antes la
+    // clave era state.series entero y cualquier
+    // activo que actualizara invalidaba la serie,
+    // la senal y todo el panel cada segundo.
+    val serie = remember(
+        state.quotes[defActual.id]?.serie,
+        state.quotes[defActual.id]?.velas,
+        defActual.id) {
         cierres43(state, defActual.id) }
     // Fase 238 fluidez: la señal no se recalcula
     // con cada tick de precio, solo al cambiar
@@ -647,8 +666,12 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43,
             ))
         } }
         // Fase 237: TradingAgents en Auto Trading.
-        PanelTradingAgents237(state, defActual,
-            serie, senal)
+        // Fase 239 fluidez: panel pesado diferido
+        // tras pintar; Cuerpo43 es Column con
+        // scroll (no perezosa) y compone TODO el
+        // panel de una vez en el hilo principal.
+        if (listo239) PanelTradingAgents237(state,
+            defActual, serie, senal)
         // dinero real bloqueado, cuatro acciones
         // principales y el mismo camino corto en
         // ambos modos; nada se quita.
@@ -731,7 +754,7 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43,
         // Trading; lo demas complementa su seccion.
         if (apartado52 == 3) Disciplina187(state, e)
 
-        if (apartado52 == 0) {
+        if (apartado52 == 0 && listo239) {
             // Fase 219: IA usadas, persistentes e
             // inventario en UNA linea cerrada; detalle
             // una sola vez al abrir, sin repetir NO USADO.

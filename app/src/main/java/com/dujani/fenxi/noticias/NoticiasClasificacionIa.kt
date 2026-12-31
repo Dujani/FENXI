@@ -76,6 +76,21 @@ object Fase217NoticiasCore {
             (i + 1).toString() + ". " + n.titulo
         }.joinToString("\n")
 
+    /** Fase 239: prompt minimo de UNA noticia.
+     *  Causa raiz de «IA NO USADA» tras 14 llamadas:
+     *  los modelos de razonamiento responden prosa
+     *  sin lineas numeradas y el parser exigia
+     *  numero de noticia; pedir solo dos palabras
+     *  hace la respuesta aprovechable casi siempre. */
+    fun promptUna239(noticia: NewsItem): String =
+        "Clasifica esta noticia de mercado solo con " +
+        "lo que el titular nombra, sin inventar. " +
+        "Responde SOLO con dos palabras separadas " +
+        "por |: SENTIMIENTO (POSITIVO, NEGATIVO o " +
+        "NEUTRO) y IMPACTO (ALTO, MEDIO o BAJO). " +
+        "Ejemplo: NEGATIVO|ALTO. Sin razonamiento, " +
+        "sin explicaciones.\nTitular: " + noticia.titulo
+
     private fun sentimiento231(t: String): String? =
         when {
             // Fase 236: tambien positively/negatively
@@ -197,6 +212,20 @@ object Fase217NoticiasCore {
                 sector?.uppercase(), sent, imp)
                 .joinToString(" · ").take(160)
             mapa[item.enlace] = salida
+        }
+        // Fase 239: UNA sola noticia pedida: el
+        // sentimiento/impacto que la IA nombre en
+        // cualquier parte de su respuesta (aunque
+        // sea razonamiento en prosa sin numerar)
+        // clasifica esa noticia; no se inventa
+        // correspondencia porque solo hay una.
+        if (mapa.isEmpty() && noticias.size == 1) {
+            val sent239 = sentimiento231(texto)
+            val imp239 = impacto231(texto)
+            if (sent239 != null || imp239 != null)
+                mapa[noticias[0].enlace] = listOfNotNull(
+                    "MERCADO", sent239, imp239)
+                    .joinToString(" · ").take(160)
         }
         // Fase 236: lista sin numerar solo si el
         // numero de lineas con sentimiento cuadra

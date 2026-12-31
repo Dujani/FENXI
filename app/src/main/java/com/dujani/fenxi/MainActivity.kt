@@ -1821,8 +1821,8 @@ class CryptoViewModel(app: Application) : AndroidViewModel(app) {
                                 .inferir(appRef,
                                     "NOTICIAS",
                                     Fase217NoticiasCore
-                                        .promptReintento231(
-                                            listOf(item))) }
+                                        .promptUna239(
+                                            item)) }
                     }
                 }
                 _state.update { st -> st.copy(
