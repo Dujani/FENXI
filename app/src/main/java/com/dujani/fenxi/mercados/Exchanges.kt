@@ -232,7 +232,11 @@ object Exchanges226 {
         } catch (_: Exception) {
             return emptyList()
         }
-        return salida.distinctBy { it.id }
+        // Fase 230: unir/deduplicar catalogo en Rust
+        // (op 31, respaldo Kotlin identico); red Kotlin.
+        val reps = com.dujani.fenxi.nucleo.Motor224
+            .deduplicarCatalogo230(salida.map { it.id })
+        return salida.filterIndexed { i, _ -> reps[i] == i }
     }
 
     /** Buscador: coincidencias en el catalogo de los

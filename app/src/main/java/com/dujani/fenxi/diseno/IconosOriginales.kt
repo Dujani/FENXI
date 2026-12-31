@@ -67,6 +67,53 @@ object IconosOriginales227 {
             "https://images.financialmodelingprep.com/symbol/$limpio.png")
     }
 
+    /** Fase 230: comprimir/validar/limpiar cache en
+     *  Rust (op 34, respaldo Kotlin); descarga y
+     *  decodificacion siguen en Android. Limite 20 MB:
+     *  borra invalidos y mas viejos, re-codifica PNG
+     *  los grandes si quedan mas pequenos. */
+    private fun limpiarCache230(dir: File) {
+        runCatching {
+            val archivos = dir.listFiles()
+                ?.filter { it.isFile } ?: return
+            if (archivos.isEmpty()) return
+            val datos = DoubleArray(3 + 3 * archivos.size)
+            datos[0] = 20_000_000.0
+            datos[1] = System.currentTimeMillis() / 1000.0
+            datos[2] = archivos.size.toDouble()
+            archivos.forEachIndexed { i, a ->
+                datos[3 + 3 * i] = a.length().toDouble()
+                datos[4 + 3 * i] = a.lastModified() / 1000.0
+                datos[5 + 3 * i] =
+                    if (a.length() >= 200) 1.0 else 0.0
+            }
+            val r = com.dujani.fenxi.nucleo.Motor224
+                .lote(34, datos)
+            if (r.size < 2 * archivos.size + 1) return
+            archivos.forEachIndexed { i, a ->
+                when (r[i].toInt()) {
+                    2 -> a.delete()
+                    1 -> {
+                        val bmp = BitmapFactory
+                            .decodeFile(a.path)
+                        if (bmp != null) {
+                            val salida = java.io
+                                .ByteArrayOutputStream()
+                            bmp.compress(
+                                android.graphics.Bitmap
+                                    .CompressFormat.PNG,
+                                100, salida)
+                            val bytes = salida.toByteArray()
+                            if (bytes.size in 200 until
+                                a.length().toInt())
+                                a.writeBytes(bytes)
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     suspend fun cargar227(
         ctx: android.content.Context, simbolo: String): ImageBitmap? {
         val clave = clave227(simbolo)
@@ -76,6 +123,7 @@ object IconosOriginales227 {
         if (urls.isEmpty()) return null
         return withContext(Dispatchers.IO) {
             val dir = File(ctx.filesDir, "iconos227").apply { mkdirs() }
+            limpiarCache230(dir)
             val archivo = File(dir,
                 clave.replace(Regex("[^A-Z0-9]"), "_") + ".png")
             val deDisco = runCatching {
@@ -93,7 +141,7 @@ object IconosOriginales227 {
                         as HttpURLConnection
                     con.connectTimeout = 6000
                     con.readTimeout = 6000
-                    con.setRequestProperty("User-Agent", "FENXI/1.13.3")
+                    con.setRequestProperty("User-Agent", "FENXI/1.13.4")
                     if (con.responseCode != 200) null
                     else con.inputStream.use { it.readBytes() }
                 }.getOrNull() ?: continue

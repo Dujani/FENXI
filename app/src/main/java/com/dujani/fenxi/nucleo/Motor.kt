@@ -95,6 +95,34 @@ object Motor224 {
         return r.size >= 2 && r[1] == 1.0
     }
 
+    /** Fase 230: texto en lote ops 31/32 (catalogos
+     *  y noticias) en Rust con respaldo identico. */
+    fun texto230(op: Int, textos: Array<String>):
+            DoubleArray {
+        if (textos.isEmpty()) return DoubleArray(0)
+        val esperado = if (op == 31) textos.size
+            else 3 * textos.size
+        if (rustActivo) {
+            val r = runCatching { texto224Rust(op, textos) }
+                .getOrNull()
+            if (r != null && r.size == esperado &&
+                r.all { it.isFinite() }) return r
+        }
+        return respaldoTexto230(op, textos)
+    }
+
+    /** Fase 230: representantes tras unir/deduplicar
+     *  catalogos siete exchanges (op 31). */
+    fun deduplicarCatalogo230(claves: List<String>):
+            List<Int> {
+        if (claves.isEmpty()) return emptyList()
+        val r = texto230(31, claves.toTypedArray())
+        val reps = r.map { it.toInt() }
+        return if (reps.size == claves.size &&
+            reps.all { it in claves.indices }) reps
+        else claves.indices.toList()
+    }
+
     // ---------- ayudas ----------
     private fun f(x: Double) = if (x.isFinite()) x else 0.0
     private fun clamp(x: Double, a: Double, b: Double) =
@@ -148,6 +176,9 @@ object Motor224 {
             28 -> portafolioRiesgo229(d)
             29 -> geometriaGrafica229(d)
             30 -> iconosValidar229(d)
+            33 -> geometriaCompleta230(d)
+            34 -> cacheIconos230(d)
+            35 -> lecturaDatos230(d)
             else -> DoubleArray(0)
         }
 
@@ -843,6 +874,180 @@ object Motor224 {
             }
         }
         return (listOf(mejor) + validos + escalas).toDoubleArray()
+    }
+
+
+    // Fase 230: respaldo Kotlin identico a Rust
+    // (apartados.rs ops 31-35).
+    private val entidades230 = listOf(
+        listOf("bitcoin", "btc"), listOf("ethereum", "eth"),
+        listOf("solana", "sol"), listOf("xrp", "ripple"),
+        listOf("nvidia", "nvda"), listOf("apple", "aapl"),
+        listOf("microsoft", "msft"), listOf("tesla", "tsla"),
+        listOf("binance"), listOf("coinbase"),
+        listOf("kraken"), listOf("bybit"), listOf("bitget"),
+        listOf("bingx"), listOf("bitso"), listOf("okx"),
+        listOf("mexc"), listOf("blackrock"),
+        listOf("fed", "reserva federal"), listOf("sec"),
+        listOf("trump"), listOf("musk"),
+        listOf("horizen", "zen"), listOf("dash"),
+        listOf("monero", "xmr"),
+        listOf("hyperliquid", "hype"),
+        listOf("oro", "gold"),
+        listOf("petroleo", "oil", "wti"), listOf("nasdaq"))
+
+    fun respaldoTexto230(op: Int,
+            textos: Array<String>): DoubleArray {
+        if (textos.isEmpty()) return DoubleArray(0)
+        return if (op == 31) catalogoUnir230(textos)
+            else noticiasGrupos230(textos)
+    }
+
+    private fun catalogoUnir230(
+            textos: Array<String>): DoubleArray {
+        fun base(s: String): String {
+            val limpio = MotorRust115.sinAcentos(s)
+                .filter { it.isLetterOrDigit() &&
+                    it.code < 128 }.uppercase()
+            for (q in listOf("USDT", "USDC", "USD")) {
+                if (limpio.length > q.length &&
+                    limpio.endsWith(q))
+                    return limpio.removeSuffix(q)
+            }
+            return limpio
+        }
+        val reps = ArrayList<Pair<String, Int>>()
+        return textos.mapIndexed { i, t ->
+            val b = base(t)
+            if (b.isEmpty()) i.toDouble() else {
+                val r = reps.firstOrNull { it.first == b }
+                if (r != null) r.second.toDouble() else {
+                    reps += b to i; i.toDouble()
+                }
+            }
+        }.toDoubleArray()
+    }
+
+    private fun noticiasGrupos230(
+            textos: Array<String>): DoubleArray {
+        val vacias = setOf("the", "and", "for", "con",
+            "del", "los", "las", "una", "por", "para", "que")
+        fun tokens(s: String) = MotorRust115.sinAcentos(s)
+            .split(Regex("[^a-z0-9]+"))
+            .filter { it.length >= 3 && it !in vacias }
+            .toSet()
+        val toks = textos.map { tokens(it) }
+        val reps = ArrayList<Int>()
+        val out = ArrayList<Double>()
+        for (i in textos.indices) {
+            var grupo = i
+            for (r in reps) {
+                val comunes = toks[i].intersect(toks[r]).size
+                    .toDouble()
+                val union = toks[i].size + toks[r].size - comunes
+                if (union > 0 && comunes / union >= 0.45) {
+                    grupo = r; break
+                }
+            }
+            if (grupo == i) reps += i
+            val plano = " " + MotorRust115.sinAcentos(textos[i])
+                .replace(Regex("[^a-z0-9]+"), " ") + " "
+            val nEnt = entidades230.count { alias ->
+                alias.any { " $it " in plano } }.toDouble()
+            out += grupo.toDouble(); out += nEnt
+            out += min(2.0 * nEnt, 10.0)
+        }
+        return out.toDoubleArray()
+    }
+
+    private fun geometriaCompleta230(
+            d: DoubleArray): DoubleArray {
+        val ancho = at(d, 0); val alto = at(d, 1)
+        val n = cnt(d, 2)
+        if (ancho <= 0 || alto <= 0 || n < 10 ||
+            d.size < 3 + 4 * n) return DoubleArray(0)
+        val h = (0 until n).map { at(d, 3 + 4 * it + 1) }
+        val l = (0 until n).map { at(d, 3 + 4 * it + 2) }
+        val c = (0 until n).map { at(d, 3 + 4 * it + 3) }
+        val max = h.max(); val min = l.min()
+        if (max <= min) return DoubleArray(0)
+        fun y(p: Double) = alto - (p - min) / (max - min) * alto
+        fun mid(p: Int): Double {
+            val s = max(n - p, 0)
+            return (h.drop(s).max() + l.drop(s).min()) / 2
+        }
+        val tenkan = mid(9); val kijun = mid(26)
+        val out = arrayListOf(min, max)
+        for (r in listOf(0.0, 0.236, 0.382, 0.5, 0.618,
+                0.786, 1.0)) out += y(max - (max - min) * r)
+        out += y(tenkan); out += y(kijun)
+        out += y((tenkan + kijun) / 2); out += y(mid(52))
+        val mx = (n - 1) / 2.0; val my = media(c)
+        val num = (0 until n).sumOf { (it - mx) * (c[it] - my) }
+        val den = (0 until n).sumOf { (it - mx) * (it - mx) }
+        val pend = if (den == 0.0) 0.0 else num / den
+        val base0 = my - pend * mx
+        val banda = 2 * desv((0 until n).map {
+            c[it] - (base0 + pend * it) })
+        out += y(base0 + banda)
+        out += y(base0 + pend * (n - 1) + banda)
+        out += y(base0 - banda)
+        out += y(base0 + pend * (n - 1) - banda)
+        out += y(l.drop(max(n - 20, 0)).min())
+        out += y(h.drop(max(n - 20, 0)).max())
+        val calor = DoubleArray(10)
+        for (i in 0 until n) {
+            val fila = round((c[i] - min) / (max - min) * 9)
+                .toInt().coerceIn(0, 9)
+            calor[fila] += 1
+        }
+        val tope = calor.max()
+        for (v in calor) out += if (tope > 0) v / tope else 0.0
+        return out.toDoubleArray()
+    }
+
+    private fun cacheIconos230(d: DoubleArray): DoubleArray {
+        val limite = at(d, 0); val n = cnt(d, 2)
+        if (n == 0 || d.size < 3 + 3 * n) return DoubleArray(0)
+        val accion = DoubleArray(n); val tras = DoubleArray(n)
+        for (i in 0 until n) {
+            val bytes = max(at(d, 3 + 3 * i), 0.0)
+            val valido = at(d, 5 + 3 * i) >= 1 && bytes >= 200
+            when {
+                !valido -> { accion[i] = 2.0; tras[i] = 0.0 }
+                bytes > 200_000 -> {
+                    accion[i] = 1.0
+                    tras[i] = round(bytes * 0.35)
+                }
+                else -> tras[i] = bytes
+            }
+        }
+        var total = tras.sum()
+        if (limite > 0 && total > limite) {
+            val orden = (0 until n).filter { accion[it] != 2.0 }
+                .sortedBy { at(d, 4 + 3 * it) }
+            for (i in orden) {
+                if (total <= limite) break
+                total -= tras[i]; tras[i] = 0.0; accion[i] = 2.0
+            }
+        }
+        return accion + tras + doubleArrayOf(total)
+    }
+
+    private fun lecturaDatos230(d: DoubleArray): DoubleArray {
+        val tipo = at(d, 0).toInt(); val n = cnt(d, 1)
+        if (n == 0 || d.size < 2 + n) return DoubleArray(0)
+        val limpios = (0 until n).map { d[2 + it] }
+            .filter { v -> v.isFinite() && when (tipo) {
+                1 -> v > 0; 2 -> v >= 0
+                3 -> v in 0.0..10.0; else -> true
+            } }
+        if (limpios.isEmpty()) return DoubleArray(0)
+        return doubleArrayOf(limpios.size.toDouble(),
+            (n - limpios.size).toDouble(), limpios.min(),
+            limpios.max(), media(limpios), desv(limpios),
+            limpios.sum(), limpios.last()) +
+            limpios.toDoubleArray()
     }
 
     private fun respaldoTexto(op: Int,

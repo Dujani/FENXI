@@ -71,6 +71,9 @@ pub fn lote224(op: i32, d: &[f64]) -> Vec<f64> {
         28 => portafolio_riesgo(d),
         29 => geometria_grafica(d),
         30 => iconos_validar(d),
+        33 => geometria_completa(d),
+        34 => cache_iconos(d),
+        35 => lectura_datos(d),
         _ => Vec::new(),
     }
 }
@@ -753,6 +756,8 @@ fn impacto_continuo(d: &[f64]) -> Vec<f64> {
 /// candidatos -> puntuacion por candidato), op 12
 /// similitud de la primera contra el resto.
 pub fn texto224(op: i32, textos: &[String]) -> Vec<f64> {
+    if op == 31 { return catalogo_unir(textos); }
+    if op == 32 { return noticias_grupos(textos); }
     if textos.len() < 2 { return Vec::new(); }
     let norm = |s: &str| super::sin_acentos(s);
     let consulta = norm(&textos[0]);
@@ -916,6 +921,265 @@ fn iconos_validar(d: &[f64]) -> Vec<f64> {
     out.extend(validos);
     out.extend(escalas);
     out
+}
+
+// Fase 230: resto recomendado para Rust, respaldo
+// Kotlin identico en Motor.kt. Red, descarga,
+// decodificacion y dibujo siguen en Android/Kotlin.
+
+// 31 Catalogos (texto): simbolos/ids de los siete
+// exchanges -> indice representante de cada uno tras
+// unir/deduplicar/resolver mismo simbolo (BTCUSDT,
+// BTC/USDT y BTCUSD son BTC; ids con exchange se
+// conservan distintos). Red sigue en Kotlin.
+fn catalogo_unir(textos: &[String]) -> Vec<f64> {
+    if textos.is_empty() { return Vec::new(); }
+    let base = |s: &str| -> String {
+        let limpio: String = super::sin_acentos(s)
+            .chars().filter(|c| c.is_ascii_alphanumeric())
+            .collect::<String>().to_uppercase();
+        for q in ["USDT", "USDC", "USD"] {
+            if limpio.len() > q.len() && limpio.ends_with(q) {
+                return limpio[..limpio.len() - q.len()].to_string();
+            }
+        }
+        limpio
+    };
+    let mut reps: Vec<(String, usize)> = Vec::new();
+    textos.iter().enumerate().map(|(i, t)| {
+        let b = base(t);
+        if b.is_empty() { return i as f64; }
+        if let Some((_, r)) = reps.iter().find(|(k, _)| *k == b) {
+            *r as f64
+        } else { reps.push((b, i)); i as f64 }
+    }).collect()
+}
+
+// 32 Noticias (texto): titulares -> por titular
+// [grupo, nEntidades, impactoEntidades]. Agrupa
+// duplicados de fuentes distintas por Jaccard >= 0.45
+// contra el representante y detecta entidades
+// mercados/empresas/personas del diccionario comun.
+// Descarga sigue en Kotlin.
+const ENTIDADES230: &[&[&str]] = &[
+    &["bitcoin", "btc"], &["ethereum", "eth"],
+    &["solana", "sol"], &["xrp", "ripple"],
+    &["nvidia", "nvda"], &["apple", "aapl"],
+    &["microsoft", "msft"], &["tesla", "tsla"],
+    &["binance"], &["coinbase"], &["kraken"],
+    &["bybit"], &["bitget"], &["bingx"], &["bitso"],
+    &["okx"], &["mexc"], &["blackrock"],
+    &["fed", "reserva federal"], &["sec"],
+    &["trump"], &["musk"], &["horizen", "zen"],
+    &["dash"], &["monero", "xmr"],
+    &["hyperliquid", "hype"], &["oro", "gold"],
+    &["petroleo", "oil", "wti"], &["nasdaq"],
+];
+fn noticias_grupos(textos: &[String]) -> Vec<f64> {
+    if textos.is_empty() { return Vec::new(); }
+    let vacias = ["the", "and", "for", "con", "del",
+        "los", "las", "una", "por", "para", "que"];
+    let tokens = |s: &str| -> Vec<String> {
+        let mut v: Vec<String> = super::sin_acentos(s)
+            .split(|c: char| !c.is_ascii_alphanumeric())
+            .filter(|t| t.len() >= 3 && !vacias.contains(t))
+            .map(|t| t.to_string()).collect();
+        v.sort(); v.dedup(); v
+    };
+    let toks: Vec<Vec<String>> =
+        textos.iter().map(|t| tokens(t)).collect();
+    let mut reps: Vec<usize> = Vec::new();
+    let mut out = Vec::with_capacity(3 * textos.len());
+    for i in 0..textos.len() {
+        let mut grupo = i;
+        for &r in &reps {
+            let comunes = toks[i].iter()
+                .filter(|t| toks[r].contains(t)).count() as f64;
+            let union = (toks[i].len() + toks[r].len()) as f64
+                - comunes;
+            if union > 0.0 && comunes / union >= 0.45 {
+                grupo = r; break;
+            }
+        }
+        if grupo == i { reps.push(i); }
+        let plano = format!(" {} ",
+            super::sin_acentos(&textos[i])
+                .replace(|c: char| !c.is_ascii_alphanumeric(), " "));
+        let n_ent = ENTIDADES230.iter().filter(|alias| {
+            alias.iter().any(|a| plano.contains(
+                &format!(" {} ", a)))
+        }).count() as f64;
+        out.push(grupo as f64);
+        out.push(n_ent);
+        out.push((2.0 * n_ent).min(10.0));
+    }
+    out
+}
+
+// 33 Geometria completa: [ancho, alto, n, o,h,l,c..]
+// -> [min, max, fibY x7, ichimokuY x4 (tenkan, kijun,
+// senkouA, senkouB), canalY x4 (supIni, supFin,
+// infIni, infFin), soporteY, resistenciaY,
+// mapaCalor x10 intensidades 0..1 por fila de precio].
+// Dibujo Compose sigue en Kotlin.
+fn geometria_completa(d: &[f64]) -> Vec<f64> {
+    let (ancho, alto) = (at(d, 0), at(d, 1));
+    let n = cnt(d, 2);
+    if ancho <= 0.0 || alto <= 0.0 || n < 10
+        || d.len() < 3 + 4 * n { return Vec::new(); }
+    let h: Vec<f64> = (0..n).map(|i| at(d, 3 + 4 * i + 1)).collect();
+    let l: Vec<f64> = (0..n).map(|i| at(d, 3 + 4 * i + 2)).collect();
+    let c: Vec<f64> = (0..n).map(|i| at(d, 3 + 4 * i + 3)).collect();
+    let max = h.iter().cloned().fold(f64::MIN, f64::max);
+    let min = l.iter().cloned().fold(f64::MAX, f64::min);
+    if max <= min { return Vec::new(); }
+    let y = |p: f64| alto - (p - min) / (max - min) * alto;
+    let mid = |p: usize| -> f64 {
+        let s = n.saturating_sub(p);
+        (h[s..].iter().cloned().fold(f64::MIN, f64::max)
+            + l[s..].iter().cloned().fold(f64::MAX, f64::min)) / 2.0
+    };
+    let (tenkan, kijun) = (mid(9), mid(26));
+    let mut out = vec![min, max];
+    for r in [0.0, 0.236, 0.382, 0.5, 0.618, 0.786, 1.0] {
+        out.push(y(max - (max - min) * r));
+    }
+    out.push(y(tenkan)); out.push(y(kijun));
+    out.push(y((tenkan + kijun) / 2.0)); out.push(y(mid(52)));
+    // Canal: regresion lineal de cierres +- 2 desv.
+    let mx = (n - 1) as f64 / 2.0; let my = media(&c);
+    let num: f64 = (0..n).map(|i| (i as f64 - mx) * (c[i] - my)).sum();
+    let den: f64 = (0..n).map(|i| (i as f64 - mx).powi(2)).sum();
+    let pend = if den == 0.0 { 0.0 } else { num / den };
+    let base0 = my - pend * mx;
+    let resid: Vec<f64> = (0..n)
+        .map(|i| c[i] - (base0 + pend * i as f64)).collect();
+    let banda = 2.0 * desv(&resid);
+    out.push(y(base0 + banda));
+    out.push(y(base0 + pend * (n - 1) as f64 + banda));
+    out.push(y(base0 - banda));
+    out.push(y(base0 + pend * (n - 1) as f64 - banda));
+    let soporte = l[n.saturating_sub(20)..].iter()
+        .cloned().fold(f64::MAX, f64::min);
+    let resistencia = h[n.saturating_sub(20)..].iter()
+        .cloned().fold(f64::MIN, f64::max);
+    out.push(y(soporte)); out.push(y(resistencia));
+    let mut calor = [0.0f64; 10];
+    for i in 0..n {
+        let fila = (((c[i] - min) / (max - min)) * 9.0)
+            .round().clamp(0.0, 9.0) as usize;
+        calor[fila] += 1.0;
+    }
+    let tope = calor.iter().cloned().fold(0.0, f64::max);
+    for v in calor { out.push(if tope > 0.0 { v / tope } else { 0.0 }); }
+    out
+}
+
+// 34 Cache iconos: [limiteBytes, ahoraSeg, n,
+// bytes, ultimoUsoSeg, valido..] -> [accion..,
+// bytesTras.., totalTras]; accion 0 conservar,
+// 1 comprimir (estimado 35% si > 200 KB), 2 borrar
+// (invalido o mas viejo hasta caber en el limite).
+// Descarga/decodificacion siguen en Android.
+fn cache_iconos(d: &[f64]) -> Vec<f64> {
+    let limite = at(d, 0);
+    let n = cnt(d, 2);
+    if n == 0 || d.len() < 3 + 3 * n { return Vec::new(); }
+    let mut accion = vec![0.0; n];
+    let mut tras = vec![0.0; n];
+    for i in 0..n {
+        let bytes = at(d, 3 + 3 * i).max(0.0);
+        let valido = at(d, 5 + 3 * i) >= 1.0 && bytes >= 200.0;
+        if !valido { accion[i] = 2.0; tras[i] = 0.0; }
+        else if bytes > 200_000.0 {
+            accion[i] = 1.0; tras[i] = (bytes * 0.35).round();
+        } else { tras[i] = bytes; }
+    }
+    let mut total: f64 = tras.iter().sum();
+    if limite > 0.0 && total > limite {
+        let mut orden: Vec<usize> = (0..n)
+            .filter(|&i| accion[i] != 2.0).collect();
+        orden.sort_by(|&a, &b| at(d, 4 + 3 * a)
+            .partial_cmp(&at(d, 4 + 3 * b)).unwrap());
+        for i in orden {
+            if total <= limite { break; }
+            total -= tras[i]; tras[i] = 0.0; accion[i] = 2.0;
+        }
+    }
+    let mut out = accion;
+    out.extend(tras);
+    out.push(total);
+    out
+}
+
+// 35 Lectura datos grandes: [tipo, n, valores..]
+// tipo 1 precios/velas (>0), 2 libro (>=0),
+// 3 noticias impacto (0..10) -> [validos, invalidos,
+// min, max, media, desv, suma, ultimo, limpios..].
+// Conexion de red sigue en Kotlin.
+fn lectura_datos(d: &[f64]) -> Vec<f64> {
+    let tipo = at(d, 0);
+    let n = cnt(d, 1);
+    if n == 0 || d.len() < 2 + n { return Vec::new(); }
+    let mut limpios: Vec<f64> = Vec::new();
+    for i in 0..n {
+        let v = d[2 + i];
+        if !v.is_finite() { continue; }
+        let ok = match tipo as i32 {
+            1 => v > 0.0,
+            2 => v >= 0.0,
+            3 => (0.0..=10.0).contains(&v),
+            _ => true,
+        };
+        if ok { limpios.push(v); }
+    }
+    if limpios.is_empty() { return Vec::new(); }
+    let mut out = vec![
+        limpios.len() as f64,
+        (n - limpios.len()) as f64,
+        limpios.iter().cloned().fold(f64::MAX, f64::min),
+        limpios.iter().cloned().fold(f64::MIN, f64::max),
+        media(&limpios), desv(&limpios),
+        limpios.iter().sum(),
+        *limpios.last().unwrap(),
+    ];
+    out.extend(limpios);
+    out
+}
+
+#[cfg(test)]
+mod pruebas230 {
+    use super::*;
+    #[test]
+    fn catalogo_y_noticias230() {
+        let r = catalogo_unir(&["BTCUSDT".into(),
+            "BTC/USDT".into(), "ETHUSD".into(),
+            "ex226-binance-btc".into()]);
+        assert_eq!(r, vec![0.0, 0.0, 2.0, 3.0]);
+        let n = noticias_grupos(&[
+            "Bitcoin sube tras compra de Binance".into(),
+            "Bitcoin sube tras compra Binance hoy".into(),
+            "Apple presenta resultados trimestrales".into()]);
+        assert_eq!(n[0], 0.0); assert_eq!(n[3], 0.0);
+        assert_eq!(n[6], 2.0); assert!(n[1] >= 2.0);
+    }
+    #[test]
+    fn geometria_cache_lectura230() {
+        let mut d = vec![100.0, 50.0, 20.0];
+        for i in 0..20 {
+            let p = 100.0 + i as f64;
+            d.extend([p, p + 2.0, p - 2.0, p + 1.0]);
+        }
+        assert_eq!(lote224(33, &d).len(), 29);
+        let c = lote224(34, &[300000.0, 1000.0, 3.0,
+            400000.0, 900.0, 1.0,
+            100000.0, 100.0, 1.0,
+            50.0, 950.0, 0.0]);
+        assert_eq!(c[0], 1.0); assert_eq!(c[2], 2.0);
+        let l = lote224(35, &[1.0, 4.0, 10.0, -1.0, 20.0, 30.0]);
+        assert_eq!(l[0], 3.0); assert_eq!(l[1], 1.0);
+        assert_eq!(l[4], 20.0);
+    }
 }
 
 #[cfg(test)]
