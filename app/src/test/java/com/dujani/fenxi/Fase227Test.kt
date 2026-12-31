@@ -26,11 +26,13 @@ class Fase227Test {
     }
 
     @Test fun iconoCentralUsaOriginal227() {
-        val ui = File("src/main/java/com/dujani/fenxi/diseno/" +
+        val raiz = listOf(File("app/src/main/java"),
+            File("src/main/java")).first { it.exists() }
+        val ui = File(raiz, "com/dujani/fenxi/diseno/" +
             "IconoOficialUi.kt").readText()
         assertTrue(ui.contains("recordarIconoOriginal227"))
         assertTrue(ui.contains("ContentScale.Fit"))
-        val panel = File("src/main/java/com/dujani/fenxi/diseno/" +
+        val panel = File(raiz, "com/dujani/fenxi/diseno/" +
             "ComponentesPanelUi.kt").readText()
         assertTrue(panel.contains("recordarIconoOriginal227"))
     }
