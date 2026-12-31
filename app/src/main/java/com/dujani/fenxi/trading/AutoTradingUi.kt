@@ -661,7 +661,9 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43,
                     // Fase 217: activar el simulador lo
                     // abre visible de inmediato, no se
                     // queda en la grafica sin nada.
-                    verReal216 = false; apartado52 = 2 }
+                    // Fase 238: el simulador vive
+                    // solo en Secciones -> Simulador.
+                    verReal216 = false; nav.ir("028") }
                 Chip43("DINERO REAL · BLOQUEADO",
                     elegido = verReal216, color = Rojo43,
                     modifier = Modifier.weight(1f)) {
@@ -916,58 +918,10 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43,
         }
         // Operaciones Paper: solo EJECUCIÓN AUTOMÁTICA.
         if (apartado52 == 2) {
-        // Fase 217: el simulador se abre visible de
-        // inmediato con activo, precio real,
-        // temporalidad persistente y grafica pequena
-        // dentro de esta misma pantalla, con entrada,
-        // objetivo y corte de la senal si existen.
-        Placa43(Modifier.fillMaxWidth(),
-            acento = Verde43) { Column {
-            Text("SIMULADOR · SIN DINERO REAL",
-                color = Verde43, fontSize = 18.sp,
-                fontWeight = FontWeight.ExtraBold)
-            Text(e.simbolo + " · " +
-                (precioActual?.let { dinero52(it) }
-                    ?: "SIN PRECIO REAL TODAVÍA") +
-                " · " +
-                TemporalidadPersistente143.actual,
-                color = Crema42, fontSize = 14.sp,
-                fontWeight = FontWeight.Bold)
-            Text("ESTÁS PROBANDO SIN ABRIR NADA · " +
-                "SIGUE: ELIGE UNO DE LOS TRES MODOS",
-                color = Suave43, fontSize = 11.sp,
-                fontWeight = FontWeight.Bold)
-            if (serie.size >= 2) Grafico43(serie,
-                velas = true, conTiempos = true,
-                def = defActual,
-                precioActual = precioActual,
-                estado = state)
-            else Text("PRÓXIMAMENTE · SIN VELAS " +
-                "CARGADAS TODAVÍA PARA LA GRÁFICA",
-                color = Rojo43, fontSize = 12.sp,
-                fontWeight = FontWeight.Bold)
-            senal?.let {
-                Text("ENTRADA " + dinero52(it.entrada) +
-                    " · OBJETIVO " +
-                    dinero52(it.takeProfit) +
-                    " · CORTE DE PÉRDIDA " +
-                    dinero52(it.stopLoss),
-                    color = Ambar41, fontSize = 12.sp,
-                    fontWeight = FontWeight.Bold) }
-            Chip43("VOLVER A AUTO TRADING",
-                modifier = Modifier.fillMaxWidth()) {
-                apartado52 = 0 }
-        } }
-        // Fase 215: simulacion clara en tres modos,
-        // guiada paso a paso, antes del ticket.
-        Simulacion215(e, e.simbolo, precioActual, senal,
-            serie,
-            alCambiarActivo = {
-                apartado52 = 0; verSimbolos88 = true },
-            alOperarEnPapel = { ordenar(it) },
-            alConfirmar = { texto, accion ->
-                confirmacion = texto to accion },
-            alMensaje = { mensaje = it })
+        // Fase 238: simulador quitado de Auto
+        // Trading; vive complementado en
+        // Secciones -> Simulador (028), una sola
+        // entrada, sin perder funcionalidad.
         // Fase 213: copiar senal y proveedores viven
         // aqui, en Ejecucion; los canales de envio en
         // Alertas. Sin apartado repetido.

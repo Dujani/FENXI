@@ -83,3 +83,17 @@ en lote de un segundo, señal de Auto Trading solo
 al cambiar activo o serie, carga pesada de Auto
 Trading diferida 350 ms tras pintar, medición de
 frames de la fase 236 intacta en Autodiagnóstico.
+
+## Simulador solo en Secciones
+
+El simulador de Auto Trading (panel con activo,
+precio real, temporalidad, entrada/objetivo/corte
+y simulación guiada en tres modos) se quitó de
+Auto Trading y complementa el botón Simulador de
+Secciones (028), junto a capital/riesgo/
+apalancamiento y ventanas históricas que ya tenía.
+Una sola entrada Simulador, sin perder
+funcionalidad: operar en papel sigue ejecutando la
+orden paper con su confirmación. El selector
+«SIMULADOR · SIN DINERO REAL» de Auto Trading
+ahora lleva a Secciones -> Simulador.

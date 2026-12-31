@@ -116,6 +116,24 @@ class Fase238Test {
             "remember(e.simbolo, serie)"))
     }
 
+    @Test fun simuladorSoloEnSecciones238() {
+        val auto = fuente(
+            "src/main/java/com/dujani/fenxi/" +
+                "trading/AutoTradingUi.kt")
+        assertFalse(auto.contains("Simulacion215("))
+        assertTrue(auto.contains("nav.ir(\"028\")"))
+        val secundarias = fuente(
+            "src/main/java/com/dujani/fenxi/" +
+                "pantallas/PantallasSecundarias.kt")
+        assertTrue(secundarias.contains(
+            "Simulacion215(estadoTrading238"))
+        assertTrue(secundarias.contains(
+            "SIMULADOR · SIN DINERO REAL"))
+        assertEquals(1,
+            Secciones238Core.secciones238.count {
+                it.numero == "028" })
+    }
+
     @Test fun cableado238() {
         val secciones = fuente(
             "src/main/java/com/dujani/fenxi/" +

@@ -142,7 +142,14 @@ import com.dujani.fenxi.servidor.EstadoServidor
 import com.dujani.fenxi.servidor.saludGeneral
 import com.dujani.fenxi.trading.Campo52
 import com.dujani.fenxi.trading.Memoria187
+import com.dujani.fenxi.trading.AlmacenTrading
+import com.dujani.fenxi.trading.Lado52
+import com.dujani.fenxi.trading.Motor52
 import com.dujani.fenxi.trading.PantallaAutoTrading52
+import com.dujani.fenxi.trading.Simulacion215
+import com.dujani.fenxi.trading.TipoOrden52
+import com.dujani.fenxi.trading.dinero52
+import com.dujani.fenxi.diseno.TemporalidadPersistente143
 import com.dujani.fenxi.alertas.Notificaciones
 import com.dujani.fenxi.alertas.PanelAlertas101
 import com.dujani.fenxi.alertas.PanelSegundoPlano98
@@ -435,6 +442,92 @@ import com.dujani.fenxi.mercados.P050
             resultado = simularHistorico(def.simbolo, cierres43(state, def.id),
                 capital.toDouble(), RiesgoSimulador.MODERADO, 3,
                 q?.fuente ?: "serie real")
+        }
+        // Fase 238: simulador de Auto Trading
+        // complementado aquí, una sola entrada
+        // Simulador en Secciones: panel con activo,
+        // precio real, temporalidad, gráfica,
+        // entrada/objetivo/corte y la simulación en
+        // tres modos guiada, sin perder nada.
+        val ctx238 = LocalContext.current
+        val estadoTrading238 = remember {
+            AlmacenTrading.cargar(ctx238) }
+        var mensaje238 by remember {
+            mutableStateOf<String?>(null) }
+        var confirmacion238 by remember {
+            mutableStateOf<Pair<String,
+                () -> Unit>?>(null) }
+        val serie238 = cierres43(state, def.id)
+        val senal238 = q?.precio?.let {
+            Motor52.senal(def.simbolo, serie238, it) }
+        PlacaAncha43 { Column {
+            Text("SIMULADOR · SIN DINERO REAL",
+                color = Verde43, fontSize = 18.sp,
+                fontWeight = FontWeight.ExtraBold)
+            Text(def.simbolo + " · " +
+                (q?.precio?.let { dinero52(it) }
+                    ?: "SIN PRECIO REAL TODAVÍA") +
+                " · " +
+                TemporalidadPersistente143.actual,
+                color = Crema42, fontSize = 14.sp,
+                fontWeight = FontWeight.Bold)
+            Text("ESTÁS PROBANDO SIN ABRIR NADA · " +
+                "SIGUE: ELIGE UNO DE LOS TRES MODOS",
+                color = Suave43, fontSize = 11.sp,
+                fontWeight = FontWeight.Bold)
+            senal238?.let {
+                Text("ENTRADA " + dinero52(it.entrada) +
+                    " · OBJETIVO " +
+                    dinero52(it.takeProfit) +
+                    " · CORTE DE PÉRDIDA " +
+                    dinero52(it.stopLoss),
+                    color = Ambar41, fontSize = 12.sp,
+                    fontWeight = FontWeight.Bold) }
+        } }
+        mensaje238?.let {
+            Text(it, color = Ambar41, fontSize = 12.sp,
+                fontWeight = FontWeight.Bold) }
+        Simulacion215(estadoTrading238, def.simbolo,
+            q?.precio, senal238, serie238,
+            alCambiarActivo = { nav.ir("003") },
+            alOperarEnPapel = { lado ->
+                val precio = q?.precio
+                if (precio == null) mensaje238 =
+                    "SIN DATO · PRÓXIMAMENTE: espera " +
+                        "el precio real de " +
+                        def.simbolo
+                else {
+                    val orden = Motor52.ejecutarPaper(
+                        estadoTrading238, lado,
+                        TipoOrden52.MARKET, precio,
+                        100.0, senal238?.stopLoss,
+                        senal238?.takeProfit,
+                        "ui238-" +
+                            System.currentTimeMillis() +
+                            "-" + lado.name)
+                    AlmacenTrading.guardar(ctx238,
+                        estadoTrading238)
+                    mensaje238 = orden.estado.name +
+                        ": " + orden.motivo
+                } },
+            alConfirmar = { texto, accion ->
+                confirmacion238 = texto to accion },
+            alMensaje = { mensaje238 = it })
+        confirmacion238?.let { (texto, accion) ->
+            PlacaAncha43 { Column {
+                Text(texto, color = Crema42,
+                    fontSize = 12.sp)
+                Row(horizontalArrangement =
+                    Arrangement.spacedBy(8.dp)) {
+                    Chip43("CONFIRMAR",
+                        modifier = Modifier.weight(1f)) {
+                        accion()
+                        confirmacion238 = null }
+                    Chip43("CANCELAR",
+                        modifier = Modifier.weight(1f)) {
+                        confirmacion238 = null }
+                }
+            } }
         }
     }
 }
