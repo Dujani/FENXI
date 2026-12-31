@@ -157,10 +157,13 @@ object Fase217NoticiasCore {
                 sentimiento231(resto) != null) {
                 mapa[item.enlace] = partes
                     .joinToString(" · ").uppercase()
+                    .replace("POSITIVELY", "POSITIVO")
+                    .replace("NEGATIVELY", "NEGATIVO")
                     .replace("POSITIVE", "POSITIVO")
                     .replace("NEGATIVE", "NEGATIVO")
                     .replace("NEUTRAL", "NEUTRO")
                     .replace("HIGH", "ALTO")
+                    .replace("MODERATE", "MEDIO")
                     .replace("MEDIUM", "MEDIO")
                     .replace("LOW", "BAJO").take(160)
                 return@forEach
