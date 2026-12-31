@@ -638,6 +638,9 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43,
                 }
             ))
         } }
+        // Fase 237: TradingAgents en Auto Trading.
+        PanelTradingAgents237(state, defActual,
+            serie, senal)
         // dinero real bloqueado, cuatro acciones
         // principales y el mismo camino corto en
         // ambos modos; nada se quita.

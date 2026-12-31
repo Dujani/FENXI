@@ -102,6 +102,22 @@ object AcercaDe56 {
             "licencia Apache 2.0 y su aviso como pide su " +
             "licencia. Ninguno de los dos repositorios son " +
             "senales ni ejecutan ordenes reales en FENXI.",
+        "TRADINGAGENTS (APACHE 2.0)" to
+            "La metodologia de firma de analisis de la " +
+            "fase 237 (analistas fundamental, de " +
+            "sentimiento, de noticias y tecnico, " +
+            "investigadores alcista y bajista " +
+            "debatiendo con juez, trader, gestion de " +
+            "riesgo conservador, neutral y agresivo y " +
+            "gestor de portafolio) se adapta de " +
+            "TauricResearch/TradingAgents " +
+            "(https://github.com/TauricResearch/" +
+            "TradingAgents), licencia Apache 2.0, " +
+            "articulo arXiv:2412.20138 de Xiao, Sun, " +
+            "Luo y Wang. El codigo de FENXI es " +
+            "propio; se cita la licencia Apache 2.0 " +
+            "y su aviso como pide su licencia. No " +
+            "ejecuta ordenes reales en FENXI.",
         "FĒNXĪ" to
             "© 2026 Dujani. Todos los derechos reservados. Sin " +
             "permiso escrito de Dujani no se puede copiar, " +

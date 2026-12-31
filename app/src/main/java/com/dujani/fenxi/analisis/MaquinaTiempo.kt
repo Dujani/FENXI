@@ -55,6 +55,8 @@ import com.dujani.fenxi.trading.TamanoTicket150
 import com.dujani.fenxi.trading.dinero52
 import com.dujani.fenxi.datos.Ajustes
 import com.dujani.fenxi.trading.Senal52
+import com.dujani.fenxi.trading.PanelTradingAgents237
+import com.dujani.fenxi.trading.TradingAgents237
 
 /**
  * Fase 149: MAQUINA DEL TIEMPO que agarra la entrada, el
@@ -1288,6 +1290,20 @@ fun PanelMaquinaTiempo149(state: UiState, def: AssetDef,
                 iaFuentes223.toString() +
                     " FUENTE(S) IA USADAS DE VERDAD EN " +
                     "ESTE ANALISIS · UN SOLO VOTO")
+        // Fase 237: TradingAgents entra en
+        // ANACRONIA como UN SOLO voto de grupo
+        // (analistas, debate alcista/bajista y
+        // juez ya resumidos), sin doble voto; si
+        // el debate queda dividido vota 0 y la
+        // decision NO ENTRAR manda.
+        val tradingAgents237 = TradingAgents237
+            .desdeEstado237(state, def,
+                velasUsadas.map { it.cierre },
+                senalSim224)
+        grupos203 += Anacronia203.Grupo203(
+            "TRADINGAGENTS · DEBATE CON JUEZ",
+            tradingAgents237.votoAnacronia, 1.0,
+            tradingAgents237.decision)
         val tendencia203 = complemento203?.grupos
             ?.firstOrNull {
                 it.nombre.startsWith("31 ALGORITMOS") }
@@ -1378,6 +1394,11 @@ fun PanelMaquinaTiempo149(state: UiState, def: AssetDef,
                 Anacronia203.Direccion203.LARGO ->
                     Verde43
                 else -> Rojo43 })
+        // Fase 237: firma TradingAgents visible
+        // tambien en Detalle/ANACRONIA.
+        PanelTradingAgents237(state, def,
+            velasUsadas.map { it.cierre },
+            senalSim224)
         if (senalSim224 == null) {
             fila159("OBJETIVO:",
                 "SIN SERIE SUFICIENTE PARA SEÑAL",
