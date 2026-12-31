@@ -268,7 +268,8 @@ class Fase216InventarioTest {
         val f = fuente("app/src/main/java/com/dujani/" +
             "fenxi/ia/IaUsadaAutomatico.kt")
         for (recurso in listOf(
-            "ALGORITMOS Y FAMILIAS (68)", "ANACRONÍA",
+            "lineasAlgoritmos232", "ANACRONÍA",
+            "lineasIa232", "lineasApartados232",
             "NOTICIAS DE IMPACTO", "INDICADORES Y VELAS",
             "SESIONES DE MERCADO", "MIEDO Y CODICIA",
             "LIBRO, MAPA DE CALOR Y DERIVADOS",

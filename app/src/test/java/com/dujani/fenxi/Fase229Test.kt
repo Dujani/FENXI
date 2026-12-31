@@ -10,7 +10,7 @@ import org.junit.Test
 class Fase229Test {
     @Test fun version229() {
         assertEquals("1.13.6-fase232", VersionActual.NOMBRE)
-        assertEquals(232, VersionActual.CODIGO)
+        assertEquals(233, VersionActual.CODIGO)
     }
 
     @Test fun catalogos229() {
