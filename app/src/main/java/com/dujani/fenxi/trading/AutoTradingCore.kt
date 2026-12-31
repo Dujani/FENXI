@@ -9,7 +9,6 @@ import kotlin.math.sqrt
 import com.dujani.fenxi.nucleo.ACTIVOS
 import com.dujani.fenxi.nucleo.Categoria
 import com.dujani.fenxi.nucleo.Motor224
-import com.dujani.fenxi.nucleo.toDoubleArray
 import com.dujani.fenxi.alertas.Seguimiento
 import com.dujani.fenxi.diseno.IndustrialRetrofuturistaCore
 

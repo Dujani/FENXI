@@ -57,7 +57,6 @@ import com.dujani.fenxi.diseno.MarcoMetal44
 import com.dujani.fenxi.diseno.Rojo43
 import com.dujani.fenxi.diseno.TexturaMetal44
 import com.dujani.fenxi.diseno.forma42Chica
-import com.dujani.fenxi.ia.fmt
 import com.dujani.fenxi.seguridad.PaisReal120
 import com.dujani.fenxi.seguridad.Proteccion106
 import com.dujani.fenxi.trading.Campo52

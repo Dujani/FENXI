@@ -36,7 +36,6 @@ import com.dujani.fenxi.UiState
 import com.dujani.fenxi.nucleo.ACTIVOS
 import com.dujani.fenxi.nucleo.AssetDef
 import com.dujani.fenxi.nucleo.Categoria
-import com.dujani.fenxi.nucleo.campo
 import com.dujani.fenxi.diseno.PlacaAncha43
 import com.dujani.fenxi.Texto
 import com.dujani.fenxi.ajustes.Text

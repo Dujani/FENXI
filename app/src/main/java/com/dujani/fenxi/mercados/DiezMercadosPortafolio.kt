@@ -68,7 +68,6 @@ import com.dujani.fenxi.nucleo.Motor224
 import com.dujani.fenxi.nucleo.MotorRust115
 import com.dujani.fenxi.nucleo.formatoPrecio
 import com.dujani.fenxi.nucleo.formatoVariacion
-import com.dujani.fenxi.nucleo.toDoubleArray
 import com.dujani.fenxi.pantallas.Nav43
 import com.dujani.fenxi.pantallas.Submenu46
 import com.dujani.fenxi.trading.Cartera187

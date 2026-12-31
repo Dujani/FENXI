@@ -54,7 +54,6 @@ import com.dujani.fenxi.graficas.MapaCalor146
 import com.dujani.fenxi.graficas.Vela
 import com.dujani.fenxi.graficas.VelaOHLCV
 import com.dujani.fenxi.ia.SenalIA39
-import com.dujani.fenxi.ia.horaTexto
 import com.dujani.fenxi.ia.senalIA39
 import com.dujani.fenxi.mercados.SelectorMercadoCore
 import com.dujani.fenxi.nucleo.ACTIVOS

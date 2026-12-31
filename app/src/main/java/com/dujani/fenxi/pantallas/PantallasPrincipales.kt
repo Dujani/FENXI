@@ -148,7 +148,6 @@ import com.dujani.fenxi.trading.PanelPlan152
 import com.dujani.fenxi.trading.PanelPlanesAlertas152
 import com.dujani.fenxi.diseno.TemporalidadPersistente143
 import com.dujani.fenxi.noticias.Expediente
-import com.dujani.fenxi.nucleo.campo
 import com.dujani.fenxi.trading.Disciplina187
 import com.dujani.fenxi.trading.Swing187
 

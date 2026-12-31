@@ -7,7 +7,6 @@ import com.dujani.fenxi.analisis.puntuacionZ
 import com.dujani.fenxi.ia.ema
 import com.dujani.fenxi.ia.rsi
 import com.dujani.fenxi.ia.serieEma
-import com.dujani.fenxi.noticias.contieneAlguna
 import com.dujani.fenxi.noticias.sinAcentos
 
 /**

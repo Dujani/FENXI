@@ -24,6 +24,8 @@ from sqlalchemy.orm import Mapped, mapped_column
 from sqlalchemy import select
 
 
+from .models import Base, ahora
+from .security import exigir_token
 from .trading import (
     EJECUCION_REAL_PERMITIDA, OrdenIn, TradingOrden,
     TradingPosicion, _auditar, _config, _exchange, _orden,

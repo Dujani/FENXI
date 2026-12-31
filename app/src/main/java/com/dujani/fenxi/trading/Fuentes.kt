@@ -12,8 +12,6 @@ import java.util.Date
 import java.util.Locale
 import com.dujani.fenxi.ballenas.BovedaProveedores
 import com.dujani.fenxi.datos.Ajustes
-import com.dujani.fenxi.ia.fmt
-import com.dujani.fenxi.nucleo.campo
 import com.dujani.fenxi.datos.Red
 
 /**

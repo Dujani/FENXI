@@ -147,6 +147,14 @@ import com.dujani.fenxi.alertas.Notificaciones
 import com.dujani.fenxi.alertas.PanelAlertas101
 import com.dujani.fenxi.alertas.PanelSegundoPlano98
 import com.dujani.fenxi.datos.Ajustes
+import com.dujani.fenxi.mercados.P057
+import com.dujani.fenxi.mercados.P056
+import com.dujani.fenxi.mercados.P055
+import com.dujani.fenxi.mercados.P054
+import com.dujani.fenxi.mercados.P053
+import com.dujani.fenxi.mercados.P052
+import com.dujani.fenxi.mercados.P051
+import com.dujani.fenxi.mercados.P050
 
 @Composable fun P025(state: UiState, vm: CryptoViewModel, nav: Nav43, def: AssetDef, cambiarDef: (AssetDef) -> Unit) {
     val ia = state.iaAnalisis?.takeIf { it.assetId == def.id }

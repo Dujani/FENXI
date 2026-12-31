@@ -10,7 +10,6 @@ import kotlin.math.abs
 import com.dujani.fenxi.ajustes.Moneda56
 import com.dujani.fenxi.graficas.Vela
 import com.dujani.fenxi.graficas.parseYahooVelas
-import com.dujani.fenxi.noticias.Cifra
 
 enum class Categoria(val etiqueta: String) {
     CRIPTO("Cripto"), METALES("Metales"), ENERGIA("Energía"),

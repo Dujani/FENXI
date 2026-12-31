@@ -19,7 +19,6 @@ import com.dujani.fenxi.nucleo.MotorRust115
 import com.dujani.fenxi.nucleo.PuntoGrafico
 import java.util.concurrent.ConcurrentHashMap
 import com.dujani.fenxi.Fondo
-import com.dujani.fenxi.nucleo.campo
 
 /**
  * Fase 181: carga rapida de datos.

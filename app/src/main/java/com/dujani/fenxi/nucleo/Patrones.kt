@@ -1,7 +1,5 @@
 // © 2026 Dujani. Todos los derechos reservados.
 package com.dujani.fenxi.nucleo
-import com.dujani.fenxi.noticias.contieneAlguna
-import com.dujani.fenxi.noticias.contieneAlias
 import com.dujani.fenxi.noticias.entidadesEnTexto
 import com.dujani.fenxi.noticias.sinAcentos
 
