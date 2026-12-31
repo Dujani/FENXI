@@ -41,11 +41,11 @@ solo traía respaldo si la serie bajaba de 30 o las velas de 52.
   contorno interno de Estado, que empieza encima de
   ESTADO: SIN DATO... con barra y datos; fuera la palabra TOTAL.
 - ANACRONÍA: fuera GANADORA, queda solo TOCÓ EL OBJETIVO.
-  Auditoría de repetidos: A FAVOR se repetía por valor (x2 en la
-  captura) y EN CONTRA también (x2): ahora una sola fila cada
-  una agrupando sus valores sin quitar información. CON TODO y
-  DIRECCIÓN muestran el mismo valor por orden de la fase 233
-  (ambas simples VENDER/CORTO o COMPRAR/LARGO) y se conservan;
+  Auditoría de repetidos (solo informe, sin unificar por orden
+  de Dujani botón por botón): A FAVOR x2 y EN CONTRA x2 con
+  valores distintos, CON TODO y DIRECCIÓN mismo valor. Fuera el
+  botón CON TODO por su orden; queda DIRECCIÓN. Los demás
+  botones quedan separados tal cual hasta que decida cada uno;
   DECISIÓN, CONFIRMACIÓN, OBJETIVO, INVALIDACIÓN, GANAS,
   PIERDES, TOCÓ EL OBJETIVO, NEUTRO, NO TOCÓ
   OBJETIVO, OPERACIÓN RECOMENDADA y CERRAR OPERACIÓN salen una

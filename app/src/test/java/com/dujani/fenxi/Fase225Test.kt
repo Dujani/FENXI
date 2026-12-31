@@ -162,7 +162,7 @@ class Fase225Test {
             "\"NEUTRO\"",
             "NO TOCÓ OBJETIVO",
             "OPERACIÓN RECOMENDADA:",
-            "CERRAR OPERACIÓN:", "CON TODO:"))
+            "CERRAR OPERACIÓN:"))
             assertTrue(fila, mt.contains(fila))
         // Fase 233: fuera fila HISTORIAL.
         assertFalse(mt.contains(

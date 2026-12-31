@@ -61,10 +61,12 @@ class Fase234Test {
             "fila159(\"TOCÓ EL OBJETIVO\""))
         assertFalse(mt.contains(
             "fila159(\"GANADORA"))
-        assertEquals(1, mt.split(
-            "fila159(\"A FAVOR:\"").size - 1)
-        assertEquals(1, mt.split(
-            "fila159(\"EN CONTRA:\"").size - 1)
+        assertFalse(mt.contains(
+            "fila159(\"CON TODO:\""))
+        assertTrue(mt.contains(
+            "favorables.forEach"))
+        assertTrue(mt.contains(
+            "contrarias.forEach"))
         assertEquals(1, mt.split(
             "fila159(\"DECISIÓN:\"").size - 1)
     }

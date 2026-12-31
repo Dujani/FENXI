@@ -1355,12 +1355,8 @@ fun PanelMaquinaTiempo149(state: UiState, def: AssetDef,
         // contradecian el NO ENTRAR.
         fila159("DECISIÓN:", unica225.principal,
             colorUnica225)
-        fila159("CON TODO:", unica225.conTodo,
-            when (unica225.activa ?:
-                    unica225.predominante) {
-                Anacronia203.Direccion203.LARGO ->
-                    Verde43
-                else -> Rojo43 })
+        // Fase 234: fuera el boton CON TODO por
+        // orden de Dujani; queda DIRECCION.
         fila159("CONFIRMACIÓN DE ENTRADA:",
             unica225.confirmacion, colorUnica225)
         val posicionSim224 = estadoTrading202
@@ -1395,30 +1391,22 @@ fun PanelMaquinaTiempo149(state: UiState, def: AssetDef,
                     .replace(" USD", ""),
                 androidx.compose.ui.graphics.Color(
                     0xFF3FA9F5))
-            // Fase 234: A FAVOR y EN CONTRA una sola
-            // fila cada una agrupando sus valores, sin
-            // repetir la etiqueta ni quitar informacion.
-            if (senalSim224.favorables.isNotEmpty())
-                fila159("A FAVOR:",
-                    senalSim224.favorables.joinToString(
-                        " · ") { it.uppercase() },
-                    Verde43)
-            if (senalSim224.contrarias.isNotEmpty())
+            senalSim224.favorables.forEach {
+                fila159("A FAVOR:", it.uppercase(),
+                    Verde43) }
+            senalSim224.contrarias.forEach {
                 fila159("EN CONTRA:",
-                    senalSim224.contrarias.joinToString(
-                        " · ") { it2 ->
-                        // Fase 233: SIMULADOR % · R/B real.
-                        if (it2.contains("confianza " +
-                                "informativa", true))
-                            "SIMULADOR " +
-                                senalSim224.confianza +
-                                "% · R/B " +
-                                "%.1f".format(
-                                    java.util.Locale.US,
-                                    senalSim224
-                                        .riesgoBeneficio)
-                        else it2.uppercase() },
-                    Rojo43)
+                    if (it.contains("confianza " +
+                            "informativa", true))
+                        "SIMULADOR " +
+                            senalSim224.confianza +
+                            "% · R/B " +
+                            "%.1f".format(
+                                java.util.Locale.US,
+                                senalSim224
+                                    .riesgoBeneficio)
+                    else it.uppercase(),
+                    Rojo43) }
             fila159("INVALIDACIÓN:",
                 "STOP LOSS O EL DATO CADUCA",
                 Suave43)
