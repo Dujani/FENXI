@@ -28,6 +28,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.matchParentSize
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -227,8 +228,20 @@ private fun IconoActivo24(simbolo: String, color: Color, tamano: Int = 40) {
             .border(1.dp, color.copy(alpha = 0.8f), CircleShape),
         contentAlignment = Alignment.Center
     ) {
-        Text(simbolo.take(3), color = Texto, fontSize = 11.sp, fontWeight = FontWeight.ExtraBold,
-            maxLines = 1)
+        // Fase 227: icono original, nada de siglas.
+        val (bmp227, fallo227) = recordarIconoOriginal227(simbolo)
+        if (bmp227 != null) {
+            androidx.compose.foundation.Image(
+                bitmap = bmp227, contentDescription = simbolo,
+                modifier = Modifier.matchParentSize()
+                    .clip(CircleShape).padding(4.dp),
+                contentScale =
+                    androidx.compose.ui.layout.ContentScale.Fit)
+        } else if (fallo227 ||
+            IconosOriginales227.urls227(simbolo).isEmpty()) {
+            Text(simbolo.take(3), color = Texto, fontSize = 11.sp,
+                fontWeight = FontWeight.ExtraBold, maxLines = 1)
+        }
     }
 }
 

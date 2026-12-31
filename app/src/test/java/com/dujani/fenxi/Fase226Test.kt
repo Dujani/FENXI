@@ -132,7 +132,7 @@ class Fase226Test {
         assertTrue(!p002.contains("MOVIMIENTOS DETECTADOS\")"))
         assertTrue(!principales.contains(
             "Boton43(\"VER RADAR\")"))
-        assertEquals("1.13.0-fase226", VersionActual.NOMBRE)
-        assertEquals(227, VersionActual.CODIGO)
+        assertEquals("1.13.1-fase227", VersionActual.NOMBRE)
+        assertEquals(228, VersionActual.CODIGO)
     }
 }

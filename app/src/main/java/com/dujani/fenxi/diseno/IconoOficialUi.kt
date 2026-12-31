@@ -26,6 +26,8 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.matchParentSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -58,6 +60,10 @@ fun IconoOficial50(simbolo: String, tamPedido: Int = 48) {
     val tam = TAMANO_ICONO_MERCADO103
     val marca = androidx.compose.runtime.remember(simbolo) {
         marcaOficial50(simbolo) }
+    // Fase 227: icono original dentro del contorno.
+    val (bmp227, fallo227) = recordarIconoOriginal227(simbolo)
+    val espera227 = bmp227 == null && !fallo227 &&
+        IconosOriginales227.urls227(simbolo).isNotEmpty()
     val color = Color(marca.colorArgb)
     Box(
         Modifier.tamanoContorno69(tam)
@@ -220,7 +226,17 @@ fun IconoOficial50(simbolo: String, tamPedido: Int = 48) {
                 else -> Unit
             }
         }
-        val glifo = when (marca.tipo) {
+        if (bmp227 != null) {
+            androidx.compose.foundation.Image(
+                bitmap = bmp227,
+                contentDescription = simbolo,
+                modifier = Modifier.matchParentSize()
+                    .clip(forma42Chica)
+                    .padding(5.dp),
+                contentScale =
+                    androidx.compose.ui.layout.ContentScale.Fit)
+        }
+        val glifo = if (bmp227 != null || espera227) "" else when (marca.tipo) {
             TipoMarca50.SP500 -> "S&P"
             TipoMarca50.DOLAR_PESO -> "MXN" // Fase 71: solo MXN, sin $MXN
             TipoMarca50.GLIFO -> marca.glifo

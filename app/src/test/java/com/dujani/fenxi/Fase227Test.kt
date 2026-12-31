@@ -1,0 +1,42 @@
+// © 2026 Dujani. Todos los derechos reservados.
+package com.dujani.fenxi
+
+import com.dujani.fenxi.diseno.IconosOriginales227
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.io.File
+
+/** Fase 227: iconos originales todo el mercado. */
+class Fase227Test {
+    @Test fun urlsOriginalesSinSiglas() {
+        for (s in listOf("ZEN", "DASH", "AVGO", "CSCO", "IBM",
+            "BTC/USDT", "NVDA", "SPY", "MELANIA", "HYPE")) {
+            val urls = IconosOriginales227.urls227(s)
+            assertTrue(s, urls.isNotEmpty())
+            assertTrue(urls.all { it.startsWith("https://") })
+        }
+        assertTrue(IconosOriginales227.urls227("ZEN")
+            .any { it.contains("ZEN") || it.contains("zen") })
+        assertTrue(IconosOriginales227.urls227("USD/MXN")
+            .first().contains("flagcdn"))
+        // Vectoriales sin logo de empresa: gota/indices.
+        assertTrue(IconosOriginales227.urls227("WTI").isEmpty())
+        assertTrue(IconosOriginales227.urls227("NASDAQ").isEmpty())
+    }
+
+    @Test fun iconoCentralUsaOriginal227() {
+        val ui = File("src/main/java/com/dujani/fenxi/diseno/" +
+            "IconoOficialUi.kt").readText()
+        assertTrue(ui.contains("recordarIconoOriginal227"))
+        assertTrue(ui.contains("ContentScale.Fit"))
+        val panel = File("src/main/java/com/dujani/fenxi/diseno/" +
+            "ComponentesPanelUi.kt").readText()
+        assertTrue(panel.contains("recordarIconoOriginal227"))
+    }
+
+    @Test fun version227() {
+        assertEquals("1.13.1-fase227", VersionActual.NOMBRE)
+        assertEquals(228, VersionActual.CODIGO)
+    }
+}
