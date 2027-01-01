@@ -9,5 +9,5 @@ object VersionActual {
     const val NOMBRE = "1.14.6-fase242"
     const val CODIGO_GRADLE = "versionCode = 243"
     const val NOMBRE_GRADLE =
-        "versionName = \"1.14.5-fase241\""
+        "versionName = \"1.14.6-fase242\""
 }

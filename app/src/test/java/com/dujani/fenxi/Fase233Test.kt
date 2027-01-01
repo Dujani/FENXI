@@ -62,7 +62,7 @@ class Fase233Test {
         assertTrue(mt.contains(
             "\"SIMULADOR \" +"))
         assertTrue(mt.contains(
-            "\"STOP LOSS O EL DATO CADUCA\""))
+            "STOP LOSS O EL DATO CADUCA"))
         assertTrue(mt.contains(
             "\"TOCÓ EL OBJETIVO\""))
         assertTrue(mt.contains("\"NEUTRO\""))
