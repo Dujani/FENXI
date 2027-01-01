@@ -176,18 +176,19 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43,
     // Fase 244: calculo fuera de composicion,
     // fusionado por cubo de 15 s y cancelable;
     // se conserva el resultado anterior visible.
-    var senal by remember(e.simbolo) {
+    var senalEstado244 by remember(e.simbolo) {
         mutableStateOf<Senal52?>(null) }
     val cubo244 = (state.quotes[defActual.id]
         ?.actualizadoEn ?: 0L) / 15_000L
     LaunchedEffect(e.simbolo, serie.size, cubo244) {
         val precio244 = precioActual
             ?: return@LaunchedEffect
-        senal = withContext(
+        senalEstado244 = withContext(
             Dispatchers.Default
                 .limitedParallelism(1)) {
             Motor52.senal(e.simbolo, serie, precio244) }
     }
+    val senal = senalEstado244
     // Fase 217: al entrar a Auto Trading (y al cambiar
     // activo o temporalidad) se cargan velas, ballenas
     // y flujos y se calcula ANACRONIA/IA local sin
