@@ -4,6 +4,8 @@ package com.dujani.fenxi
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import com.dujani.fenxi.graficas.MiedoCodicia
+import com.dujani.fenxi.graficas.MiedoCodiciaVivo236
 import org.junit.Test
 import java.io.File
 
@@ -59,5 +61,38 @@ class Fase242Test {
             sim.indexOf("DatoSim69(\"CAPITAL\""))
         assertTrue(sim.contains(
             "alturaMinimaBase177 = 34f"))
+    }
+
+    @Test fun miedoCodiciaCalibradoBinance242() {
+        // Hoy Binance 14, base alternative.me 19,
+        // ajuste anterior +0: con mercado rojo,
+        // noticias IA negativas, ballenas hacia
+        // exchange y funding negativo el vivo
+        // baja a la zona de 14, sin fijarlo a mano
+        // y recalculando cada minuto.
+        val variaciones = List(65) { -1.2 } +
+            List(35) { 0.4 }
+        val serie = (0..30).map { 100.0 - it * 0.05 }
+        val vivo = MiedoCodiciaVivo236.vivo(
+            MiedoCodicia(19, "Miedo extremo", 19,
+                0L, 0L), variaciones, serie, 1000L,
+            variaciones1h = List(60) { -0.3 } +
+                List(40) { 0.1 },
+            noticiasIa242 = -9.0,
+            ballenas242 = -8.0,
+            funding242 = -4.0,
+            estables242 = -2.0,
+            dominancia242 = -3.0)
+        assertTrue("vivo " + vivo.valor,
+            vivo.valor in 10..16)
+        assertEquals(19, vivo.baseOficial236)
+        assertTrue(vivo.ajusteVivo236 < 0)
+        val main = leer("MainActivity.kt")
+        assertTrue(main.contains("noticiasIa242"))
+        assertTrue(main.contains("ballenas242"))
+        assertTrue(main.contains("funding242"))
+        assertTrue(main.contains("estables242"))
+        assertTrue(main.contains("dominancia242"))
+        assertTrue(main.contains("delay(60_000L)"))
     }
 }

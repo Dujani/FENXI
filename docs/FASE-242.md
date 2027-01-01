@@ -43,3 +43,5 @@ pequeños de anchura y de largo, adaptados al
 tamaño de la letra sin cortarse.
 
 Su comprobación en el RedMagic manda.
+
+Miedo/codicia calibrado con el mercado de Binance (hoy 14 frente a base diaria alternative.me 19 y ajuste anterior +0): amplitud rojo/verde 1h y 24h, variación media, momentum y dominancia BTC, flujo de stablecoins, funding, noticias clasificadas por IA, ballenas y flujos hacia/desde exchanges, RSI, MACD, precio frente a media/Bollinger y volatilidad de la gráfica BTC; recalcula cada minuto sin fijar el número a mano, base y ajuste declarados en pantalla.

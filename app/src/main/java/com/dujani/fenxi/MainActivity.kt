@@ -443,7 +443,109 @@ class CryptoViewModel(app: Application) : AndroidViewModel(app) {
                                     st.quotes["btc"]
                                         ?.serie ?: emptyList(),
                                     System
-                                        .currentTimeMillis())
+                                        .currentTimeMillis(),
+                                    // Fase 242: todos
+                                    // los recursos
+                                    // reales para
+                                    // calibrar con
+                                    // Binance cada
+                                    // minuto.
+                                    variaciones1h =
+                                        st.quotes.values
+                                            .mapNotNull {
+                                                it.variacion1h },
+                                    noticiasIa242 =
+                                        run {
+                                            var pos = 0
+                                            var neg = 0
+                                            st.clasificacionNoticiasIa217
+                                                .values
+                                                .forEach { c ->
+                                                    val u =
+                                                        c.uppercase()
+                                                    if ("POSITIV" in u)
+                                                        pos++
+                                                    else if ("NEGATIV" in u)
+                                                        neg++
+                                                }
+                                            if (pos + neg == 0)
+                                                null
+                                            else (pos - neg)
+                                                .toDouble() /
+                                                (pos + neg) *
+                                                15.0
+                                        },
+                                    ballenas242 =
+                                        run {
+                                            var compra = 0.0
+                                            var venta = 0.0
+                                            st.movimientosBallenas
+                                                .forEach { m ->
+                                                    val v =
+                                                        m.valorUsd
+                                                            ?: 0.0
+                                                    when (m.tipo.name) {
+                                                        "COMPRA_GRANDE",
+                                                        "DESDE_EXCHANGE" ->
+                                                            compra += v
+                                                        "VENTA_GRANDE",
+                                                        "HACIA_EXCHANGE" ->
+                                                            venta += v
+                                                    }
+                                                }
+                                            if (compra +
+                                                venta <= 0.0)
+                                                null
+                                            else (compra -
+                                                venta) /
+                                                (compra +
+                                                    venta) *
+                                                15.0
+                                        },
+                                    funding242 =
+                                        st.flujos
+                                            ?.interesAbierto
+                                            ?.mapNotNull {
+                                                it.fundingRate }
+                                            ?.takeIf {
+                                                it.isNotEmpty() }
+                                            ?.average()
+                                            ?.let {
+                                                (it * 2000.0)
+                                                    .coerceIn(
+                                                        -10.0,
+                                                        10.0) },
+                                    estables242 =
+                                        st.flujos
+                                            ?.stablecoins
+                                            ?.let { e ->
+                                                if (e.totalUsd > 0)
+                                                    (e.cambioDiaUsd /
+                                                        e.totalUsd *
+                                                        100.0 * 20.0)
+                                                        .coerceIn(
+                                                            -10.0,
+                                                            10.0)
+                                                else null },
+                                    dominancia242 =
+                                        run {
+                                            val btc =
+                                                st.quotes["btc"]
+                                                    ?.variacion24h
+                                            val resto =
+                                                st.quotes
+                                                    .filterKeys {
+                                                        it != "btc" }
+                                                    .values.map {
+                                                        it.variacion24h }
+                                            if (btc == null ||
+                                                resto.isEmpty())
+                                                null
+                                            else (-(btc -
+                                                resto.average()) *
+                                                2.0).coerceIn(
+                                                -10.0, 10.0)
+                                        })
                         _state.update {
                             it.copy(
                                 miedoCodicia = vivo,

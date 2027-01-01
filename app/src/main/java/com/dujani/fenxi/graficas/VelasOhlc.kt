@@ -230,64 +230,140 @@ data class MiedoCodicia(
  *  40 % y volatilidad 20 %; aguja, numero,
  *  etiqueta y ayer salen del mismo dato. */
 object MiedoCodiciaVivo236 {
-    /** Fase 238: el ajuste de la fase 236 salía
-     *  +0 con base alternative.me 19 mientras
-     *  Binance marcaba 14 intradía: su escala era
-     *  demasiado débil y los componentes se
-     *  cancelaban al redondear. Binance no publica
-     *  su índice por API oficial sin clave
-     *  (verificado 2026-12-31, bapi 404) y
-     *  alternative.me es diario (hoy 19, ayer 10);
-     *  son metodologías distintas, por eso ayer,
-     *  semana, mes y año tampoco coinciden. El
-     *  ajuste intradía se refuerza con todos los
-     *  algoritmos disponibles en la app, declarado:
-     *  amplitud del mercado 35 %, momentum BTC
-     *  35 %, variación media del mercado 15 % y
-     *  volatilidad 15 %, límite ±20, recalculado
-     *  cada minuto. No se inventa el número de
-     *  Binance: base y ajuste van declarados. */
+    /** Fase 242: calibracion con el mercado de
+     *  Binance hoy 14 frente a base diaria
+     *  alternative.me 19 y ajuste anterior +0:
+     *  la escala era debil y los componentes se
+     *  cancelaban. Ahora entran todos los
+     *  recursos reales ya en la app, declarados
+     *  y sin fijar el numero a mano: amplitud
+     *  rojo/verde 1h y 24h, variacion media,
+     *  momentum BTC, dominancia BTC frente al
+     *  resto, flujo de stablecoins, funding,
+     *  noticias clasificadas por IA, ballenas y
+     *  flujos hacia/desde exchanges, y grafica
+     *  BTC con RSI, MACD, precio frente a media
+     *  y banda de Bollinger y volatilidad.
+     *  Recalcula cada minuto conforme el mercado
+     *  cambie de miedo a codicia; base y ajuste
+     *  se declaran en pantalla. Sin datos de un
+     *  componente, ese componente no vota. */
     fun ajuste(
         variaciones24h: List<Double>,
-        serieBtc: List<Double>): Int {
-        if (variaciones24h.isEmpty()) return 0
-        val amplitud = variaciones24h
-            .count { it > 0 }.toDouble() /
-            variaciones24h.size * 100.0
-        val compAmplitud = ((amplitud - 50.0) / 2.0)
-            .coerceIn(-25.0, 25.0)
-        val momentum = if (serieBtc.size >= 2 &&
-            serieBtc.first() > 0)
-            ((serieBtc.last() / serieBtc.first() -
-                1.0) * 100.0).coerceIn(-5.0, 5.0)
-        else 0.0
-        val compMomentum = (momentum * 4.0)
-            .coerceIn(-20.0, 20.0)
-        val compMedia = (variaciones24h.average() *
-            4.0).coerceIn(-20.0, 20.0)
-        val retornos = serieBtc.zipWithNext { a, b ->
-            if (a > 0) (b / a - 1.0) * 100.0 else 0.0 }
-        val volatilidad = if (retornos.size >= 2) {
-            val media = retornos.average()
-            kotlin.math.sqrt(retornos.sumOf {
-                (it - media) * (it - media) } /
-                retornos.size)
-        } else 0.0
-        val compVolatilidad =
-            -(volatilidad * 4.0).coerceIn(0.0, 12.0)
-        return (compAmplitud * 0.35 +
-            compMomentum * 0.35 +
-            compMedia * 0.15 +
-            compVolatilidad * 0.15)
-            .let { kotlin.math.round(it).toInt() }
-            .coerceIn(-20, 20)
+        serieBtc: List<Double>): Int =
+        ajuste242(variaciones24h, serieBtc)
+
+    fun ajuste242(
+        variaciones24h: List<Double>,
+        serieBtc: List<Double>,
+        variaciones1h: List<Double> = emptyList(),
+        noticiasIa242: Double? = null,
+        ballenas242: Double? = null,
+        funding242: Double? = null,
+        estables242: Double? = null,
+        dominancia242: Double? = null): Int {
+        if (variaciones24h.isEmpty() &&
+            serieBtc.size < 2) return 0
+        val comps = ArrayList<Pair<Double, Double>>()
+        fun amplitud(v: List<Double>): Double {
+            val pct = v.count { it > 0 }.toDouble() /
+                v.size * 100.0
+            return ((pct - 50.0) / 1.6)
+                .coerceIn(-25.0, 25.0)
+        }
+        if (variaciones24h.isNotEmpty()) {
+            comps += amplitud(variaciones24h) to 0.22
+            comps += (variaciones24h.average() * 6.0)
+                .coerceIn(-20.0, 20.0) to 0.14
+        }
+        if (variaciones1h.isNotEmpty()) {
+            comps += amplitud(variaciones1h) to 0.12
+            comps += (variaciones1h.average() * 10.0)
+                .coerceIn(-20.0, 20.0) to 0.08
+        }
+        if (serieBtc.size >= 2 &&
+            serieBtc.first() > 0) {
+            val momentum = (serieBtc.last() /
+                serieBtc.first() - 1.0) * 100.0
+            comps += (momentum * 6.0)
+                .coerceIn(-20.0, 20.0) to 0.16
+            // RSI de la serie BTC.
+            var ganancias = 0.0; var perdidas = 0.0
+            serieBtc.zipWithNext { a, b ->
+                val d = b - a
+                if (d > 0) ganancias += d
+                else perdidas -= d
+            }
+            val rsi = if (perdidas <= 0.0) 100.0
+                else 100.0 - 100.0 / (1.0 +
+                    ganancias / perdidas)
+            comps += ((rsi - 50.0) / 2.0)
+                .coerceIn(-15.0, 15.0) to 0.08
+            // MACD: EMA12 - EMA26 sobre el precio.
+            fun ema(n: Int): Double {
+                val k = 2.0 / (n + 1)
+                var e = serieBtc.first()
+                serieBtc.forEach { e = it * k +
+                    e * (1.0 - k) }
+                return e
+            }
+            if (serieBtc.last() > 0) comps +=
+                (((ema(12) - ema(26)) /
+                    serieBtc.last() * 100.0) * 8.0)
+                    .coerceIn(-15.0, 15.0) to 0.06
+            // Precio frente a media/Bollinger.
+            val media = serieBtc.takeLast(20)
+                .average()
+            if (media > 0) comps +=
+                (((serieBtc.last() / media - 1.0) *
+                    100.0) * 6.0)
+                    .coerceIn(-15.0, 15.0) to 0.08
+            // Volatilidad: castiga, miedo.
+            val retornos = serieBtc.zipWithNext {
+                a, b -> if (a > 0) (b / a - 1.0) *
+                    100.0 else 0.0 }
+            if (retornos.size >= 2) {
+                val m = retornos.average()
+                val vol = kotlin.math.sqrt(
+                    retornos.sumOf {
+                        (it - m) * (it - m) } /
+                        retornos.size)
+                comps += -(vol * 5.0)
+                    .coerceIn(0.0, 12.0) to 0.06
+            }
+        }
+        noticiasIa242?.let { comps +=
+            it.coerceIn(-15.0, 15.0) to 0.10 }
+        ballenas242?.let { comps +=
+            it.coerceIn(-15.0, 15.0) to 0.08 }
+        funding242?.let { comps +=
+            it.coerceIn(-10.0, 10.0) to 0.05 }
+        estables242?.let { comps +=
+            it.coerceIn(-10.0, 10.0) to 0.05 }
+        dominancia242?.let { comps +=
+            it.coerceIn(-10.0, 10.0) to 0.05 }
+        if (comps.isEmpty()) return 0
+        val peso = comps.sumOf { it.second }
+        val total = comps.sumOf {
+            it.first * it.second } / peso
+        return kotlin.math.round(total)
+            .toInt().coerceIn(-25, 25)
     }
 
     fun vivo(base: MiedoCodicia,
         variaciones24h: List<Double>,
         serieBtc: List<Double>,
-        ahoraMs: Long): MiedoCodicia {
-        val ajuste = ajuste(variaciones24h, serieBtc)
+        ahoraMs: Long,
+        variaciones1h: List<Double> = emptyList(),
+        noticiasIa242: Double? = null,
+        ballenas242: Double? = null,
+        funding242: Double? = null,
+        estables242: Double? = null,
+        dominancia242: Double? = null): MiedoCodicia {
+        val ajuste = ajuste242(variaciones24h,
+            serieBtc, variaciones1h, noticiasIa242,
+            ballenas242, funding242, estables242,
+            dominancia242)
         val valor = (base.valor + ajuste)
             .coerceIn(0, 100)
         return base.copy(valor = valor,
