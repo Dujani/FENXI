@@ -75,7 +75,7 @@ class Fase217Test {
         assertTrue(at.contains("cargarAutoTrading217"))
         // Fase 238: simulador solo en Secciones.
         assertTrue(at.contains("nav.ir(\"028\")"))
-        assertTrue(at.contains("claveScroll217"))
+        assertTrue(at.contains("claveScroll243"))
     }
 
     @Test fun mtGoxCasoReal() {
