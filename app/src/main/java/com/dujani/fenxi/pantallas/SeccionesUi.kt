@@ -74,6 +74,7 @@ fun icono46(numero: String): ImageVector = when (numero) {
     "052" -> Icons.Filled.AccountBalance; "053" -> Icons.Filled.PieChart
     "054" -> Icons.Filled.SwapHoriz; "055" -> Icons.Filled.HomeWork
     "056" -> Icons.Filled.AccountBalance; "057" -> Icons.Filled.Public
+    "058" -> Icons.Filled.Api
     else -> Icons.Filled.Bolt
 }
 

@@ -118,6 +118,23 @@ object AcercaDe56 {
             "propio; se cita la licencia Apache 2.0 " +
             "y su aviso como pide su licencia. No " +
             "ejecuta ordenes reales en FENXI.",
+        "REVERSE-API-ENGINEER (MIT)" to
+            "La logica del motor local de la fase 245 " +
+            "(observar las peticiones reales detras de " +
+            "las paginas de un sitio autorizado, " +
+            "grabacion HAR, endpoints descubiertos, " +
+            "cliente Kotlin generado y verificado, " +
+            "collector JSON/CSV, credenciales ocultas " +
+            "al modelo y purge) se adapta de " +
+            "kalil0321/reverse-api-engineer " +
+            "(https://github.com/kalil0321/" +
+            "reverse-api-engineer), licencia MIT, " +
+            "Copyright (c) 2025 kalil0321. El codigo " +
+            "de FENXI es propio en Kotlin dentro de " +
+            "la APK, sin servidor, sin Python ni Node; " +
+            "se cita la atribucion MIT como pide su " +
+            "licencia. Solo sitios del usuario o con " +
+            "autorizacion documentada.",
         "FĒNXĪ" to
             "© 2026 Dujani. Todos los derechos reservados. Sin " +
             "permiso escrito de Dujani no se puede copiar, " +

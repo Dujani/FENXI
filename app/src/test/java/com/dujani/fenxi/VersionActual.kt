@@ -5,9 +5,9 @@ package com.dujani.fenxi
  *  pruebas heredadas; cada fase se cambia solo aquí y
  *  en app/build.gradle.kts, sin tocar cien archivos. */
 object VersionActual {
-    const val CODIGO = 245
-    const val NOMBRE = "1.14.8-fase244"
-    const val CODIGO_GRADLE = "versionCode = 245"
+    const val CODIGO = 246
+    const val NOMBRE = "1.14.9-fase245"
+    const val CODIGO_GRADLE = "versionCode = 246"
     const val NOMBRE_GRADLE =
-        "versionName = \"1.14.8-fase244\""
+        "versionName = \"1.14.9-fase245\""
 }

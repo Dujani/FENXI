@@ -2269,6 +2269,7 @@ fun LineaPrecioAfectado223(def: AssetDef?, q: Quote?) {
     }
     Cuerpo43 {
         Etiqueta43("19 LINKS · PROVEEDORES Y EXPLORADORES · API PUBLICA", Ambar41, 13)
+        com.dujani.fenxi.apis.BotonDescubrirApi245(nav, "CLAVES API Y PROVEEDORES")
         if (aviso.isNotBlank()) Text(aviso, color = Ambar41,
             fontWeight = FontWeight.Bold, fontSize = 13.sp)
         RadarSinContornoCore.enlaces19.forEach { e ->

@@ -24,7 +24,10 @@ object Secciones239Core {
             Seccion238("002", "RADAR EN VIVO",
                 "ESCANEO DEL MERCADO EN TIEMPO REAL"),
             Seccion238("009", "SEGUIMIENTO",
-                "REACCIÓN MEDIDA TRAS LA ALERTA")))
+                "REACCIÓN MEDIDA TRAS LA ALERTA"),
+            // Fase 245: motor local reverse API.
+            Seccion238("058", "DESCUBRIR API",
+                "MOTOR LOCAL · SITIOS AUTORIZADOS")))
             .distinctBy { it.numero }
             .sortedBy { clave239(it.titulo) }
 

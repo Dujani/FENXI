@@ -44,7 +44,7 @@ class Fase239Test {
             .replace(Regex("\\p{Mn}+"), "").uppercase()
         val titulos = lista.map { clave(it.titulo) }
         assertEquals(titulos.sorted(), titulos)
-        assertEquals(24, lista.size)
+        assertEquals(25, lista.size)
     }
 
     @Test fun tresColumnasLetraIconos239() {

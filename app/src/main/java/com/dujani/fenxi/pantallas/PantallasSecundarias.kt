@@ -783,6 +783,7 @@ import com.dujani.fenxi.mercados.P050
         if (comprobando) Text("COMPROBANDO SERVIDOR…", color = Ambar41,
             fontWeight = FontWeight.Bold)
         Boton43("CONFIGURAR SERVIDOR") { comprobando = true; vm.comprobarServidor() }
+        com.dujani.fenxi.apis.BotonDescubrirApi245(nav, "SERVIDOR Y API")
     }
 }
 
@@ -908,6 +909,7 @@ import com.dujani.fenxi.mercados.P050
             } }
         }
         Boton43("PROBAR CONEXIÓN") { vm.actualizar() }
+        com.dujani.fenxi.apis.BotonDescubrirApi245(nav, "FUENTES Y CONEXIONES")
     }
 }
 
@@ -1794,6 +1796,7 @@ fun PantallaCobre43(numero: String, state: UiState, vm: CryptoViewModel,
         "052" -> P052(state, vm, nav); "053" -> P053(state, vm, nav)
         "054" -> P054(state, vm, nav); "055" -> P055(state, vm, nav)
         "056" -> P056(state, vm, nav); "057" -> P057(state, vm, nav)
+        "058" -> com.dujani.fenxi.apis.PantallaReverseApi245(nav)
         else -> PantallaAutoTrading52(state, nav, vm)
     }
 }
