@@ -55,7 +55,6 @@ import com.dujani.fenxi.trading.TamanoTicket150
 import com.dujani.fenxi.trading.dinero52
 import com.dujani.fenxi.datos.Ajustes
 import com.dujani.fenxi.trading.Senal52
-import com.dujani.fenxi.trading.PanelTradingAgents237
 import com.dujani.fenxi.trading.TradingAgents237
 
 /**
@@ -1369,55 +1368,124 @@ fun PanelMaquinaTiempo149(state: UiState, def: AssetDef,
         // la segunda confirmacion y la segunda
         // direccion de abajo que repetian y
         // contradecian el NO ENTRAR.
-        fila159("DECISIÓN:", unica225.principal,
+        // Fase 242: TradingAgents NO va como
+        // contorno/boton aparte; todo su contenido
+        // complementa las funciones que ya estan
+        // en ANACRONIA (decision, confirmacion,
+        // posicion, direccion, objetivo, a favor,
+        // en contra, invalidacion, ganas, pierdes,
+        // toco, neutro, no toco, operacion
+        // recomendada y cerrar), y solo si una
+        // funcion no existe se crea una fila con
+        // el mismo diseno fila159: blanco a la
+        // izquierda y color que corresponda a la
+        // derecha. Un solo voto, sin doble voto.
+        val ta242 = tradingAgents237
+        fun analista242(nombre: String): String =
+            ta242.analistas.firstOrNull {
+                it.nombre == nombre }?.let { a ->
+                a.nombre + ": " +
+                    (a.puntuacion?.let {
+                        "%+.0f".format(it) }
+                        ?: "SIN DATO") + " · " +
+                    a.detalle } ?: ""
+        fila159("DECISIÓN:", unica225.principal +
+            " · TRADINGAGENTS JUEZ: " +
+            ta242.decision +
+            " · UN SOLO VOTO EN ANACRONIA, SIN " +
+            "DOBLE VOTO · SIN ORDENES REALES",
             colorUnica225)
         // Fase 234: fuera el boton CON TODO por
         // orden de Dujani; queda DIRECCION.
         fila159("CONFIRMACIÓN DE ENTRADA:",
-            unica225.confirmacion, colorUnica225)
+            unica225.confirmacion + " · " +
+                ta242.riesgoNeutral,
+            colorUnica225)
         val posicionSim224 = estadoTrading202
             .posiciones.firstOrNull {
                 it.simbolo == def.simbolo }
         fila159("TU POSICIÓN EN PAPEL:",
-            if (posicionSim224 == null)
+            (if (posicionSim224 == null)
                 "NINGUNA ABIERTA EN " + def.simbolo
             else posicionSim224.simbolo + " " +
                 posicionSim224.lado.name +
                 " · GANANCIA/PÉRDIDA " +
                 (precioSim224?.let {
                     dinero52(posicionSim224.pnl(it)) }
-                    ?: "SIN PRECIO"),
+                    ?: "SIN PRECIO")) +
+                " · " + ta242.gestor,
             Crema42)
-        fila159("DIRECCIÓN:", unica225.direccion,
+        fila159("DIRECCIÓN:", unica225.direccion +
+            " · INVESTIGADOR ALCISTA: FUERZA " +
+            "%+.0f".format(ta242.fuerzaAlcista) +
+            " · INVESTIGADOR BAJISTA: FUERZA " +
+            "%+.0f".format(-ta242.fuerzaBajista) +
+            " CON LA EVIDENCIA DE LOS ANALISTAS",
             when (unica225.activa ?:
                     unica225.predominante) {
                 Anacronia203.Direccion203.LARGO ->
                     Verde43
                 else -> Rojo43 })
-        // Fase 237: firma TradingAgents visible
-        // tambien en Detalle/ANACRONIA.
-        PanelTradingAgents237(state, def,
-            velasUsadas.map { it.cierre },
-            senalSim224)
+        // Fase 242: fuera el contorno suelto
+        // TRADINGAGENTS · FIRMA DE ANALISIS; su
+        // contenido va repartido en las filas de
+        // ANACRONIA de arriba y de abajo.
         if (senalSim224 == null) {
             fila159("OBJETIVO:",
-                "SIN SERIE SUFICIENTE PARA SEÑAL",
+                "SIN SERIE SUFICIENTE PARA SEÑAL" +
+                    " · " + ta242.trader,
                 Rojo43)
+            // Sin senal no hay filas A FAVOR/EN
+            // CONTRA/INVALIDACION: los analistas
+            // van en filas nuevas con el mismo
+            // diseno fila159, blanco a la izquierda
+            // y color que corresponda a la derecha.
+            ta242.analistas.forEach { a ->
+                fila159(a.nombre + ":",
+                    (a.puntuacion?.let {
+                        "%+.0f".format(it) }
+                        ?: "SIN DATO") + " · " +
+                        a.detalle,
+                    when {
+                        a.puntuacion == null -> Rojo43
+                        a.puntuacion > 10 -> Verde43
+                        a.puntuacion < -10 -> Rojo43
+                        else -> Suave43 }) }
+            fila159("INVALIDACIÓN:",
+                ta242.riesgoAgresivo, Rojo43)
         } else {
             // Fase 233: OBJETIVO a la izquierda y
             // monto azul a la derecha, sin ENTRADA,
             // STOP ni USD en esta fila.
             fila159("OBJETIVO:",
                 dinero52(senalSim224.takeProfit)
-                    .replace(" USD", ""),
+                    .replace(" USD", "") +
+                    " · " + ta242.trader,
                 androidx.compose.ui.graphics.Color(
                     0xFF3FA9F5))
-            senalSim224.favorables.forEach {
-                fila159("A FAVOR:", it.uppercase(),
+            if (senalSim224.favorables.isEmpty())
+                fila159("A FAVOR:",
+                    analista242("ANALISTA TECNICO"),
+                    Verde43)
+            senalSim224.favorables
+                .forEachIndexed { i242, it ->
+                fila159("A FAVOR:", it.uppercase() +
+                    if (i242 == 0) " · " +
+                        analista242(
+                            "ANALISTA TECNICO")
+                    else "",
                     Verde43) }
-            senalSim224.contrarias.forEach {
+            if (senalSim224.contrarias.isEmpty())
                 fila159("EN CONTRA:",
-                    if (it.contains("confianza " +
+                    analista242(
+                        "ANALISTA FUNDAMENTAL") +
+                        " · " + analista242(
+                            "ANALISTA DE SENTIMIENTO"),
+                    Rojo43)
+            senalSim224.contrarias
+                .forEachIndexed { i242, it ->
+                fila159("EN CONTRA:",
+                    (if (it.contains("confianza " +
                             "informativa", true))
                         "SIMULADOR " +
                             senalSim224.confianza +
@@ -1426,20 +1494,31 @@ fun PanelMaquinaTiempo149(state: UiState, def: AssetDef,
                                 java.util.Locale.US,
                                 senalSim224
                                     .riesgoBeneficio)
-                    else it.uppercase(),
+                    else it.uppercase()) +
+                    if (i242 == 0) " · " +
+                        analista242(
+                            "ANALISTA FUNDAMENTAL") +
+                        " · " + analista242(
+                            "ANALISTA DE SENTIMIENTO")
+                    else "",
                     Rojo43) }
             fila159("INVALIDACIÓN:",
-                "STOP LOSS O EL DATO CADUCA",
+                "STOP LOSS O EL DATO CADUCA · " +
+                    ta242.riesgoAgresivo,
                 Suave43)
         }
         fila159("GANAS",
             formatoPrecio(ganas202,
                 MayusculasCore.decimales63(ganas202)) +
-                " " + unidad, Verde43)
+                " " + unidad + " · " +
+                ta242.riesgoConservador, Verde43)
         fila159("PIERDES",
             formatoPrecio(pierdes202,
                 MayusculasCore.decimales63(pierdes202)) +
-                " " + unidad, Rojo43)
+                " " + unidad +
+                " · TRADINGAGENTS RIESGO " +
+                "AGRESIVO: 2 % CON STOP " +
+                "OBLIGATORIO", Rojo43)
         // Fase 234: fuera el boton TOCO EL PRECIO
         // PARA ENTRAR por orden de Dujani; quedan
         // TOCO EL OBJETIVO, NEUTRO y NO TOCO.
@@ -1450,7 +1529,10 @@ fun PanelMaquinaTiempo149(state: UiState, def: AssetDef,
         fila159("TOCÓ EL OBJETIVO",
             com.dujani.fenxi.graficas.LibroCompatibleGrafica
                 .pctConDenominador(r.pctObjetivo,
-                    r.disparos),
+                    r.disparos) +
+                " · INVESTIGADOR ALCISTA " +
+                "TRADINGAGENTS FUERZA " +
+                "%+.0f".format(ta242.fuerzaAlcista),
             Verde43)
         // Fase 207: NEUTRO con su porcentaje en
         // amarillo por ser el apartado neutro entre
@@ -1461,12 +1543,17 @@ fun PanelMaquinaTiempo149(state: UiState, def: AssetDef,
                 .pctConDenominador(
                     Anacronia204.pctNeutro204(
                         r.pctObjetivo, r.pctStop),
-                    r.disparos),
+                    r.disparos) + " · " +
+                analista242("ANALISTA DE NOTICIAS"),
             Ambar41)
         fila159("NO TOCÓ OBJETIVO",
             com.dujani.fenxi.graficas.LibroCompatibleGrafica
                 .pctConDenominador(r.pctStop,
-                    r.disparos), Rojo43)
+                    r.disparos) +
+                " · INVESTIGADOR BAJISTA " +
+                "TRADINGAGENTS FUERZA " +
+                "%+.0f".format(-ta242.fuerzaBajista),
+                Rojo43)
         // Fase 225: aclarado en la misma vista que
         // ganadora, neutro y perdedora son el
         // historial de sesiones activadas, no la
@@ -1480,10 +1567,11 @@ fun PanelMaquinaTiempo149(state: UiState, def: AssetDef,
             .duracionRecomendadaMs202(r.historial,
                 GraficosVelas.duracionMs(resolucion))
         fila159("OPERACIÓN RECOMENDADA:",
-            duracion202?.let {
+            (duracion202?.let {
                 Anacronia202.textoDuracion202(it) }
                 ?: "PRÓXIMAMENTE · SIN SESIÓN QUE " +
-                    "LLEGARA A OBJETIVO O STOP",
+                    "LLEGARA A OBJETIVO O STOP") +
+                " · " + ta242.trader,
             Ambar41)
         val cerrar159 = System.currentTimeMillis() +
             (duracion202 ?: 0L)
@@ -1496,8 +1584,12 @@ fun PanelMaquinaTiempo149(state: UiState, def: AssetDef,
             .replace("A. M.", "AM")
             .replace("P. M.", "PM")
         fila159("CERRAR OPERACIÓN:",
-            if (duracion202 != null) fecha159
-            else "SIN DURACIÓN REAL TODAVÍA", Ambar41)
+            (if (duracion202 != null) fecha159
+            else "SIN DURACIÓN REAL TODAVÍA") +
+                " · " + ta242.gestor +
+                " · UN SOLO VOTO TRADINGAGENTS " +
+                "EN ANACRONIA, SIN DOBLE VOTO",
+            Ambar41)
         if (planGuardado152 != null &&
                 senalSim224 == null) Text(
             PlanSalida152.difiereDeSenal152(

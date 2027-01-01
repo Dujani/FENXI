@@ -98,8 +98,12 @@ class Fase237Test {
             "analisis/MaquinaTiempo.kt")
         assertTrue(maquina.contains(
             "TRADINGAGENTS · DEBATE CON JUEZ"))
-        assertTrue(maquina.contains(
+        // Fase 242: sin contorno aparte;
+        // complementa las filas de ANACRONIA.
+        assertFalse(maquina.contains(
             "PanelTradingAgents237"))
+        assertTrue(maquina.contains(
+            "TRADINGAGENTS JUEZ"))
         val auto = fuente(
             "src/main/java/com/dujani/fenxi/" +
             "trading/AutoTradingUi.kt")

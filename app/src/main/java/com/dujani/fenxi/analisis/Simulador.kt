@@ -20,11 +20,9 @@ import com.dujani.fenxi.ajustes.Moneda56
 import com.dujani.fenxi.ajustes.Text
 import com.dujani.fenxi.diseno.Ambar41
 import com.dujani.fenxi.diseno.Boton43
-import com.dujani.fenxi.diseno.Chip43
 import com.dujani.fenxi.diseno.Crema42
 import com.dujani.fenxi.diseno.Cuerpo43
 import com.dujani.fenxi.diseno.Deslizador43
-import com.dujani.fenxi.diseno.Etiqueta43
 import com.dujani.fenxi.diseno.Grafico43
 import com.dujani.fenxi.diseno.Placa43
 import com.dujani.fenxi.diseno.PlacaAncha43
@@ -35,10 +33,10 @@ import com.dujani.fenxi.diseno.TemporalidadPersistente143
 import com.dujani.fenxi.diseno.Verde43
 import com.dujani.fenxi.diseno.cierres43
 import com.dujani.fenxi.diseno.precio43
-import com.dujani.fenxi.graficas.Vela
 import com.dujani.fenxi.ia.senalIA39
 import com.dujani.fenxi.mercados.SelectorMercado71
 import com.dujani.fenxi.nucleo.AssetDef
+import com.dujani.fenxi.pantallas.FilaDatos184Ui
 import com.dujani.fenxi.pantallas.Nav43
 import com.dujani.fenxi.datos.Ajustes
 
@@ -77,15 +75,33 @@ object SimuladorCore {
 @Composable
 private fun DatoSim69(titulo: String, cantidad: String,
                       color: Color = Crema42, modifier: Modifier = Modifier) {
-    Placa43(modifier) {
+    // Fase 242: botones CAPITAL/ENTRADA/
+    // OBJETIVO/STOP mas pequenos de anchura y
+    // de largo, adaptados al tamano de la
+    // letra: altura/rellenos reducidos y letra
+    // que se achica sola sin cortarse.
+    Placa43(modifier, alturaMinimaBase177 = 34f,
+        rellenoVerticalBase177 = 4f,
+        rellenoHorizontal180 = 7f) {
         Column(Modifier.fillMaxWidth(),
             horizontalAlignment = Alignment.CenterHorizontally) {
             Text(titulo, color = Ambar41,
-                fontSize = SimuladorCore.tamanoPrincipal69.sp,
-                fontWeight = FontWeight.ExtraBold, maxLines = 1)
+                fontSize = 11.sp,
+                fontWeight = FontWeight.ExtraBold, maxLines = 1,
+                softWrap = false,
+                autoSize = androidx.compose.foundation
+                    .text.TextAutoSize.StepBased(
+                        minFontSize = 7.sp,
+                        maxFontSize = 11.sp),
+                overflow = TextOverflow.Ellipsis)
             Text(cantidad, color = color,
-                fontSize = SimuladorCore.tamanoDescripcion69.sp,
+                fontSize = 10.sp,
                 fontWeight = FontWeight.Bold, maxLines = 1,
+                softWrap = false,
+                autoSize = androidx.compose.foundation
+                    .text.TextAutoSize.StepBased(
+                        minFontSize = 6.sp,
+                        maxFontSize = 10.sp),
                 overflow = TextOverflow.Ellipsis)
         }
     }
@@ -107,7 +123,11 @@ fun Simulador69(state: UiState, vm: CryptoViewModel, nav: Nav43,
     val ctx216 = LocalContext.current
     LaunchedEffect(Unit) {
         TemporalidadPersistente143.cargar(ctx216) }
+    // Fase 242: la temporalidad vive en la
+    // grafica completa debajo del activo; se
+    // sigue leyendo la persistente guardada.
     val tiempo = TemporalidadPersistente143.actual
+    @Suppress("UNUSED_EXPRESSION") tiempo
     var iniciada by remember { mutableStateOf(false) }
     var resultado by remember { mutableStateOf<ResultadoSimulacion?>(null) }
     var aviso by remember { mutableStateOf("") }
@@ -126,38 +146,55 @@ fun Simulador69(state: UiState, vm: CryptoViewModel, nav: Nav43,
             elegido = d; iniciada = false; resultado = null; aviso = ""
         }, precio43(def, q), "/USDT", mostrarInfo = true,
             alResolver216 = { nav.ir("038") })
-        Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-            DatoSim69("CAPITAL", Moneda56.formatoDinero(capital.toDouble(), 2),
+        // Fase 242: la grafica completa con su
+        // temporalidad, mapa de calor, Bollinger,
+        // VWAP, Ichimoku, Fibonacci, volumen, RSI
+        // y MACD, todo dentro de su contorno, va
+        // debajo del boton del activo (XRP), con
+        // la misma informacion debajo de MACD que
+        // en las demas graficas: la fila MAX/MIN/
+        // VOLUMEN/VARIACION de Detalle.
+        PlacaAncha43 { Column {
+            Grafico43(cierres43(state, def.id),
+                velas = true, def = def,
+                precioActual = q?.precio, estado = state,
+                filaBajoPuntos184 = {
+                    FilaDatos184Ui(state, def) })
+        } }
+        // Fase 242: CAPITAL, ENTRADA, OBJETIVO y
+        // STOP en una sola fila, mas pequenos de
+        // anchura y de largo, adaptados a la letra.
+        Row(horizontalArrangement =
+            Arrangement.spacedBy(5.dp)) {
+            DatoSim69("CAPITAL",
+                Moneda56.formatoDinero(
+                    capital.toDouble(), 2),
                 modifier = Modifier.weight(1f))
             DatoSim69("ENTRADA", senal?.let {
-                Moneda56.formatoDinero(it.entrada, MayusculasCore.decimales63(it.entrada))
-            } ?: "SIN DATO", modifier = Modifier.weight(1f))
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                Moneda56.formatoDinero(it.entrada,
+                    MayusculasCore.decimales63(
+                        it.entrada))
+            } ?: "SIN DATO",
+                modifier = Modifier.weight(1f))
             DatoSim69("OBJETIVO", senal?.let {
-                Moneda56.formatoDinero(it.objetivo, MayusculasCore.decimales63(it.objetivo))
-            } ?: "SIN DATO", Verde43, Modifier.weight(1f))
+                Moneda56.formatoDinero(it.objetivo,
+                    MayusculasCore.decimales63(
+                        it.objetivo))
+            } ?: "SIN DATO", Verde43,
+                Modifier.weight(1f))
             DatoSim69("STOP", senal?.let {
-                Moneda56.formatoDinero(it.stopLoss, MayusculasCore.decimales63(it.stopLoss))
-            } ?: "SIN DATO", Rojo43, Modifier.weight(1f))
+                Moneda56.formatoDinero(it.stopLoss,
+                    MayusculasCore.decimales63(
+                        it.stopLoss))
+            } ?: "SIN DATO", Rojo43,
+                Modifier.weight(1f))
         }
-        Etiqueta43("TEMPORALIDAD · " + tiempo +
-            " · SE GUARDA Y SIGUE AL REABRIR", Ambar41, 13)
-        (SimuladorCore.tiempos69 +
-            listOf(tiempo)).distinct().chunked(4)
-            .forEach { fila ->
-            Row(horizontalArrangement =
-                Arrangement.spacedBy(7.dp)) {
-                fila.forEach { t ->
-                    Chip43(t, elegido = tiempo == t,
-                        modifier = Modifier.weight(1f)) {
-                        TemporalidadPersistente143
-                            .elegir(ctx216, t) }
-                }
-                repeat(4 - fila.size) {
-                    Spacer(Modifier.weight(1f)) }
-            }
-        }
+        // Fase 242: borrado el texto
+        // TEMPORALIDAD · 15M · SE GUARDA Y SIGUE
+        // AL REABRIR y sus botones repetidos de
+        // debajo de Objetivo y Stop; la
+        // temporalidad de la grafica y su
+        // persistencia quedan intactas arriba.
         // Fase 149: maquina del tiempo con la entrada, el
         // objetivo y el stop reales de arriba, sincronizada
         // con la temporalidad elegida en la grafica.
@@ -185,14 +222,8 @@ fun Simulador69(state: UiState, vm: CryptoViewModel, nav: Nav43,
             Text("RIESGO Y APALANCAMIENTO DE 0 A 100 · MONEDA $moneda",
                 color = Suave43, fontSize = 11.sp)
         } }
-        val velas = q?.velas?.takeIf { it.size >= 2 }
-            ?: cierres43(state, def.id).zipWithNext { a, b ->
-                Vela(0L, a, maxOf(a, b), minOf(a, b), b) }
-        // Fase 93: grafica en su contorno separado debajo
-        // del boton del activo.
-        PlacaAncha43 { Column {
-            Grafico43(cierres43(state, def.id), velas = true, def = def, precioActual = q?.precio, estado = state)
-        } }
+        // Fase 242: la grafica ya va arriba,
+        // debajo del boton del activo.
         if (aviso.isNotBlank()) SinDato43(aviso)
         resultado?.let { r ->
             Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {

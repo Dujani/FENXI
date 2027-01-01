@@ -63,8 +63,11 @@ class Fase240Test {
         val maquina = fuente(
             "src/main/java/com/dujani/fenxi/" +
                 "analisis/MaquinaTiempo.kt")
-        assertTrue(maquina.contains(
+        // Fase 242: sin contorno aparte.
+        assertFalse(maquina.contains(
             "PanelTradingAgents237(state, def,"))
+        assertTrue(maquina.contains(
+            "TRADINGAGENTS JUEZ"))
         val impacto = fuente(
             "src/main/java/com/dujani/fenxi/" +
                 "noticias/NoticiasImpacto.kt")

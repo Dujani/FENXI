@@ -1,0 +1,45 @@
+# Fase 242 — TradingAgents complementa ANACRONÍA y Simulador
+
+Versión 1.14.6-fase242, versionCode 243, rama
+fase242-tradingagents-anacronia-simulador desde
+la cabeza publicada de la fase 241
+(78fb7207b63d8b790a4180d7007b7f237edc952a).
+
+## TradingAgents sin botón aparte
+
+Fuera el contorno suelto TRADINGAGENTS · FIRMA
+DE ANALISIS. Todo su contenido complementa las
+funciones que ya están en ANACRONÍA: juez y un
+solo voto en Decisión, riesgo neutral en
+Confirmación de entrada, gestor en Tu posición
+en papel y Cerrar operación, investigadores
+alcista/bajista en Dirección, Tocó y No tocó,
+trader en Objetivo y Operación recomendada,
+analista técnico en A favor, fundamental y
+sentimiento en En contra, noticias en Neutro,
+riesgo agresivo en Invalidación y Pierdes y
+riesgo conservador en Ganas. Sin señal o sin
+filas A favor/En contra, los analistas van en
+filas nuevas con el mismo diseño fila159:
+blanco a la izquierda y color que corresponda
+a la derecha. Un solo voto, sin doble voto y
+sin órdenes reales; sin perder información.
+
+## Simulador
+
+La gráfica completa con su temporalidad, mapa
+de calor, Bollinger, VWAP, Ichimoku, Fibonacci,
+volumen, RSI y MACD va debajo del botón del
+activo (XRP), con la misma información debajo
+de MACD que en las demás gráficas: la fila
+MAX/MIN/VOLUMEN/VARIACIÓN de Detalle
+(filaBajoPuntos184). Borrado el texto
+TEMPORALIDAD · 15M · SE GUARDA Y SIGUE AL
+REABRIR y sus botones repetidos de debajo de
+Objetivo y Stop; la temporalidad de la gráfica
+y su persistencia quedan intactas. Capital,
+Entrada, Objetivo y Stop en una sola fila, más
+pequeños de anchura y de largo, adaptados al
+tamaño de la letra sin cortarse.
+
+Su comprobación en el RedMagic manda.
