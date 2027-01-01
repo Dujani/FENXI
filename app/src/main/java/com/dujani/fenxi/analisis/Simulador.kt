@@ -138,6 +138,8 @@ fun Simulador69(state: UiState, vm: CryptoViewModel, nav: Nav43,
     val moneda = state.ajustes.moneda.uppercase()
     LaunchedEffect(def.id) { vm.cargarMercado54(listOf(def)) }
     Cuerpo43 {
+        // Fase 247: motor automatico APIs en Simulador.
+        com.dujani.fenxi.apis.BotonMotorReverse247(nav, "SIMULADOR")
         // Fase 86: mismo boton BTC/USDT que en Detalle, Senal,
         // Reglas, Evidencias, Escenarios y Consolidacion: misma
         // funcion, mismas opciones, mismo diseno y mismo

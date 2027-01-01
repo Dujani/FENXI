@@ -415,6 +415,11 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43,
         // 18); en los demas apartados van arriba para
         // poder volver sin bajar toda la pantalla.
         BarraEstado215(e)
+        // Fase 247: motor automatico APIs en
+        // Auto Trading y ANACRONIA (boton compacto,
+        // escaneo recordado una vez, sin trabar scroll).
+        com.dujani.fenxi.apis.BotonMotorReverse247(nav, "AUTO TRADING")
+        com.dujani.fenxi.apis.BotonMotorReverse247(nav, "ANACRONÍA")
         // Fase 217: guia y ayuda en desplegable cerrado
         // en el panel; una sola decision y las cuatro
         // acciones primero, sin pared de texto.

@@ -27,9 +27,9 @@ class Fase231Test {
             .readText()
 
     @Test fun version231() {
-        assertEquals("1.14.10-fase246",
+        assertEquals("1.14.11-fase247",
             VersionActual.NOMBRE)
-        assertEquals(247, VersionActual.CODIGO)
+        assertEquals(248, VersionActual.CODIGO)
     }
 
     @Test fun razonamientoInglesCaptura231() {

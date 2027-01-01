@@ -164,6 +164,8 @@ fun Secciones46(nav: Nav43) {
         .verticalScroll(rememberScrollState())
         .padding(horizontal = 8.dp, vertical = 6.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        // Fase 247: motor automatico APIs en Secciones.
+        com.dujani.fenxi.apis.BotonMotorReverse247(nav, "SECCIONES")
         apartados.chunked(Secciones239Core.COLUMNAS239)
             .forEach { fila ->
             Row(Modifier.height(

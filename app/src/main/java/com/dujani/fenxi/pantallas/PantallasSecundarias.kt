@@ -784,6 +784,8 @@ import com.dujani.fenxi.mercados.P050
             fontWeight = FontWeight.Bold)
         Boton43("CONFIGURAR SERVIDOR") { comprobando = true; vm.comprobarServidor() }
         com.dujani.fenxi.apis.BotonDescubrirApi245(nav, "SERVIDOR Y API")
+        // Fase 247: motor automatico APIs (Ajustes).
+        com.dujani.fenxi.apis.BotonMotorReverse247(nav, "AJUSTES")
     }
 }
 
@@ -910,6 +912,8 @@ import com.dujani.fenxi.mercados.P050
         }
         Boton43("PROBAR CONEXIÓN") { vm.actualizar() }
         com.dujani.fenxi.apis.BotonDescubrirApi245(nav, "FUENTES Y CONEXIONES")
+        // Fase 247: motor automatico APIs en Fuentes.
+        com.dujani.fenxi.apis.PanelMotorReverse247(nav, "SECCIONES")
     }
 }
 
@@ -960,6 +964,8 @@ import com.dujani.fenxi.mercados.P050
         }
     }
     Cuerpo43 {
+        // Fase 247: motor automatico APIs en Ajustes.
+        com.dujani.fenxi.apis.BotonMotorReverse247(nav, "AJUSTES")
         // Fase 105: INVITAME UNA CARINOSA arriba del boton
         // de Notificaciones en Ajustes, sin quitar funciones.
         Fila43(Icons.Filled.Favorite, "Invítame una cariñosa",

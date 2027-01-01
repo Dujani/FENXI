@@ -318,6 +318,8 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
         }
     }
     Cuerpo43 {
+        // Fase 247: motor automatico APIs en Inicio.
+        com.dujani.fenxi.apis.BotonMotorReverse247(nav, "INICIO")
         // Tocar alterna velocimetro / grafico, misma altura
         // (158) y misma informacion debajo.
         Placa43(Modifier.fillMaxWidth(),
@@ -798,6 +800,9 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
             if (state.wsConectado) "● EN VIVO" else "○ SONDEO",
             if (state.wsConectado) Verde43 else Ambar41, vm = vm,
             completo226 = true)
+        // Fase 247: motor automatico APIs en Radar,
+        // debajo del radar pantalla completa.
+        com.dujani.fenxi.apis.BotonMotorReverse247(nav, "RADAR")
     }
 }
 
@@ -874,6 +879,8 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
         Boton43(if (todos) "VER SOLO 5 + 5"
             else "VER TODOS LOS MERCADOS") {
             todos = !todos }
+        // Fase 247: motor automatico APIs en Mercado.
+        com.dujani.fenxi.apis.PanelMotorReverse247(nav, "MERCADO")
         when {
             busqueda.isNotBlank() -> {
                 if (buscandoUniversal) Text(
@@ -1258,6 +1265,8 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
         "Disparadas" -> state.alertas.any { it.reglaId == r.id }
         else -> true } }
     Cuerpo43 {
+        // Fase 247: motor automatico APIs en Alertas.
+        com.dujani.fenxi.apis.BotonMotorReverse247(nav, "ALERTAS")
         Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
             listOf("Todas", "Activas", "Disparadas", "Pausadas").forEach { f ->
                 Chip43(f, elegido = filtro == f, modifier = Modifier.weight(1f)) { filtro = f }
@@ -1675,6 +1684,9 @@ fun LineaPrecioAfectado223(def: AssetDef?, q: Quote?) {
                 NoticiasUniversalesCore.perteneceAMercado(e, filtro!!) },
             state.quotes.mapValues { it.value.variacion24h }) }
     Cuerpo43 {
+        // Fase 247: motor automatico APIs en Noticias:
+        // fuentes RSS publicas y faltantes uno por uno.
+        com.dujani.fenxi.apis.PanelMotorReverse247(nav, "NOTICIAS")
         // Fase 217: clasificacion con IA disponible
         // declarada; si no respondio, se dice y sigue
         // la clasificacion local por algoritmos.
@@ -2190,6 +2202,8 @@ fun LineaPrecioAfectado223(def: AssetDef?, q: Quote?) {
     }
     val resumen = resumenFlujo117(movimientos)
     Cuerpo43 {
+        // Fase 247: motor automatico APIs en Ballenas.
+        com.dujani.fenxi.apis.BotonMotorReverse247(nav, "BALLENAS")
         // Fase 187: cripto complementa Ballenas.
         Cripto187(state)
         PlacaAncha43 { Column {
@@ -2270,8 +2284,9 @@ fun LineaPrecioAfectado223(def: AssetDef?, q: Quote?) {
     Cuerpo43 {
         Etiqueta43("19 LINKS · PROVEEDORES Y EXPLORADORES · API PUBLICA", Ambar41, 13)
         com.dujani.fenxi.apis.BotonDescubrirApi245(nav, "CLAVES API Y PROVEEDORES")
-        // Fase 246: motor automatico APIs faltantes.
-        com.dujani.fenxi.apis.PanelApisFaltantes246(nav)
+        // Fase 247: motor automatico en toda la app
+        // (sustituye al panel solo-ballenas de la 246).
+        com.dujani.fenxi.apis.PanelMotorReverse247(nav, "BALLENAS")
         if (aviso.isNotBlank()) Text(aviso, color = Ambar41,
             fontWeight = FontWeight.Bold, fontSize = 13.sp)
         RadarSinContornoCore.enlaces19.forEach { e ->
@@ -2732,6 +2747,8 @@ fun LineaPrecioAfectado223(def: AssetDef?, q: Quote?) {
     val ia = state.iaAnalisis
     val senal = senalIA39(ACTIVOS[0], state.quotes["btc"])
     Cuerpo43 {
+        // Fase 247: motor automatico APIs en IA.
+        com.dujani.fenxi.apis.BotonMotorReverse247(nav, "IA")
         // Fase 68: fuera el diseno dorado de la primera imagen
         // que la fase 67 puso sobre la segunda; Inteligencia IA
         // vuelve a las placas industriales de la aplicacion.

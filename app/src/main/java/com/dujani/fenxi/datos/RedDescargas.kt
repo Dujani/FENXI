@@ -186,7 +186,7 @@ object Red {
         }
     }
 
-    private data class Feed(
+    data class Feed(
         val nombre: String, val url: String, val idioma: String,
         val categoria: String, val primaria: Boolean = false,
         // Fase 96: publicacion oficial de la propia empresa:
@@ -279,6 +279,13 @@ object Red {
             empresa = "JPMorganChase", pais = "Estados Unidos",
             tipo96 = "HTML", ruta96 = "/ir/news/")
     )
+
+    /** Fase 247: registro vivo de fuentes de
+     *  Noticias para el motor automatico de
+     *  ingenieria API inversa en toda la app:
+     *  cada fuente nueva agregada arriba entra
+     *  sola al escaneo, sin tocar el motor. */
+    val fuentesNoticias247: List<Feed> get() = feeds
 
     private val paresKraken = mapOf(
         "btc" to "XBTUSD", "eth" to "ETHUSD", "xrp" to "XRPUSD",
