@@ -375,8 +375,9 @@ fun IconoActivo43(simbolo: String, tam: Int = 48) {
     // la aplicacion (MXN, Noticias y demas apartados): un
     // solo tamano 48, el pedido por cada pantalla ya no
     // cambia el icono de un mercado a otro.
-    @Suppress("UNUSED_PARAMETER") val pedido = tam
-    IconoOficial50(simbolo, TAMANO_ICONO_MERCADO103)
+    // Fase 246: respetar tamano menor (radar 15).
+    IconoOficial50(simbolo,
+        minOf(tam, TAMANO_ICONO_MERCADO103))
 }
 
 const val TAMANO_ICONO_MERCADO103 = 48
@@ -1222,11 +1223,18 @@ fun Radar43(state: UiState, modifier: Modifier = Modifier,
     var tReal73 by remember { mutableFloatStateOf(0f) }
     LaunchedEffect(Unit) {
         var ultimo73 = -1L
+        var acumulado73 = 0f
         while (true) {
             withFrameMillis { ahora73 ->
                 if (ultimo73 >= 0L)
-                    tReal73 += (ahora73 - ultimo73) / 1000f
+                    acumulado73 += (ahora73 - ultimo73) / 1000f
                 ultimo73 = ahora73
+                // Fase 246: actualizar placas a ~30 fps,
+                // no en cada fotograma; scroll fluido.
+                if (acumulado73 >= 0.033f) {
+                    tReal73 += acumulado73
+                    acumulado73 = 0f
+                }
             }
         }
     }
@@ -1304,10 +1312,12 @@ fun Radar43(state: UiState, modifier: Modifier = Modifier,
                 val variacion = state.quotes[def.id]?.variacion24h
                 Row(
                     Modifier.offset {
+                        // Fase 246: placa pequena real
+                        // (icono 15 + punto), sin amontonarse.
                         IntOffset(
-                            (anchoPx / 2 + lx * (anchoPx / 2 - 30f) - 22f)
+                            (anchoPx / 2 + lx * (anchoPx / 2 - 18f) - 15f)
                                 .toInt(),
-                            (altoPx / 2 + ly * (altoPx / 2 - 24f) - 17f)
+                            (altoPx / 2 + ly * (altoPx / 2 - 14f) - 11f)
                                 .toInt())
                     }
                     .clip(forma42Chica)

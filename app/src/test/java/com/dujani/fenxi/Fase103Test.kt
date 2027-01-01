@@ -108,7 +108,7 @@ class Fase103Test {
         assertTrue(primitivas.contains(
             "TAMANO_ICONO_MERCADO103 = 48"))
         assertTrue(primitivas.contains(
-            "IconoOficial50(simbolo, TAMANO_ICONO_MERCADO103)"))
+            "minOf(tam, TAMANO_ICONO_MERCADO103)"))
         val noticias = leer("src/main/java/com/dujani/" +
             "fenxi/noticias/NoticiasImpacto.kt")
         assertTrue(noticias.contains("TAMANO_ICONO_MERCADO103"))

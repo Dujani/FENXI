@@ -389,6 +389,12 @@ object BovedaProveedores {
         }
     }
 
+    /** Fase 246: presencia de clave sin leerla ni
+     *  descifrarla, para el escaneo de faltantes. */
+    fun tiene(context: Context, proveedorId: String): Boolean =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .contains(proveedorId)
+
     fun enmascarada(context: Context, proveedorId: String): String? =
         leer(context, proveedorId)?.let { c ->
             if (c.length <= 4) "••••" else "••••" + c.takeLast(4)

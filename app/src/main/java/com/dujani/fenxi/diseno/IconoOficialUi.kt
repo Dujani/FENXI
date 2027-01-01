@@ -38,8 +38,12 @@ import com.dujani.fenxi.ajustes.Text
  *  su placa industrial, sin circulo alrededor. */
 @Composable
 fun IconoOficial50(simbolo: String, tamPedido: Int = 48) {
-    @Suppress("UNUSED_PARAMETER") val pedido119 = tamPedido
-    val tam = TAMANO_ICONO_MERCADO103
+    // Fase 246: el radar pide icono pequeno (15) y
+    // antes se forzaba 48: 100 placas enormes se
+    // amontonaban tapandose. Menor que 48 se respeta;
+    // el resto sigue unificado en 48.
+    val tam = minOf(tamPedido, TAMANO_ICONO_MERCADO103)
+        .coerceAtLeast(12)
     val marca = androidx.compose.runtime.remember(simbolo) {
         marcaOficial50(simbolo) }
     // Fase 227: icono original dentro del contorno.
@@ -214,7 +218,7 @@ fun IconoOficial50(simbolo: String, tamPedido: Int = 48) {
                 contentDescription = simbolo,
                 modifier = Modifier.matchParentSize()
                     .clip(forma42Chica)
-                    .padding(5.dp),
+                    .padding(if (tam < 32) 1.dp else 5.dp),
                 contentScale =
                     androidx.compose.ui.layout.ContentScale.Fit)
         }

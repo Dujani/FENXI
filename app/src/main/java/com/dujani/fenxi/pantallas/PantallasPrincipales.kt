@@ -2270,6 +2270,8 @@ fun LineaPrecioAfectado223(def: AssetDef?, q: Quote?) {
     Cuerpo43 {
         Etiqueta43("19 LINKS · PROVEEDORES Y EXPLORADORES · API PUBLICA", Ambar41, 13)
         com.dujani.fenxi.apis.BotonDescubrirApi245(nav, "CLAVES API Y PROVEEDORES")
+        // Fase 246: motor automatico APIs faltantes.
+        com.dujani.fenxi.apis.PanelApisFaltantes246(nav)
         if (aviso.isNotBlank()) Text(aviso, color = Ambar41,
             fontWeight = FontWeight.Bold, fontSize = 13.sp)
         RadarSinContornoCore.enlaces19.forEach { e ->
@@ -2289,12 +2291,27 @@ fun LineaPrecioAfectado223(def: AssetDef?, q: Quote?) {
                             fontWeight = FontWeight.ExtraBold)
                         Text((e.tipo + " · " + e.aporta).uppercase(),
                             color = Suave43, fontSize = 11.sp)
+                        // Fase 246: estado exacto por
+                        // proveedor verificado uno por uno.
+                        val estado246 = com.dujani.fenxi.apis
+                            .ApisFaltantes246Core.proveedor246(e.id)
                         Text(when {
-                                !e.pideClave -> "API PUBLICA SIN CLAVE"
+                                estado246?.estado == com.dujani.fenxi.apis
+                                    .ApisFaltantes246Core.EstadoApi246
+                                    .PUBLICA_SIN_CLAVE ->
+                                    "API PUBLICA SIN CLAVE · " +
+                                        estado246.endpointPublico
+                                estado246?.estado == com.dujani.fenxi.apis
+                                    .ApisFaltantes246Core.EstadoApi246
+                                    .SIN_API_PUBLICA ->
+                                    "PRÓXIMAMENTE · SIN API PUBLICA OFICIAL"
                                 guardada != null -> "CLAVE GUARDADA ····" + guardada.takeLast(4)
                                 else -> "PRÓXIMAMENTE · FALTA TU CLAVE API"
                             },
-                            color = if (e.pideClave && guardada == null) Rojo43 else Verde43,
+                            color = if (guardada == null &&
+                                estado246?.estado != com.dujani.fenxi.apis
+                                    .ApisFaltantes246Core.EstadoApi246
+                                    .PUBLICA_SIN_CLAVE) Rojo43 else Verde43,
                             fontSize = 11.sp, fontWeight = FontWeight.ExtraBold)
                     }
                     Chip43("VER", elegido = abierto == e.id) {
@@ -2573,9 +2590,14 @@ fun LineaPrecioAfectado223(def: AssetDef?, q: Quote?) {
 
 @Composable fun P020(state: UiState, nav: Nav43, vm: CryptoViewModel? = null) {
     Cuerpo43 {
+        // Fase 246: Anomalias mismo diseno pantalla
+        // completa que Radar en vivo (imagen 1 de
+        // Dujani); la informacion de abajo se conserva
+        // con scroll fluido, sin quitar nada.
         PanelRadar51(state, "DETECCIÓN EN VIVO",
             "UMBRAL DE ANOMALÍA ≥ ${"%.1f".format(state.ajustes.umbralZAnomalia)} · " +
-                nivelSensibilidad56(state.ajustes.umbralZAnomalia), vm = vm)
+                nivelSensibilidad56(state.ajustes.umbralZAnomalia), vm = vm,
+            completo226 = true)
         if (state.anomalias.isEmpty())
             SinDato43("SIN ANOMALÍAS SOBRE EL UMBRAL Z EN ESTA SESIÓN; EL DETECTOR SIGUE EVALUANDO CON DATOS REALES.")
         state.anomalias.take(4).forEach { a ->

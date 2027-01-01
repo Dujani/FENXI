@@ -117,7 +117,9 @@ object RadarSinContornoCore {
             "https://solscan.io", "https://docs.solscan.io", true),
         Enlace51("blockchair", "Blockchair", "EXPLORADOR",
             "Multi-red: BTC, ETH y mas, API publica",
-            "https://blockchair.com", "https://blockchair.com/api/docs", true),
+            // Fase 246: publica sin clave verificada
+            // 200 el 2027-01-01; clave solo sube cuota.
+            "https://blockchair.com", "https://blockchair.com/api/docs", false),
         Enlace51("blockchaincom", "Blockchain.com", "EXPLORADOR",
             "Bitcoin y Ethereum, API publica",
             "https://www.blockchain.com/explorer",

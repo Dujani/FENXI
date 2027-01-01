@@ -45,6 +45,11 @@ import java.net.URL
  *  suyo, fase 245 punto 8). */
 object OrigenReverse245 {
     var apartado: String = "DESCUBRIR API"
+    // Fase 246: prellenado del motor de faltantes;
+    // el alcance sigue declarándolo el usuario.
+    var objetivo: String = ""
+    var url: String = ""
+    var anfitrion: String = ""
 }
 
 @Composable
@@ -71,9 +76,12 @@ private fun auditar245(ctx: Context, accion: String) {
 fun PantallaReverseApi245(nav: Nav43) {
     val ctx = LocalContext.current
     val alcance = rememberCoroutineScope()
-    var objetivo by remember { mutableStateOf("") }
-    var url by remember { mutableStateOf("") }
-    var anfitrion by remember { mutableStateOf("") }
+    var objetivo by remember {
+        mutableStateOf(OrigenReverse245.objetivo) }
+    var url by remember {
+        mutableStateOf(OrigenReverse245.url) }
+    var anfitrion by remember {
+        mutableStateOf(OrigenReverse245.anfitrion) }
     var alcanceOk by remember { mutableStateOf(false) }
     var credencial by remember { mutableStateOf("") }
     var aviso by remember { mutableStateOf("") }
