@@ -68,7 +68,12 @@ object RelevanciaNoticias114 {
         "netflix", "openai", "anthropic", "coinbase",
         "binance", "blackrock", "hack", "hackeo",
         "mt. gox", "mt gox", "arkham", "lookonchain",
-        "ballena", "whale", "flujos", "inflows", "outflows"
+        "ballena", "whale", "flujos", "inflows", "outflows",
+        // Fase 242: pandemias/brotes con efecto mercado
+        "pandemia", "pandemic", "covid", "brote",
+        "outbreak", "emergencia sanitaria",
+        "health emergency", "cuarentena", "quarantine",
+        "confinamiento", "lockdown", "oms", "who"
     )
 
     // Fase 115 punto 3: filtrado de noticias en Rust.
@@ -92,6 +97,13 @@ object RelevanciaNoticias114 {
             item.resumenTraducido)
         val mercado = contiene(texto, SENAL_MERCADO) ||
             activosEnTexto(texto).isNotEmpty()
+        // Fase 242: pandemia/brote que afecta a un
+        // pais o mundialmente entra por su impacto
+        // real en mercados/sectores/activos; una
+        // nota de salud sin efecto no entra.
+        if (Pandemias242.esPandemia242(texto))
+            return Pandemias242.afecta242(texto) ||
+                mercado
         if (contiene(texto, IRRELEVANTES)) {
             // Deporte/bienestar solo entra con senal fuerte
             // de empresa o cifras de mercado, no por nombrar
@@ -139,4 +151,53 @@ object RelevanciaNoticias114 {
         return if (r.size == 2 * n)
             r.drop(n) else List(n) { 0.0 }
     }
+}
+
+
+/** Fase 242: noticias de pandemias y brotes
+ *  (covid u otro) que afectan a un pais o
+ *  mundialmente, con impacto real en mercados,
+ *  sectores y activos. Sin noticias sin efecto
+ *  ni inventar: entra solo con alcance pais/
+ *  mundial, emergencia, cuarentena/cierre o
+ *  señal de mercado, y se clasifica tambien
+ *  por la IA de Noticias ya existente. */
+object Pandemias242 {
+    private val CLAVES = listOf(
+        "pandemia", "pandemic", "covid",
+        "coronavirus", "brote", "outbreak",
+        "epidemia", "epidemic", "virus",
+        "emergencia sanitaria", "health emergency",
+        "cuarentena", "quarantine",
+        "confinamiento", "lockdown",
+        "gripe aviar", "bird flu", "ebola",
+        "viruela", "mpox", "sarampion", "measles")
+    private val ALCANCE = listOf(
+        "mundial", "global", "worldwide", "pais",
+        "country", "nacional", "national",
+        "emergencia", "emergency", "oms",
+        "cuarentena", "quarantine",
+        "confinamiento", "lockdown", "cierre",
+        "closure", "frontera", "border",
+        "hospitales", "hospitals", "muertes",
+        "deaths", "contagios", "infections",
+        "vacuna", "vaccine", "aerolineas",
+        "airlines", "turismo", "tourism",
+        "bolsa", "mercado", "market", "economia",
+        "economy", "petroleo", "oil")
+    fun esPandemia242(texto: String): Boolean {
+        val t = texto.lowercase()
+        return CLAVES.any { it in t }
+    }
+    fun afecta242(texto: String): Boolean {
+        val t = texto.lowercase()
+        return esPandemia242(t) &&
+            ALCANCE.any { it in t }
+    }
+    fun etiqueta242(texto: String): String? =
+        if (afecta242(texto))
+            "PANDEMIA/BROTE · IMPACTO MERCADOS · " +
+                "SECTORES VIAJES/SALUD/ENERGÍA/" +
+                "BOLSAS/CRIPTO"
+        else null
 }

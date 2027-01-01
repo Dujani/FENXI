@@ -100,6 +100,15 @@ object NoticiasImpacto92 {
             "inflacion", "inflation", "tasas de interes",
             "interest rate", "empleo", "jobs", "pib", "gdp",
             "recesion", "recession"),
+        // Fase 242: pandemias/brotes pais o mundial
+        listOf("pandemia", "pandemic", "covid",
+            "coronavirus", "brote", "outbreak",
+            "epidemia", "epidemic",
+            "emergencia sanitaria",
+            "health emergency", "cuarentena",
+            "quarantine", "confinamiento",
+            "lockdown", "gripe aviar", "ebola",
+            "mpox"),
         // Hecho nuevo del activo: lanzamiento, actualizacion,
         // listado, resultados
         listOf("lanza", "lanzamiento", "launch", "launches",
@@ -534,6 +543,14 @@ fun TarjetaNoticiaImpacto92(e: Expediente, state: UiState,
             }
         }
         Spacer(Modifier.height(7.dp))
+        // Fase 242: etiqueta pandemia/brote con
+        // impacto en mercados y sectores.
+        Pandemias242.etiqueta242(e.titulo + " " +
+            e.items.joinToString(" ") {
+                it.titulo + " " + it.resumen })
+            ?.let { Text(it, color = Rojo43,
+                fontSize = 11.sp,
+                fontWeight = FontWeight.ExtraBold) }
         // Fase 93: titular y descripcion en horizontal con
         // ancho completo (antes icono + titular + variacion
         // + PUBLICO en una fila apretaban el titular y el

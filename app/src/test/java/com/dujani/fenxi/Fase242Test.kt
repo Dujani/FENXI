@@ -117,4 +117,19 @@ class Fase242Test {
             "PantallasPrincipales.kt")
             .contains("PanelMiedoExtra242(state)"))
     }
+
+    @Test fun pandemiasNoticias242() {
+        val rel = fuente("src/main/java/com/" +
+            "dujani/fenxi/noticias/" +
+            "RelevanciaNoticias.kt")
+        assertTrue(rel.contains("Pandemias242"))
+        assertTrue(rel.contains("pandemia"))
+        assertTrue(rel.contains("covid"))
+        assertTrue(rel.contains("brote"))
+        val imp = fuente("src/main/java/com/" +
+            "dujani/fenxi/noticias/" +
+            "NoticiasImpacto.kt")
+        assertTrue(imp.contains("PANDEMIA/BROTE"))
+        assertTrue(imp.contains("emergencia sanitaria"))
+    }
 }
