@@ -111,7 +111,7 @@ class Fase238Test {
         val auto = fuente(
             "src/main/java/com/dujani/fenxi/" +
                 "trading/AutoTradingUi.kt")
-        assertTrue(auto.contains("delay(350L)"))
+        assertTrue(auto.contains("delay(120L)"))
         assertTrue(auto.contains(
             "remember(e.simbolo, serie)"))
     }
