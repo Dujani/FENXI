@@ -113,7 +113,7 @@ class Fase238Test {
                 "trading/AutoTradingUi.kt")
         assertTrue(auto.contains("delay(1_200L)"))
         assertTrue(auto.contains(
-            "remember(e.simbolo, serie)"))
+            "senalEstado244"))
     }
 
     @Test fun simuladorSoloEnSecciones238() {
