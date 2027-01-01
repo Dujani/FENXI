@@ -527,6 +527,9 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
                 }
             }
         } }
+        // Fase 242: lista extra miedo/codicia
+        // apartado por apartado bajo el medidor.
+        PanelMiedoExtra242(state)
         // Fase 63: las tres tarjetas rotan cada 10 segundos por
         // todos los mercados seguidos con cotizacion real.
         val pool62 = (listOf(ACTIVOS[0], ACTIVOS[1], sol43()) +

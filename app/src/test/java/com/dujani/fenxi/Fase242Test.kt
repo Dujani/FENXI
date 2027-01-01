@@ -95,4 +95,26 @@ class Fase242Test {
         assertTrue(main.contains("dominancia242"))
         assertTrue(main.contains("delay(60_000L)"))
     }
+
+    @Test fun miedoExtraApartadoPorApartado242() {
+        val extra = File("src/main/java/com/" +
+            "dujani/fenxi/pantallas/" +
+            "MiedoExtra242.kt").readText()
+        listOf("LIBRO DE ÓRDENES",
+            "INTERÉS ABIERTO", "OPCIONES",
+            "CORRELACIÓN", "REDES Y BÚSQUEDA",
+            "HISTÓRICO Y AVISO DE GIRO",
+            "POR ACTIVO", "POR SECTOR",
+            "MAPA DE CALOR", "ALERTAS DE GIRO",
+            "BACKTEST", "EXPLICACIÓN DE COMPONENTES",
+            "COMPARADOR BINANCE", "DIVERGENCIAS",
+            "CALENDARIO DE IMPACTO",
+            "SIMULADOR DE SENTIMIENTO",
+            "WIDGET Y VOZ", "EXPORTAR INFORME",
+            "PRÓXIMAMENTE").forEach {
+            assertTrue(it, extra.contains(it)) }
+        assertTrue(leer("pantallas/" +
+            "PantallasPrincipales.kt")
+            .contains("PanelMiedoExtra242(state)"))
+    }
 }
