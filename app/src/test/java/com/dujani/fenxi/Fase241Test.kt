@@ -28,7 +28,7 @@ class Fase241Test {
         assertTrue(main.contains("velasFrescas241"))
         assertTrue(main.contains("ballenasFrescas241"))
         assertTrue(main.contains("iaFresca241"))
-        assertTrue(main.contains("async(Dispatchers.IO)"))
+        assertTrue(main.contains("fondo244"))
         val auto = fuente(
             "src/main/java/com/dujani/fenxi/" +
                 "trading/AutoTradingUi.kt")

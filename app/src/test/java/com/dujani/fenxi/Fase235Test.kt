@@ -52,7 +52,8 @@ class Fase235Test {
         // Fluidez: sin key(tick) que destruya remember
         // y con remember por clave de serie/senal.
         assertFalse(ui.contains("key(tick)"))
-        assertTrue(ui.contains("state.quotes[defActual.id]?.serie"))
+        assertTrue(ui.contains(
+            "state.quotes[defActual.id]?.velas?.size"))
     }
 
     @Test fun fluidezUniversoCacheado() {
