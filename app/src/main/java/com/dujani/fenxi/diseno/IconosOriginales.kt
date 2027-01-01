@@ -36,7 +36,13 @@ object IconosOriginales227 {
         "USD" to "us", "EUR" to "eu", "GBP" to "gb",
         "JPY" to "jp", "MXN" to "mx", "CAD" to "ca",
         "AUD" to "au", "CHF" to "ch", "CNY" to "cn",
-        "BRL" to "br", "KRW" to "kr", "INR" to "in")
+        "BRL" to "br", "KRW" to "kr", "INR" to "in",
+        "NZD" to "nz", "CNY" to "cn", "TRY" to "tr",
+        "SGD" to "sg", "HKD" to "hk", "PLN" to "pl",
+        "THB" to "th", "IDR" to "id", "PHP" to "ph",
+        "CLP" to "cl", "COP" to "co", "PEN" to "pe",
+        "ARS" to "ar", "VND" to "vn", "NGN" to "ng",
+        "KES" to "ke", "ZAR" to "za")
 
     // Sin logo de empresa posible: marca vectorial ya
     // dibujada (gota WTI, indices, Au/Ag quimicos).
@@ -108,7 +114,9 @@ object IconosOriginales227 {
         // Fase 236: cripto con CoinCap primero (icono
         // oficial de la moneda); acciones/ETF con
         // Parqet primero (logo de la empresa).
-        return if (clave in cripto236)
+        return if (clave in cripto236 ||
+            com.dujani.fenxi.mercados.MercadosUnificados248
+                .esCriptoListada248(clave))
             listOf(coincap, fmp, parqet)
         else listOf(parqet, coincap, fmp)
     }
@@ -164,6 +172,22 @@ object IconosOriginales227 {
         ctx: android.content.Context, simbolo: String): ImageBitmap? {
         val clave = clave227(simbolo)
         memoria[clave]?.let { return it }
+        // Fase 248: icono oficial original recortado
+        // del ZIP de capturas de Dujani, por puesto
+        // 1 a 520, antes que cualquier fuente de red.
+        com.dujani.fenxi.mercados.MercadosUnificados248
+            .puestoCripto248(clave)?.let { puesto ->
+                val deAsset = runCatching {
+                    ctx.assets.open(
+                        "iconos248/cripto/$puesto.png")
+                        .use { BitmapFactory.decodeStream(it) }
+                }.getOrNull()
+                if (deAsset != null) {
+                    val img = deAsset.asImageBitmap()
+                    memoria[clave] = img
+                    return img
+                }
+            }
         val falloEn = fallos[clave]
         if (falloEn != null &&
             System.currentTimeMillis() - falloEn < 300_000)

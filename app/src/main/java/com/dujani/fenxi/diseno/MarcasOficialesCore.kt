@@ -233,9 +233,20 @@ private fun marcaOficial50SinCache(
     val clave = ALIAS_MARCA_50[limpio]
         ?: ALIAS_MARCA_50[limpio.substringBefore("·").trim()]
         ?: limpio.substringBefore(" ").substringBefore("·").trim()
-    return CATALOGO_MARCAS_50[limpio] ?: CATALOGO_MARCAS_50[clave]
-        ?: MarcaOficial50(clave, clave.take(2).ifBlank { "?" },
-            0xFFF2B84B, oficial = false)
+    CATALOGO_MARCAS_50[limpio]?.let { return it }
+    CATALOGO_MARCAS_50[clave]?.let { return it }
+    // Fase 248: todo lo listado tiene icono oficial
+    // (ZIP cripto, logo de empresa/ETF/REIT, bandera
+    // forex o marca del indice/materia); el glifo es
+    // solo respaldo mientras carga, sin siglas como
+    // icono definitivo.
+    if (com.dujani.fenxi.mercados.MercadosUnificados248
+            .esListado248(limpio))
+        return MarcaOficial50(clave,
+            clave.take(2).ifBlank { "?" }, 0xFFF2B84B,
+            oficial = true)
+    return MarcaOficial50(clave, clave.take(2).ifBlank { "?" },
+        0xFFF2B84B, oficial = false)
 }
 
 

@@ -2928,8 +2928,19 @@ class CryptoViewModel(app: Application) : AndroidViewModel(app) {
     /** Fase 54: precios reales de un modulo de mercado completo.
      *  Fase 73: se aplican conforme llegan (los 50 botones del
      *  radar no esperan al lote completo de los diez mercados). */
-    fun cargarMercado54(defs: List<AssetDef>) {
-        if (ModoCaptura.activo || defs.isEmpty()) return
+    fun cargarMercado54(defsEntrada: List<AssetDef>) {
+        if (ModoCaptura.activo || defsEntrada.isEmpty()) return
+        // Fase 248: la lista unificada son 814 entradas;
+        // cargarlas todas a la vez congelaba. Se cargan
+        // primero ULTRA y ALTO de todos los mercados
+        // (maximo 160 por tanda); el resto al mostrarlo
+        // en su modulo o al elegirlo.
+        val defs = if (defsEntrada.size <= 160) defsEntrada
+            else defsEntrada.sortedBy {
+                com.dujani.fenxi.mercados
+                    .MercadosUnificados248.nivelDe248(it.id)
+                    ?.ordinal ?: 1
+            }.take(160)
         // Fase 92: claves guardadas por Dujani para las
         // fuentes complemento con clave; sin clave no se
         // llaman y no se inventa su dato.

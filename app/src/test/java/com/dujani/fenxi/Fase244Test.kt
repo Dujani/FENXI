@@ -12,9 +12,9 @@ class Fase244Test {
             File("../$ruta")).first { it.exists() }
             .readText()
     @Test fun version244() {
-        assertEquals("1.14.11-fase247",
+        assertEquals("1.14.12-fase248",
             VersionActual.NOMBRE)
-        assertEquals(248, VersionActual.CODIGO) }
+        assertEquals(249, VersionActual.CODIGO) }
     @Test fun fondoLimitado244() {
         val main = fuente("src/main/java/com/" +
             "dujani/fenxi/MainActivity.kt")

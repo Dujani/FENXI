@@ -91,165 +91,46 @@ private fun def54(mercado: String, simbolo: String, nombre: String,
     decimales, unidad)
 
 object Mercados54 {
-    val lista: List<Mercado54> = listOf(
-        Mercado54("057", "CRIPTO", "Criptomonedas en vivo",
-            Icons.Filled.Diamond, listOf(
-                def54("cripto", "BTC", "Bitcoin", "BTC-USD"),
-                def54("cripto", "ETH", "Ethereum", "ETH-USD"),
-                def54("cripto", "SOL", "Solana", "SOL-USD"),
-                def54("cripto", "XRP", "XRP", "XRP-USD", 4),
-                def54("cripto", "ADA", "Cardano", "ADA-USD", 4),
-                def54("cripto", "DOGE", "Dogecoin", "DOGE-USD", 4),
-                def54("cripto", "LINK", "Chainlink", "LINK-USD"),
-                def54("cripto", "AVAX", "Avalanche", "AVAX-USD"))),
-        Mercado54("057", "ACCIONES", "Bolsa de Estados Unidos",
-            Icons.Filled.TrendingUp, listOf(
-                def54("acciones", "AAPL", "Apple"),
-                def54("acciones", "MSFT", "Microsoft"),
-                def54("acciones", "NVDA", "Nvidia"),
-                def54("acciones", "AMZN", "Amazon"),
-                def54("acciones", "GOOGL", "Alphabet"),
-                def54("acciones", "META", "Meta"),
-                def54("acciones", "TSLA", "Tesla"),
-                def54("acciones", "JPM", "JPMorgan"),
-                def54("acciones", "NFLX", "Netflix"),
-                def54("acciones", "AVGO", "Broadcom"),
-                def54("acciones", "BRK.B", "Berkshire Hathaway", "BRK-B"),
-                def54("acciones", "LLY", "Eli Lilly"),
-                def54("acciones", "V", "Visa"),
-                def54("acciones", "MA", "Mastercard"),
-                def54("acciones", "WMT", "Walmart"),
-                def54("acciones", "XOM", "Exxon Mobil"),
-                def54("acciones", "UNH", "UnitedHealth"),
-                def54("acciones", "PG", "Procter & Gamble"),
-                def54("acciones", "COST", "Costco"),
-                def54("acciones", "HD", "Home Depot"),
-                def54("acciones", "ORCL", "Oracle"),
-                def54("acciones", "BAC", "Bank of America"),
-                def54("acciones", "CVX", "Chevron"),
-                def54("acciones", "KO", "Coca-Cola"),
-                def54("acciones", "PEP", "PepsiCo"),
-                def54("acciones", "ADBE", "Adobe"),
-                def54("acciones", "CRM", "Salesforce"),
-                def54("acciones", "AMD", "AMD"),
-                def54("acciones", "INTC", "Intel"),
-                def54("acciones", "CSCO", "Cisco"),
-                def54("acciones", "QCOM", "Qualcomm"),
-                def54("acciones", "TXN", "Texas Instruments"),
-                def54("acciones", "AMGN", "Amgen"),
-                def54("acciones", "HON", "Honeywell"),
-                def54("acciones", "IBM", "IBM"),
-                def54("acciones", "GE", "GE Aerospace"),
-                def54("acciones", "CAT", "Caterpillar"),
-                def54("acciones", "BA", "Boeing"),
-                def54("acciones", "DIS", "Disney"),
-                def54("acciones", "NKE", "Nike"),
-                def54("acciones", "MCD", "McDonald's"),
-                def54("acciones", "SBUX", "Starbucks"),
-                def54("acciones", "PYPL", "PayPal"),
-                def54("acciones", "UBER", "Uber"),
-                def54("acciones", "ABNB", "Airbnb"),
-                def54("acciones", "SHOP", "Shopify"),
-                def54("acciones", "COIN", "Coinbase"),
-                def54("acciones", "MSTR", "MicroStrategy"),
-                def54("acciones", "PLTR", "Palantir"),
-                def54("acciones", "BABA", "Alibaba"),
-                def54("acciones", "TSM", "TSMC"),
-                def54("acciones", "ASML", "ASML"),
-                def54("acciones", "SAP", "SAP"),
-                def54("acciones", "NVO", "Novo Nordisk"),
-                def54("acciones", "AZN", "AstraZeneca"),
-                def54("acciones", "SHEL", "Shell"),
-                def54("acciones", "TM", "Toyota"),
-                def54("acciones", "SONY", "Sony"),
-                def54("acciones", "AMX", "America Movil"),
-                def54("acciones", "WALMEX", "Walmart de Mexico", "WALMEX.MX"),
-                def54("acciones", "FEMSA", "FEMSA", "FEMSAUBD.MX"),
-                def54("acciones", "CEMEX", "Cemex", "CEMEXCPO.MX"),
-                def54("acciones", "GFNORTE", "Banorte", "GFNORTEO.MX"))),
-        Mercado54("057", "FOREX", "Divisas del mundo",
-            Icons.Filled.CurrencyExchange, listOf(
-                def54("forex", "EUR/USD", "Euro / dolar", "EURUSD=X", 4, ""),
-                def54("forex", "GBP/USD", "Libra / dolar", "GBPUSD=X", 4, ""),
-                def54("forex", "USD/JPY", "Dolar / yen", "USDJPY=X", 3, ""),
-                def54("forex", "USD/MXN", "Dolar / peso", "MXN=X", 4, "MXN"),
-                def54("forex", "USD/CAD", "Dolar / canadiense", "USDCAD=X", 4, ""),
-                def54("forex", "AUD/USD", "Australiano / dolar", "AUDUSD=X", 4, ""),
-                def54("forex", "USD/CHF", "Dolar / franco", "USDCHF=X", 4, ""),
-                def54("forex", "EUR/GBP", "Euro / libra", "EURGBP=X", 4, ""))),
-        Mercado54("057", "MATERIAS PRIMAS", "Metales, energia y granos",
-            Icons.Filled.Diamond, listOf(
-                def54("materias", "ORO", "Oro futuro", "GC=F"),
-                def54("materias", "PLATA", "Plata futuro", "SI=F"),
-                def54("materias", "WTI", "Petroleo WTI", "CL=F"),
-                def54("materias", "GAS", "Gas natural", "NG=F", 3),
-                def54("materias", "COBRE", "Cobre futuro", "HG=F", 3),
-                def54("materias", "PLATINO", "Platino futuro", "PL=F"),
-                def54("materias", "MAIZ", "Maiz futuro", "ZC=F"),
-                def54("materias", "TRIGO", "Trigo futuro", "ZW=F"))),
-        Mercado54("057", "INDICES", "Indices mundiales",
-            Icons.Filled.ShowChart, listOf(
-                def54("indices", "S&P 500", "S&P 500", "^GSPC", 2, "pts"),
-                def54("indices", "NASDAQ", "Nasdaq Composite", "^IXIC", 2, "pts"),
-                def54("indices", "DOW", "Dow Jones", "^DJI", 2, "pts"),
-                def54("indices", "VIX", "Volatilidad VIX", "^VIX", 2, "pts"),
-                def54("indices", "FTSE", "FTSE 100 Londres", "^FTSE", 2, "pts"),
-                def54("indices", "NIKKEI", "Nikkei 225", "^N225", 2, "pts"),
-                def54("indices", "HANG SENG", "Hang Seng", "^HSI", 2, "pts"),
-                def54("indices", "IPC", "IPC Mexico", "^MXX", 2, "pts"))),
-        Mercado54("052", "BONOS", "Rendimientos y bonos",
-            Icons.Filled.AccountBalance, listOf(
-                def54("bonos", "US10Y", "Tesoro EEUU 10 anos", "^TNX", 3, "%"),
-                def54("bonos", "US5Y", "Tesoro EEUU 5 anos", "^FVX", 3, "%"),
-                def54("bonos", "US30Y", "Tesoro EEUU 30 anos", "^TYX", 3, "%"),
-                def54("bonos", "US3M", "Tesoro EEUU 3 meses", "^IRX", 3, "%"),
-                def54("bonos", "TLT", "Bonos largos 20+ anos"),
-                def54("bonos", "IEF", "Bonos 7-10 anos"),
-                def54("bonos", "SHY", "Bonos 1-3 anos"),
-                def54("bonos", "LQD", "Bonos corporativos"),
-                def54("bonos", "HYG", "Bonos alto rendimiento"))),
-        Mercado54("053", "ETF", "Fondos cotizados",
-            Icons.Filled.PieChart, listOf(
-                def54("etf", "SPY", "S&P 500 ETF"),
-                def54("etf", "QQQ", "Nasdaq 100 ETF"),
-                def54("etf", "DIA", "Dow Jones ETF"),
-                def54("etf", "IWM", "Russell 2000 ETF"),
-                def54("etf", "VTI", "Mercado total EEUU"),
-                def54("etf", "GLD", "Oro ETF"),
-                def54("etf", "IBIT", "Bitcoin ETF iShares"),
-                def54("etf", "ETHA", "Ethereum ETF iShares"),
-                def54("etf", "ARKK", "Innovacion ARK"))),
-        Mercado54("054", "DERIVADOS", "Futuros e indices derivados",
-            Icons.Filled.SwapHoriz, listOf(
-                def54("derivados", "ES", "Futuro S&P 500", "ES=F", 2, "pts"),
-                def54("derivados", "NQ", "Futuro Nasdaq 100", "NQ=F", 2, "pts"),
-                def54("derivados", "YM", "Futuro Dow Jones", "YM=F", 2, "pts"),
-                def54("derivados", "RTY", "Futuro Russell 2000", "RTY=F", 2, "pts"),
-                def54("derivados", "CL", "Futuro petroleo WTI", "CL=F"),
-                def54("derivados", "GC", "Futuro oro", "GC=F"),
-                def54("derivados", "SI", "Futuro plata", "SI=F"),
-                def54("derivados", "NG", "Futuro gas natural", "NG=F", 3))),
-        Mercado54("055", "REITS", "Bienes raices cotizados",
-            Icons.Filled.HomeWork, listOf(
-                def54("reits", "VNQ", "REITs EEUU Vanguard"),
-                def54("reits", "XLRE", "Sector inmobiliario"),
-                def54("reits", "O", "Realty Income"),
-                def54("reits", "AMT", "American Tower"),
-                def54("reits", "PLD", "Prologis"),
-                def54("reits", "EQIX", "Equinix"),
-                def54("reits", "SPG", "Simon Property"),
-                def54("reits", "PSA", "Public Storage"))),
-        Mercado54("056", "MERCADO MONETARIO", "Liquidez y letras del tesoro",
-            Icons.Filled.AccountBalance, listOf(
-                def54("monetario", "BIL", "Letras tesoro 1-3 meses"),
-                def54("monetario", "SGOV", "Tesoro corto plazo"),
-                def54("monetario", "SHV", "Tesoro muy corto"),
-                def54("monetario", "MINT", "Bonos ultracortos"),
-                def54("monetario", "ICSH", "Liquidez ultracorta"),
-                def54("monetario", "JPST", "Liquidez JPMorgan"),
-                def54("monetario", "TFLO", "Tesoro flotante"),
-                def54("monetario", "US3M", "Rendimiento 3 meses", "^IRX", 3, "%")))
-    )
+    // Fase 248: solo los mercados unificados listados
+    // por Dujani, tal cual su archivo, con niveles
+    // ULTRA/ALTO/MEDIO/BAJO y sin el nivel BAJO de
+    // Acciones (small caps sin liquidez). Cripto
+    // puestos 1 a 520 con icono oficial del ZIP.
+    private val iconos248 = mapOf(
+        "CRIPTO" to Icons.Filled.Diamond,
+        "ACCIONES" to Icons.Filled.TrendingUp,
+        "FOREX" to Icons.Filled.CurrencyExchange,
+        "MATERIAS PRIMAS" to Icons.Filled.Diamond,
+        "INDICES" to Icons.Filled.ShowChart,
+        "BONOS" to Icons.Filled.AccountBalance,
+        "ETF" to Icons.Filled.PieChart,
+        "DERIVADOS" to Icons.Filled.SwapHoriz,
+        "REITS" to Icons.Filled.HomeWork,
+        "MERCADO MONETARIO" to Icons.Filled.AccountBalance)
+    private val numeros248 = mapOf(
+        "BONOS" to "052", "ETF" to "053",
+        "DERIVADOS" to "054", "REITS" to "055",
+        "MERCADO MONETARIO" to "056")
+    private val subtitulos248 = mapOf(
+        "CRIPTO" to "Puestos 1 a 520 · niveles",
+        "ACCIONES" to "Ultra, alto y medio · sin bajo",
+        "FOREX" to "Divisas del mundo · niveles",
+        "MATERIAS PRIMAS" to "Metales, energia y granos",
+        "INDICES" to "Indices mundiales · niveles",
+        "BONOS" to "Rendimientos y bonos",
+        "ETF" to "Fondos cotizados · niveles",
+        "DERIVADOS" to "Futuros y derivados",
+        "REITS" to "Bienes raices cotizados",
+        "MERCADO MONETARIO" to "Liquidez y letras del tesoro")
+    val lista: List<Mercado54> =
+        MercadosUnificados248.mercados.map { titulo ->
+            Mercado54(numeros248[titulo] ?: "057", titulo,
+                subtitulos248[titulo] ?: titulo,
+                iconos248[titulo] ?: Icons.Filled.ShowChart,
+                MercadosUnificados248.entradas
+                    .filter { it.mercado == titulo }
+                    .map { it.aDef() })
+        }
     fun porTitulo(t: String) = lista.first { it.titulo == t }
     val todos: List<AssetDef> get() = lista.flatMap { it.activos }
 }
@@ -261,7 +142,9 @@ fun ModuloMercado54(state: UiState, vm: CryptoViewModel, nav: Nav43,
                     mercado: Mercado54, conCuerpo: Boolean = true) {
     var busqueda by remember { mutableStateOf("") }
     var orden by remember { mutableStateOf("VARIACION") }
-    LaunchedEffect(mercado.titulo) { vm.cargarMercado54(mercado.activos) }
+    var mostrar248 by remember(mercado.titulo) { mutableStateOf(60) }
+    LaunchedEffect(mercado.titulo) {
+        vm.cargarMercado54(mercado.activos.take(60)) }
     val conDato = mercado.activos.mapNotNull { d ->
         state.quotes[d.id]?.let { d to it } }
     val contenido: @Composable () -> Unit = {
@@ -324,7 +207,7 @@ fun ModuloMercado54(state: UiState, vm: CryptoViewModel, nav: Nav43,
         if (conDato.isEmpty())
             SinDato43("CARGANDO PRECIOS REALES DE " + mercado.titulo +
                 " DESDE YAHOO FINANCE. SI NO RESPONDE SE DECLARA SIN DATO.")
-        filtrados.forEach { def ->
+        filtrados.take(mostrar248).forEach { def ->
             val q = state.quotes[def.id]
             val seguido = state.ajustes.seguidosExtraDefs().any { it.id == def.id }
             Placa43(Modifier.fillMaxWidth(), alTocar = { nav.abrirActivo(def) }) {
@@ -334,7 +217,9 @@ fun ModuloMercado54(state: UiState, vm: CryptoViewModel, nav: Nav43,
                     Column(Modifier.weight(1f)) {
                         Text(def.simbolo, color = Crema42, fontSize = 17.sp,
                             fontWeight = FontWeight.ExtraBold)
-                        Text(def.nombre.uppercase(), color = Suave43,
+                        Text((MercadosUnificados248.nivelDe248(def.id)
+                            ?.etiqueta?.plus(" · ") ?: "") +
+                            def.nombre.uppercase(), color = Suave43,
                             fontSize = 11.sp, maxLines = 1)
                         Text(q?.let { "SENAL IA " +
                             (senalIA39(def, q)?.let { s ->
@@ -359,8 +244,14 @@ fun ModuloMercado54(state: UiState, vm: CryptoViewModel, nav: Nav43,
                 }
             }
         }
+        if (filtrados.size > mostrar248)
+            Boton43("MOSTRAR MAS · " + mostrar248 + " DE " +
+                filtrados.size) {
+                mostrar248 += 60
+                vm.cargarMercado54(
+                    filtrados.take(mostrar248)) }
         Boton43("ACTUALIZAR " + mercado.titulo) {
-            vm.cargarMercado54(mercado.activos) }
+            vm.cargarMercado54(filtrados.take(mostrar248)) }
     }
     if (conCuerpo) Cuerpo43 { contenido() } else contenido()
 }

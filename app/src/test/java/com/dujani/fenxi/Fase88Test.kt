@@ -36,7 +36,7 @@ class Fase88Test {
 
     @Test fun empresasListaAmpliaConMetaYNetflix() {
         val acciones = Mercados54.porTitulo("ACCIONES").activos
-        assertTrue(acciones.size >= 60)
+        assertEquals(56, acciones.size) // fase 248: sin BAJO
         assertTrue(acciones.any { it.simbolo == "META" })
         assertTrue(acciones.any { it.simbolo == "NFLX" })
     }

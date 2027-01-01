@@ -48,6 +48,7 @@ import com.dujani.fenxi.mercados.ItemCatalogo
 import com.dujani.fenxi.mercados.parseBinance24h
 import com.dujani.fenxi.mercados.parseBinanceKlines93
 import com.dujani.fenxi.mercados.parseCoinGeckoChart
+import com.dujani.fenxi.mercados.MercadosUnificados248
 import com.dujani.fenxi.mercados.parseCoinGeckoMarkets
 import com.dujani.fenxi.mercados.parseCoinGeckoMarketsQuotes
 import com.dujani.fenxi.mercados.parseCoinGeckoPrecios
@@ -1300,7 +1301,8 @@ object Red {
                         "?vs_currency=usd&order=market_cap_desc&per_page=100" +
                         "&page=$pagina&sparkline=true&price_change_percentage=24h"
                 )
-                val items = parseCoinGeckoMarkets(json)
+                val items = MercadosUnificados248.filtrarCatalogo248(
+                    parseCoinGeckoMarkets(json))
                 items to ProviderStatus(
                     "CoinGecko", items.isNotEmpty(), ms,
                     "Mercado cripto completo por capitalización, página $pagina",
@@ -1363,7 +1365,8 @@ object Red {
                     }
                 }
             }.awaitAll()
-            val items = resultados.flatMap { it.first }
+            val items = MercadosUnificados248.filtrarCatalogo248(
+                resultados.flatMap { it.first })
             val estados = resultados.map { it.second }
             Exchanges226.guardar(items, estados, ahora)
             items to estados
@@ -1385,7 +1388,8 @@ object Red {
                 )
                 ordenarBusqueda224(parseCoinGeckoSearch(json), texto)
             } catch (_: Exception) { emptyList() }
-            (deExchanges + deCoinGecko).distinctBy {
+            MercadosUnificados248.filtrarCatalogo248(
+                deExchanges + deCoinGecko).distinctBy {
                 it.simbolo.uppercase() + "|" + it.fuente }
         }
 
@@ -1397,7 +1401,8 @@ object Red {
             val (json, ms) = getYahoo(
                 "/v1/finance/screener/predefined/saved?scrIds=$lista&count=100"
             )
-            val items = parseYahooScreener(json)
+            val items = MercadosUnificados248.filtrarCatalogo248(
+                parseYahooScreener(json))
             items to ProviderStatus(
                 "Yahoo Finance", items.isNotEmpty(), ms,
                 "Mercado tradicional: $lista", ahora, "${items.size} activos"
@@ -1416,7 +1421,8 @@ object Red {
                 val (json, _) = getYahoo(
                     "/v1/finance/search?q=$q&quotesCount=50&newsCount=0"
                 )
-                ordenarBusqueda224(parseYahooSearch(json), texto)
+                ordenarBusqueda224(MercadosUnificados248
+                    .filtrarCatalogo248(parseYahooSearch(json)), texto)
             } catch (_: Exception) { emptyList() }
         }
 

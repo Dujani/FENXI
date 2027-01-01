@@ -253,7 +253,7 @@ fun SelectorMercado71(state: UiState, vm: CryptoViewModel,
         Column(Modifier.heightIn(max = 430.dp)
             .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(7.dp)) {
-            filtrados.forEach { (mercado, d) ->
+            filtrados.take(80).forEach { (mercado, d) ->
                 Placa43(Modifier.fillMaxWidth(), alTocar = {
                     cambiarDef(d); verLista = false; analizar(d)
                 }) {
