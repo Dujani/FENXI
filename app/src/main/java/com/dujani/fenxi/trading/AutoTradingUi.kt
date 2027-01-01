@@ -769,7 +769,7 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43,
             }
         }
         }
-        } }, {
+        }, {
         // Fase 208: en el sitio de las seis tarjetas,
         // pestanas Posiciones/Activos con datos paper.
         if (apartado52 == 0) Posiciones208Ui(e, precios())
