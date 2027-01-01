@@ -22,9 +22,9 @@ class Fase238Test {
             .readText()
 
     @Test fun version238() {
-        assertEquals("1.14.7-fase243",
+        assertEquals("1.14.8-fase244",
             VersionActual.NOMBRE)
-        assertEquals(244, VersionActual.CODIGO)
+        assertEquals(245, VersionActual.CODIGO)
     }
 
     @Test fun funcionesSenalesEnSecciones238() {
@@ -111,7 +111,7 @@ class Fase238Test {
         val auto = fuente(
             "src/main/java/com/dujani/fenxi/" +
                 "trading/AutoTradingUi.kt")
-        assertTrue(auto.contains("delay(120L)"))
+        assertTrue(auto.contains("delay(1_200L)"))
         assertTrue(auto.contains(
             "remember(e.simbolo, serie)"))
     }

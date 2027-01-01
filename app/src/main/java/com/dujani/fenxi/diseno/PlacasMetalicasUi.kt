@@ -14,12 +14,17 @@ val CobreClaro44 = IndustrialRetrofuturistaCore.biselIluminado
 
 /** Fase 47: acero cepillado sutil en cada placa (antes textura cobre). */
 @Composable
-fun BoxScope.TexturaMetal44(alpha: Float = .5f) = TexturaAcero47(alpha)
+fun BoxScope.TexturaMetal44(alpha: Float = .5f) {
+    // Fase 244: en lista perezosa no se dibuja
+    // textura en cada placa/chip al hacer scroll.
+    if (!LocalRelieveReducido243.current)
+        TexturaAcero47(alpha) }
 
 /** Fase 47: marco mecanizado doble con hebillas y tornillos de acero. */
 @Composable
-fun BoxScope.MarcoMetal44(forma: FormaOctogonal42 = forma42) =
-    MarcoMecanizado47(forma)
+fun BoxScope.MarcoMetal44(forma: FormaOctogonal42 = forma42) {
+    if (!LocalRelieveReducido243.current)
+        MarcoMecanizado47(forma) }
 
 /** Fase 47: tornillo de acero pavonado. */
 fun androidx.compose.ui.graphics.drawscope.DrawScope.tornillo44(c: Offset, r: Float) =

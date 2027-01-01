@@ -66,6 +66,9 @@ private val shaderCompartido49: RuntimeShader? by lazy {
 
 @Composable
 fun BoxScope.FondoShaderOmega(forma: Shape, acento: Color = MotorDiseno.cian) {
+    // Fase 244: sin shader AGSL por placa en
+    // lista perezosa; queda el degradado metalico.
+    if (LocalRelieveReducido243.current) return
     val shader = shaderCompartido49
     if (Build.VERSION.SDK_INT >= 33 && shader != null) {
         // Fase 59: matchParentSize, nunca fillMaxSize: el fondo

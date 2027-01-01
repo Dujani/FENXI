@@ -121,7 +121,7 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43,
     // el arbol entero (state completo).
     var listo239 by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) {
-        kotlinx.coroutines.delay(120L)
+        kotlinx.coroutines.delay(1_200L)
         listo239 = true }
     var verSenales213 by remember { mutableStateOf(false) }
     // Fase 211: activo elegido en el buscador universal.
@@ -159,16 +159,35 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43,
     // clave era state.series entero y cualquier
     // activo que actualizara invalidaba la serie,
     // la senal y todo el panel cada segundo.
+    // Fase 244: serie por cubo de vela, no por
+    // identidad de lista en cada tick de 1 s.
     val serie = remember(
-        state.quotes[defActual.id]?.serie,
-        state.quotes[defActual.id]?.velas,
-        defActual.id) {
+        defActual.id,
+        state.quotes[defActual.id]?.velas?.size,
+        state.quotes[defActual.id]?.velas
+            ?.lastOrNull()?.tiempoEn,
+        state.series.firstOrNull {
+            it.assetId == defActual.id }
+            ?.puntos?.size) {
         cierres43(state, defActual.id) }
     // Fase 238 fluidez: la señal no se recalcula
     // con cada tick de precio, solo al cambiar
     // activo o serie de cierres.
-    val senal = remember(e.simbolo, serie) {
-        precioActual?.let { Motor52.senal(e.simbolo, serie, it) } }
+    // Fase 244: calculo fuera de composicion,
+    // fusionado por cubo de 15 s y cancelable;
+    // se conserva el resultado anterior visible.
+    var senal by remember(e.simbolo) {
+        mutableStateOf<Senal52?>(null) }
+    val cubo244 = (state.quotes[defActual.id]
+        ?.actualizadoEn ?: 0L) / 15_000L
+    LaunchedEffect(e.simbolo, serie.size, cubo244) {
+        val precio244 = precioActual
+            ?: return@LaunchedEffect
+        senal = withContext(
+            Dispatchers.Default
+                .limitedParallelism(1)) {
+            Motor52.senal(e.simbolo, serie, precio244) }
+    }
     // Fase 217: al entrar a Auto Trading (y al cambiar
     // activo o temporalidad) se cargan velas, ballenas
     // y flujos y se calcula ANACRONIA/IA local sin
@@ -233,10 +252,20 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43,
     // Fase 243: senalIA39 recordada por activo y
     // serie; antes corria en cada recomposicion
     // del ticket con cada tick de precio.
-    val senalPlan243 = remember(defActual.id,
-        serie.size, serie.lastOrNull()) {
-        senalIA39(defActual,
-            state.quotes[defActual.id]) }
+    // Fase 244: senalIA39 (indicadores sobre
+    // velas) fuera de composicion, un hilo,
+    // cubo de 15 s, cancelando el calculo viejo.
+    var senalPlan243 by remember(defActual.id) {
+        mutableStateOf<
+            com.dujani.fenxi.ia.SenalIA39?>(null) }
+    LaunchedEffect(defActual.id, serie.size,
+        cubo244) {
+        val quote244 = state.quotes[defActual.id]
+        senalPlan243 = withContext(
+            Dispatchers.Default
+                .limitedParallelism(1)) {
+            senalIA39(defActual, quote244) }
+    }
     val planGuardado243 = remember(defActual.id,
         tick) {
         PlanSalida152.elegido152(ctx, defActual.id) }

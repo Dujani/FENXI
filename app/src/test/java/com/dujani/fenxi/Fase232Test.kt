@@ -15,8 +15,8 @@ import org.junit.Test
 class Fase232Test {
 
     @Test fun version232() {
-        assertEquals("1.14.7-fase243", VersionActual.NOMBRE)
-        assertEquals(244, VersionActual.CODIGO)
+        assertEquals("1.14.8-fase244", VersionActual.NOMBRE)
+        assertEquals(245, VersionActual.CODIGO)
     }
 
     @Test fun catalogoCompletoSinExcepcion() {

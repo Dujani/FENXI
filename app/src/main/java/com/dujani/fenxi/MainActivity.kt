@@ -612,35 +612,49 @@ class CryptoViewModel(app: Application) : AndroidViewModel(app) {
         ticksPendientes236.clear()
         val velasLote238 = velasPendientes238.toMap()
         velasPendientes238.clear()
+        // Fase 244: un solo mapa mutable por lote y
+        // sin copiar mapa/serie/velas por cada tick;
+        // antes cada segundo se generaba basura que
+        // disparaba GC (40,6 %) y trababa el scroll.
         _state.update { st ->
-            var quotes = st.quotes
+            val quotes = st.quotes.toMutableMap()
             var ultimo = st.ultimaActualizacion
+            var cambio244 = false
             for (tick in lote) {
                 val anterior = quotes[tick.assetId]
                     ?: continue
-                quotes = quotes + (tick.assetId to
-                    anterior.copy(
-                        precio = tick.precio,
-                        variacion24h =
-                            tick.variacion24h,
-                        serie = (anterior.serie +
-                            tick.precio).takeLast(96),
-                        actualizadoEn = tick.datoEn,
-                        datoEn = tick.datoEn,
-                        velas = actualizarVelaEnCurso(
-                            anterior.velas, tick.precio,
-                            tick.datoEn)))
+                if (anterior.precio == tick.precio &&
+                    anterior.variacion24h ==
+                        tick.variacion24h) continue
+                quotes[tick.assetId] = anterior.copy(
+                    precio = tick.precio,
+                    variacion24h = tick.variacion24h,
+                    serie = if (anterior.serie
+                            .lastOrNull() == tick.precio)
+                        anterior.serie
+                    else (anterior.serie + tick.precio)
+                        .takeLast(96),
+                    actualizadoEn = tick.datoEn,
+                    datoEn = tick.datoEn,
+                    velas = actualizarVelaEnCurso(
+                        anterior.velas, tick.precio,
+                        tick.datoEn))
                 ultimo = tick.datoEn
+                cambio244 = true
             }
             for ((assetId, vela) in velasLote238) {
                 val anterior = quotes[assetId]
                     ?: continue
-                quotes = quotes + (assetId to
-                    anterior.copy(velas =
-                        fusionarVelaWs(
-                            anterior.velas, vela)))
+                val fusionadas = fusionarVelaWs(
+                    anterior.velas, vela)
+                if (fusionadas !== anterior.velas) {
+                    quotes[assetId] =
+                        anterior.copy(velas = fusionadas)
+                    cambio244 = true
+                }
             }
-            st.copy(quotes = quotes,
+            if (!cambio244) st
+            else st.copy(quotes = quotes,
                 ultimaActualizacion = ultimo,
                 desdeCache = false)
         }
@@ -1655,6 +1669,13 @@ class CryptoViewModel(app: Application) : AndroidViewModel(app) {
     // FreeLLMAPI interno y modelo local (sin enviar
     // datos fuera; Online/Nube esperan confirmacion).
     private var carga217EnCurso: String = ""
+    // Fase 244: una sola carga Auto Trading a la
+    // vez; cambiar de activo cancela la anterior
+    // en vez de sumar hilos de fondo y basura.
+    private var carga244Job:
+        kotlinx.coroutines.Job? = null
+    private val fondo244 =
+        kotlinx.coroutines.sync.Semaphore(1)
     // Fase 241 carga rapida Auto Trading: antes
     // velas -> ballenas -> flujos -> IA en serie y
     // cada resultado recomponia todo el panel; la
@@ -1667,9 +1688,12 @@ class CryptoViewModel(app: Application) : AndroidViewModel(app) {
         if (ModoCaptura.activo) return
         val temporalidad = TemporalidadPersistente143.actual
         val clave = def.id + "|" + temporalidad
-        if (carga217EnCurso == clave) return
+        if (carga217EnCurso == clave &&
+            carga244Job?.isActive == true) return
+        carga244Job?.cancel()
         carga217EnCurso = clave
-        viewModelScope.launch {
+        carga244Job = viewModelScope.launch {
+            fondo244.acquire()
             try {
                 val ahora241 = System.currentTimeMillis()
                 val st241 = _state.value
@@ -1688,52 +1712,57 @@ class CryptoViewModel(app: Application) : AndroidViewModel(app) {
                     st241.iaAnalisis?.assetId == def.id &&
                     ahora241 - (st241.iaAnalisis
                         ?.generadoEn ?: 0L) < 120_000L
-                kotlinx.coroutines.coroutineScope {
-                    val tVelas = async(Dispatchers.IO) {
-                        if (velasFrescas241) return@async
-                        val velas = runCatching {
+                // Fase 244: secuencial limitado, no
+                // velas+ballenas+flujos+IA a la vez
+                // saturando CPU/GC durante el scroll.
+                if (!velasFrescas241) {
+                    val velas = withContext(
+                        Dispatchers.IO) {
+                        runCatching {
                             Red.velasTemporalidad(def,
                                 temporalidad, 240,
                                 _state.value.quotes[def.id]
                                     ?.precio)
-                        }.getOrDefault(emptyList())
-                        if (velas.isNotEmpty())
-                            _state.update { st ->
-                                val q = st.quotes[def.id]
-                                if (q == null) st else st.copy(
-                                    quotes = st.quotes +
-                                        (def.id to q.copy(
-                                            velas = velas,
-                                            serie = velas.map {
-                                                it.cierre })))
-                            }
-                    }
-                    val tBallenas = async {
-                        if (!ballenasFrescas241) {
-                            val precios = _state.value.quotes
-                                .values.associate {
-                                    it.assetId to it.precio }
-                            runCatching {
-                                cargarBallenas(precios,
-                                    _state.value.ajustes
-                                        .umbralBallenasUsd) }
+                        }.getOrDefault(emptyList()) }
+                    if (velas.isNotEmpty())
+                        _state.update { st ->
+                            val q = st.quotes[def.id]
+                            if (q == null) st else st.copy(
+                                quotes = st.quotes +
+                                    (def.id to q.copy(
+                                        velas = velas,
+                                        serie = velas.map {
+                                            it.cierre })))
                         }
-                    }
-                    val tFlujos = async {
-                        if (!flujosFrescos241)
-                            cargarFlujos("XXBTZUSD",
-                                "BTC/USD")
-                    }
-                    tVelas.await(); tBallenas.await()
-                    tFlujos.await()
                 }
+                if (!ballenasFrescas241) {
+                    val precios = _state.value.quotes
+                        .values.associate {
+                            it.assetId to it.precio }
+                    runCatching {
+                        cargarBallenas(precios,
+                            _state.value.ajustes
+                                .umbralBallenasUsd) }
+                }
+                if (!flujosFrescos241)
+                    cargarFlujos("XXBTZUSD", "BTC/USD")
                 if (!iaFresca241) {
+                    // Fase 244: IA diferida tras pintar
+                    // y hacer scroll; si cambia el
+                    // activo, el job cancelado no sigue.
+                    delay(1_200L)
+                    if (carga217EnCurso != clave)
+                        return@launch
                     val prep = prepararIA(def)
                     ejecutarIA(prep,
                         permitirRemoto217 = false)
                 }
+            } catch (e:
+                kotlinx.coroutines.CancellationException) {
+                throw e
             } catch (_: Exception) {
             } finally {
+                fondo244.release()
                 if (carga217EnCurso == clave)
                     carga217EnCurso = ""
             }
