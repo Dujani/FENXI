@@ -87,7 +87,7 @@ class Fase242Test {
             vivo.valor in 10..16)
         assertEquals(19, vivo.baseOficial236)
         assertTrue(vivo.ajusteVivo236 < 0)
-        val main = leer("MainActivity.kt")
+        val main = fuente("src/main/java/com/dujani/fenxi/MainActivity.kt")
         assertTrue(main.contains("noticiasIa242"))
         assertTrue(main.contains("ballenas242"))
         assertTrue(main.contains("funding242"))
@@ -113,7 +113,7 @@ class Fase242Test {
             "WIDGET Y VOZ", "EXPORTAR INFORME",
             "PRÓXIMAMENTE").forEach {
             assertTrue(it, extra.contains(it)) }
-        assertTrue(leer("pantallas/" +
+        assertTrue(fuente("src/main/java/com/dujani/fenxi/pantallas/" +
             "PantallasPrincipales.kt")
             .contains("PanelMiedoExtra242(state)"))
     }
