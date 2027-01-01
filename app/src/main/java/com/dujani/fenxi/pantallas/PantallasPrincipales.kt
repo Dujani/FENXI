@@ -142,7 +142,6 @@ import com.dujani.fenxi.nucleo.formatoVariacion
 import com.dujani.fenxi.radar.RadarSinContornoCore
 import com.dujani.fenxi.radar.RadarVerdeCore
 import com.dujani.fenxi.trading.Cripto187
-import com.dujani.fenxi.trading.Fundamental187
 import com.dujani.fenxi.trading.PanelEscaner153
 import com.dujani.fenxi.trading.PanelPlan152
 import com.dujani.fenxi.trading.PanelPlanesAlertas152
@@ -1647,16 +1646,23 @@ fun LineaPrecioAfectado223(def: AssetDef?, q: Quote?) {
     // clave de expedientes; el orden aplicado se
     // congela mientras lee y se reordena al abrir,
     // refrescar o llegar noticia nueva, sin saltos.
-    val claveNoticias92 = "noticias162|" +
-        (filtro ?: "todo") + "|" +
-        (System.currentTimeMillis() / 15_000L) + "|" +
-        state.expedientes.size + "|" +
-        state.expedientes.joinToString(",") { it.id }
-            .hashCode() + "|" +
-        (state.expedientes.maxOfOrNull {
-            it.ultimaPublicacionEn } ?: 0L) + "|" +
-        state.quotes.values.sumOf {
-            kotlin.math.abs(it.variacion24h) }.toInt()
+    // Fase 240 fluidez (auditoria Shizuku: 25,9 %
+    // frames con tiron, hilo UI lento 715 veces,
+    // CPU 68 % en segundo plano): la clave se
+    // construia en CADA recomposicion uniendo
+    // todos los ids de expedientes; ahora solo
+    // cuando cambia el cubo de 15 s, el filtro o
+    // la lista de expedientes.
+    val cubo240 = System.currentTimeMillis() / 15_000L
+    val claveNoticias92 = remember(cubo240, filtro,
+        state.expedientes) {
+        "noticias162|" + (filtro ?: "todo") + "|" +
+            cubo240 + "|" + state.expedientes.size +
+            "|" + state.expedientes
+                .joinToString(",") { it.id }
+                .hashCode() + "|" +
+            (state.expedientes.maxOfOrNull {
+                it.ultimaPublicacionEn } ?: 0L) }
     val lista = calculoSegundoPlano92(claveNoticias92,
         state.expedientes) {
         // Fase 94: impacto propio de la noticia primero;
@@ -1674,8 +1680,10 @@ fun LineaPrecioAfectado223(def: AssetDef?, q: Quote?) {
             Text(state.clasificacionNoticiasEstado217,
                 color = Ambar41, fontSize = 11.sp,
                 fontWeight = FontWeight.Bold)
-        // Fase 187: fundamental complementa Noticias.
-        Fundamental187(state)
+        // Fase 240: FUNDAMENTAL Y CALENDARIO fuera
+        // de Noticias por orden de Dujani; ya aparece
+        // en su apartado (Calendario) y no se repite
+        // aqui. La informacion no se pierde.
         // Fase 92: cabecera de la imagen de impacto.
         Row(Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.Center,

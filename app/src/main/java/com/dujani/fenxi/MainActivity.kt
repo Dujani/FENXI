@@ -1630,6 +1630,8 @@ class CryptoViewModel(app: Application) : AndroidViewModel(app) {
                 var usada236 = ""
                 var ultimoTexto = ""
                 var intentos236 = 0
+                var extrasRescate240 =
+                    emptyList<String>()
                 suspend fun probar236(
                     nombre: String,
                     lista238: List<NewsItem> =
@@ -1684,6 +1686,25 @@ class CryptoViewModel(app: Application) : AndroidViewModel(app) {
                     // modelo local, Automático no se
                     // queda en local: sigue con
                     // online, nube y FreeLLMAPI.
+                    // Fase 240: si el catalogo de un
+                    // repositorio esta vacio (nunca se
+                    // cargo), pedir /v1/models en vivo
+                    // antes de rendirse: la cadena solo
+                    // probaba la principal (14 llamadas
+                    // = 2 + 12 rescate) porque extras
+                    // salia vacio.
+                    withContext(Dispatchers.IO) {
+                        AdministradoresIa
+                            .repositorios(appRef)
+                            .filter { r ->
+                                AdministradoresIa
+                                    .catalogo(appRef, r.id)
+                                    .isEmpty() }
+                            .forEach { r ->
+                                runCatching {
+                                    AdministradoresIa
+                                        .actualizarModelosRepo(
+                                            appRef, r) } } }
                     val extras = (
                         if (repoId.isNotBlank() &&
                             repoId != "local")
@@ -1713,8 +1734,9 @@ class CryptoViewModel(app: Application) : AndroidViewModel(app) {
                         AdministradorUniversalIa
                             .modelosInstalados71(appRef)
                             .map { "local|${it.name}" }
-                    for (cand in extras.distinct()
+                    extrasRescate240 = extras.distinct()
                         .filter { it != elegido }
+                    for (cand in extrasRescate240
                         .take(24)) {
                         if (mapa.size >= noticias.size)
                             break
@@ -1823,6 +1845,28 @@ class CryptoViewModel(app: Application) : AndroidViewModel(app) {
                                     Fase217NoticiasCore
                                         .promptUna239(
                                             item)) }
+                        // Fase 240: si la integrada no
+                        // clasifica esa noticia, probar
+                        // las demas IA disponibles una
+                        // por una con el prompt minimo.
+                        if (item.enlace !in mapa) {
+                            for (cand in
+                                extrasRescate240
+                                    .take(8)) {
+                                if (item.enlace in mapa)
+                                    break
+                                probar236("MODELO " +
+                                    cand.substringAfter(
+                                        "|"),
+                                    listOf(item)) {
+                                    MarketAlertsAIProvider
+                                        .inferirCandidato223(
+                                            appRef,
+                                            "NOTICIAS",
+                                            Fase217NoticiasCore
+                                                .promptUna239(
+                                                    item),
+                                            cand) } } }
                     }
                 }
                 _state.update { st -> st.copy(

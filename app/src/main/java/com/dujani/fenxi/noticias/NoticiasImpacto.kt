@@ -522,13 +522,15 @@ fun TarjetaNoticiaImpacto92(e: Expediente, state: UiState,
                         maxLines = 1, softWrap = false)
                 }
             } else {
-                BarraSemaforo92((impacto / 10).toFloat(), color,
-                    Modifier.width(86.dp))
-                Spacer(Modifier.width(6.dp))
+                // Fase 240: numeros a la izquierda de
+                // la barra roja de cuadritos.
                 Text(NoticiasImpacto92.textoImpacto(e, quote?.variacion24h),
                     color = Ambar41, fontSize = 12.sp,
                     fontWeight = FontWeight.ExtraBold,
                     maxLines = 1, softWrap = false)
+                Spacer(Modifier.width(6.dp))
+                BarraSemaforo92((impacto / 10).toFloat(), color,
+                    Modifier.width(86.dp))
             }
         }
         Spacer(Modifier.height(7.dp))

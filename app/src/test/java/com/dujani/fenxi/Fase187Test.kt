@@ -61,7 +61,9 @@ class Fase187Test {
         assertFalse(principales.contains(
             "Patrones187(state, def)")) // fase 195
         assertFalse(principales.contains("DayTrading187(state)")) // fase 195
-        assertTrue(principales.contains(
+        // Fase 240: fuera de Noticias por orden
+        // de Dujani; vive en su apartado.
+        assertFalse(principales.contains(
             "Fundamental187(state)"))
         assertTrue(principales.contains("Cripto187(state)"))
         assertTrue(leer("mercados/DiezMercadosPortafolio.kt")

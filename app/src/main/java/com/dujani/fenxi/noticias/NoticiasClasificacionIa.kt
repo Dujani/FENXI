@@ -96,10 +96,12 @@ object Fase217NoticiasCore {
             // Fase 236: tambien positively/negatively
             // y favorable/desfavorable del razonamiento.
             Regex("(?i)\\b(positive|positively|positivo|" +
-                "positiva|bullish|alcista|favorable)\\b")
+                "positiva|bullish|alcista|favorable|" +
+                "optimista|upward)\\b")
                 .containsMatchIn(t) -> "POSITIVO"
             Regex("(?i)\\b(negative|negatively|negativo|" +
-                "negativa|bearish|bajista|desfavorable)\\b")
+                "negativa|bearish|bajista|desfavorable|" +
+                "pesimista|downward)\\b")
                 .containsMatchIn(t) -> "NEGATIVO"
             Regex("(?i)\\b(neutral|neutro|neutra)\\b")
                 .containsMatchIn(t) -> "NEUTRO"
@@ -107,12 +109,14 @@ object Fase217NoticiasCore {
         }
 
     private fun impacto231(t: String): String? = when {
-        Regex("(?i)\\b(high|alto|alta|strong|fuerte)\\b")
+        Regex("(?i)\\b(high|alto|alta|strong|fuerte|" +
+            "significativo|significativa|severo|severa)\\b")
             .containsMatchIn(t) -> "ALTO"
         Regex("(?i)\\b(medium|moderate|medio|media|" +
             "moderado|moderada)\\b")
             .containsMatchIn(t) -> "MEDIO"
-        Regex("(?i)\\b(low|bajo|baja|weak|debil)\\b")
+        Regex("(?i)\\b(low|bajo|baja|weak|debil|" +
+            "leve|ligero|ligera|menor)\\b")
             .containsMatchIn(t) -> "BAJO"
         else -> null
     }
@@ -261,6 +265,24 @@ object Fase217NoticiasCore {
         return when {
             t.isBlank() ->
                 "LA IA NO DEVOLVIÓ TEXTO"
+            // Fase 240: causa raiz de que siguiera
+            // «IA NO USADA» tras 14 llamadas: las
+            // respuestas eran estados/errores del
+            // motor (sin modelo, motor integrado sin
+            // responder, sin alcance, pausado...) y
+            // este motivo los disfrazaba de
+            // «razonamiento». Ahora el motivo exacto
+            // es el estado real que devolvio la IA.
+            listOf("SIN MODELO", "MOTOR INTEGRADO",
+                "SIN ALCANCE", "PAUSADO", "DETENIDO",
+                "REPOSITORIO PRINCIPAL",
+                "MODELO LOCAL YA NO",
+                "SIN TEXTO UTILIZABLE",
+                "RESPUESTA RECIBIDA",
+                "INFERENCIA CANCELADA").any {
+                t.uppercase().startsWith(it) } ->
+                t.substringBefore("\n").trim()
+                    .uppercase().take(140)
             t.uppercase().startsWith("ERROR") ->
                 "LA IA RESPONDIÓ CON ERROR (" +
                     t.substringAfter(":", t)

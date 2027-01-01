@@ -528,6 +528,19 @@ object AdministradoresIa {
             val mensaje = o.optJSONArray("choices")
                 ?.optJSONObject(0)?.optJSONObject("message")
             var texto = textoDe(mensaje?.opt("content"))
+            // Fase 240: tambien choices[0].text
+            // (completions) y delta.content
+            // (streaming acumulado); antes esas
+            // respuestas caian en «RESPUESTA
+            // RECIBIDA» sin clasificacion.
+            if (texto.isBlank())
+                texto = o.optJSONArray("choices")
+                    ?.optJSONObject(0)?.optString("text")
+                    .orEmpty()
+            if (texto.isBlank())
+                texto = textoDe(o.optJSONArray("choices")
+                    ?.optJSONObject(0)
+                    ?.optJSONObject("delta")?.opt("content"))
             if (texto.isBlank())
                 texto = o.optJSONArray("content")
                     ?.optJSONObject(0)?.optString("text")
@@ -556,8 +569,8 @@ object AdministradoresIa {
                 // del razonamiento: se rescata la cola.
                 texto = razon.takeLast(4000).trim()
             }
-            texto.ifBlank { "RESPUESTA RECIBIDA" }
-        }.getOrDefault("RESPUESTA RECIBIDA")
+            texto
+        }.getOrDefault("")
 
     fun extraerTexto58(json: String): String = runCatching {
         val o = JSONObject(json)

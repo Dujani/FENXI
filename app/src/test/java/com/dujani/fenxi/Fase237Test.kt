@@ -26,9 +26,9 @@ class Fase237Test {
         listOf("en contra"), "stop")
 
     @Test fun version237() {
-        assertEquals("1.14.3-fase239",
+        assertEquals("1.14.4-fase240",
             VersionActual.NOMBRE)
-        assertEquals(240, VersionActual.CODIGO)
+        assertEquals(241, VersionActual.CODIGO)
     }
 
     @Test fun alcistaConDatosReales237() {
@@ -102,8 +102,10 @@ class Fase237Test {
         val auto = fuente(
             "src/main/java/com/dujani/fenxi/" +
             "trading/AutoTradingUi.kt")
-        assertTrue(auto.contains(
-            "PanelTradingAgents237"))
+        // Fase 240: no va solo en Auto Trading;
+        // complementario dentro de ANACRONIA.
+        assertFalse(auto.contains(
+            "PanelTradingAgents237(state,"))
         val acerca = fuente(
             "src/main/java/com/dujani/fenxi/" +
             "ajustes/AcercaDe.kt")

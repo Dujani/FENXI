@@ -665,13 +665,12 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43,
                 }
             ))
         } }
-        // Fase 237: TradingAgents en Auto Trading.
-        // Fase 239 fluidez: panel pesado diferido
-        // tras pintar; Cuerpo43 es Column con
-        // scroll (no perezosa) y compone TODO el
-        // panel de una vez en el hilo principal.
-        if (listo239) PanelTradingAgents237(state,
-            defActual, serie, senal)
+        // Fase 240: TradingAgents NO va solo ni por
+        // aparte en Auto Trading; es complementario
+        // de ANACRONIA y su firma vive dentro de
+        // ANACRONIA/Detalle (MaquinaTiempo), con un
+        // solo voto sin doble voto. Quitarlo de aqui
+        // tambien aligera el scroll de Auto Trading.
         // dinero real bloqueado, cuatro acciones
         // principales y el mismo camino corto en
         // ambos modos; nada se quita.

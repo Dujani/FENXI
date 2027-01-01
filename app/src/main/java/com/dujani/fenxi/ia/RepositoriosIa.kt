@@ -611,10 +611,24 @@ object MarketAlertsAIProvider {
     }
 
     fun esReintentable223(texto: String): Boolean =
+        // Fase 240: estados del motor tambien
+        // rotan al siguiente modelo disponible;
+        // antes «MOTOR INTEGRADO NO RESPONDIO»,
+        // pausado o sin modelo cortaban la cadena
+        // y Noticias quedaba IA NO USADA aunque
+        // hubiera mas IA disponibles.
         listOf("ERROR HTTP 503", "ERROR HTTP 502",
             "ERROR HTTP 504", "ERROR HTTP 429",
-            "SIN ALCANCE AL MOTOR", "SIN TEXTO UTILIZABLE")
-            .any { it in texto }
+            "ERROR HTTP 401", "ERROR HTTP 403",
+            "ERROR HTTP 404", "ERROR HTTP 400",
+            "SIN ALCANCE", "SIN TEXTO UTILIZABLE",
+            "MOTOR INTEGRADO NO RESPONDIO",
+            "SIN MODELO PRINCIPAL", "PAUSADO:",
+            "DETENIDO:", "YA NO EXISTE",
+            "YA NO ESTA INSTALADO",
+            "RESPUESTA RECIBIDA")
+            .any { it in texto } ||
+            texto.isBlank()
 
     /** Fase 223: inferir con reintento y respaldo.
      *  Antes una sola llamada al modelo principal:
@@ -628,8 +642,24 @@ object MarketAlertsAIProvider {
         val principal223 = principal(ctx)
             .ifBlank { alternativo(ctx) }
         if (principal223.isBlank() ||
-            principal223.substringBefore("|") == "local")
-            return inferirUna223(ctx, mercado, prompt, control)
+            principal223.substringBefore("|") == "local") {
+            val rLocal = inferirUna223(ctx, mercado,
+                prompt, control)
+            // Fase 240: si la local/principal no
+            // responde, seguir con el respaldo y
+            // los elegidos de Ajustes en vez de
+            // quedarse en local sin clasificacion.
+            if (!esReintentable223(rLocal))
+                return rLocal
+            val respaldo240 = alternativo(ctx)
+            if (respaldo240.isBlank() ||
+                respaldo240.substringBefore("|") ==
+                    "local") return rLocal
+            val rRespaldo = inferirCandidato223(ctx,
+                mercado, prompt, respaldo240)
+            return if (esReintentable223(rRespaldo))
+                rLocal else rRespaldo
+        }
         val repoId223 = principal223.substringBefore("|")
         val elegidos223 = AdministradoresIa
             .elegidosTodos(ctx, repoId223).toList()
