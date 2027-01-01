@@ -121,7 +121,7 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43,
     // el arbol entero (state completo).
     var listo239 by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) {
-        kotlinx.coroutines.delay(500L)
+        kotlinx.coroutines.delay(120L)
         listo239 = true }
     var verSenales213 by remember { mutableStateOf(false) }
     // Fase 211: activo elegido en el buscador universal.
@@ -133,8 +133,14 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43,
     fun actualizar(bloque: () -> Unit) {
         bloque(); AlmacenTrading.guardar(ctx, e); tick++
     }
-    fun precios(): Map<String, Double> = ACTIVOS.mapNotNull { def ->
-        state.quotes[def.id]?.let { def.simbolo to it.precio } }.toMap()
+    // Fase 241: precios recordados por cotizaciones;
+    // antes se reconstruia el mapa en cada llamada
+    // y cada recomposicion (cada tick).
+    val precios241 = remember(state.quotes) {
+        ACTIVOS.mapNotNull { def ->
+            state.quotes[def.id]?.let {
+                def.simbolo to it.precio } }.toMap() }
+    fun precios(): Map<String, Double> = precios241
     // Fase 235 fluidez: defActual, serie y senal con
     // remember por clave; antes universo71, cierres
     // y Motor52.senal corrian en cada recomposicion
@@ -169,11 +175,9 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43,
     // pulsar nada y sin enviar datos fuera.
     LaunchedEffect(defActual.id,
         TemporalidadPersistente143.actual) {
-        // Fase 238 fluidez: primero pinta la
-        // pantalla; la carga pesada (velas,
-        // ballenas, flujos, ANACRONIA) entra
-        // diferida sin congelar la entrada.
-        kotlinx.coroutines.delay(350L)
+        // Fase 241 carga rapida: sin espera; la
+        // pantalla ya pinto lo visible y la carga
+        // va en paralelo en segundo plano.
         vm?.cargarAutoTrading217(defActual) }
 
     LaunchedEffect(buscarSimbolo206, verSimbolos88) {

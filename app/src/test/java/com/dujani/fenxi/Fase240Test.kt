@@ -19,9 +19,9 @@ class Fase240Test {
             .readText()
 
     @Test fun version240() {
-        assertEquals("1.14.4-fase240",
+        assertEquals("1.14.5-fase241",
             VersionActual.NOMBRE)
-        assertEquals(241, VersionActual.CODIGO)
+        assertEquals(242, VersionActual.CODIGO)
     }
 
     @Test fun motivoExacto240() {

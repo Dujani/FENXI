@@ -70,6 +70,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -1552,6 +1553,14 @@ class CryptoViewModel(app: Application) : AndroidViewModel(app) {
     // FreeLLMAPI interno y modelo local (sin enviar
     // datos fuera; Online/Nube esperan confirmacion).
     private var carga217EnCurso: String = ""
+    // Fase 241 carga rapida Auto Trading: antes
+    // velas -> ballenas -> flujos -> IA en serie y
+    // cada resultado recomponia todo el panel; la
+    // informacion tardaba y la app se congelaba.
+    // Ahora todo en paralelo en segundo plano, se
+    // reutiliza lo fresco ya cargado y la IA solo
+    // se recalcula si el analisis tiene mas de
+    // 2 minutos o es de otro activo.
     fun cargarAutoTrading217(def: AssetDef) {
         if (ModoCaptura.activo) return
         val temporalidad = TemporalidadPersistente143.actual
@@ -1560,33 +1569,67 @@ class CryptoViewModel(app: Application) : AndroidViewModel(app) {
         carga217EnCurso = clave
         viewModelScope.launch {
             try {
-                val velas = withContext(Dispatchers.IO) {
-                    runCatching {
-                        Red.velasTemporalidad(def,
-                            temporalidad, 240,
-                            _state.value.quotes[def.id]
-                                ?.precio)
-                    }.getOrDefault(emptyList()) }
-                if (velas.isNotEmpty())
-                    _state.update { st ->
-                        val q = st.quotes[def.id]
-                        if (q == null) st else st.copy(
-                            quotes = st.quotes +
-                                (def.id to q.copy(
-                                    velas = velas,
-                                    serie = velas.map {
-                                        it.cierre })))
+                val ahora241 = System.currentTimeMillis()
+                val st241 = _state.value
+                val q241 = st241.quotes[def.id]
+                val velasFrescas241 = q241 != null &&
+                    q241.velas.size >= 50 &&
+                    ahora241 - q241.actualizadoEn < 60_000L
+                val ballenasFrescas241 =
+                    st241.movimientosBallenas.isNotEmpty() &&
+                    ahora241 - st241.ballenasComprobadoEn217 <
+                        300_000L
+                val flujosFrescos241 = st241.flujos != null &&
+                    ahora241 - st241.flujosComprobadoEn217 <
+                        300_000L
+                val iaFresca241 =
+                    st241.iaAnalisis?.assetId == def.id &&
+                    ahora241 - (st241.iaAnalisis
+                        ?.generadoEn ?: 0L) < 120_000L
+                kotlinx.coroutines.coroutineScope {
+                    val tVelas = async(Dispatchers.IO) {
+                        if (velasFrescas241) return@async
+                        val velas = runCatching {
+                            Red.velasTemporalidad(def,
+                                temporalidad, 240,
+                                _state.value.quotes[def.id]
+                                    ?.precio)
+                        }.getOrDefault(emptyList())
+                        if (velas.isNotEmpty())
+                            _state.update { st ->
+                                val q = st.quotes[def.id]
+                                if (q == null) st else st.copy(
+                                    quotes = st.quotes +
+                                        (def.id to q.copy(
+                                            velas = velas,
+                                            serie = velas.map {
+                                                it.cierre })))
+                            }
                     }
-                val precios = _state.value.quotes
-                    .values.associate {
-                        it.assetId to it.precio }
-                runCatching {
-                    cargarBallenas(precios,
-                        _state.value.ajustes
-                            .umbralBallenasUsd) }
-                cargarFlujos("XXBTZUSD", "BTC/USD")
-                val prep = prepararIA(def)
-                ejecutarIA(prep, permitirRemoto217 = false)
+                    val tBallenas = async {
+                        if (!ballenasFrescas241) {
+                            val precios = _state.value.quotes
+                                .values.associate {
+                                    it.assetId to it.precio }
+                            runCatching {
+                                cargarBallenas(precios,
+                                    _state.value.ajustes
+                                        .umbralBallenasUsd) }
+                        }
+                    }
+                    val tFlujos = async {
+                        if (!flujosFrescos241)
+                            cargarFlujos("XXBTZUSD",
+                                "BTC/USD")
+                    }
+                    tVelas.await(); tBallenas.await()
+                    tFlujos.await()
+                }
+                if (!iaFresca241) {
+                    val prep = prepararIA(def)
+                    ejecutarIA(prep,
+                        permitirRemoto217 = false)
+                }
             } catch (_: Exception) {
             } finally {
                 if (carga217EnCurso == clave)
