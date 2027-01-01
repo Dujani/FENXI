@@ -21,7 +21,16 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.dujani.fenxi.ajustes.Text
 import com.dujani.fenxi.ballenas.BovedaProveedores
-import com.dujani.fenxi.diseno.*
+import com.dujani.fenxi.diseno.Ambar41
+import com.dujani.fenxi.diseno.Boton43
+import com.dujani.fenxi.diseno.Chip43
+import com.dujani.fenxi.diseno.Crema42
+import com.dujani.fenxi.diseno.Cuerpo43
+import com.dujani.fenxi.diseno.Etiqueta43
+import com.dujani.fenxi.diseno.PlacaAncha43
+import com.dujani.fenxi.diseno.Rojo43
+import com.dujani.fenxi.diseno.Suave43
+import com.dujani.fenxi.diseno.altoMinContorno69
 import com.dujani.fenxi.pantallas.Nav43
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
