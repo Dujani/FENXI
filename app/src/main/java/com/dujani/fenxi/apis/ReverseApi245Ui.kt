@@ -29,6 +29,7 @@ import com.dujani.fenxi.diseno.Cuerpo43
 import com.dujani.fenxi.diseno.Etiqueta43
 import com.dujani.fenxi.diseno.PlacaAncha43
 import com.dujani.fenxi.diseno.Rojo43
+import com.dujani.fenxi.diseno.SinDato43
 import com.dujani.fenxi.diseno.Suave43
 import com.dujani.fenxi.diseno.altoMinContorno69
 import com.dujani.fenxi.pantallas.Nav43
