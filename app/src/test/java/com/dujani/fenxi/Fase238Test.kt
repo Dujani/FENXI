@@ -153,7 +153,7 @@ class Fase238Test {
             "src/main/java/com/dujani/fenxi/" +
                 "pantallas/SeccionesUi.kt")
         assertTrue(secciones.contains(
-            "Secciones238Core.secciones238"))
+            "Secciones239Core.secciones239"))
         assertTrue(secciones.contains(
             "BotonSeccion52"))
         assertTrue(secciones.contains(
