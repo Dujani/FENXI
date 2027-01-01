@@ -1745,11 +1745,14 @@ fun CuerpoPerezoso243(claveScroll243: Any? = null,
             verticalArrangement =
                 Arrangement.spacedBy(10.dp)) {
             itemsIndexed(bloques243.withIndex()
-                .filter { (i, _) ->
-                    visibles243.getOrElse(i) { true } },
-                key = { _, (i, _) ->
+                .filter { entrada ->
+                    visibles243.getOrElse(
+                        entrada.index) { true } },
+                key = { _, entrada ->
                     claveScroll243.toString() +
-                        "-" + i }) { _, (_, bloque) ->
+                        "-" + entrada.index }) {
+                    _, entrada ->
+                val bloque = entrada.value
                 Column(verticalArrangement =
                     Arrangement.spacedBy(10.dp),
                     content = bloque) } } } }

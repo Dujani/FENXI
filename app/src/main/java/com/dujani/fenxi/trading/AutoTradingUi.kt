@@ -34,7 +34,6 @@ import com.dujani.fenxi.diseno.Buscador43
 import com.dujani.fenxi.diseno.Chip43
 import com.dujani.fenxi.diseno.Cobre41
 import com.dujani.fenxi.diseno.Crema42
-import com.dujani.fenxi.diseno.Cuerpo43
 import com.dujani.fenxi.diseno.CuerpoPerezoso243
 import com.dujani.fenxi.diseno.Etiqueta43
 import com.dujani.fenxi.diseno.EtiquetaCentrada223
