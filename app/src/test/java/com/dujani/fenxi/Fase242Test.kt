@@ -129,7 +129,7 @@ class Fase242Test {
         val imp = fuente("src/main/java/com/" +
             "dujani/fenxi/noticias/" +
             "NoticiasImpacto.kt")
-        assertTrue(imp.contains("PANDEMIA/BROTE"))
+        assertTrue(rel.contains("PANDEMIA/BROTE"))
         assertTrue(imp.contains("emergencia sanitaria"))
     }
 }
