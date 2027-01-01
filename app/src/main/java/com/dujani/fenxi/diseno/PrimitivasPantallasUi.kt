@@ -7,6 +7,9 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -119,6 +122,11 @@ import com.dujani.fenxi.Fondo
 // Fase 43: primitivas cobre desde cero de las 48 imagenes.
 // Placa octogonal remachada, borde cobre con luz superior,
 // interior metal negro con resplandor ambar tenue.
+// Fase 243: en listas perezosas el relieve se
+// reduce (sombra menor, sin textura/marco extra)
+// para no retener superficies GPU de todo el panel.
+val LocalRelieveReducido243 =
+    staticCompositionLocalOf { false }
 val Verde43 = IndustrialRetrofuturistaCore.verdeEstado
 val Rojo43 = IndustrialRetrofuturistaCore.rojoCritico
 val Suave43 = IndustrialRetrofuturistaCore.textoSecundario
@@ -143,7 +151,12 @@ fun Placa43(modifier: Modifier = Modifier, acento: Color = Cobre41,
             contenido: @Composable () -> Unit) {
     // Fase 48 TEMAS: contorno 0-100 aplicado de verdad al borde.
     val borde48 = TemaAjustesCore.bordeDp(LocalTema48.current.contorno)
-    var m = modifier.shadow(IndustrialRetrofuturistaCore.elevacionPanel, forma42, spotColor = Color.Black.copy(alpha = .85f))
+    val relieve243 = LocalRelieveReducido243.current
+    var m = modifier.shadow(
+        if (relieve243) 2.dp
+        else IndustrialRetrofuturistaCore.elevacionPanel,
+        forma42, spotColor = Color.Black.copy(
+            alpha = if (relieve243) .35f else .85f))
         .clip(forma42)
         .background(Brush.verticalGradient(listOf(IndustrialRetrofuturistaCore.metalOscuro, IndustrialRetrofuturistaCore.superficieElevada, IndustrialRetrofuturistaCore.fondoSecundario)))
         .border(borde48, TemaAjustesCore.brochaContorno78(LocalTema48.current.colorContorno), forma42) // Fase 59: tarjetas fondo gris, contorno naranja
@@ -153,9 +166,10 @@ fun Placa43(modifier: Modifier = Modifier, acento: Color = Cobre41,
     // informacion, nunca corta ni deja huecos distintos.
     Box(m.heightIn(min = AlturaContornosCore.altura68(alturaMinimaBase177,
         LocalTema48.current.alturaContornos).dp)) {
-        TexturaMetal44()
-        FondoShaderOmega(forma42, acento)
-        MarcoMetal44()
+        if (!relieve243) {
+            TexturaMetal44()
+            FondoShaderOmega(forma42, acento)
+            MarcoMetal44() }
         // Fase 68: ALTURA DE CONTORNOS manda en la altura de
         // cada placa/tarjeta/fila (relleno vertical), sin
         // tocar el ancho.
@@ -1698,6 +1712,47 @@ fun Cuerpo43(claveScroll217: Any? = null,
         .padding(horizontal = 10.dp, vertical = 6.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp), content = contenido)
 }
+
+/** Fase 243: cuerpo perezoso por apartados.
+ *  Solo se compone/mide/dibuja lo visible y lo
+ *  cercano; antes Column+verticalScroll retenia
+ *  todo Auto Trading y el scroll tardaba segundos. */
+@Composable
+fun CuerpoPerezoso243(claveScroll243: Any? = null,
+    visibles243: List<Boolean> = emptyList(),
+    bloques243: List<@Composable ColumnScope.() -> Unit>) {
+    val lista243 = rememberLazyListState()
+    androidx.compose.runtime.LaunchedEffect(
+        claveScroll243) {
+        if (claveScroll243 != null)
+            lista243.scrollToItem(0) }
+    CompositionLocalProvider(
+        LocalRelieveReducido243 provides true) {
+        LazyColumn(state = lista243,
+            modifier = Modifier.fillMaxSize()
+                .onGloballyPositioned { c ->
+                    val pos = c.positionInWindow()
+                    val nuevo243 = android.graphics.Rect(
+                        pos.x.toInt(), pos.y.toInt(),
+                        (pos.x + c.size.width).toInt(),
+                        (pos.y + c.size.height).toInt())
+                    if (CompartirUniversal
+                            .rectContenido != nuevo243)
+                        CompartirUniversal
+                            .rectContenido = nuevo243 },
+            contentPadding = PaddingValues(
+                horizontal = 10.dp, vertical = 6.dp),
+            verticalArrangement =
+                Arrangement.spacedBy(10.dp)) {
+            itemsIndexed(bloques243.withIndex()
+                .filter { (i, _) ->
+                    visibles243.getOrElse(i) { true } },
+                key = { _, (i, _) ->
+                    claveScroll243.toString() +
+                        "-" + i }) { _, (_, bloque) ->
+                Column(verticalArrangement =
+                    Arrangement.spacedBy(10.dp),
+                    content = bloque) } } } }
 
 @Composable
 fun SinDato43(texto: String) {

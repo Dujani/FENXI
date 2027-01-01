@@ -35,6 +35,7 @@ import com.dujani.fenxi.diseno.Chip43
 import com.dujani.fenxi.diseno.Cobre41
 import com.dujani.fenxi.diseno.Crema42
 import com.dujani.fenxi.diseno.Cuerpo43
+import com.dujani.fenxi.diseno.CuerpoPerezoso243
 import com.dujani.fenxi.diseno.Etiqueta43
 import com.dujani.fenxi.diseno.EtiquetaCentrada223
 import com.dujani.fenxi.diseno.Fila43
@@ -230,17 +231,25 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43,
     // entrada, stop u objetivo no se inventa nada: el
     // ticket dice SIN DATO / PROXIMAMENTE en rojo y
     // BLOQUEA.
+    // Fase 243: senalIA39 recordada por activo y
+    // serie; antes corria en cada recomposicion
+    // del ticket con cada tick de precio.
+    val senalPlan243 = remember(defActual.id,
+        serie.size, serie.lastOrNull()) {
+        senalIA39(defActual,
+            state.quotes[defActual.id]) }
+    val planGuardado243 = remember(defActual.id,
+        tick) {
+        PlanSalida152.elegido152(ctx, defActual.id) }
     fun datosTicket150(lado: Lado52):
             TamanoTicket150.Datos150 {
-        val senalPlan = senalIA39(defActual,
-            state.quotes[defActual.id])
+        val senalPlan = senalPlan243
         // Fase 152: el plan de salida elegible guardado
         // como un solo objeto manda en el tamano y el
         // riesgo cuando Dujani lo eligio y el lado
         // coincide; si difiere del de senalIA39 se
         // declara en la fuente del ticket.
-        val planGuardado152 = PlanSalida152
-            .elegido152(ctx, defActual.id)
+        val planGuardado152 = planGuardado243
         val ladoSenal = senalPlan?.let {
             if (it.alcista) Lado52.LONG else Lado52.SHORT }
         val entradaCampo = precioOrden.toDoubleOrNull()
@@ -355,7 +364,18 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43,
         }
     }
 
-    Cuerpo43(claveScroll217 = apartado52) {
+    // Fase 243: LazyColumn por apartados; solo
+    // lo visible se compone al hacer scroll.
+    CuerpoPerezoso243(claveScroll243 = apartado52,
+        visibles243 = listOf(true,
+            apartado52 == 0, apartado52 == 0,
+            apartado52 == 0, apartado52 == 0,
+            apartado52 == 0 || apartado52 == 3,
+            apartado52 == 0, apartado52 == 4,
+            apartado52 == 2, apartado52 == 2,
+            apartado52 == 5, apartado52 == 1,
+            apartado52 == 3, apartado52 == 5),
+        bloques243 = listOf({
         // Fase 235 fluidez: tick leido sin key(); key
         // destruia el remember de todos los hijos en
         // cada actualizacion y trababa el scroll.
@@ -378,6 +398,7 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43,
             Motor70.apartadosAutoTrading[apartado52],
             Ambar41, 15)
         // Resumen: solo PANEL GENERAL (fase 206).
+        }, {
         if (apartado52 == 0)
             PlacaAncha43 { Column {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -402,6 +423,7 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43,
         // ajustes y ayuda cerrado. Fuera SIGUE ESTOS
         // TRES PASOS, sus cinco botones y EL MISMO
         // CAMINO SIEMPRE; la ayuda vive en ajustes.
+        }, {
         if (apartado52 == 0) {
         // Fase 211: BUSCAR SIMBOLO con el mismo diseno y
         // la misma funcion que el boton de mercado de la
@@ -669,6 +691,8 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43,
                 }
             ))
         } }
+        } }, {
+        if (apartado52 == 0) {
         // Fase 240: TradingAgents NO va solo ni por
         // aparte en Auto Trading; es complementario
         // de ANACRONIA y su firma vive dentro de
@@ -719,6 +743,8 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43,
                 }
             }
             }
+        } }, {
+        if (apartado52 == 0) {
         Etiqueta43("MODOS DE OPERACIÓN", Ambar41, 13)
         Botones52(listOf(
             "MODO MANUAL" to { actualizar { e.modo = Modo52.MANUAL } },
@@ -744,6 +770,7 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43,
             }
         }
         }
+        } }, {
         // Fase 208: en el sitio de las seis tarjetas,
         // pestanas Posiciones/Activos con datos paper.
         if (apartado52 == 0) Posiciones208Ui(e, precios())
@@ -757,6 +784,7 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43,
         // Trading; lo demas complementa su seccion.
         if (apartado52 == 3) Disciplina187(state, e)
 
+        }, {
         if (apartado52 == 0 && listo239) {
             // Fase 219: IA usadas, persistentes e
             // inventario en UNA linea cerrada; detalle
@@ -833,6 +861,7 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43,
         }
         }
 
+        }, {
         // Exchanges: solo CONEXIONES DE EXCHANGES.
         if (apartado52 == 4) {
         Etiqueta43("EXCHANGES CONECTADOS", Ambar41, 13)
@@ -942,6 +971,7 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43,
             ))
         } }
         }
+        }, {
         // Operaciones Paper: solo EJECUCIÓN AUTOMÁTICA.
         if (apartado52 == 2) {
         // Fase 238: simulador quitado de Auto
@@ -1016,9 +1046,20 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43,
                         ladoTicket150 = lado }
                 }
             }
+            // Fase 243: ticket recordado; solo se
+            // recalcula si cambian lado, campos,
+            // precio o estado paper.
+            val datosTicket243 = remember(
+                ladoTicket150, precioActual,
+                precioOrden, stopTexto, takeTexto,
+                tick, serie.size) {
+                datosTicket150(ladoTicket150) }
+            val resultadoTicket243 = remember(
+                datosTicket243, tick) {
+                resultadoTicket150(ladoTicket150) }
             PanelTicket150(state, defActual, e,
-                datosTicket150(ladoTicket150),
-                resultadoTicket150(ladoTicket150),
+                datosTicket243,
+                resultadoTicket243,
                 { actualizar { } },
                 parte206 = "TICKET",
                 alAbrirDetalle206 = {
@@ -1076,6 +1117,8 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43,
             ))
         } }
 
+        } }, {
+        if (apartado52 == 2) {
         // Posiciones, órdenes e historial
         Etiqueta43("POSICIONES ABIERTAS (${e.posiciones.size})", Ambar41, 13)
         if (e.posiciones.isEmpty()) SinDato43("SIN POSICIONES PAPER ABIERTAS")
@@ -1102,6 +1145,7 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43,
             } }
         }
         }
+        }, {
         if (apartado52 == 5) {
         // Fase 208: el resumen de Estadisticas vive
         // aqui, en Historial, sin apartado repetido.
@@ -1150,6 +1194,7 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43,
         // dentro de la tarjeta seleccionada, sin bajar
         // toda la lista; estado persistente con
         // AlmacenTrading.guardar en actualizar.
+        }, {
         if (apartado52 == 1) {
         Spacer(Modifier.height(4.dp))
         Etiqueta43("ESTRATEGIAS IA", Ambar41, 15)
@@ -1289,6 +1334,7 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43,
         }
         // Capital, riesgo y apalancamiento: solo
         // ADMINISTRADOR DE RIESGO, una sola fuente.
+        }, {
         if (apartado52 == 3) {
         Etiqueta43("CAPITAL, RIESGO Y APALANCAMIENTO", Ambar41, 13)
         Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
@@ -1367,6 +1413,7 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43,
                 datosTicket150(ladoTicket150)) {
                 actualizar { } }
         }
+        }, {
         if (apartado52 == 5) {
         Etiqueta43("REGISTRO DE ACTIVIDAD", Ambar41, 13)
         if (e.auditoria.isEmpty()) SinDato43("SIN ACTIVIDAD REGISTRADA")
@@ -1374,8 +1421,7 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43,
             Fila43(Icons.Filled.History, a.tipo, a.detalle)
         }
         }
-    }
-
+        }))
     confirmacion?.let { (texto, accion) ->
         // Fase 69: ventana industrial con contorno (Placa43),
         // sin dialogo generico; su altura sigue la barra
