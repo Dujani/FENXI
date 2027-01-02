@@ -25,6 +25,7 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -101,10 +102,26 @@ fun IconoVolumen22(simbolo: String, color: Color = Cian, tamano: Int = 34) {
                 Offset(size.width * 0.34f, size.height * 0.26f)
             )
         }
-        Text(
-            simbolo.take(3), color = Color.White, fontSize = (tamano * 0.34f).sp,
-            fontWeight = FontWeight.ExtraBold, maxLines = 1
-        )
+        // Fase 255: icono original centrado y adaptado
+        // al contorno, sin siglas; sin logo posible,
+        // marca honesta sin letras.
+        val (bmp255, fallo255) = recordarIconoOriginal227(simbolo)
+        if (bmp255 != null) {
+            androidx.compose.foundation.Image(
+                bitmap = bmp255, contentDescription = simbolo,
+                modifier = Modifier.matchParentSize()
+                    .clip(CircleShape)
+                    .padding((tamano * 0.03f).dp),
+                contentScale =
+                    androidx.compose.ui.layout.ContentScale.Fit)
+        } else if (fallo255 ||
+            IconosOriginales227.urls227(simbolo).isEmpty()) {
+            Canvas(Modifier.size((tamano * 0.55f).dp)) {
+                drawCircle(Color.White, size.minDimension * .38f,
+                    center, style = Stroke(size.minDimension * .12f))
+                drawCircle(Color.White, size.minDimension * .13f, center)
+            }
+        }
     }
 }
 

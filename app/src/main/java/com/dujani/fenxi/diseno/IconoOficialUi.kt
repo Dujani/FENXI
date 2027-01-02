@@ -218,41 +218,25 @@ fun IconoOficial50(simbolo: String, tamPedido: Int = 48) {
                 contentDescription = simbolo,
                 modifier = Modifier.matchParentSize()
                     .clip(forma42Chica)
-                    .padding(if (tam < 32) 1.dp else 5.dp),
+                    .padding((tam * 0.03f).dp),
                 contentScale =
                     androidx.compose.ui.layout.ContentScale.Fit)
         }
-        val glifo = if (bmp227 != null || espera227) "" else when (marca.tipo) {
-            TipoMarca50.SP500 -> "S&P"
-            TipoMarca50.DOLAR_PESO -> "MXN" // Fase 71: solo MXN, sin $MXN
-            TipoMarca50.GLIFO -> marca.glifo
-            else -> ""
-        }
-        if (glifo.isNotEmpty()) {
-            val factor = when {
-                glifo.contains("\n") -> .25f
-                glifo.length >= 5 -> .20f
-                glifo.length == 4 -> .25f
-                glifo.length == 3 -> .31f
-                glifo.length == 2 -> .38f
-                else -> .50f
+        // Fase 255: sin siglas como icono, ni mientras
+        // carga ni como definitivo (fuera S&P y MXN).
+        // Sin logo oficial posible, marca vectorial
+        // honesta sin letras, centrada en el contorno.
+        if (bmp227 == null && !espera227 &&
+            marca.tipo in setOf(TipoMarca50.SP500,
+                TipoMarca50.DOLAR_PESO, TipoMarca50.GLIFO)) {
+            Canvas(Modifier.matchParentSize()
+                .padding((tam * 0.18f).dp)) {
+                val c = center
+                val r = size.minDimension / 2f
+                drawCircle(color, r * .82f, c,
+                    style = Stroke(r * .16f))
+                drawCircle(color, r * .30f, c)
             }
-            // Fase 120, captura de Noticias: el glifo del
-            // icono NO pasa por el Text compartido, porque
-            // ese unifica todo a titulo 16/descripcion 13 y
-            // un solo caracter (BTC, O) se veia pequeno
-            // frente a MXN. Directo a Material3 conserva su
-            // tamano normal segun la placa de 48.
-            androidx.compose.material3.Text(
-                glifo.uppercase(),
-                color = color,
-                fontSize = (tam * factor).sp,
-                lineHeight = (tam * factor).sp,
-                fontWeight = FontWeight.ExtraBold,
-                textAlign = TextAlign.Center,
-                style = TextStyle(
-                    platformStyle = PlatformTextStyle(includeFontPadding = false))
-            )
         }
     }
 }

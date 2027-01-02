@@ -13,9 +13,9 @@ class Fase243Test {
             File("../$ruta")).first { it.exists() }
             .readText()
     @Test fun version243() {
-        assertEquals("1.14.18-fase254",
+        assertEquals("1.14.19-fase255",
             VersionActual.NOMBRE)
-        assertEquals(255, VersionActual.CODIGO) }
+        assertEquals(256, VersionActual.CODIGO) }
     @Test fun scrollPerezoso243() {
         val auto = fuente("src/main/java/com/" +
             "dujani/fenxi/trading/AutoTradingUi.kt")

@@ -485,16 +485,26 @@ object Notificaciones111 {
             "SOL" -> "◎" to 0xFF9945FF.toInt()
             "DOGE" -> "Ð" to 0xFFC2A633.toInt()
             "ORO" -> "Au" to AMBAR
-            else -> simbolo.uppercase().take(4) to AMBAR
+            else -> "" to AMBAR
         }
-        fuente(p)
-        p.color = color; p.isFakeBoldText = true
-        p.textAlign = Paint.Align.CENTER
-        p.textSize = tamQueCabe214(p, glifo, r * 1.45f,
-            if (glifo.length > 2) r * 0.62f else r * 1.05f)
-        c.drawText(glifo, cx,
-            cy + p.textSize * 0.36f, p)
-        p.textAlign = Paint.Align.LEFT
+        if (glifo.isEmpty()) {
+            // Fase 255: sin siglas como icono en
+            // notificaciones; marca honesta sin letras.
+            p.style = Paint.Style.STROKE
+            p.strokeWidth = r * 0.14f; p.color = color
+            c.drawCircle(cx, cy, r * 0.52f, p)
+            p.style = Paint.Style.FILL
+            c.drawCircle(cx, cy, r * 0.18f, p)
+        } else {
+            fuente(p)
+            p.color = color; p.isFakeBoldText = true
+            p.textAlign = Paint.Align.CENTER
+            p.textSize = tamQueCabe214(p, glifo, r * 1.45f,
+                if (glifo.length > 2) r * 0.62f else r * 1.05f)
+            c.drawText(glifo, cx,
+                cy + p.textSize * 0.36f, p)
+            p.textAlign = Paint.Align.LEFT
+        }
     }
 
     private fun texto(c: Canvas, p: Paint, s: String,

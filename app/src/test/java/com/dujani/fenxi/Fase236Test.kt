@@ -30,9 +30,9 @@ class Fase236Test {
             .readText()
 
     @Test fun version236() {
-        assertEquals("1.14.18-fase254",
+        assertEquals("1.14.19-fase255",
             VersionActual.NOMBRE)
-        assertEquals(255, VersionActual.CODIGO)
+        assertEquals(256, VersionActual.CODIGO)
     }
 
     @Test fun respuestaCaptura236() {

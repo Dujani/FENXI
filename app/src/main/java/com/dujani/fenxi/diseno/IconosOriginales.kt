@@ -1,7 +1,12 @@
 // © 2026 Dujani. Todos los derechos reservados.
 package com.dujani.fenxi.diseno
 
+import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.Canvas as LienzoAndroid
+import android.graphics.Paint
+import android.graphics.Rect
+import android.graphics.RectF
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -168,6 +173,47 @@ object IconosOriginales227 {
         }
     }
 
+
+    /** Fase 255: icono original centrado y adaptado
+     *  al contorno. Recorta el margen transparente,
+     *  escala el dibujo real a un cuadrado comun de
+     *  160 con el mismo aire (8) a izquierda, derecha,
+     *  arriba y abajo, sin deformar ni recortar el
+     *  logo: todos ocupan el mismo tamano visual en
+     *  el mismo contorno. */
+    fun normalizar255(origen: Bitmap): Bitmap {
+        val w = origen.width; val h = origen.height
+        if (w <= 0 || h <= 0) return origen
+        val pixeles = IntArray(w * h)
+        origen.getPixels(pixeles, 0, w, 0, 0, w, h)
+        var izq = w; var der = -1; var arr = h; var aba = -1
+        for (y in 0 until h) for (x in 0 until w) {
+            if ((pixeles[y * w + x] ushr 24) > 16) {
+                if (x < izq) izq = x
+                if (x > der) der = x
+                if (y < arr) arr = y
+                if (y > aba) aba = y
+            }
+        }
+        if (der < izq || aba < arr) return origen
+        val lado = 160; val aire = 8f
+        val destino = Bitmap.createBitmap(
+            lado, lado, Bitmap.Config.ARGB_8888)
+        val anchoUtil = (der - izq + 1).toFloat()
+        val altoUtil = (aba - arr + 1).toFloat()
+        val escala = minOf(
+            (lado - 2 * aire) / anchoUtil,
+            (lado - 2 * aire) / altoUtil)
+        val dw = anchoUtil * escala; val dh = altoUtil * escala
+        val dx = (lado - dw) / 2f; val dy = (lado - dh) / 2f
+        LienzoAndroid(destino).drawBitmap(
+            origen, Rect(izq, arr, der + 1, aba + 1),
+            RectF(dx, dy, dx + dw, dy + dh),
+            Paint(Paint.ANTI_ALIAS_FLAG or
+                Paint.FILTER_BITMAP_FLAG))
+        return destino
+    }
+
     suspend fun cargar227(
         ctx: android.content.Context, simbolo: String): ImageBitmap? {
         val clave = clave227(simbolo)
@@ -183,7 +229,7 @@ object IconosOriginales227 {
                         .use { BitmapFactory.decodeStream(it) }
                 }.getOrNull()
                 if (deAsset != null) {
-                    val img = deAsset.asImageBitmap()
+                    val img = normalizar255(deAsset).asImageBitmap()
                     memoria[clave] = img
                     return img
                 }
@@ -197,7 +243,7 @@ object IconosOriginales227 {
         return withContext(Dispatchers.IO) {
             // Fase 236: carpeta nueva; la cache vieja
             // guardaba la «G» de Grayscale como BTC.
-            val dir = File(ctx.filesDir, "iconos236").apply { mkdirs() }
+            val dir = File(ctx.filesDir, "iconos255").apply { mkdirs() }
             limpiarCache230(dir)
             val archivo = File(dir,
                 clave.replace(Regex("[^A-Z0-9]"), "_") + ".png")
@@ -206,7 +252,7 @@ object IconosOriginales227 {
                     BitmapFactory.decodeFile(archivo.path) else null
             }.getOrNull()
             if (deDisco != null && deDisco.width >= 16) {
-                val bmp = deDisco.asImageBitmap()
+                val bmp = normalizar255(deDisco).asImageBitmap()
                 memoria[clave] = bmp
                 return@withContext bmp
             }
@@ -227,7 +273,7 @@ object IconosOriginales227 {
                     .iconoValido229(bmp.width, bmp.height,
                         bytes.size)) continue
                 runCatching { archivo.writeBytes(bytes) }
-                val img = bmp.asImageBitmap()
+                val img = normalizar255(bmp).asImageBitmap()
                 memoria[clave] = img
                 return@withContext img
             }

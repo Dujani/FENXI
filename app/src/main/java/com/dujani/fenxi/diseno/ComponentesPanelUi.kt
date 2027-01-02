@@ -245,13 +245,17 @@ private fun IconoActivo24(simbolo: String, color: Color, tamano: Int = 40) {
             androidx.compose.foundation.Image(
                 bitmap = bmp227, contentDescription = simbolo,
                 modifier = Modifier.matchParentSize()
-                    .clip(CircleShape).padding(4.dp),
+                    .clip(CircleShape).padding((tamano * 0.03f).dp),
                 contentScale =
                     androidx.compose.ui.layout.ContentScale.Fit)
         } else if (fallo227 ||
             IconosOriginales227.urls227(simbolo).isEmpty()) {
-            Text(simbolo.take(3), color = Texto, fontSize = 11.sp,
-                fontWeight = FontWeight.ExtraBold, maxLines = 1)
+            // Fase 255: marca honesta sin letras.
+            Canvas(Modifier.size((tamano * 0.55f).dp)) {
+                drawCircle(color, size.minDimension * .38f,
+                    center, style = Stroke(size.minDimension * .12f))
+                drawCircle(color, size.minDimension * .13f, center)
+            }
         }
     }
 }
