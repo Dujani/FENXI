@@ -52,7 +52,7 @@ class Fase249Test {
             "Pausadas", "SIN REGLAS EN ESTE FILTRO",
             "NUEVA ALERTA", "GUARDAR REGLA",
             "ELIMINAR TODAS LAS REGLAS").forEach { t ->
-            assertTrue(t, p007.indexOf(t) > repetir)
+            assertTrue(t, p007.indexOf(t, repetir) > repetir)
         }
         assertTrue(p007.contains("CONFIRMACIÓN IA"))
         assertTrue(p007.contains("vm.guardarRegla"))
