@@ -382,7 +382,9 @@ import com.dujani.fenxi.mercados.P050
             Boton43("VER MÁS OPORTUNIDADES (" +
                 visibles100.size + "/" + puntuaciones.size +
                 ")") { mas100() }
-        Boton43("ACTIVAR RADAR IA") { nav.ir("002") }
+        // Fase 251: fuera ACTIVAR RADAR IA de
+        // Oportunidades; Radar en vivo 002 se
+        // queda en Secciones.
     }
 }
 

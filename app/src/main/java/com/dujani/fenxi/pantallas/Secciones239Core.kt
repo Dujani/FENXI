@@ -35,6 +35,24 @@ object Secciones239Core {
             Seccion238("007", "REGLAS DE ALERTA",
                 "CONFIGURA CUANDO AVISARTE")))
             .distinctBy { it.numero }
+            // Fase 251 corregida: salen solo las
+            // entradas con otra puerta visible
+            // (005 Inicio, 023/024/025 cadena IA
+            // desde EVIDENCIAS en Mercado, 030 y
+            // 042 desde Evaluacion 029 y Compartir,
+            // 058 desde 014/034/037). Evaluacion
+            // 029 se queda: es la unica puerta de
+            // 030 y 042. Alertas 006 se queda
+            // renombrada NOTIFICACIONES. Radar 002
+            // y Divergencias 017 se quedan.
+            .filter { it.numero !in setOf(
+                "005", "023", "024", "025",
+                "030", "042", "058") }
+            .map { if (it.numero == "006")
+                it.copy(titulo = "NOTIFICACIONES",
+                    subtitulo =
+                        "TUS AVISOS Y NOTIFICACIONES ACTIVAS")
+                else it }
             .sortedBy { clave239(it.titulo) }
 
     fun tamanoTitulo239(titulo: String): Float = when {

@@ -15,8 +15,8 @@ class Fase249Test {
             .readText()
 
     @Test fun version249() {
-        assertEquals("1.14.14-fase250", VersionActual.NOMBRE)
-        assertEquals(251, VersionActual.CODIGO)
+        assertEquals("1.14.15-fase251", VersionActual.NOMBRE)
+        assertEquals(252, VersionActual.CODIGO)
     }
 
     @Test fun reglasAlertaEnSecciones249() {
@@ -25,7 +25,9 @@ class Fase249Test {
         assertEquals("REGLAS DE ALERTA", reglas.titulo)
         assertEquals("CONFIGURA CUANDO AVISARTE",
             reglas.subtitulo)
-        assertEquals(26, lista.size)
+        // Fase 251: 26 - 7 entradas con otra
+        // puerta = 19; 029 queda de puerta.
+        assertEquals(19, lista.size)
         assertEquals(lista.size,
             lista.map { it.numero }.distinct().size)
     }

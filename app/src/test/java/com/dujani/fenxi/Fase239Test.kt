@@ -22,9 +22,9 @@ class Fase239Test {
             .readText()
 
     @Test fun version239() {
-        assertEquals("1.14.14-fase250",
+        assertEquals("1.14.15-fase251",
             VersionActual.NOMBRE)
-        assertEquals(251, VersionActual.CODIGO)
+        assertEquals(252, VersionActual.CODIGO)
     }
 
     @Test fun radarSeguimientoEnSecciones239() {
@@ -44,7 +44,9 @@ class Fase239Test {
             .replace(Regex("\\p{Mn}+"), "").uppercase()
         val titulos = lista.map { clave(it.titulo) }
         assertEquals(titulos.sorted(), titulos)
-        assertEquals(26, lista.size)
+        // Fase 251: 26 - 7 entradas con otra
+        // puerta = 19; 029 queda de puerta.
+        assertEquals(19, lista.size)
     }
 
     @Test fun tresColumnasLetraIconos239() {
