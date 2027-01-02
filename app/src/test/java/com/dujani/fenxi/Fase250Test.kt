@@ -15,8 +15,8 @@ class Fase250Test {
             .readText()
 
     @Test fun version250() {
-        assertEquals("1.14.16-fase252", VersionActual.NOMBRE)
-        assertEquals(253, VersionActual.CODIGO)
+        assertEquals("1.14.17-fase253", VersionActual.NOMBRE)
+        assertEquals(254, VersionActual.CODIGO)
     }
 
     @Test fun nucleoTresColumnas250() {

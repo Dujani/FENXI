@@ -535,7 +535,9 @@ import com.dujani.fenxi.mercados.P050
 }
 
 @Composable fun P029(state: UiState, nav: Nav43) {
-    val casos = casos43(state)
+    // Fase 253: mismos casos reales resueltos que
+    // Aciertos y fallos, grafica de precision propia.
+    val casos = casosResueltos253(state)
     val resumen = resumirCasos(casos)
     val precision = resumen.precisionPct?.toInt() ?: 0
     Cuerpo43 {
@@ -556,13 +558,8 @@ import com.dujani.fenxi.mercados.P050
             Dato43("FALLOS", "${resumen.fallos}", Rojo43, Modifier.weight(1f))
             Dato43("SIN RESULTADO", "${resumen.sinResultado}", Modifier.weight(1f))
         }
-        PlacaAncha43 { Column {
-            Etiqueta43("RENDIMIENTO POR PERIODO")
-            val serie = precisionEnElTiempo(casos)
-            if (serie.size < 2) Text("SIN CASOS CERRADOS SUFICIENTES PARA LA CURVA DE PRECISIÓN.",
-                color = Suave43, fontSize = 13.sp)
-            else Grafico43(serie, estado = state)
-        } }
+        GraficaPrecision253(
+            "RENDIMIENTO POR PERIODO", casos)
         Fila43(Icons.Filled.Assessment, "Última evaluación",
             "Casos de alertas e IA contra precios reales posteriores",
             hora43(state.ultimaActualizacion), alTocar = { nav.ir("030") })
@@ -571,7 +568,7 @@ import com.dujani.fenxi.mercados.P050
 }
 
 @Composable fun P030(state: UiState, nav: Nav43) {
-    val casos = casos43(state)
+    val casos = casosResueltos253(state)
     val resumen = resumirCasos(casos)
     Cuerpo43 {
         PlacaAncha43 { Row(verticalAlignment = Alignment.CenterVertically) {
@@ -595,21 +592,36 @@ import com.dujani.fenxi.mercados.P050
         if (casos.isEmpty())
             SinDato43("SIN CASOS CERRADOS: LA PRECISIÓN SE MIDE SOLO CONTRA PRECIOS REALES POSTERIORES.")
         Etiqueta43("ÚLTIMOS RESULTADOS", Ambar41, 13)
-        casos.take(5).forEach { c ->
-            Fila43(if (c.resultado == ResultadoCaso.ACIERTO) Icons.Filled.CheckCircle
-                   else Icons.Filled.Cancel,
-                "${c.simbolo} · ${c.tipo}",
-                c.variacionPct?.let { formatoVariacion(it) } ?: "sin precio posterior",
-                c.resultado.name,
-                if (c.resultado == ResultadoCaso.ACIERTO) Verde43 else Rojo43)
+        // Fase 253: recientes primero, icono segun
+        // resultado y placa con direccion y precios.
+        casos.take(10).forEach { c ->
+            Fila43(when (c.resultado) {
+                    ResultadoCaso.ACIERTO ->
+                        Icons.Filled.CheckCircle
+                    ResultadoCaso.FALLO ->
+                        Icons.Filled.Cancel
+                    ResultadoCaso.SIN_RESULTADO ->
+                        Icons.Filled.HourglassEmpty },
+                "${c.simbolo} · ${c.tipo} · ${c.sesgo}",
+                "senal ${formatoPrecio(c.precioInicial, 2)}" +
+                    (c.precioPosterior?.let {
+                        " -> posterior " +
+                            formatoPrecio(it, 2) } ?: "") +
+                    (c.variacionPct?.let {
+                        " · " + formatoVariacion(it) }
+                        ?: " · " + com.dujani.fenxi
+                            .analisis.Evaluacion253Core
+                            .motivoSinResultado253(c,
+                                System.currentTimeMillis())),
+                c.resultado.name.replace("_", " "),
+                when (c.resultado) {
+                    ResultadoCaso.ACIERTO -> Verde43
+                    ResultadoCaso.FALLO -> Rojo43
+                    ResultadoCaso.SIN_RESULTADO -> Ambar41 },
+                extra = { IconoActivo43(c.simbolo, 40) })
         }
-        PlacaAncha43 { Column {
-            Etiqueta43("PRECISIÓN EN EL TIEMPO")
-            val serie = precisionEnElTiempo(casos)
-            if (serie.size < 2) Text("CURVA DISPONIBLE AL CERRAR MÁS CASOS REALES.",
-                color = Suave43, fontSize = 13.sp)
-            else Grafico43(serie, estado = state)
-        } }
+        GraficaPrecision253(
+            "PRECISIÓN EN EL TIEMPO", casos)
         Boton43("VER HISTORIAL COMPLETO") { nav.ir("029") }
     }
 }
@@ -1468,6 +1480,22 @@ import com.dujani.fenxi.mercados.P050
             AnalisisIa10_95(state, def)
         } }
         PanelEvidenciaConsenso174(state, def)
+        // Fase 253: Consolidacion con los mismos casos
+        // y conteos que Aciertos y Evaluacion IA.
+        val casos253 = casosResueltos253(state)
+        val resumen253 = resumirCasos(casos253)
+        Etiqueta43("EVALUACIÓN IA · MISMOS CASOS", Ambar41, 13)
+        Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+            Dato43("ACIERTO", "${resumen253.aciertos}", Verde43, Modifier.weight(1f))
+            Dato43("FALLOS", "${resumen253.fallos}", Rojo43, Modifier.weight(1f))
+            Dato43("SIN RESULTADO", "${resumen253.sinResultado}", Modifier.weight(1f))
+        }
+        Text("${resumen253.aciertos} aciertos de " +
+            "${resumen253.cerrados} casos cerrados · " +
+            "precision " + (resumen253.precisionPct
+                ?.let { "${it.toInt()}%" }
+                ?: "sin denominador todavia"),
+            color = Suave43, fontSize = 12.sp)
         Boton43("CREAR ALERTA DE RUPTURA") { nav.crearAlerta(def) }
     }
 }

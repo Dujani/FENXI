@@ -2558,7 +2558,20 @@ fun LineaPrecioAfectado223(def: AssetDef?, q: Quote?) {
         }
         Etiqueta43("RUTAS DE CONTAGIO", Ambar41, 13)
         if (aristas.isEmpty()) SinDato43("SIN ARISTAS CALCULABLES: FALTAN SERIES REALES SUFICIENTES.")
-        aristas.sortedByDescending { it.intensidad }.take(4).forEach { a ->
+        // Fase 253: Contagio igual, rutas verificadas
+        // sin auto-ruta ni duplicados y con diversidad
+        // de origen entre los mercados listados.
+        val rutas253 = com.dujani.fenxi.analisis
+            .Evaluacion253Core.rutasContagio253(aristas)
+        if (rutas253.isNotEmpty()) Text(
+            "${rutas253.size} rutas reales de " +
+                "${aristas.size} aristas · " +
+                com.dujani.fenxi.analisis
+                    .Evaluacion253Core
+                    .mercadosEnRutas253(aristas) +
+                " mercados listados en alguna ruta",
+            color = Suave43, fontSize = 12.sp)
+        rutas253.forEach { a ->
             Fila43(Icons.Filled.Hub,
                 def43(state, a.desde).simbolo + " → " + def43(state, a.hasta).simbolo,
                 a.evidencia,

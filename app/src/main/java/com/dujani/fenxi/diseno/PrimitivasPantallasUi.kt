@@ -80,7 +80,9 @@ import com.dujani.fenxi.analisis.Botones180
 import com.dujani.fenxi.analisis.CasoEvaluado
 import com.dujani.fenxi.analisis.Complemento128
 import com.dujani.fenxi.analisis.calculoSegundoPlano92
+import com.dujani.fenxi.analisis.Evaluacion253Core
 import com.dujani.fenxi.analisis.casosDesdeAlertas
+import com.dujani.fenxi.analisis.casosDesdeEscenarios
 import com.dujani.fenxi.analisis.casosDesdeIA
 import com.dujani.fenxi.ballenas.BovedaProveedores
 import com.dujani.fenxi.compartir.CompartirUniversal
@@ -1848,6 +1850,16 @@ fun resumenSenal43(s: SenalIA39): String =
     "variación 24 h y tendencia de la serie real. Fuerza " + s.fuerzaEtiqueta.lowercase() +
     "; invalidación en el stop loss. Hipótesis, no recomendación."
 
+// Fase 253: casos reales de alertas, IA y
+// escenarios de todos los mercados listados,
+// recientes primero y sin duplicados; antes
+// solo alertas e IA del activo analizado (BTC).
 fun casos43(state: UiState): List<CasoEvaluado> =
-    casosDesdeAlertas(state.alertas, state.seguimientos) { id -> def43(state, id).simbolo } +
-    casosDesdeIA(state.iaHistorial, state.quotes, System.currentTimeMillis())
+    Evaluacion253Core.ordenarCasos253(
+        casosDesdeAlertas(state.alertas,
+            state.seguimientos) { id ->
+            def43(state, id).simbolo } +
+        casosDesdeIA(state.iaHistorial, state.quotes,
+            System.currentTimeMillis()) +
+        casosDesdeEscenarios(state.memoriaFase8,
+            state.quotes, System.currentTimeMillis()))

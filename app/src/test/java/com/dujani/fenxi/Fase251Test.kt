@@ -19,9 +19,9 @@ class Fase251Test {
             .first { it.exists() }.readText()
 
     @Test fun version251() {
-        assertEquals("1.14.16-fase252",
+        assertEquals("1.14.17-fase253",
             VersionActual.NOMBRE)
-        assertEquals(253, VersionActual.CODIGO)
+        assertEquals(254, VersionActual.CODIGO)
     }
 
     @Test fun salenSieteQuedanPuertas251() {
