@@ -2635,7 +2635,8 @@ fun LineaPrecioAfectado223(def: AssetDef?, q: Quote?) {
         PanelRadar51(state, "DETECCIÓN EN VIVO",
             "UMBRAL DE ANOMALÍA ≥ ${"%.1f".format(state.ajustes.umbralZAnomalia)} · " +
                 nivelSensibilidad56(state.ajustes.umbralZAnomalia), vm = vm,
-            completo226 = true)
+            completo226 = true, anomalias252 = true,
+            alTocarActivo252 = { def -> nav.abrirActivo(def) })
         if (state.anomalias.isEmpty())
             SinDato43("SIN ANOMALÍAS SOBRE EL UMBRAL Z EN ESTA SESIÓN; EL DETECTOR SIGUE EVALUANDO CON DATOS REALES.")
         state.anomalias.take(4).forEach { a ->

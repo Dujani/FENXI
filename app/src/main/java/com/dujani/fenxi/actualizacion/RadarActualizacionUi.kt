@@ -27,6 +27,7 @@ import com.dujani.fenxi.ajustes.TemaAjustesCore
 import com.dujani.fenxi.ajustes.Text
 import com.dujani.fenxi.ballenas.BovedaProveedores
 import com.dujani.fenxi.diseno.Ambar41
+import com.dujani.fenxi.nucleo.AssetDef
 import com.dujani.fenxi.diseno.Chip43
 import com.dujani.fenxi.diseno.Crema42
 import com.dujani.fenxi.diseno.Etiqueta43
@@ -50,7 +51,9 @@ import com.dujani.fenxi.radar.RadarVerdeCore
 fun PanelRadar51(state: UiState, etiqueta: String, derecha: String,
                  colorDerecha: Color = Ambar41,
                  vm: CryptoViewModel? = null,
-                 completo226: Boolean = false) {
+                 completo226: Boolean = false,
+                 anomalias252: Boolean = false,
+                 alTocarActivo252: ((AssetDef) -> Unit)? = null) {
     // Fase 54: todos los radares 30 % menos ancho y alto,
     // centrados en su apartado.
     // Fase 226: radar en vivo completo hasta arriba de
@@ -73,7 +76,9 @@ fun PanelRadar51(state: UiState, etiqueta: String, derecha: String,
         // matriz de puntos y disco circular verde.
         .border(TemaAjustesCore.bordeDp(LocalTema48.current.contorno), TemaAjustesCore.brochaContorno78(LocalTema48.current.colorContorno), forma42)) {
         Radar43(state, Modifier.fillMaxSize(),
-            margenChipsTop = RadarAjustesCore.margenChipsRadarDp, vm = vm)
+            margenChipsTop = RadarAjustesCore.margenChipsRadarDp, vm = vm,
+            anomalias252 = anomalias252,
+            alTocarActivo252 = alTocarActivo252)
         // Fase 66: en todos los radares fuera la palabra RADAR
         // EN VIVO en azul de arriba a la izquierda y SONDEO /
         // EN VIVO de arriba a la derecha (EN VIVO va abajo, en

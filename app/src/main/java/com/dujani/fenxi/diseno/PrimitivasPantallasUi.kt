@@ -111,6 +111,7 @@ import com.dujani.fenxi.nucleo.formatoNumero
 import com.dujani.fenxi.nucleo.formatoPrecio
 import com.dujani.fenxi.nucleo.formatoVariacion
 import com.dujani.fenxi.nucleo.puntuacionGlobal
+import com.dujani.fenxi.radar.Anomalias252Core
 import com.dujani.fenxi.radar.RadarAjustesCore
 import com.dujani.fenxi.radar.RadarBotonesCore
 import com.dujani.fenxi.radar.RadarPuntitosCore
@@ -1181,7 +1182,9 @@ fun Anillo43(porcentaje: Int, texto: String, tam: Int = 132) {
  *  puntitos sueltos) y EN VIVO al pie, como antes. */
 @Composable
 fun Radar43(state: UiState, modifier: Modifier = Modifier,
-            margenChipsTop: Int = 12, vm: CryptoViewModel? = null) {
+            margenChipsTop: Int = 12, vm: CryptoViewModel? = null,
+            anomalias252: Boolean = false,
+            alTocarActivo252: ((AssetDef) -> Unit)? = null) {
     // Fase 73: cotizaciones reales de los diez mercados para
     // los 50 botones (mismo mecanismo que Inteligencia IA).
     LaunchedEffect(vm) {
@@ -1193,7 +1196,14 @@ fun Radar43(state: UiState, modifier: Modifier = Modifier,
     // simbolo ni clave de fuente; si hay menos de 50 se
     // muestran los que hay, sin inventar.
     val versionEx226 = Exchanges226.version
-    val pool73 = RadarPuntitosCore.poolRadar73(
+    // Fase 252: solo Anomalias usa el pool completo
+    // listado (814) en su orden; los demas radares
+    // conservan su pool con cotizacion de siempre.
+    val pool252 = remember(anomalias252) {
+        if (anomalias252) Anomalias252Core.pool252()
+        else emptyList() }
+    val pool73 = if (anomalias252) pool252
+    else RadarPuntitosCore.poolRadar73(
         SelectorMercadoCore.universo71().map { it.second } +
             activos43(state) +
             Exchanges226.items
@@ -1202,21 +1212,50 @@ fun Radar43(state: UiState, modifier: Modifier = Modifier,
                 .take(300).map { it.aDef() },
         state.quotes.keys)
         .ifEmpty { activos43(state) }
-    var orden73 by remember(pool73.map { it.id }) {
-        mutableStateOf(pool73.shuffled()) }
-    var desplazamiento73 by remember { mutableIntStateOf(0) }
-    LaunchedEffect(pool73.size) {
-        while (pool73.size > Exchanges226.BOTONES_RADAR) {
-            delay(RadarPuntitosCore.rotacionBotonesRadarMs73)
+    val cantidad73 = if (anomalias252)
+        Anomalias252Core.BOTONES_VISIBLES252
+        else Exchanges226.BOTONES_RADAR
+    var orden73 by remember(pool73.map { it.id }, anomalias252) {
+        mutableStateOf(if (anomalias252) pool73
+            else pool73.shuffled()) }
+    var desplazamiento73 by remember(anomalias252) {
+        mutableIntStateOf(0) }
+    LaunchedEffect(pool73.size, anomalias252) {
+        while (pool73.size > cantidad73) {
+            delay(if (anomalias252)
+                Anomalias252Core.ROTACION_MS252
+                else RadarPuntitosCore.rotacionBotonesRadarMs73)
             val siguiente = RadarBotonesCore.siguienteDesplazamiento(
-                pool73.size, desplazamiento73,
-                Exchanges226.BOTONES_RADAR)
-            if (siguiente == 0) orden73 = pool73.shuffled()
+                pool73.size, desplazamiento73, cantidad73)
+            if (siguiente == 0 && !anomalias252)
+                orden73 = pool73.shuffled()
             desplazamiento73 = siguiente
         }
     }
     val botones73 = RadarBotonesCore.ventana(orden73, desplazamiento73,
-        Exchanges226.BOTONES_RADAR)
+        cantidad73)
+    // Fase 252: cargar en segundo plano, por tandas
+    // acotadas, las cotizaciones que falten del grupo
+    // visible para el punto rojo/verde honesto; sin
+    // cotizacion el punto queda gris, sin inventar.
+    LaunchedEffect(desplazamiento73, anomalias252) {
+        if (anomalias252) {
+            val faltantes252 = botones73.filter {
+                state.quotes[it.id] == null }.take(80)
+            if (faltantes252.isNotEmpty())
+                vm?.cargarMercado54(faltantes252)
+        }
+    }
+    // Variacion por simbolo ya cargada en exchanges,
+    // para el punto mientras llega la cotizacion.
+    val variacionExchange252 =
+        remember(anomalias252, versionEx226) {
+            if (anomalias252)
+                Exchanges226.items.mapNotNull { item ->
+                    item.variacion24h?.let {
+                        item.simbolo.uppercase() to it }
+                }.toMap()
+            else emptyMap() }
     // Fase 73: rebote en bucle sin detenerse, 50 % mas lento
     // que la fase 72. Reloj de fotogramas acumulando segundos
     // reales: sin el salto al reiniciar un ciclo fijo.
@@ -1284,10 +1323,15 @@ fun Radar43(state: UiState, modifier: Modifier = Modifier,
             // Fase 72: sin puntitos sueltos y sin el aro gris
             // con remaches; los grados quedan en los bordes
             // del rectangulo.
-            listOf("0°" to Offset(centro.x, 22f),
+            // Fase 252: en Anomalias fuera los numeros
+            // de grados 0, 90 y 270 de los bordes.
+            (if (anomalias252)
+                listOf("180°" to Offset(centro.x, size.height - 12f))
+            else listOf("0°" to Offset(centro.x, 22f),
                 "90°" to Offset(size.width - 34f, centro.y + 6f),
                 "180°" to Offset(centro.x, size.height - 12f),
-                "270°" to Offset(8f, centro.y + 6f)).forEach { (txt, p) ->
+                "270°" to Offset(8f, centro.y + 6f)))
+                .forEach { (txt, p) ->
                 drawContext.canvas.nativeCanvas.drawText(txt, p.x - 13f,
                     p.y, android.graphics.Paint().apply {
                         color = android.graphics.Color.argb(210, 190, 205, 190)
@@ -1310,12 +1354,14 @@ fun Radar43(state: UiState, modifier: Modifier = Modifier,
             botones73.forEachIndexed { i, def ->
                 val (lx, ly) = RadarPuntitosCore.rebote73(i + 1, tReal73)
                 val variacion = state.quotes[def.id]?.variacion24h
+                    ?: variacionExchange252[def.simbolo.uppercase()]
                 Row(
                     Modifier.offset {
                         // Fase 246: placa pequena real
                         // (icono 15 + punto), sin amontonarse.
                         IntOffset(
-                            (anchoPx / 2 + lx * (anchoPx / 2 - 18f) - 15f)
+                            (anchoPx / 2 + lx * (anchoPx / 2 - 18f) -
+                                if (anomalias252) 21f else 15f)
                                 .toInt(),
                             (altoPx / 2 + ly * (altoPx / 2 - 14f) - 11f)
                                 .toInt())
@@ -1323,8 +1369,18 @@ fun Radar43(state: UiState, modifier: Modifier = Modifier,
                     .clip(forma42Chica)
                     .background(Color(0xFF000000).copy(alpha = .92f))
                     .border(1.2.dp, TemaAjustesCore.brochaContorno78(LocalTema48.current.colorContorno), forma42Chica)
+                    .then(if (anomalias252)
+                        Modifier.width(
+                            Anomalias252Core.ANCHO_DP252.dp)
+                            .clickable {
+                                alTocarActivo252?.invoke(def) }
+                        else Modifier)
                     .padding(horizontal = 4.dp, vertical = 3.dp),
-                    verticalAlignment = Alignment.CenterVertically) {
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement =
+                        if (anomalias252)
+                            Arrangement.SpaceBetween
+                        else Arrangement.Start) {
                     // Fase 226: icono 30 % mas pequeno.
                     IconoActivo43(def.simbolo,
                         Exchanges226.ICONO_RADAR)
