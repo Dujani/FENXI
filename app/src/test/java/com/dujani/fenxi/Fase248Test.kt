@@ -142,7 +142,7 @@ class Fase248Test {
                 "MiedoPropio.kt")
         assertTrue(propio.contains("base248"))
         assertTrue(propio.contains("ajuste242"))
-        assertTrue(propio.contains("LIQUIDACIONES"))
+        assertTrue(propio.contains("Liquidaciones"))
         val ui = fuente(
             "src/main/java/com/dujani/fenxi/pantallas/" +
                 "PantallasPrincipales.kt")
