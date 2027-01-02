@@ -5,6 +5,7 @@ import com.dujani.fenxi.nucleo.Quote
 import com.dujani.fenxi.pantallas.MiedoPropio120
 import com.dujani.fenxi.seguridad.PaisReal120
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
