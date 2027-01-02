@@ -95,7 +95,11 @@ object MiedoPropio120 {
 
     data class Resultado(
         val valor: Int?, val clasificacion: String,
-        val calculadoEn: Long, val componentes: List<Componente>) {
+        val calculadoEn: Long, val componentes: List<Componente>,
+        // Fase 248: base oficial y ajuste en vivo
+        // declarados en pantalla, sin fijar el valor.
+        val base248: Int? = null,
+        val ajuste248: Int = 0) {
         val medidos get() = componentes.count { it.valor != null }
         val faltantes get() = componentes.filter { it.valor == null }
             .map { it.nombre }
@@ -208,7 +212,7 @@ object MiedoPropio120 {
         if (tendencias == null) return Componente("TENDENCIAS",
             null, "SIN DATO DE TENDENCIAS (COINGECKO TRENDING)")
         // Mas monedas en tendencia = mas interes/euforia.
-        val valor = lim(32 + tendencias * 3.2)
+        val valor = lim(20 + tendencias * 2.0)
         return Componente("TENDENCIAS", valor,
             "$tendencias MONEDAS EN TENDENCIA · COINGECKO")
     }
@@ -415,9 +419,96 @@ object MiedoPropio120 {
             }
             (suma / totalPesos).toInt().coerceIn(0, 100)
         }
-        return Resultado(valor,
-            valor?.let { clasificacionMiedoCodicia(it) }
-                ?: "SIN DATO PROPIO", ahora, componentes)
+        // Fase 248 (captura 18:43): el promedio de
+        // componentes centrado en 50 daba 49 NEUTRAL
+        // con Binance en 13. Calibracion real sin
+        // fijar el numero: base oficial
+        // alternative.me del dia mas ajuste en vivo
+        // con amplitud, momentum, volatilidad,
+        // funding, noticias IA, ballenas, estables,
+        // dominancia y grafica BTC (RSI/MACD/media)
+        // de MiedoCodiciaVivo236.ajuste242, mas la
+        // desviacion de los componentes propios
+        // ponderada al 20 %. Liquidaciones: sin
+        // fuente gratuita verificada, no votan y se
+        // declara. Recalcula en tiempo real con la
+        // temporalidad elegida; base y ajuste se
+        // muestran en pantalla.
+        val base248 = state.miedoCodicia
+            ?.baseOficial236
+        val ajuste248 = if (base248 == null) 0 else
+            com.dujani.fenxi.graficas
+                .MiedoCodiciaVivo236.ajuste242(
+                    state.quotes.values.map {
+                        it.variacion24h },
+                    state.quotes["btc"]?.serie
+                        ?: emptyList(),
+                    variaciones1h = state.quotes.values
+                        .mapNotNull { it.variacion1h },
+                    noticiasIa242 = run {
+                        var pos = 0; var neg = 0
+                        state.clasificacionNoticiasIa217
+                            .values.forEach { c ->
+                                val u = c.uppercase()
+                                if ("POSITIV" in u) pos++
+                                else if ("NEGATIV" in u)
+                                    neg++ }
+                        if (pos + neg == 0) null
+                        else (pos - neg).toDouble() /
+                            (pos + neg) * 15.0 },
+                    ballenas242 = run {
+                        var compra = 0.0
+                        var venta = 0.0
+                        state.movimientosBallenas
+                            .forEach { m ->
+                                val v = m.valorUsd ?: 0.0
+                                when (m.tipo.name) {
+                                    "COMPRA_GRANDE",
+                                    "DESDE_EXCHANGE" ->
+                                        compra += v
+                                    "VENTA_GRANDE",
+                                    "HACIA_EXCHANGE" ->
+                                        venta += v } }
+                        if (compra + venta <= 0.0) null
+                        else (compra - venta) /
+                            (compra + venta) * 15.0 },
+                    funding242 = state.flujos
+                        ?.interesAbierto
+                        ?.mapNotNull { it.fundingRate }
+                        ?.takeIf { it.isNotEmpty() }
+                        ?.average()
+                        ?.let { (it * 2000.0)
+                            .coerceIn(-10.0, 10.0) },
+                    estables242 = state.flujos
+                        ?.stablecoins?.let { e ->
+                            if (e.totalUsd > 0)
+                                (e.cambioDiaUsd /
+                                    e.totalUsd * 100.0 *
+                                    20.0).coerceIn(
+                                        -10.0, 10.0)
+                            else null },
+                    dominancia242 = run {
+                        val btc = state.quotes["btc"]
+                            ?.variacion24h
+                        val resto = state.quotes
+                            .filterKeys { it != "btc" }
+                            .values.map {
+                                it.variacion24h }
+                        if (btc == null ||
+                            resto.isEmpty()) null
+                        else (-(btc - resto.average()) *
+                            2.0).coerceIn(-10.0, 10.0) })
+        val valorCalibrado248 = if (valor == null ||
+            base248 == null) valor else
+            (base248 + ajuste248 +
+                kotlin.math.round(
+                    (valor - 50) * 0.2).toInt())
+                .coerceIn(0, 100)
+        return Resultado(valorCalibrado248,
+            valorCalibrado248?.let {
+                clasificacionMiedoCodicia(it) }
+                ?: "SIN DATO PROPIO", ahora, componentes,
+            base248, ajuste248)
     }
 
     /**

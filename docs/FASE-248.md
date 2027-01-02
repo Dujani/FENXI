@@ -64,3 +64,18 @@ Versión 1.14.12-fase248, versionCode 249.
   principal guardado ya no dice SIN MODELO PRINCIPAL
   habiendo modelos: los prueba y solo declara el
   motivo exacto si ninguna responde.
+
+## Añadido 18:43 — miedo/codicia calibrado
+
+- Ningún botón ni panel del motor automático visible
+  en ningún apartado; sigue automático por dentro.
+- Miedo/codicia propio: ya no promedia componentes
+  centrados en 50 (49 NEUTRAL con Binance en 13).
+  Calibración real en tiempo real sin fijar el valor:
+  base oficial alternative.me más ajuste en vivo con
+  amplitud, momentum, volatilidad, funding, noticias
+  IA, ballenas, estables, dominancia y gráficas
+  (RSI/MACD/media), más desviación de componentes al
+  20 %. Base y ajuste declarados en pantalla.
+  Liquidaciones sin fuente gratuita verificada: no
+  votan y se declara, no se inventan.

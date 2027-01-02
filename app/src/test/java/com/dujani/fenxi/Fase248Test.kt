@@ -136,6 +136,19 @@ class Fase248Test {
         assertTrue(adm.contains("elegidosTodos(ctx, repo.id)"))
     }
 
+    @Test fun miedoCalibrado248() {
+        val propio = fuente(
+            "src/main/java/com/dujani/fenxi/pantallas/" +
+                "MiedoPropio.kt")
+        assertTrue(propio.contains("base248"))
+        assertTrue(propio.contains("ajuste242"))
+        assertTrue(propio.contains("LIQUIDACIONES"))
+        val ui = fuente(
+            "src/main/java/com/dujani/fenxi/pantallas/" +
+                "PantallasPrincipales.kt")
+        assertTrue(ui.contains("BASE ALTERNATIVE.ME"))
+    }
+
     @Test fun filtroEnRed248() {
         val red = fuente(
             "src/main/java/com/dujani/fenxi/datos/" +

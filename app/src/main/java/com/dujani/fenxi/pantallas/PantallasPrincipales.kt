@@ -482,7 +482,20 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
                         color = Suave43, fontSize = 11.sp,
                         modifier = Modifier.fillMaxWidth())
                     Row(Modifier.fillMaxWidth()) {
-                        Text(CalculoPropio145.etiqueta(temporalidad145),
+                        Text(CalculoPropio145.etiqueta(temporalidad145) +
+                            (propio?.base248?.let {
+                                " · BASE ALTERNATIVE.ME " +
+                                    it + " · AJUSTE " +
+                                    (if (propio.ajuste248 >= 0)
+                                        "+" else "") +
+                                    propio.ajuste248 +
+                                    " · AMPLITUD/MOMENTUM/" +
+                                    "VOLATILIDAD/FUNDING/" +
+                                    "NOTICIAS/BALLENAS/" +
+                                    "GRÁFICAS · " +
+                                    "LIQUIDACIONES SIN " +
+                                    "FUENTE VERIFICADA, " +
+                                    "NO VOTA" } ?: ""),
                             color = Suave43, fontSize = 11.sp,
                             modifier = Modifier.weight(1f))
                         antes219?.let {
