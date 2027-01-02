@@ -174,7 +174,7 @@ object IconosOriginales227 {
         memoria[clave]?.let { return it }
         // Fase 248: icono oficial original recortado
         // del ZIP de capturas de Dujani, por puesto
-        // 1 a 520, antes que cualquier fuente de red.
+        // 1 a 525, antes que cualquier fuente de red.
         com.dujani.fenxi.mercados.MercadosUnificados248
             .puestoCripto248(clave)?.let { puesto ->
                 val deAsset = runCatching {

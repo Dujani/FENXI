@@ -1087,7 +1087,18 @@ object Red {
             intento {
                 val idCg = if (def.fuente == "CoinGecko")
                     def.claveFuente else null
-                val id = idCg ?: run {
+                // Fase 254: id CoinGecko exacto del
+                // ecosistema Telegram/TON; buscar DOGS
+                // por simbolo puede dar un homonimo.
+                val idExacto254 = mapOf(
+                    "GRAM" to "the-open-network",
+                    "NOT" to "notcoin",
+                    "DOGS" to "dogs-2",
+                    "HMSTR" to "hamster-kombat",
+                    "CATI" to "catizen",
+                    "STON" to "ston-2",
+                    "TSTON" to "tonstakers")[simbolo]
+                val id = idCg ?: idExacto254 ?: run {
                     val q = URLEncoder.encode(simbolo, "UTF-8")
                     val (json, _) = get(
                         "https://api.coingecko.com/api/v3/search?query=$q")

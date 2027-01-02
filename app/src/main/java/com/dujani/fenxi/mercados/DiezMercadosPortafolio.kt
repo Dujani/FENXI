@@ -95,7 +95,8 @@ object Mercados54 {
     // por Dujani, tal cual su archivo, con niveles
     // ULTRA/ALTO/MEDIO/BAJO y sin el nivel BAJO de
     // Acciones (small caps sin liquidez). Cripto
-    // puestos 1 a 520 con icono oficial del ZIP.
+    // puestos 1 a 525 con icono oficial (521 a 525
+    // fase 254, ecosistema Telegram/TON).
     private val iconos248 = mapOf(
         "CRIPTO" to Icons.Filled.Diamond,
         "ACCIONES" to Icons.Filled.TrendingUp,
@@ -112,7 +113,7 @@ object Mercados54 {
         "DERIVADOS" to "054", "REITS" to "055",
         "MERCADO MONETARIO" to "056")
     private val subtitulos248 = mapOf(
-        "CRIPTO" to "Puestos 1 a 520 · niveles",
+        "CRIPTO" to "Puestos 1 a 525 · niveles",
         "ACCIONES" to "Ultra, alto y medio · sin bajo",
         "FOREX" to "Divisas del mundo · niveles",
         "MATERIAS PRIMAS" to "Metales, energia y granos",

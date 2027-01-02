@@ -20,14 +20,14 @@ class Fase248Test {
             .readText()
 
     @Test fun version248() {
-        assertEquals("1.14.17-fase253", VersionActual.NOMBRE)
-        assertEquals(254, VersionActual.CODIGO)
+        assertEquals("1.14.18-fase254", VersionActual.NOMBRE)
+        assertEquals(255, VersionActual.CODIGO)
     }
 
     @Test fun diezMercadosSoloListados248() {
         assertEquals(10, Mercados54.lista.size)
-        assertEquals(814, MercadosUnificados248.entradas.size)
-        assertEquals(814, Mercados54.todos.size)
+        assertEquals(819, MercadosUnificados248.entradas.size)
+        assertEquals(819, Mercados54.todos.size)
         assertEquals(
             listOf("CRIPTO", "ACCIONES", "FOREX",
                 "MATERIAS PRIMAS", "INDICES", "BONOS", "ETF",
@@ -35,10 +35,10 @@ class Fase248Test {
             Mercados54.lista.map { it.titulo })
     }
 
-    @Test fun cripto520PorPuestoYNivel248() {
+    @Test fun cripto525PorPuestoYNivel248() {
         val cripto = MercadosUnificados248.cripto
-        assertEquals(520, cripto.size)
-        assertEquals((1..520).toList(),
+        assertEquals(525, cripto.size)
+        assertEquals((1..525).toList(),
             cripto.map { it.puesto })
         assertEquals(10, cripto.count {
             it.nivel == Nivel248.ULTRA })
@@ -46,14 +46,14 @@ class Fase248Test {
             it.nivel == Nivel248.ALTO })
         assertEquals(150, cripto.count {
             it.nivel == Nivel248.MEDIO })
-        assertEquals(320, cripto.count {
+        assertEquals(325, cripto.count {
             it.nivel == Nivel248.BAJO })
         assertEquals("BTC", cripto.first().simbolo)
-        assertEquals("SLVon", cripto.last().simbolo)
+        assertEquals("tsTON", cripto.last().simbolo)
         assertEquals(1,
             MercadosUnificados248.puestoCripto248("BTC"))
-        assertEquals(520,
-            MercadosUnificados248.puestoCripto248("SLVon"))
+        assertEquals(525,
+            MercadosUnificados248.puestoCripto248("tsTON"))
     }
 
     @Test fun accionesSinNivelBajo248() {
@@ -103,12 +103,12 @@ class Fase248Test {
             assertTrue(def.simbolo,
                 marcaOficial50(def.simbolo).oficial)
         }
-        // Assets 1..520 presentes en el repo.
+        // Assets 1..525 presentes en el repo.
         val dir = listOf(
             File("src/main/assets/iconos248/cripto"),
             File("app/src/main/assets/iconos248/cripto"))
             .first { it.exists() }
-        assertEquals(520,
+        assertEquals(525,
             dir.listFiles { f -> f.name.endsWith(".png") }
                 ?.size)
     }

@@ -2930,7 +2930,7 @@ class CryptoViewModel(app: Application) : AndroidViewModel(app) {
      *  radar no esperan al lote completo de los diez mercados). */
     fun cargarMercado54(defsEntrada: List<AssetDef>) {
         if (ModoCaptura.activo || defsEntrada.isEmpty()) return
-        // Fase 248: la lista unificada son 814 entradas;
+        // Fase 248: la lista unificada son 819 entradas;
         // cargarlas todas a la vez congelaba. Se cargan
         // primero ULTRA y ALTO de todos los mercados
         // (maximo 160 por tanda); el resto al mostrarlo

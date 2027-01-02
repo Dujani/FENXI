@@ -17,8 +17,8 @@ import java.io.File
 class Fase235Test {
 
     @Test fun version235() {
-        assertEquals("1.14.17-fase253", VersionActual.NOMBRE)
-        assertEquals(254, VersionActual.CODIGO)
+        assertEquals("1.14.18-fase254", VersionActual.NOMBRE)
+        assertEquals(255, VersionActual.CODIGO)
     }
 
     @Test fun direccionPredominanteSinNeutral() {

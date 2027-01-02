@@ -9,7 +9,7 @@ import com.dujani.fenxi.nucleo.AssetDef
  *  intercalandose cada 5 segundos en grupos de 200
  *  que envuelven al final de la lista para recorrer
  *  todos los mercados listados de la fase 248
- *  (diez mercados, 814 entradas, solo listados)
+ *  (diez mercados, 819 entradas, solo listados)
  *  sin dejar un grupo corto de 14. Sin numeros de
  *  grados 0, 90 y 270 en el panel. */
 object Anomalias252Core {
@@ -37,7 +37,7 @@ object Anomalias252Core {
         RadarBotonesCore.siguienteDesplazamiento(
             poolSize, actual, BOTONES_VISIBLES252)
 
-    /** Desplazamientos de un ciclo completo: con 814
+    /** Desplazamientos de un ciclo completo: con 819
      *  entradas son 0, 200, 400, 600 y 800; la ventana
      *  de 800 envuelve al principio (800..813 y
      *  0..185), siempre 200 visibles y todos pasan. */

@@ -9,7 +9,7 @@ import java.io.File
 
 /** Fase 252: solo Anomalias, botoncitos 30 % mas
  *  anchos, 200 visibles rotando cada 5 segundos por
- *  todos los mercados listados (814) envolviendo al
+ *  todos los mercados listados (819) envolviendo al
  *  final, y fuera los grados 0, 90 y 270. */
 class Fase252Test {
     private fun fuente(ruta: String) =
@@ -17,9 +17,9 @@ class Fase252Test {
             .first { it.exists() }.readText()
 
     @Test fun version252() {
-        assertEquals("1.14.17-fase253",
+        assertEquals("1.14.18-fase254",
             VersionActual.NOMBRE)
-        assertEquals(254, VersionActual.CODIGO)
+        assertEquals(255, VersionActual.CODIGO)
     }
 
     @Test fun ancho30PorCiento252() {
@@ -33,9 +33,9 @@ class Fase252Test {
             Anomalias252Core.ANCHO_DP252, 0.01f)
     }
 
-    @Test fun cicloCompleto814SinHueco252() {
+    @Test fun cicloCompleto819SinHueco252() {
         val pool = Anomalias252Core.pool252()
-        assertEquals(814, pool.size)
+        assertEquals(819, pool.size)
         assertEquals(
             MercadosUnificados248.entradas.size,
             pool.size)
@@ -61,8 +61,8 @@ class Fase252Test {
         // La ventana de 800 envuelve al principio.
         val ultima = Anomalias252Core.ventana252(pool, 800)
         assertEquals(pool[800].id, ultima.first().id)
-        assertEquals(pool[13].id, ultima[27].id)
-        assertEquals(pool[185].id, ultima.last().id)
+        assertEquals(pool[8].id, ultima[27].id)
+        assertEquals(pool[180].id, ultima.last().id)
     }
 
     @Test fun soloAnomaliasYGradosFuera252() {

@@ -1199,7 +1199,7 @@ fun Radar43(state: UiState, modifier: Modifier = Modifier,
     // muestran los que hay, sin inventar.
     val versionEx226 = Exchanges226.version
     // Fase 252: solo Anomalias usa el pool completo
-    // listado (814) en su orden; los demas radares
+    // listado (819) en su orden; los demas radares
     // conservan su pool con cotizacion de siempre.
     val pool252 = remember(anomalias252) {
         if (anomalias252) Anomalias252Core.pool252()

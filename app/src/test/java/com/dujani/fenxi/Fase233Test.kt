@@ -21,8 +21,8 @@ class Fase233Test {
         "MOTIVO", emptyList(), emptyList())
 
     @Test fun version233() {
-        assertEquals("1.14.17-fase253", VersionActual.NOMBRE)
-        assertEquals(254, VersionActual.CODIGO)
+        assertEquals("1.14.18-fase254", VersionActual.NOMBRE)
+        assertEquals(255, VersionActual.CODIGO)
     }
 
     @Test fun conTodoDireccionConfirmacionSimples() {

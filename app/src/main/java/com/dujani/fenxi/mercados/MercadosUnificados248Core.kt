@@ -7,6 +7,10 @@ import com.dujani.fenxi.nucleo.Categoria
 /** Fase 248: solo los mercados unificados listados por
  *  Dujani (archivo Mercados_niveles_con_cripto): diez
  *  mercados, cripto puestos 1 a 520 del ZIP de capturas
+ *  mas la excepcion autorizada fase 254 (521 a 525:
+ *  DOGS, HMSTR, CATI, STON y tsTON, ecosistema
+ *  Telegram/TON; GRAM puesto 32 y NOT puesto 437
+ *  verificados, sin duplicar el simbolo viejo TON)
  *  y nueve mercados por niveles ULTRA, ALTO, MEDIO y
  *  BAJO. Correccion expresa: fuera el nivel BAJO de
  *  Acciones (small caps y empresas sin liquidez); todo
@@ -37,6 +41,8 @@ data class Entrada248(
         },
         "Yahoo Finance", claveFuente,
         decimales = when {
+            simbolo in setOf("DOGS", "HMSTR") -> 8
+            simbolo == "NOT" -> 6
             simbolo in setOf("XRP", "TRX", "ADA", "DOGE") -> 4
             mercado == "CRIPTO" && puesto > 50 -> 4
             mercado == "FOREX" -> 4
@@ -578,6 +584,11 @@ object MercadosUnificados248 {
         "CRIPTO|BAJO|HUMA|HUMA|HUMA-USD|518",
         "CRIPTO|BAJO|MOCA|MOCA|MOCA-USD|519",
         "CRIPTO|BAJO|SLVon|SLVon|SLVON-USD|520",
+        "CRIPTO|BAJO|DOGS|DOGS|DOGS-USD|521",
+        "CRIPTO|BAJO|HMSTR|HMSTR|HMSTR-USD|522",
+        "CRIPTO|BAJO|CATI|CATI|CATI-USD|523",
+        "CRIPTO|BAJO|STON|STON|STON-USD|524",
+        "CRIPTO|BAJO|tsTON|tsTON|TSTON-USD|525",
         "ACCIONES|ULTRA|AAPL|Apple|AAPL|0",
         "ACCIONES|ULTRA|MSFT|Microsoft|MSFT|0",
         "ACCIONES|ULTRA|NVDA|NVIDIA|NVDA|0",

@@ -121,7 +121,7 @@ object NoticiasUniversalesCore {
         }
     }
 
-    // Fase 248: con 520 cripto hay simbolos de una o
+    // Fase 248: con 525 cripto hay simbolos de una o
     // dos letras que son palabras comunes (a, de, la,
     // el, un, se, en); como alias asignaban cualquier
     // noticia a un activo ajeno. Solo alias con
