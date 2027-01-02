@@ -22,9 +22,9 @@ class Fase239Test {
             .readText()
 
     @Test fun version239() {
-        assertEquals("1.14.13-fase249",
+        assertEquals("1.14.14-fase250",
             VersionActual.NOMBRE)
-        assertEquals(250, VersionActual.CODIGO)
+        assertEquals(251, VersionActual.CODIGO)
     }
 
     @Test fun radarSeguimientoEnSecciones239() {

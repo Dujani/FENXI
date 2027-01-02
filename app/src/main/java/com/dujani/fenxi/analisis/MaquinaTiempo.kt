@@ -56,6 +56,26 @@ import com.dujani.fenxi.trading.dinero52
 import com.dujani.fenxi.datos.Ajustes
 import com.dujani.fenxi.trading.Senal52
 import com.dujani.fenxi.trading.TradingAgents237
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AccessTime
+import androidx.compose.material.icons.filled.AccountBalanceWallet
+import androidx.compose.material.icons.filled.AltRoute
+import androidx.compose.material.icons.filled.FactCheck
+import androidx.compose.material.icons.filled.Gavel
+import androidx.compose.material.icons.filled.Psychology
+import androidx.compose.material.icons.filled.Schedule
+import androidx.compose.material.icons.filled.SwapHoriz
+import androidx.compose.material.icons.filled.ThumbDown
+import androidx.compose.material.icons.filled.ThumbUp
+import androidx.compose.material.icons.filled.TrackChanges
+import androidx.compose.material.icons.filled.TrendingDown
+import androidx.compose.material.icons.filled.TrendingUp
+import androidx.compose.material.icons.filled.Tune
+import androidx.compose.material.icons.filled.Warning
+import androidx.compose.ui.graphics.vector.ImageVector
+import com.dujani.fenxi.pantallas.BotonSeccion52
+import com.dujani.fenxi.pantallas.IconoIndustrial55
+import com.dujani.fenxi.pantallas.Secciones239Core
 
 /**
  * Fase 149: MAQUINA DEL TIEMPO que agarra la entrada, el
@@ -1011,67 +1031,47 @@ fun PanelMaquinaTiempo149(state: UiState, def: AssetDef,
         // altura minima para todos, y solo crece si
         // el texto envuelve a otra linea. Tocar sigue
         // abriendo el detalle.
-        @Composable fun fila159(nombre: String,
-                               valor: String, color: Color,
-                               unaLinea177: Boolean = false) {
-            // Fase 177: altura y grosor de los contornos
-            // reducidos un cincuenta por ciento (base
-            // 56 a 28 y relleno 11 a 5.5), ajustados a
-            // la letra sin cortar texto ni montos; solo
-            // crece si el texto envuelve a otra linea.
-            Placa43(Modifier.fillMaxWidth(),
-                alTocar = { detalle159 = !detalle159 },
-                alturaMinimaBase177 = 28f,
-                rellenoVerticalBase177 = 5.5f) {
-                if (unaLinea177) {
-                    // Fase 198: historial a la izquierda
-                    // en blanco y las sesiones a la
-                    // derecha en azul, en una sola linea
-                    // sin cortarse, por orden de Dujani
-                    // del 2026-12-27 con su captura.
-                    Row(Modifier.fillMaxWidth(),
-                        verticalAlignment =
-                            Alignment.CenterVertically) {
-                        Text(nombre, color = Crema42,
-                            fontSize = 13.sp,
-                            fontWeight = FontWeight.Bold,
-                            maxLines = 1, softWrap = false,
-                            autoSize = androidx.compose
-                                .foundation.text
-                                .TextAutoSize.StepBased(
-                                    minFontSize = 7.sp,
-                                    maxFontSize = 13.sp),
-                            overflow = androidx.compose.ui
-                                .text.style.TextOverflow
-                                .Ellipsis,
-                            modifier =
-                                Modifier.weight(1f))
-                        Spacer(Modifier.width(8.dp))
-                        Text(valor, color = Cobre41,
-                            fontSize = 13.sp,
-                            fontWeight =
-                                FontWeight.ExtraBold,
-                            maxLines = 1, softWrap = false,
-                            textAlign = TextAlign.End)
-                    }
-                } else Row(Modifier.fillMaxWidth(),
-                    verticalAlignment =
-                        Alignment.CenterVertically) {
-                    Text(nombre, color = Crema42,
-                        fontSize = 13.sp,
-                        fontWeight = FontWeight.Bold,
-                        softWrap = true,
-                        modifier = Modifier.weight(1f))
-                    Spacer(Modifier.width(8.dp))
-                    Text(valor, color = color,
-                        fontSize = 13.sp,
-                        fontWeight = FontWeight.ExtraBold,
-                        softWrap = true,
-                        textAlign = TextAlign.End,
-                        modifier = Modifier.weight(1f))
-                }
-            }
+        // Fase 250: ANACRONIA en botones de tres
+        // columnas como Secciones. fila159 ya no pinta
+        // placas anchas: recoge cada apartado separado,
+        // sin unificar ninguno, y la rejilla de abajo
+        // los pinta con BotonSeccion52 e
+        // IconoIndustrial55, mismo alto, ancho, relieve
+        // y contorno que Secciones. Tocar un boton
+        // despliega su texto completo tal cual.
+        data class Apartado250(val nombre: String,
+            val valor: String, val color: Color)
+        val apartados250 = mutableListOf<Apartado250>()
+        var seleccionado250 by remember(def.id,
+            temporalidad) { mutableStateOf(-1) }
+        fun fila159(nombre: String, valor: String,
+                    color: Color,
+                    unaLinea177: Boolean = false) {
+            apartados250 += Apartado250(nombre, valor,
+                color)
         }
+        fun iconoApartado250(nombre: String):
+                ImageVector =
+            when (Anacronia250Core.icono250(nombre)) {
+                "decision" -> Icons.Filled.Gavel
+                "confirmacion" -> Icons.Filled.FactCheck
+                "posicion" ->
+                    Icons.Filled.AccountBalanceWallet
+                "direccion" -> Icons.Filled.AltRoute
+                "objetivo" -> Icons.Filled.TrackChanges
+                "favor" -> Icons.Filled.ThumbUp
+                "contra" -> Icons.Filled.ThumbDown
+                "invalidacion" -> Icons.Filled.Warning
+                "ganas" -> Icons.Filled.TrendingUp
+                "pierdes" -> Icons.Filled.TrendingDown
+                "toco" -> Icons.Filled.TrackChanges
+                "neutro" -> Icons.Filled.SwapHoriz
+                "noToco" -> Icons.Filled.TrendingDown
+                "operacion" -> Icons.Filled.Schedule
+                "cerrar" -> Icons.Filled.AccessTime
+                "tamano" -> Icons.Filled.Tune
+                else -> Icons.Filled.Psychology
+            }
         // Fase 202: solo GANAS y PIERDES, sin la
         // palabra ARRIESGAS, por orden de Dujani.
         // Fase 203: ANACRONIA con todo. El complemento
@@ -1590,6 +1590,126 @@ fun PanelMaquinaTiempo149(state: UiState, def: AssetDef,
                 " · UN SOLO VOTO TRADINGAGENTS " +
                 "EN ANACRONIA, SIN DOBLE VOTO",
             Ambar41)
+        // Fase 250: tamano con tus ajustes como boton
+        // de cierre de la rejilla, sin perder margen,
+        // posicion, apalancamiento ni cantidad.
+        if (montos202 != null) fila159(
+            "TAMAÑO CON TUS AJUSTES",
+            "MARGEN " +
+                formatoPrecio(montos202.margen, 2) +
+                " · POSICIÓN " +
+                formatoPrecio(montos202.monto, 2) +
+                " " + Anacronia202.textoApal202(
+                    montos202.apalancamiento) +
+                " · CANTIDAD " +
+                TamanoTicket150.cantidadTexto150(
+                    montos202.cantidad, true) +
+                " " + def.simbolo +
+                " · AL CAMBIAR EL APALANCAMIENTO EN " +
+                "AJUSTES, GANAS Y PIERDES RECALCULAN",
+            Crema42)
+        // Fase 250: rejilla de tres columnas mismo
+        // formato de Secciones: mismo alto y ancho,
+        // icono industrial arriba centrado, titulo en
+        // mayusculas centrado y dato principal centrado
+        // en su color, texto horizontal sin cortar.
+        apartados250.chunked(
+            Anacronia250Core.COLUMNAS250)
+            .forEachIndexed { fila250, fila ->
+            Row(Modifier.height(
+                    Secciones239Core.ALTO_BOTON239.dp)
+                    .fillMaxWidth(),
+                horizontalArrangement =
+                    Arrangement.spacedBy(8.dp)) {
+                fila.forEachIndexed { col250, ap250 ->
+                    val indice250 = fila250 *
+                        Anacronia250Core.COLUMNAS250 +
+                        col250
+                    val titulo250 = Anacronia250Core
+                        .titulo250(ap250.nombre)
+                    val principal250 = Anacronia250Core
+                        .principal250(ap250.valor)
+                    BotonSeccion52(Modifier.weight(1f)
+                        .fillMaxHeight(),
+                        alTocar = {
+                            if (seleccionado250 ==
+                                    indice250) {
+                                seleccionado250 = -1
+                                detalle159 = false
+                            } else {
+                                seleccionado250 = indice250
+                                detalle159 = true
+                            } }) {
+                        Column(Modifier.fillMaxSize(),
+                            horizontalAlignment =
+                                Alignment.CenterHorizontally,
+                            verticalArrangement =
+                                Arrangement.Center) {
+                            IconoIndustrial55(
+                                iconoApartado250(
+                                    ap250.nombre),
+                                Secciones239Core
+                                    .ICONO239)
+                            Spacer(Modifier.height(5.dp))
+                            Text(titulo250,
+                                color = Crema42,
+                                fontSize = Secciones239Core
+                                    .tamanoTitulo239(
+                                        titulo250).sp,
+                                lineHeight =
+                                    (Secciones239Core
+                                        .tamanoTitulo239(
+                                            titulo250) +
+                                        2f).sp,
+                                fontWeight =
+                                    FontWeight.ExtraBold,
+                                maxLines = 3,
+                                textAlign = TextAlign.Center)
+                            Text(principal250,
+                                color = ap250.color,
+                                fontSize = Secciones239Core
+                                    .tamanoSubtitulo239(
+                                        principal250).sp,
+                                lineHeight =
+                                    (Secciones239Core
+                                        .tamanoSubtitulo239(
+                                            principal250) +
+                                        1.5f).sp,
+                                fontWeight =
+                                    FontWeight.ExtraBold,
+                                maxLines = 4,
+                                textAlign = TextAlign.Center)
+                        }
+                    }
+                }
+                repeat(Anacronia250Core.COLUMNAS250 -
+                    fila.size) {
+                    Spacer(Modifier.weight(1f)) }
+            }
+            Spacer(Modifier.height(5.dp))
+        }
+        // Fase 250: texto completo del apartado
+        // tocado, tal cual, sin resumir ni quitar
+        // evidencias; tocar el mismo boton lo cierra.
+        apartados250.getOrNull(seleccionado250)
+            ?.let { ap250 ->
+            Placa43(Modifier.fillMaxWidth(),
+                alTocar = {
+                    seleccionado250 = -1
+                    detalle159 = false }) {
+                Column {
+                    Text(Anacronia250Core.titulo250(
+                            ap250.nombre),
+                        color = Crema42, fontSize = 13.sp,
+                        fontWeight = FontWeight.ExtraBold)
+                    Text(ap250.valor, color = ap250.color,
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.ExtraBold)
+                    Text("TOCA PARA CERRAR EL DETALLE",
+                        color = Suave43, fontSize = 11.sp)
+                }
+            }
+        }
         if (planGuardado152 != null &&
                 senalSim224 == null) Text(
             PlanSalida152.difiereDeSenal152(
@@ -1605,20 +1725,6 @@ fun PanelMaquinaTiempo149(state: UiState, def: AssetDef,
             color = Ambar41, fontSize = 12.sp,
             fontWeight = FontWeight.Bold)
         if (detalle159) {
-            if (montos202 != null) Text(
-                "TAMAÑO CON TUS AJUSTES: MARGEN " +
-                    formatoPrecio(montos202.margen, 2) +
-                    " · POSICIÓN " +
-                    formatoPrecio(montos202.monto, 2) +
-                    " " + Anacronia202.textoApal202(
-                        montos202.apalancamiento) +
-                    " · CANTIDAD " +
-                    TamanoTicket150.cantidadTexto150(
-                        montos202.cantidad, true) +
-                    " " + def.simbolo +
-                    " · AL CAMBIAR EL APALANCAMIENTO EN " +
-                    "AJUSTES, GANAS Y PIERDES RECALCULAN",
-                color = Crema42, fontSize = 12.sp)
             if (duracion202 != null) Text(
                 "DURACIÓN RECOMENDADA: MEDIANA REAL DE " +
                     "LAS SESIONES QUE LLEGARON A " +

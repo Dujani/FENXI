@@ -12,8 +12,12 @@ class Fase175Test {
 
     @Test fun anacroniaBotonesUniformes() {
         val maq = leer("analisis/MaquinaTiempo.kt")
-        // Fase 177: contornos a la mitad de altura.
-        assertTrue(maq.contains("alturaMinimaBase177 = 28f"))
+        // Fase 250: ANACRONIA en botones de tres
+        // columnas como Secciones, ya no placas
+        // anchas de altura reducida fase 177.
+        assertTrue(maq.contains("BotonSeccion52"))
+        assertTrue(maq.contains(
+            "Anacronia250Core.COLUMNAS250"))
         assertTrue(maq.contains("\"GANAS\""))
         assertTrue(maq.contains("\"PIERDES\""))
         // Fase 225: una sola fila toco de sesiones.
@@ -25,7 +29,8 @@ class Fase175Test {
         assertTrue(maq.contains(
             "CONFIRMACIÓN DE ENTRADA:"))
         assertFalse(maq.contains("fila159(\"TRADING\""))
-        assertTrue(maq.contains("softWrap = true"))
+        // Fase 250: texto completo al tocar el boton.
+        assertTrue(maq.contains("TOCA PARA CERRAR EL DETALLE"))
     }
 
     @Test fun evidenciaOcultaYAnacroniaFuera() {
