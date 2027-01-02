@@ -887,6 +887,9 @@ object MercadosUnificados248 {
 
     private fun normalizar248(s: String): String =
         s.uppercase().trim()
+            .replace("Á", "A").replace("É", "E")
+            .replace("Í", "I").replace("Ó", "O")
+            .replace("Ú", "U")
             .removeSuffix("/USDT").removeSuffix("-USD")
             .removeSuffix("/USD")
 
