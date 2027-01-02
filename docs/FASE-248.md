@@ -47,3 +47,20 @@ Versión 1.14.12-fase248, versionCode 249.
   no se inventa precio ni clave.
 - Sin comprobación en el RedMagic todavía: la captura de
   Dujani manda. Visual/scroll de CI clase E, sin 1:1.
+
+## Añadido 18:37 — motor oculto e IA Noticias
+
+- Capturas de Dujani: el panel MOTOR AUTOMÁTICO con
+  conteos de faltantes por apartado y botones
+  DESCUBRIR API / CLAVES API repetidos queda oculto de
+  la vista en Noticias y en todos los apartados.
+  Ocultar no es quitar: el motor reverse automático
+  sigue escaneando por dentro cada fuente nueva y
+  usando las APIs; Descubrir API queda en 058 y
+  Claves API en 014, una sola vez.
+- IA en Noticias: usa el modelo principal de Ajustes
+  Administrador de IA y todas las IA disponibles
+  (elegidos, catálogos y locales instalados). Sin
+  principal guardado ya no dice SIN MODELO PRINCIPAL
+  habiendo modelos: los prueba y solo declara el
+  motivo exacto si ninguna responde.

@@ -639,8 +639,43 @@ object MarketAlertsAIProvider {
      *  que uno responda de verdad. */
     fun inferir(ctx: Context, mercado: String, prompt: String,
                 control: ControlDescarga58 = ControlDescarga58()): String {
-        val principal223 = principal(ctx)
+        var principal223 = principal(ctx)
             .ifBlank { alternativo(ctx) }
+        // Fase 248: sin principal guardado pero con
+        // modelos disponibles (elegidos o catalogo de
+        // cualquier repositorio de Ajustes, o locales
+        // instalados), usarlos: nunca IA NO USADA /
+        // SIN MODELO PRINCIPAL si hay modelo. El
+        // motivo exacto solo si ninguna responde.
+        if (principal223.isBlank()) {
+            val disponibles248 = (
+                AdministradoresIa.repositorios(ctx)
+                    .flatMap { r ->
+                        AdministradoresIa
+                            .elegidosTodos(ctx, r.id)
+                            .map { "${r.id}|$it" } +
+                        listOfNotNull(
+                            AdministradoresIa
+                                .seleccionado(ctx, r.id)
+                                .takeIf { it.isNotBlank() }
+                                ?.let { "${r.id}|$it" })
+                    } + modelosDisponibles(ctx))
+                .distinct()
+            var ultimo248 = ""
+            for (cand in disponibles248.take(12)) {
+                if (control.cancelada)
+                    return "INFERENCIA CANCELADA"
+                val r = inferirCandidato223(
+                    ctx, mercado, prompt, cand)
+                if (!esReintentable223(r)) return r
+                ultimo248 = r
+            }
+            if (disponibles248.isNotEmpty())
+                return ultimo248 +
+                    " · SE PROBARON " +
+                    minOf(12, disponibles248.size) +
+                    " MODELOS DISPONIBLES DE AJUSTES"
+        }
         if (principal223.isBlank() ||
             principal223.substringBefore("|") == "local") {
             val rLocal = inferirUna223(ctx, mercado,
@@ -703,8 +738,9 @@ object MarketAlertsAIProvider {
         val anterior = principal(ctx)
         AdministradoresIa.fijarPrincipal(ctx, candidato)
         val r = inferirUna223(ctx, mercado, prompt)
-        if (anterior.isNotBlank())
-            AdministradoresIa.fijarPrincipal(ctx, anterior)
+        // Fase 248: restaurar tambien si estaba vacio,
+        // para no dejar un candidato como principal.
+        AdministradoresIa.fijarPrincipal(ctx, anterior)
         return r
     }
 

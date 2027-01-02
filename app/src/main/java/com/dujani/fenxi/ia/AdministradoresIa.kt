@@ -341,7 +341,14 @@ object AdministradoresIa {
             it.tipo == "FREELLMAPI" || "3002" in it.urlBase ||
                 "FREELLMAPI" in it.nombre.uppercase() }
         for (repo in ordenados) {
+            // Fase 248: si no hay sel.<repo> pero si
+            // modelos elegidos en Ajustes, el primero
+            // elegido es el principal; Noticias decia
+            // SIN MODELO PRINCIPAL habiendo modelos.
             val sel = seleccionado(ctx, repo.id)
+                .ifBlank {
+                    elegidosTodos(ctx, repo.id)
+                        .firstOrNull() ?: "" }
             if (sel.isNotBlank()) {
                 val valor = "${repo.id}|$sel"
                 prefs(ctx).edit().putString("principal", valor)

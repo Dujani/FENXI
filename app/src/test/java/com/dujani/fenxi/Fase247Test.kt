@@ -141,8 +141,10 @@ class Fase247Test {
             "fuentesNoticias247",
             "proveedoresBallenas246",
             "BovedaProveedores.tiene",
-            "OrigenReverse245.objetivo",
-            "CADA FUENTE NUEVA ENTRA SOLA")
+            // Fase 248: panel oculto de la vista,
+            // escaneo interno sigue vivo.
+            "OCULTOS",
+            "cada fuente nueva entra sola")
             .forEach { assertTrue(it, ui.contains(it)) }
         assertTrue(MotorReverse247Core.limites247.any {
             it.contains("captchas") })

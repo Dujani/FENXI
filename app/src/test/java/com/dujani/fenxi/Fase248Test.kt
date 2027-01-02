@@ -113,6 +113,29 @@ class Fase248Test {
                 ?.size)
     }
 
+    @Test fun motorOcultoPeroInterno248() {
+        val ui = fuente(
+            "src/main/java/com/dujani/fenxi/apis/" +
+                "MotorReverse247Ui.kt")
+        // Oculto de la vista, escaneo interno vivo.
+        assertTrue(ui.contains("OCULTOS"))
+        assertTrue(ui.contains("resumen247()"))
+        assertFalse(ui.contains("PlacaAncha43 {"))
+        assertFalse(ui.contains("DESCUBRIR API ·"))
+    }
+
+    @Test fun iaNoticiasUsaDisponibles248() {
+        val ia = fuente(
+            "src/main/java/com/dujani/fenxi/ia/" +
+                "RepositoriosIa.kt")
+        assertTrue(ia.contains("disponibles248"))
+        assertTrue(ia.contains("modelosDisponibles(ctx)"))
+        val adm = fuente(
+            "src/main/java/com/dujani/fenxi/ia/" +
+                "AdministradoresIa.kt")
+        assertTrue(adm.contains("elegidosTodos(ctx, repo.id)"))
+    }
+
     @Test fun filtroEnRed248() {
         val red = fuente(
             "src/main/java/com/dujani/fenxi/datos/" +
