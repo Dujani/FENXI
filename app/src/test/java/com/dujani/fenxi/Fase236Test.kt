@@ -111,7 +111,7 @@ class Fase236Test {
         // iconos227 la guardaba.
         assertTrue(iconos.contains(
             "listOf(coincap, fmp, parqet)"))
-        assertTrue(iconos.contains("iconos236"))
+        assertTrue(iconos.contains("iconos255"))
         assertTrue(iconos.contains(
             "\"BITCOIN\" to \"BTC\""))
     }

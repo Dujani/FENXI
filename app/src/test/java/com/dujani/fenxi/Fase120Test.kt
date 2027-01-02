@@ -88,11 +88,10 @@ class Fase120Test {
         if (!File(raiz, "src/main").exists()) raiz = File(raiz, "app")
         val icono = File(raiz, "src/main/java/com/dujani/" +
             "fenxi/diseno/IconoOficialUi.kt").readText()
-        // El glifo no se unifica a 16/13: conserva su
-        // tamano normal en la placa de 48.
-        assertTrue(icono.contains(
-            "androidx.compose.material3.Text("))
-        assertTrue(icono.contains("else -> .50f"))
-        assertTrue(icono.contains("glifo.length == 3 -> .31f"))
+        // Fase 255: sin siglas como icono; marca
+        // vectorial honesta sin letras, centrada.
+        assertFalse(icono.contains("-> \"S&P\""))
+        assertFalse(icono.contains("-> \"MXN\""))
+        assertTrue(icono.contains("(tam * 0.03f).dp"))
     }
 }
