@@ -1267,34 +1267,18 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
 }
 
 @Composable fun P006(state: UiState, vm: CryptoViewModel, nav: Nav43) {
-    var filtro by remember { mutableStateOf("Todas") }
-    var aEliminar59 by remember { mutableStateOf<Regla?>(null) }
-    var eliminarTodas62 by remember { mutableStateOf(false) }
     var aEliminarDisparada63 by remember { mutableStateOf<AlertaEntity?>(null) }
-    val hoy = state.alertas.count {
-        System.currentTimeMillis() - it.disparadaEn < 86_400_000L }
-    val reglas = state.reglas.filter { r -> when (filtro) {
-        "Activas" -> r.activa; "Pausadas" -> !r.activa
-        "Disparadas" -> state.alertas.any { it.reglaId == r.id }
-        else -> true } }
     Cuerpo43 {
         // Fase 247: motor automatico APIs en Alertas.
         com.dujani.fenxi.apis.BotonMotorReverse247(nav, "ALERTAS")
-        Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-            listOf("Todas", "Activas", "Disparadas", "Pausadas").forEach { f ->
-                Chip43(f, elegido = filtro == f, modifier = Modifier.weight(1f)) { filtro = f }
-            }
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-            Dato43("ACTIVAS", "${state.reglas.count { it.activa }}", Verde43, Modifier.weight(1f),
-                Icons.Filled.NotificationsActive)
-            Dato43("HOY", "$hoy", Modifier.weight(1f), Icons.Filled.Today)
-            Dato43("CRÍTICAS", "${state.alertas.count { it.nivel == "CRITICO" }}",
-                Rojo43, Modifier.weight(1f), Icons.Filled.Warning)
-        }
+        // Fase 249: los filtros TODAS/ACTIVAS/DISPARADAS/
+        // PAUSADAS, placas ACTIVAS/HOY/CRITICAS, aviso
+        // sin reglas, lista de reglas y NUEVA ALERTA se
+        // quitaron de Alertas por orden de Dujani; viven
+        // solo en Reglas de alerta (007) en Secciones.
         // Fase 51: la campana cuenta las disparadas; aqui se
         // ven y se tocan para abrir su detalle (008).
-        if (RadarSinContornoCore.disparadasVisibles51(filtro) && state.alertas.isNotEmpty()) {
+        if (state.alertas.isNotEmpty()) {
             Etiqueta43("ALERTAS DISPARADAS (${state.alertas.size})", Ambar41, 13)
             state.alertas.distinctBy { it.descripcion + "|" + it.puntuacion }
                 .forEach { a ->
@@ -1315,35 +1299,6 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
                 }
             }
         }
-        if (reglas.isEmpty()) SinDato43("SIN REGLAS EN ESTE FILTRO. CREA LA PRIMERA CON NUEVA ALERTA.")
-        reglas.forEach { r ->
-            val def = def43(state, r.assetId)
-            val q = state.quotes[r.assetId]
-            PlacaAncha43 { Column {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                IconoActivo43(def.simbolo, 50); Spacer(Modifier.width(11.dp))
-                Column(Modifier.weight(1f)) {
-                    Text("${def.simbolo} · ${descripcionRegla43(r)}", color = Crema42,
-                        fontSize = 17.sp, fontWeight = FontWeight.Bold)
-                    Text(precio43(def, q) + " · " + (q?.let { formatoVariacion(it.variacion24h) } ?: "SIN DATO"),
-                        color = Suave43, fontSize = 13.sp)
-                }
-                Interruptor43(r.activa) { vm.guardarRegla(r.copy(activa = it)) }
-                }
-                Spacer(Modifier.height(9.dp))
-                // Fase 59: boton Eliminar en cada alerta creada;
-                // abre confirmacion industrial, no borra directo.
-                Chip43("ELIMINAR", color = Rojo43,
-                    modifier = Modifier.fillMaxWidth()) { aEliminar59 = r }
-            } }
-        }
-        // Fase 62: eliminar todas las reglas con confirmacion
-        // industrial; cancelar las conserva intactas.
-        if (state.reglas.isNotEmpty()) Chip43(
-            "ELIMINAR TODAS LAS REGLAS (${state.reglas.size})",
-            color = Rojo43, modifier = Modifier.fillMaxWidth()) {
-            eliminarTodas62 = true }
-        Boton43("NUEVA ALERTA") { nav.crearAlerta(ACTIVOS[0]) }
         PanelAvisosExternos98()
         // Fase 111: NOTIFICACION PERSISTENTE visible justo
         // arriba de ALERTAS DE TODO TIPO, como pidio Dujani
@@ -1359,13 +1314,6 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
         PanelRedes102()
             Submenu46("006", nav)
     }
-    aEliminar59?.let { r ->
-        val def = def43(state, r.assetId)
-        ConfirmacionEliminar59(
-            descripcion = "${def.simbolo} · ${descripcionRegla43(r)}",
-            alCancelar = { aEliminar59 = null },
-            alConfirmar = { vm.borrarRegla(r.id); aEliminar59 = null })
-    }
     aEliminarDisparada63?.let { a ->
         val defA = def43(state, a.assetId)
         ConfirmacionEliminar59(
@@ -1375,10 +1323,6 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
                 vm.borrarAlertaDisparada(a.descripcion, a.puntuacion)
                 aEliminarDisparada63 = null })
     }
-    if (eliminarTodas62) ConfirmacionEliminar59(
-        descripcion = "TODAS LAS REGLAS (${state.reglas.size})",
-        alCancelar = { eliminarTodas62 = false },
-        alConfirmar = { vm.borrarTodasReglas(); eliminarTodas62 = false })
 }
 
 @Composable fun P007(state: UiState, vm: CryptoViewModel, nav: Nav43, def: AssetDef,
@@ -1391,6 +1335,17 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
     var sonido by remember { mutableStateOf(state.ajustes.sonidoAlertas) }
     var vibracion by remember { mutableStateOf(state.ajustes.vibracionAlertas) }
     var guardada by remember { mutableStateOf(false) }
+    // Fase 249: filtros, conteos y lista de reglas que
+    // antes vivian en Alertas, ahora solo aqui.
+    var filtro249 by remember { mutableStateOf("Todas") }
+    var aEliminar249 by remember { mutableStateOf<Regla?>(null) }
+    var eliminarTodas249 by remember { mutableStateOf(false) }
+    val hoy249 = state.alertas.count {
+        System.currentTimeMillis() - it.disparadaEn < 86_400_000L }
+    val reglas249 = state.reglas.filter { r -> when (filtro249) {
+        "Activas" -> r.activa; "Pausadas" -> !r.activa
+        "Disparadas" -> state.alertas.any { it.reglaId == r.id }
+        else -> true } }
     Cuerpo43 {
         SelectorMercado71(state, vm, def, cambiar, precio43(def, q), "/USDT", mostrarInfo = true, alResolver216 = { nav.ir("038") })
         
@@ -1453,6 +1408,50 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
             Dato43("REPETIR CADA", "15 min", Modifier.weight(1f))
             Dato43("SILENCIO", "${state.ajustes.enfriamientoDefectoMin} min", Modifier.weight(1f))
         }
+        // Fase 249: abajo de REPETIR CADA y SILENCIO, los
+        // botones de la segunda imagen de Dujani bien
+        // implementados: filtros, conteos, lista y nueva.
+        Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+            listOf("Todas", "Activas", "Disparadas", "Pausadas").forEach { f ->
+                Chip43(f, elegido = filtro249 == f, modifier = Modifier.weight(1f)) { filtro249 = f }
+            }
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+            Dato43("ACTIVAS", "${state.reglas.count { it.activa }}", Verde43, Modifier.weight(1f),
+                Icons.Filled.NotificationsActive)
+            Dato43("HOY", "$hoy249", Modifier.weight(1f), Icons.Filled.Today)
+            Dato43("CRÍTICAS", "${state.alertas.count { it.nivel == "CRITICO" }}",
+                Rojo43, Modifier.weight(1f), Icons.Filled.Warning)
+        }
+        if (reglas249.isEmpty()) SinDato43("SIN REGLAS EN ESTE FILTRO. CREA LA PRIMERA CON NUEVA ALERTA.")
+        reglas249.forEach { r ->
+            val defR = def43(state, r.assetId)
+            val qR = state.quotes[r.assetId]
+            PlacaAncha43 { Column {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                IconoActivo43(defR.simbolo, 50); Spacer(Modifier.width(11.dp))
+                Column(Modifier.weight(1f)) {
+                    Text("${defR.simbolo} · ${descripcionRegla43(r)}", color = Crema42,
+                        fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                    Text(precio43(defR, qR) + " · " + (qR?.let { formatoVariacion(it.variacion24h) } ?: "SIN DATO"),
+                        color = Suave43, fontSize = 13.sp)
+                }
+                Interruptor43(r.activa) { vm.guardarRegla(r.copy(activa = it)) }
+                }
+                Spacer(Modifier.height(9.dp))
+                Chip43("ELIMINAR", color = Rojo43,
+                    modifier = Modifier.fillMaxWidth()) { aEliminar249 = r }
+            } }
+        }
+        if (state.reglas.isNotEmpty()) Chip43(
+            "ELIMINAR TODAS LAS REGLAS (${state.reglas.size})",
+            color = Rojo43, modifier = Modifier.fillMaxWidth()) {
+            eliminarTodas249 = true }
+        Boton43("NUEVA ALERTA") {
+            condicion = "supera"; confirmacion = true
+            confianza = 70f; push = true; guardada = false
+            filtro249 = "Todas"
+        }
         if (guardada) Text("REGLA GUARDADA EN LA VIGILANCIA REAL.", color = Verde43,
             fontWeight = FontWeight.Bold)
         Boton43("GUARDAR REGLA") {
@@ -1474,6 +1473,17 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
             }
         }
     }
+    aEliminar249?.let { r ->
+        val defR = def43(state, r.assetId)
+        ConfirmacionEliminar59(
+            descripcion = "${defR.simbolo} · ${descripcionRegla43(r)}",
+            alCancelar = { aEliminar249 = null },
+            alConfirmar = { vm.borrarRegla(r.id); aEliminar249 = null })
+    }
+    if (eliminarTodas249) ConfirmacionEliminar59(
+        descripcion = "TODAS LAS REGLAS (${state.reglas.size})",
+        alCancelar = { eliminarTodas249 = false },
+        alConfirmar = { vm.borrarTodasReglas(); eliminarTodas249 = false })
 }
 
 @Composable fun P008(state: UiState, vm: CryptoViewModel, nav: Nav43, alertaId: Long) {

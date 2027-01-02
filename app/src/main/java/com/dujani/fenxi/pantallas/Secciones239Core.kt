@@ -27,7 +27,13 @@ object Secciones239Core {
                 "REACCIÓN MEDIDA TRAS LA ALERTA"),
             // Fase 245: motor local reverse API.
             Seccion238("058", "DESCUBRIR API",
-                "MOTOR LOCAL · SITIOS AUTORIZADOS")))
+                "MOTOR LOCAL · SITIOS AUTORIZADOS"),
+            // Fase 249: Reglas de alerta (007) entra a
+            // Secciones con su propio boton; adentro el
+            // formulario y, abajo de repetir/silencio,
+            // filtros, conteos, lista y nueva alerta.
+            Seccion238("007", "REGLAS DE ALERTA",
+                "CONFIGURA CUANDO AVISARTE")))
             .distinctBy { it.numero }
             .sortedBy { clave239(it.titulo) }
 
