@@ -26,28 +26,19 @@ class Fase198Test {
         val ui = fuente(
             "src/main/java/com/dujani/fenxi/" +
                 "analisis/MaquinaTiempo.kt")
-        val rama = ui.substringAfter(
-            "if (unaLinea177) {")
-            .substringBefore("} else Row(")
-        // Historial (nombre) primero, a la izquierda,
-        // en blanco Crema42.
-        val posHistorial = rama.indexOf(
-            "Text(nombre, color = Crema42")
-        // Sesiones (valor) despues, a la derecha, en
-        // azul Cobre41 (azulTecnico), alineadas al fin.
-        val posSesiones = rama.indexOf(
-            "Text(valor, color = Cobre41")
-        assertTrue(posHistorial >= 0)
-        assertTrue(posSesiones > posHistorial)
-        assertTrue(rama.contains(
-            "textAlign = TextAlign.End"))
-        // Ya no queda el orden anterior de la fase 189.
-        assertFalse(rama.contains(
-            "sesiones\n                    // muy a la izquierda"))
-        // Fase 225: una sola placa historial con el
-        // numero real de sesiones calculado, toco X
-        // de Y sesiones y las que no tocaron en la
-        // misma fila, sin repetir las sesiones.
+        // Fase 250: ANACRONIA en botones de tres
+        // columnas como Secciones; ya no placas
+        // anchas historial/sesiones de una linea.
+        // Titulo centrado y dato principal centrado
+        // en su color, texto completo al tocar.
+        assertTrue(ui.contains("BotonSeccion52"))
+        assertTrue(ui.contains(
+            "Anacronia250Core.COLUMNAS250"))
+        assertTrue(ui.contains("Text(titulo250"))
+        assertTrue(ui.contains("Text(principal250"))
+        assertTrue(ui.contains(
+            "textAlign = TextAlign.Center"))
+        assertFalse(ui.contains("if (unaLinea177) {"))
         assertFalse(ui.contains(
             "\"TOCÓ EL PRECIO PARA ENTRAR\""))
         // Cobre41 es el azul tecnico actual.

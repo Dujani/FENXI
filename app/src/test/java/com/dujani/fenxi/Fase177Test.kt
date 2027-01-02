@@ -29,11 +29,13 @@ class Fase177Test {
     @Test fun anacroniaEnMedioMitadHistorialUnaLinea() {
         val mt = leer("analisis/MaquinaTiempo.kt")
         assertTrue(mt.contains("textAlign = TextAlign.Center"))
-        assertTrue(mt.contains("alturaMinimaBase177 = 28f"))
+        // Fase 250: botones tres columnas como
+        // Secciones, ya no placas anchas fase 177.
+        assertTrue(mt.contains("BotonSeccion52"))
         assertTrue(mt.contains(
-            "rellenoVerticalBase177 = 5.5f"))
-        assertFalse(mt.contains("unaLinea177 = true"))
-        assertTrue(mt.contains("maxLines = 1"))
+            "Anacronia250Core.COLUMNAS250"))
+        assertFalse(mt.contains(
+            "alturaMinimaBase177 = 28f"))
     }
 
     @Test fun textosOcultosYEstadoDentroConsenso() {

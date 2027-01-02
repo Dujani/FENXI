@@ -21,8 +21,11 @@ class Fase189Test {
 
     @Test fun anacroniaSesionesFechaOrdenConfirmacion() {
         val mt = leer("analisis/MaquinaTiempo.kt")
-        assertTrue(mt.contains("Text(valor, color = Cobre41"))
-        assertTrue(mt.contains("textAlign = TextAlign.End"))
+        // Fase 250: dato principal centrado en su
+        // color dentro del boton tres columnas.
+        assertTrue(mt.contains("Text(principal250"))
+        assertTrue(mt.contains(
+            "textAlign = TextAlign.Center"))
         assertTrue(mt.contains("hh:mm a"))
         assertFalse(mt.contains("fecha159 + \" TU HORA\""))
         assertTrue(mt.indexOf("\"NO ENTRAR\"") <
