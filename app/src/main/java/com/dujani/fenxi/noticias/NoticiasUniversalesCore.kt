@@ -117,9 +117,22 @@ object NoticiasUniversalesCore {
         catalogo().map { (def, mercado) ->
             EntradaCatalogo116(def, mercado,
                 ALIAS[def.simbolo.uppercase()]
-                    ?: listOf(sinAcentos(def.nombre),
-                        def.simbolo.lowercase()))
+                    ?: aliasSeguros248(def))
         }
+    }
+
+    // Fase 248: con 520 cripto hay simbolos de una o
+    // dos letras que son palabras comunes (a, de, la,
+    // el, un, se, en); como alias asignaban cualquier
+    // noticia a un activo ajeno. Solo alias con
+    // longitud suficiente y nombre no generico.
+    private fun aliasSeguros248(def: AssetDef): List<String> {
+        val alias = mutableListOf<String>()
+        val nombre = sinAcentos(def.nombre)
+        if (nombre.length >= 4) alias += nombre
+        val simbolo = def.simbolo.lowercase()
+        if (simbolo.length >= 3) alias += simbolo
+        return alias
     }
 
     private fun catalogo(): List<Pair<AssetDef, String>> {
@@ -134,9 +147,9 @@ object NoticiasUniversalesCore {
                 Categoria.ACCIONES -> "ACCIONES"
             }
         }
-        val extras = listOf(
-            defExtra("COIN", "Coinbase", "COIN") to "ACCIONES",
-            defExtra("MSTR", "Strategy", "MSTR") to "ACCIONES")
+        // Fase 248: solo mercados listados; COIN y MSTR
+        // no estan en la lista y salen del catalogo.
+        val extras = emptyList<Pair<AssetDef, String>>()
         // Un simbolo una sola vez: manda el activo principal
         // (BTC de Kraken) sobre el duplicado de Mercados54.
         // Fase 223: COIN y MSTR salen de Mercados54 (id

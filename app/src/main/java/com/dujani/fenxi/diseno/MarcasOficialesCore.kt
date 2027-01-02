@@ -241,6 +241,8 @@ private fun marcaOficial50SinCache(
     // solo respaldo mientras carga, sin siglas como
     // icono definitivo.
     if (com.dujani.fenxi.mercados.MercadosUnificados248
+            .esListado248(simbolo) ||
+        com.dujani.fenxi.mercados.MercadosUnificados248
             .esListado248(limpio))
         return MarcaOficial50(clave,
             clave.take(2).ifBlank { "?" }, 0xFFF2B84B,
